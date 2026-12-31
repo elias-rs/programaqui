@@ -179,7 +179,7 @@ itertools.accumulate(<em>iterable</em>[, <em>function</em>, <em>*</em>, <em>init
         <span class="k-chave">yield</span> total
 </pre></div>
 </div>
-<p>Para calcular um mínimo atual, defina <em>function</em> como <a href="#builtins/functions#min"><code class="docutils">min()</code></a>. Para um máximo atual, defina <em>function</em> como <a href="#builtins/functions#max"><code class="docutils">max()</code></a>. Ou para um produto atual, defina <em>function</em> como <code class="docutils">operator.mul()</code>. Para construir uma tabela de amortização, acumular os juros e aplicar os pagamentos:</p>
+<p>Para calcular um mínimo atual, defina <em>function</em> como <a href="#builtins/functions#min"><code class="docutils">min()</code></a>. Para um máximo atual, defina <em>function</em> como <a href="#builtins/functions#max"><code class="docutils">max()</code></a>. Ou para um produto atual, defina <em>function</em> como <a href="#library/operator#operator.mul"><code class="docutils">operator.mul()</code></a>. Para construir uma tabela de amortização, acumular os juros e aplicar os pagamentos:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">6</span>, <span class="k-num">2</span>, <span class="k-num">1</span>, <span class="k-num">9</span>, <span class="k-num">0</span>, <span class="k-num">7</span>, <span class="k-num">5</span>, <span class="k-num">8</span>]
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(accumulate(data, <span class="k-func">max</span>))              <span class="k-coment"># máximo atual</span>
 [3, 4, 6, 6, 6, 9, 9, 9, 9, 9]
@@ -795,7 +795,7 @@ various ways of thinking about individual tools — for example, that
 <code class="docutils">chain.from_iterable</code> is related to the concept of flattening.  The recipes
 also give ideas about ways that the tools can be combined — for example, how
 <code class="docutils">starmap()</code> and <code class="docutils">repeat()</code> can work together.  The recipes also show patterns
-for using itertools with the <code class="docutils">operator</code> and <a href="#library/collections#module-collections"><code class="docutils">collections</code></a> modules as
+for using itertools with the <a href="#library/operator#module-operator"><code class="docutils">operator</code></a> and <a href="#library/collections#module-collections"><code class="docutils">collections</code></a> modules as
 well as with the built-in itertools such as <code class="docutils">map()</code>, <code class="docutils">filter()</code>,
 <code class="docutils">reversed()</code>, and <code class="docutils">enumerate()</code>.</p>
 <p>A secondary purpose of the recipes is to serve as an incubator.  The

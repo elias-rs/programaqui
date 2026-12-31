@@ -1,0 +1,1206 @@
+=== Arquivos | tutorial/inputoutput#reading-and-writing-files
+# Ler um arquivo | Abrir e mostrar o conteúdo | ler.py
+A: A função open abre um arquivo. O read lê tudo de uma vez, como um texto só.
+open("oi.txt", "w").write("Bom dia\nAna")
+arq = open("oi.txt", encoding="utf-8")
+texto = arq.read()
+arq.close()
+print(texto)
+A: Depois de usar, feche o arquivo com close. O encoding garante que os acentos saiam certos.
+open("a.txt", "w").write("sol")
+arq = open("a.txt", encoding="utf-8")
+print(len(arq.read()))
+arq.close()
+P: Abra o arquivo recado.txt, que já está na pasta; Leia tudo e mostre; Feche o arquivo
+D: arq = open("recado.txt", encoding="utf-8")
+F: recado.txt
+Comprar pão
+Ligar para a avó
+M:
+arq = open("recado.txt", encoding="utf-8")
+print(arq.read())
+arq.close()
+U: open, close
+# Ler linha por linha | Percorrer um arquivo com for | linhas.py
+A: O for passa por cada linha do arquivo. É o melhor jeito quando ele é grande.
+open("n.txt", "w").write("Ana\nRui\n")
+arq = open("n.txt", encoding="utf-8")
+for linha in arq:
+    print(linha.strip())
+arq.close()
+A: Cada linha vem com uma quebra no fim. O strip tira essa quebra e os espaços das pontas.
+linha = "Ana\n"
+print(repr(linha))
+print(repr(linha.strip()))
+P: Abra nomes.txt; Mostre cada nome com o número na frente, assim: 1. Ana; No fim, mostre Total: e a quantidade
+D: Use um contador, ou enumerate(arq, 1).
+F: nomes.txt
+Ana
+Rui
+Bia
+M:
+arq = open("nomes.txt", encoding="utf-8")
+n = 0
+for linha in arq:
+    n += 1
+    print(f"{n}. {linha.strip()}")
+arq.close()
+print("Total:", n)
+U: for, strip
+# Escrever em um arquivo | Gravar texto com w | gravar.py
+A: Com a letra w, de write, o arquivo é criado, ou apagado e escrito de novo. Cuidado com ele.
+arq = open("nota.txt", "w", encoding="utf-8")
+arq.write("Linha um\n")
+arq.write("Linha dois\n")
+arq.close()
+print(open("nota.txt").read())
+A: O write não pula de linha sozinho. A barra com n é quem faz a quebra.
+print("a\nb")
+P: Crie o arquivo lista.txt; Escreva nele pão, leite e café, um em cada linha; Feche o arquivo e mostre Salvo!
+D: arq.write("pão\n") para cada item.
+M:
+arq = open("lista.txt", "w", encoding="utf-8")
+arq.write("pão\n")
+arq.write("leite\n")
+arq.write("café\n")
+arq.close()
+print("Salvo!")
+U: write
+# Acrescentar no fim | Usar o modo a | acrescenta.py
+A: Com a letra a, de append, o que já existe fica, e o texto novo vai para o fim.
+open("d.txt", "w").write("um\n")
+arq = open("d.txt", "a", encoding="utf-8")
+arq.write("dois\n")
+arq.close()
+print(open("d.txt").read())
+P: O arquivo diario.txt já tem duas linhas; Acrescente a linha Terça: estudei Python; Depois abra de novo e mostre o arquivo inteiro
+D: open("diario.txt", "a", encoding="utf-8")
+F: diario.txt
+Domingo: descansei
+Segunda: fui à escola
+M:
+arq = open("diario.txt", "a", encoding="utf-8")
+arq.write("Terça: estudei Python\n")
+arq.close()
+arq = open("diario.txt", encoding="utf-8")
+print(arq.read())
+arq.close()
+U: "a"
+# Fechar sozinho com with | Não esquecer o close | com_with.py
+A: O with abre o arquivo e fecha sozinho quando o bloco termina, mesmo que aconteça um erro no meio.
+with open("x.txt", "w", encoding="utf-8") as arq:
+    arq.write("oi")
+print(arq.closed)
+A: É o jeito mais usado. Daqui para a frente, prefira sempre o with.
+with open("x.txt", "w") as arq:
+    arq.write("um\ndois")
+with open("x.txt") as arq:
+    linhas = arq.read().split("\n")
+print(linhas)
+P: Leia entrada.txt com with; Crie saida.txt, também com with, com o mesmo texto em maiúsculas; Mostre Pronto
+D: Guarde o texto em uma variável no primeiro with e grave texto.upper() no segundo.
+F: entrada.txt
+bom dia
+boa noite
+M:
+with open("entrada.txt", encoding="utf-8") as arq:
+    texto = arq.read()
+with open("saida.txt", "w", encoding="utf-8") as arq:
+    arq.write(texto.upper())
+print("Pronto")
+U: with
+# Caminhos e pastas | Usar pathlib | pastas.py
+K: library/pathlib
+A: O módulo pathlib representa caminhos. A barra junta a pasta com o nome do arquivo e funciona em qualquer sistema.
+from pathlib import Path
+p = Path("fotos") / "praia.jpg"
+print(p.name)
+print(p.suffix)
+print(p.parent)
+A: Ele também cria pastas, confere se algo existe e lê arquivos.
+from pathlib import Path
+pasta = Path("dados")
+pasta.mkdir()
+(pasta / "a.txt").write_text("oi")
+print((pasta / "a.txt").exists())
+P: Crie a pasta backup com pathlib; Copie o texto de agenda.txt para backup/agenda.txt; Mostre True ou False, dizendo se o arquivo novo existe
+D: (pasta / "agenda.txt").write_text(texto, encoding="utf-8")
+F: agenda.txt
+Médico na sexta
+M:
+from pathlib import Path
+texto = Path("agenda.txt").read_text(encoding="utf-8")
+pasta = Path("backup")
+pasta.mkdir(exist_ok=True)
+novo = pasta / "agenda.txt"
+novo.write_text(texto, encoding="utf-8")
+print(novo.exists())
+U: Path, mkdir
+# Arquivos CSV | Ler uma tabela | notas_csv.py
+K: library/csv
+A: Um arquivo CSV é uma tabela em texto: cada linha é uma fileira, e as vírgulas separam as colunas.
+import csv
+open("t.csv", "w").write("nome,nota\nAna,9\nRui,7\n")
+with open("t.csv", encoding="utf-8") as arq:
+    for linha in csv.reader(arq):
+        print(linha)
+A: O DictReader usa a primeira linha como nome das colunas.
+import csv
+open("t.csv", "w").write("nome,nota\nAna,9\n")
+with open("t.csv") as arq:
+    for l in csv.DictReader(arq):
+        print(l["nome"], int(l["nota"]) + 1)
+P: Leia notas.csv com DictReader; Mostre só quem tem nota 6 ou mais, no formato Ana: 9.0; No fim, mostre a média da turma, com duas casas
+D: Transforme a nota com float(l["nota"]).
+F: notas.csv
+nome,nota
+Ana,9
+Rui,4.5
+Bia,7
+M:
+import csv
+notas = []
+with open("notas.csv", encoding="utf-8") as arq:
+    for l in csv.DictReader(arq):
+        nota = float(l["nota"])
+        notas.append(nota)
+        if nota >= 6:
+            print(f"{l['nome']}: {nota}")
+print(f"{sum(notas) / len(notas):.2f}")
+U: DictReader
+# Arquivos JSON | Guardar dados com estrutura | config_json.py
+K: library/json
+A: JSON é um formato de texto para listas e dicionários. O dump grava, e o load lê de volta.
+import json
+dados = {"nome": "Ana", "nivel": 3}
+with open("d.json", "w") as arq:
+    json.dump(dados, arq)
+with open("d.json") as arq:
+    print(json.load(arq)["nivel"])
+A: Quase todo programa e site troca dados assim. O indent deixa o arquivo fácil de ler.
+import json
+print(json.dumps({"a": 1}, indent=2))
+P: Leia jogador.json; Some 50 aos pontos; Grave de volta no mesmo arquivo, com indent=2; Mostre os pontos novos
+D: json.load para ler e json.dump(dados, arq, indent=2, ensure_ascii=False) para gravar.
+F: jogador.json
+{"nome": "Bia", "pontos": 120}
+M:
+import json
+with open("jogador.json", encoding="utf-8") as arq:
+    dados = json.load(arq)
+dados["pontos"] += 50
+with open("jogador.json", "w", encoding="utf-8") as arq:
+    json.dump(dados, arq, indent=2, ensure_ascii=False)
+print(dados["pontos"])
+U: json.load, json.dump
+# Acentos no arquivo | Entender o encoding | acentos.py
+A: No arquivo, cada letra vira números. O encoding é a tabela que diz qual número vale por qual letra.
+print("a".encode("utf-8"))
+print("é".encode("utf-8"))
+A: Se você grava com uma tabela e lê com outra, os acentos saem trocados. Use sempre utf traço oito.
+b = "é".encode("utf-8")
+print(b.decode("latin-1"))
+print(b.decode("utf-8"))
+P: Leia frase.txt com encoding utf-8 e mostre o texto; Mostre quantas letras ele tem; Mostre quantos bytes ele ocupa em utf-8
+D: len(texto) conta letras. len(texto.encode("utf-8")) conta bytes. Use strip para tirar a quebra do fim.
+F: frase.txt
+Pão de açúcar
+M:
+with open("frase.txt", encoding="utf-8") as arq:
+    texto = arq.read().strip()
+print(texto)
+print(len(texto))
+print(len(texto.encode("utf-8")))
+U: encoding
+# Desafio: diário secreto | Gravar, ler e embaralhar | diario.py
+A: Um jeito antigo de esconder um texto é trocar cada letra pela seguinte. O ord dá o número da letra, e o chr faz o contrário.
+print(ord("a"))
+print(chr(98))
+s = ""
+for l in "sol":
+    s += chr(ord(l) + 1)
+print(s)
+P: Crie a função esconde(texto), que troca cada caractere pelo seguinte; Crie a função revela(texto), que desfaz; Pergunte uma frase e grave a versão escondida em segredo.txt; Leia o arquivo e mostre primeiro o que está gravado e depois a frase revelada
+D: Atenção: isso é brincadeira, não segurança de verdade. Para senhas existem módulos próprios.
+M:
+def esconde(texto):
+    r = ""
+    for l in texto:
+        r += chr(ord(l) + 1)
+    return r
+
+def revela(texto):
+    r = ""
+    for l in texto:
+        r += chr(ord(l) - 1)
+    return r
+
+frase = input("Frase? ")
+with open("segredo.txt", "w", encoding="utf-8") as arq:
+    arq.write(esconde(frase))
+with open("segredo.txt", encoding="utf-8") as arq:
+    gravado = arq.read()
+print(gravado)
+print(revela(gravado))
+E: praia
+U: def esconde, def revela
+=== Erros sob controle | tutorial/errors
+# Ler a mensagem de erro | Reconhecer os erros mais comuns
+A: A última linha da mensagem diz o tipo do erro e o motivo. A linha indicada mostra onde o Python parou.
+idade = "12"
+print(int(idade) + 1)
+A: NameError é nome que não existe. TypeError é tipo que não combina. ValueError é valor que não serve.
+print(type(5).__name__)
+print(type("5").__name__)
+Q: O que causa um NameError? | Usar um nome que ainda não foi criado | Dividir por zero | Esquecer de salvar o arquivo | Quase sempre é um nome escrito errado ou usado antes da hora.
+Q: Este código dá que erro? | TypeError | NameError | ZeroDivisionError | Não dá para somar texto com número: os tipos não combinam.
+print("Idade: " + 12)
+Q: E este? | ValueError | IndexError | SyntaxError | O tipo está certo, é um texto, mas o valor doze não vira número.
+int("doze")
+# try e except | Tratar um erro sem parar | tenta.py
+A: O que pode dar errado vai no bloco try. Se der erro, o Python pula para o except e o programa continua.
+try:
+    n = int("doze")
+    print(n)
+except ValueError:
+    print("Isso não é um número")
+print("Continuo aqui")
+A: Se tudo correr bem, o except é ignorado.
+try:
+    n = int("12")
+    print(n)
+except ValueError:
+    print("Isso não é um número")
+P: Pergunte um número; Tente transformar com int e mostrar o dobro; Se der ValueError, mostre Digite só números; No fim, sempre mostre Obrigado
+D: O input e o int ficam dentro do try.
+M:
+try:
+    n = int(input("Número? "))
+    print(n * 2)
+except ValueError:
+    print("Digite só números")
+print("Obrigado")
+E: 21
+E: abc
+U: try, except ValueError
+# Escolher o erro certo | Ter um except para cada caso | divide.py
+A: Cada tipo de erro pode ter o seu except. Assim a mensagem explica o que aconteceu.
+try:
+    print(10 / 0)
+except ValueError:
+    print("Valor ruim")
+except ZeroDivisionError:
+    print("Não dá para dividir por zero")
+A: Evite o except sozinho, sem dizer o tipo: ele esconde até os erros que você não esperava.
+try:
+    print([1, 2][5])
+except IndexError as erro:
+    print("Problema:", erro)
+P: Pergunte dois números; Mostre a divisão do primeiro pelo segundo; Se não for número, mostre Só números; Se o segundo for zero, mostre Não divido por zero
+D: Dois except, um para ValueError e outro para ZeroDivisionError.
+M:
+try:
+    a = float(input("Primeiro? "))
+    b = float(input("Segundo? "))
+    print(a / b)
+except ValueError:
+    print("Só números")
+except ZeroDivisionError:
+    print("Não divido por zero")
+E: 9;2
+E: 9;0
+E: nove;3
+U: ZeroDivisionError
+# else e finally | Separar o que sempre acontece | sempre.py
+A: O else acontece quando não houve erro. O finally acontece sempre, com erro ou sem erro.
+try:
+    n = int("7")
+except ValueError:
+    print("erro")
+else:
+    print("deu certo", n)
+finally:
+    print("fim")
+P: Tente abrir e ler o arquivo que a pessoa indicar; Se ele não existir, mostre Arquivo não encontrado; Se der certo, mostre o número de letras do texto; Em todos os casos, mostre Encerrando
+D: O erro de arquivo que não existe é FileNotFoundError.
+F: carta.txt
+Olá
+M:
+nome = input("Arquivo? ")
+try:
+    with open(nome, encoding="utf-8") as arq:
+        texto = arq.read()
+except FileNotFoundError:
+    print("Arquivo não encontrado")
+else:
+    print(len(texto))
+finally:
+    print("Encerrando")
+E: carta.txt
+E: nada.txt
+U: else, finally
+# Levantar um erro | Avisar que algo está errado com raise | levanta.py
+A: Com raise, a sua função avisa que recebeu algo que não serve. Quem chamou decide o que fazer.
+def raiz(n):
+    if n < 0:
+        raise ValueError("n não pode ser negativo")
+    return n ** 0.5
+try:
+    raiz(-4)
+except ValueError as e:
+    print(e)
+P: Crie a função saca(saldo, valor); Se valor for maior que saldo, levante ValueError com o texto Saldo insuficiente; Senão, devolva o saldo que sobra; Mostre saca(100, 30); Tente saca(100, 500) e mostre a mensagem do erro
+D: except ValueError as erro: print(erro)
+M:
+def saca(saldo, valor):
+    if valor > saldo:
+        raise ValueError("Saldo insuficiente")
+    return saldo - valor
+
+print(saca(100, 30))
+try:
+    print(saca(100, 500))
+except ValueError as erro:
+    print(erro)
+U: raise
+# Criar seu próprio erro | Dar nome ao problema | meu_erro.py
+K: tutorial/errors#user-defined-exceptions
+A: Você pode criar um tipo de erro só seu. O nome dele já conta o que aconteceu.
+class EstoqueVazio(Exception):
+    pass
+try:
+    raise EstoqueVazio("Acabou o café")
+except EstoqueVazio as e:
+    print(e)
+A: Quem usa a sua função consegue tratar esse caso sem confundir com os outros.
+class IdadeInvalida(Exception):
+    pass
+def confere(n):
+    if n < 0:
+        raise IdadeInvalida(n)
+try:
+    confere(-1)
+except IdadeInvalida:
+    print("Idade não existe")
+P: Crie o erro SenhaFraca; Crie confere(senha), que levanta SenhaFraca com o texto Use 8 letras ou mais quando ela for curta; Senão, devolva Senha aceita; Pergunte uma senha e mostre o resultado ou a mensagem do erro
+D: class SenhaFraca(Exception): pass
+M:
+class SenhaFraca(Exception):
+    pass
+
+def confere(senha):
+    if len(senha) < 8:
+        raise SenhaFraca("Use 8 letras ou mais")
+    return "Senha aceita"
+
+try:
+    print(confere(input("Senha? ")))
+except SenhaFraca as erro:
+    print(erro)
+E: abc
+E: casaamarela
+U: class SenhaFraca, raise
+# Conferir antes ou tratar depois | Escolher a melhor defesa | dois_jeitos.py
+A: Um jeito é conferir antes com if. O outro é tentar e tratar o erro. Os dois são válidos.
+d = {"ana": 9}
+if "rui" in d:
+    print(d["rui"])
+else:
+    print("não tem")
+A: Em Python, tentar e tratar costuma ficar mais curto, principalmente com arquivos e conversões.
+d = {"ana": 9}
+try:
+    print(d["rui"])
+except KeyError:
+    print("não tem")
+P: Crie a função le_numero(texto), que devolve o int do texto, ou None se não der; Use try dentro dela; Passe pelos textos da lista e mostre o resultado de cada um
+D: No except, use return None.
+I: 1
+M:
+textos = ["12", "sete", "-3", "4.5"]
+
+def le_numero(texto):
+    try:
+        return int(texto)
+    except ValueError:
+        return None
+
+for t in textos:
+    print(le_numero(t))
+U: def le_numero, try
+# Registrar o que aconteceu | Usar o módulo logging | registro.py
+K: howto/logging
+A: O logging escreve mensagens com um nível: informação, aviso ou erro. É melhor do que espalhar prints.
+import logging
+logging.basicConfig(level=logging.INFO,
+                    format="%(levelname)s: %(message)s")
+logging.info("Programa aberto")
+logging.warning("Pouco espaço")
+A: Mudando o nível em um lugar só, você esconde os detalhes sem apagar nada.
+import logging
+logging.basicConfig(level=logging.WARNING,
+                    format="%(message)s")
+logging.info("detalhe")
+logging.error("falhou")
+P: Configure o logging com nível INFO e formato "%(levelname)s: %(message)s"; Registre a informação Começou; Tente int("x") e, no ValueError, registre o erro Valor ruim; Registre a informação Terminou
+D: logging.info(...) e logging.error(...)
+M:
+import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+logging.info("Começou")
+try:
+    int("x")
+except ValueError:
+    logging.error("Valor ruim")
+logging.info("Terminou")
+U: logging.info, logging.error
+# Mensagens que ajudam | Escrever avisos claros
+A: Uma boa mensagem diz o que aconteceu e o que fazer agora, com palavras que a pessoa conhece.
+nome = "fotos.zip"
+print(f"Não achei o arquivo {nome}.")
+print("Confira o nome e tente de novo.")
+A: Não culpe a pessoa e não mostre códigos que ela não entende. Guarde os detalhes técnicos no registro.
+print("Digite a data assim: 25/12/2026")
+Q: Qual mensagem ajuda mais? | A senha precisa ter 8 letras ou mais. | Erro 1045. | Você digitou errado! | Ela diz a regra e o que fazer, sem culpar ninguém.
+Q: O arquivo não existe. O que mostrar? | Não achei o arquivo. Confira o nome. | FileNotFoundError: Errno 2 | Falha geral | A pessoa precisa saber o que aconteceu e o próximo passo.
+O: Monte a ordem de uma boa mensagem. | Dizer o que aconteceu | Dizer por quê, se souber | Dizer o que a pessoa pode fazer agora
+# Desafio: programa que não cai | Resistir a qualquer entrada | forte.py
+A: Junte repetição e tratamento: peça de novo até vir algo que sirva.
+for t in ["x", "0", "5"]:
+    try:
+        print(100 / int(t))
+        break
+    except ValueError:
+        print("Digite um número")
+    except ZeroDivisionError:
+        print("Zero não pode")
+P: Pergunte em quantas pessoas dividir a conta de 120 reais; Se não for número inteiro, mostre Digite um número inteiro; Se for menor que 1, mostre Precisa de pelo menos uma pessoa; Repita até dar certo e mostre R$ 40.00 para cada
+D: Use while True, try, continue e break.
+M:
+while True:
+    try:
+        n = int(input("Pessoas? "))
+    except ValueError:
+        print("Digite um número inteiro")
+        continue
+    if n < 1:
+        print("Precisa de pelo menos uma pessoa")
+        continue
+    print(f"R$ {120 / n:.2f} para cada")
+    break
+E: 3
+E: tres;0;-2;4
+U: try, while
+=== Módulos e pacotes | tutorial/modules
+# Importar um módulo | Usar código pronto | importa.py
+A: Um módulo é um arquivo com funções prontas. O import traz esse arquivo para o seu programa.
+import math
+print(math.sqrt(16))
+print(math.pi)
+A: Dá para trazer só o que você precisa, ou dar um apelido.
+from math import sqrt
+import random as r
+print(sqrt(25))
+r.seed(1)
+print(r.randint(1, 9) < 10)
+P: Importe só a função sqrt do módulo math; Importe o módulo statistics com o apelido st; Mostre sqrt(144); Mostre st.median([3, 1, 9])
+D: from math import sqrt e import statistics as st
+M:
+from math import sqrt
+import statistics as st
+print(sqrt(144))
+print(st.median([3, 1, 9]))
+U: from math import sqrt, as st
+# Datas e horas | Fazer contas com o calendário | datas.py
+K: library/datetime
+A: O módulo datetime sabe fazer conta com datas. A diferença entre duas datas é uma quantidade de dias.
+from datetime import date
+natal = date(2026, 12, 25)
+hoje = date(2026, 12, 1)
+print((natal - hoje).days)
+A: O strftime escreve a data do jeito que você quiser. O timedelta soma dias.
+from datetime import date, timedelta
+d = date(2026, 3, 5)
+print(d.strftime("%d/%m/%Y"))
+print(d + timedelta(days=30))
+P: Crie a data 7 de setembro de 2026; Mostre no formato 07/09/2026; Some 100 dias e mostre no mesmo formato; Mostre quantos dias faltam dela até 31 de dezembro de 2026
+D: date(2026, 9, 7), timedelta(days=100) e (fim - d).days
+M:
+from datetime import date, timedelta
+d = date(2026, 9, 7)
+print(d.strftime("%d/%m/%Y"))
+print((d + timedelta(days=100)).strftime("%d/%m/%Y"))
+print((date(2026, 12, 31) - d).days)
+U: timedelta, strftime
+# Matemática pronta | Conhecer o módulo math | matematica.py
+K: library/math
+A: O ceil arredonda para cima e o floor, para baixo. Úteis para saber quantas caixas comprar.
+import math
+print(math.ceil(7.1))
+print(math.floor(7.9))
+print(round(7.5))
+A: O módulo também calcula distância, fatorial e máximo divisor comum.
+import math
+print(math.factorial(4))
+print(math.gcd(12, 18))
+print(math.dist((0, 0), (3, 4)))
+P: Uma parede precisa de 47 azulejos, e cada caixa tem 12; Mostre quantas caixas comprar; Mostre a distância entre os pontos (1, 2) e (4, 6); Mostre a área de um círculo de raio 3, com duas casas
+D: math.ceil(47 / 12), math.dist e math.pi * 3 ** 2
+M:
+import math
+print(math.ceil(47 / 12))
+print(math.dist((1, 2), (4, 6)))
+print(f"{math.pi * 3 ** 2:.2f}")
+U: ceil, dist, pi
+# Criar o seu módulo | Usar um arquivo seu em outro | principal.py
+A: Qualquer arquivo ponto py é um módulo. Para usar, escreva import e o nome dele, sem o final.
+arq = open("contas.py", "w")
+arq.write("def dobro(n):\n    return n * 2\n")
+arq.close()
+import contas
+print(contas.dobro(6))
+P: O arquivo textos.py já está na pasta: abra a aba dele e veja as funções; Importe o módulo textos; Mostre textos.vogais("abacate"); Mostre textos.titulo("o pequeno príncipe")
+D: Os dois arquivos ficam na mesma pasta. O import não leva .py.
+F: textos.py
+def vogais(t):
+    """Conta as vogais sem acento."""
+    return sum(l in "aeiou" for l in t.lower())
+
+def titulo(t):
+    """Primeira letra maiúscula e um enfeite."""
+    return "* " + t.capitalize() + " *"
+M:
+import textos
+print(textos.vogais("abacate"))
+print(textos.titulo("o pequeno príncipe"))
+U: import textos
+# Pastas como pacotes | Organizar vários módulos | usa_pacote.py
+K: tutorial/modules#packages
+A: Um pacote é uma pasta com módulos dentro. O ponto indica o caminho: pasta, ponto, arquivo.
+import os
+os.mkdir("loja")
+open("loja/__init__.py", "w").close()
+arq = open("loja/frete.py", "w")
+arq.write("def calcula(kg):\n    return kg * 2\n")
+arq.close()
+from loja.frete import calcula
+print(calcula(5))
+A: O arquivo init, com dois traços baixos de cada lado, avisa ao Python que a pasta é um pacote. Ele pode ficar vazio.
+nome = "loja.frete"
+print(nome.split("."))
+P: A pasta jogo tem os módulos som.py e pontos.py; Importe a função soma de jogo.pontos; Importe o módulo som de jogo; Mostre soma(10, 5); Mostre som.toca("moeda")
+D: from jogo.pontos import soma e from jogo import som
+F: jogo/__init__.py
+
+F: jogo/pontos.py
+def soma(a, b):
+    return a + b
+F: jogo/som.py
+def toca(nome):
+    return f"tocando {nome}"
+M:
+from jogo.pontos import soma
+from jogo import som
+print(soma(10, 5))
+print(som.toca("moeda"))
+U: from jogo.pontos import soma
+# Ambientes virtuais | Separar as bibliotecas de cada projeto
+K: tutorial/venv
+A: Cada projeto pode precisar de versões diferentes de uma biblioteca. O ambiente virtual é uma pasta só com as bibliotecas daquele projeto.
+projeto_a = {"desenho": "1.0"}
+projeto_b = {"desenho": "2.3"}
+print(projeto_a["desenho"], projeto_b["desenho"])
+A: No terminal do computador, você cria o ambiente uma vez e ativa sempre que for trabalhar.
+comando = "python -m venv .venv"
+print(comando)
+O: Coloque em ordem os passos para começar um projeto. | Criar a pasta do projeto | Criar o ambiente com python -m venv .venv | Ativar o ambiente | Instalar as bibliotecas com pip | Escrever o programa
+Q: Para que serve um ambiente virtual? | Para cada projeto ter as suas bibliotecas | Para o programa rodar mais rápido | Para guardar o código na internet | Assim, atualizar um projeto não quebra o outro.
+Q: Qual comando cria o ambiente? | python -m venv .venv | pip install venv | python ambiente.py | O -m roda um módulo que já vem com o Python, e .venv é o nome da pasta.
+# Instalar com pip | Buscar bibliotecas de fora
+K: tutorial/venv#managing-packages-with-pip
+A: O pip baixa bibliotecas do PyPI, o grande catálogo do Python. No terminal, escreva pip install e o nome.
+print("pip install pillow")
+A: Anote as bibliotecas do projeto em um arquivo chamado requirements. Assim qualquer pessoa instala tudo de uma vez.
+linhas = ["pillow==11.0", "requests==2.32"]
+for l in linhas:
+    nome, versao = l.split("==")
+    print(nome, versao)
+Q: Qual comando instala a biblioteca pillow? | pip install pillow | import pillow | python pillow | O pip instala no computador; o import usa dentro do programa.
+Q: Para que serve o arquivo requirements.txt? | Para listar as bibliotecas do projeto | Para guardar senhas | Para explicar o programa | Com pip install -r requirements.txt, tudo é instalado de uma vez.
+Q: Antes de instalar uma biblioteca, o que conferir? | O nome exato e se ela é conhecida | A cor do site | Se o nome é curto | Existem pacotes falsos com nomes parecidos. Confira na página oficial do projeto.
+# Ler a documentação | Achar a resposta na fonte | consulta.py
+A: A documentação diz o que cada função recebe e o que devolve. Aqui no programa, aperte F um para abrir a oficial, em português.
+print(str.count.__doc__[:40])
+print("banana".count("a"))
+A: Comece pelo exemplo, depois leia os parâmetros. O dir mostra o que um valor sabe fazer.
+nomes = [n for n in dir("") if n.startswith("is")]
+print(nomes[:3])
+P: Procure na documentação de str os métodos replace, find e zfill; Mostre "gato" com a letra g trocada por r; Mostre em que posição começa "ana" em "banana"; Mostre "7" preenchido com zeros até ter 3 casas
+D: "gato".replace("g", "r"), "banana".find("ana") e "7".zfill(3)
+K: builtins/stdtypes#string-methods
+M:
+print("gato".replace("g", "r"))
+print("banana".find("ana"))
+print("7".zfill(3))
+U: replace, find, zfill
+# Escolher uma biblioteca | Avaliar antes de depender
+A: Antes de usar uma biblioteca de fora, veja se o próprio Python já resolve. Menos dependências, menos problemas.
+import statistics
+print(statistics.mean([7, 8, 9]))
+A: Se precisar de uma, olhe quatro coisas: está ativa, tem documentação, muita gente usa e a licença permite.
+criterios = ["ativa", "documentada", "usada", "licença"]
+print(len(criterios))
+Q: Você precisa da média de uma lista. O melhor é... | usar statistics, que já vem no Python | instalar uma biblioteca grande | copiar um código qualquer | O módulo statistics já vem pronto e é mantido pela equipe do Python.
+Q: Qual é um mau sinal em uma biblioteca? | A última atualização foi há oito anos | Ela tem exemplos | Muita gente usa | Sem manutenção, erros e falhas de segurança ficam sem conserto.
+O: Coloque a pesquisa em ordem. | Ver se o Python já resolve | Procurar bibliotecas conhecidas | Ler a documentação e a licença | Testar em um exemplo pequeno | Usar no projeto
+# Desafio: contagem regressiva | Combinar módulos | regressiva.py
+A: Para saber quanto falta, subtraia as datas. O divmod dá a divisão e o resto de uma vez só.
+dias = 17
+semanas, resto = divmod(dias, 7)
+print(semanas, resto)
+P: Pergunte o dia, o mês e o ano de um evento; Considere que hoje é 1 de janeiro de 2027; Se a data já passou, mostre Já passou; Se for hoje, mostre É hoje!; Senão, mostre Faltam 2 semanas e 3 dias, com os números certos; Se a data não existir, mostre Data inválida
+D: date(ano, mes, dia) levanta ValueError quando a data não existe.
+M:
+from datetime import date
+dia = int(input("Dia? "))
+mes = int(input("Mês? "))
+ano = int(input("Ano? "))
+hoje = date(2027, 1, 1)
+try:
+    falta = (date(ano, mes, dia) - hoje).days
+except ValueError:
+    print("Data inválida")
+else:
+    if falta < 0:
+        print("Já passou")
+    elif falta == 0:
+        print("É hoje!")
+    else:
+        semanas, dias = divmod(falta, 7)
+        print(f"Faltam {semanas} semanas e {dias} dias")
+E: 18;1;2027
+E: 1;1;2027
+E: 31;12;2026
+E: 30;2;2027
+U: date
+=== Python expressivo | tutorial/datastructures#list-comprehensions
+# Listas em uma linha | Criar listas com compreensão | compacta.py
+A: A compreensão cria uma lista em uma linha: primeiro o que guardar, depois de onde vem.
+dobros = [n * 2 for n in [1, 2, 3]]
+print(dobros)
+A: No fim, um if escolhe quais itens entram.
+pares = [n for n in range(8) if n % 2 == 0]
+print(pares)
+P: Crie quadrados com o quadrado de 1 a 5; Crie longas só com as palavras de mais de 4 letras; Mostre as duas listas
+D: [n ** 2 for n in range(1, 6)] e [p for p in palavras if len(p) > 4]
+I: 1
+M:
+palavras = ["sol", "janela", "mar", "estrela"]
+quadrados = [n ** 2 for n in range(1, 6)]
+longas = [p for p in palavras if len(p) > 4]
+print(quadrados)
+print(longas)
+U: for, if
+# Dicionários em uma linha | Montar pares com compreensão | dic_compacto.py
+K: tutorial/datastructures#dictionaries
+A: Com chaves e dois pontos, a compreensão monta um dicionário.
+nomes = ["ana", "rui"]
+tam = {n: len(n) for n in nomes}
+print(tam)
+A: O zip junta duas listas, par a par.
+a = ["x", "y"]
+b = [1, 2]
+print({k: v for k, v in zip(a, b)})
+P: Junte produtos e precos em um dicionário chamado tabela, com zip; Crie baratos só com os que custam menos de 10; Mostre os dois
+D: {p: v for p, v in tabela.items() if v < 10}
+I: 2
+M:
+produtos = ["pão", "queijo", "leite"]
+precos = [1, 35, 6]
+tabela = {p: v for p, v in zip(produtos, precos)}
+baratos = {p: v for p, v in tabela.items() if v < 10}
+print(tabela)
+print(baratos)
+U: zip
+# lambda | Escrever uma função pequena na hora | lambda_.py
+K: tutorial/controlflow#lambda-expressions
+A: O lambda é uma função sem nome, de uma linha só. Depois dos dois pontos vem o que ela devolve.
+dobro = lambda n: n * 2
+print(dobro(4))
+A: Ele brilha quando outra função pede uma função, como o sorted, que ordena pelo que você disser.
+nomes = ["Carolina", "Ana", "Leo"]
+print(sorted(nomes, key=lambda n: len(n)))
+P: Ordene alunos pela nota, da maior para a menor, com sorted e lambda; Mostre um por linha, no formato Bia 9.5
+D: sorted(alunos, key=lambda a: a[1], reverse=True)
+I: 1
+M:
+alunos = [("Ana", 7), ("Bia", 9.5), ("Rui", 8)]
+for nome, nota in sorted(alunos, key=lambda a: a[1], reverse=True):
+    print(nome, nota)
+U: lambda, sorted
+# map e filter | Transformar e escolher | mapa.py
+K: builtins/functions#map
+A: O map aplica uma função a cada item. O filter fica só com os itens que passam no teste.
+t = ["1", "2", "3"]
+print(list(map(int, t)))
+print(list(filter(lambda n: n > 1, [1, 2, 3])))
+A: Os dois só trabalham quando alguém pede os valores. Por isso usamos list para ver o resultado.
+m = map(str.upper, ["a", "b"])
+print(next(m))
+print(list(m))
+P: Transforme os textos em números com map; Fique só com os positivos, com filter; Mostre a lista e depois a soma
+D: numeros = list(map(int, textos))
+I: 1
+M:
+textos = ["4", "-2", "10", "-7", "3"]
+numeros = list(map(int, textos))
+positivos = list(filter(lambda n: n > 0, numeros))
+print(positivos)
+print(sum(positivos))
+U: map, filter
+# Ordenar do seu jeito | Usar key e reverse | ordena.py
+K: builtins/functions#sorted
+A: O sorted devolve uma lista nova. O key diz pelo que comparar, e o reverse inverte a ordem.
+n = [3, 1, 2]
+print(sorted(n))
+print(sorted(n, reverse=True))
+print(n)
+A: Se o key devolve dois valores, o segundo desempata o primeiro.
+p = ["uva", "caju", "kiwi", "pera"]
+print(sorted(p, key=lambda x: (len(x), x)))
+P: Ordene os nomes sem ligar para maiúsculas; Mostre a lista; Ordene pelo tamanho, do maior para o menor, e em empate por ordem alfabética sem ligar para maiúsculas; Mostre a lista
+D: key=str.lower no primeiro. No segundo, key=lambda n: (-len(n), n.lower()).
+I: 1
+M:
+nomes = ["bia", "Carlos", "ana", "Rui", "davi"]
+print(sorted(nomes, key=str.lower))
+print(sorted(nomes, key=lambda n: (-len(n), n.lower())))
+U: key
+# Desempacotar valores | Separar em várias variáveis | desempacota.py
+K: tutorial/datastructures#tuples-and-sequences
+A: Dá para tirar os valores de uma lista direto para várias variáveis.
+nome, idade = ["Ana", 12]
+print(nome)
+a, b = 1, 2
+a, b = b, a
+print(a, b)
+A: O asterisco pega o resto.
+primeiro, *meio, ultimo = [1, 2, 3, 4]
+print(primeiro, meio, ultimo)
+P: Separe a linha pelo ponto e vírgula, com split, em nome, cidade e notas, usando asterisco para o resto; Mostre nome e cidade na mesma linha; Transforme as notas em números e mostre a soma
+D: nome, cidade, *notas = linha.split(";")
+I: 1
+M:
+linha = "Ana;Ilhéus;7;9;8"
+nome, cidade, *notas = linha.split(";")
+print(nome, cidade)
+print(sum(int(n) for n in notas))
+U: *notas
+# Argumentos à vontade | Receber quantos valores vierem | muitos.py
+K: tutorial/controlflow#arbitrary-argument-lists
+A: Um parâmetro com asterisco junta todos os valores que vierem em uma tupla.
+def soma(*n):
+    print(n)
+    return sum(n)
+print(soma(1, 2, 3))
+A: Com dois asteriscos, os valores com nome viram um dicionário.
+def ficha(**dados):
+    for k, v in dados.items():
+        print(k, "=", v)
+ficha(nome="Ana", idade=12)
+P: Crie media(*notas), que devolve a média ou 0 se não vier nada; Crie cartao(titulo, **dados), que mostra o título e depois cada par no formato nome: Ana; Mostre media(7, 9, 8) e media(); Chame cartao("Aluno", nome="Ana", turma="7A")
+D: if not notas: return 0
+M:
+def media(*notas):
+    if not notas:
+        return 0
+    return sum(notas) / len(notas)
+
+def cartao(titulo, **dados):
+    print(titulo)
+    for k, v in dados.items():
+        print(f"{k}: {v}")
+
+print(media(7, 9, 8))
+print(media())
+cartao("Aluno", nome="Ana", turma="7A")
+U: *notas, **dados
+# Geradores | Produzir um valor de cada vez | gerador.py
+K: tutorial/classes#generators
+A: Uma função com yield entrega um valor, pausa e continua de onde parou quando pedirem o próximo.
+def conta():
+    yield 1
+    yield 2
+for n in conta():
+    print(n)
+A: Ele não guarda tudo na memória. Por isso serve até para sequências sem fim.
+def pares():
+    n = 0
+    while True:
+        yield n
+        n += 2
+g = pares()
+print(next(g), next(g), next(g))
+P: Crie o gerador regressiva(n), que entrega n, n - 1, até 1; Mostre cada valor de regressiva(3); Mostre a soma de regressiva(10)
+D: Dentro do while, yield n e depois n -= 1.
+M:
+def regressiva(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+for v in regressiva(3):
+    print(v)
+print(sum(regressiva(10)))
+U: yield
+# Decoradores | Acrescentar algo em volta de uma função | decorador.py
+K: glossary
+A: Um decorador recebe uma função e devolve outra, com algo a mais em volta. O arroba aplica o decorador.
+def avisa(f):
+    def nova():
+        print("antes")
+        f()
+        print("depois")
+    return nova
+@avisa
+def ola():
+    print("oi")
+ola()
+A: É como embrulhar um presente: o que está dentro continua igual.
+def alto(f):
+    return lambda t: f(t).upper()
+@alto
+def ola(nome):
+    return "oi, " + nome
+print(ola("ana"))
+P: Crie o decorador moldura, que mostra 10 sinais de igual antes e depois da função; Aplique em titulo(texto), que mostra o texto; Chame titulo("MENU")
+D: A função de dentro precisa receber texto e repassar: def nova(texto): ... f(texto)
+M:
+def moldura(f):
+    def nova(texto):
+        print("=" * 10)
+        f(texto)
+        print("=" * 10)
+    return nova
+
+@moldura
+def titulo(texto):
+    print(texto)
+
+titulo("MENU")
+U: @moldura
+# Desafio: relatório em dez linhas | Resumir dados com pouco código | relatorio.py
+A: Compreensão, sorted e f-string juntos resolvem muito em poucas linhas.
+v = [("pão", 3), ("bolo", 2)]
+total = sum(q for _, q in v)
+print(total)
+print(max(v, key=lambda x: x[1])[0])
+P: Mostre o total vendido, em dinheiro, com duas casas; Mostre o produto que mais rendeu; Mostre cada produto em ordem alfabética, no formato bolo: R$ 40.00
+D: Quanto rendeu é quantidade vezes preço. Monte um dicionário com isso primeiro.
+I: 1
+M:
+vendas = [("pão", 50, 0.75), ("bolo", 2, 20), ("café", 30, 3)]
+renda = {p: q * v for p, q, v in vendas}
+print(f"{sum(renda.values()):.2f}")
+print(max(renda, key=renda.get))
+for p in sorted(renda):
+    print(f"{p}: R$ {renda[p]:.2f}")
+U: sorted
+=== Código em que dá para confiar | tutorial/stdlib#quality-control
+# O que é um teste | Conferir com assert | afirma.py
+A: Um teste compara o resultado com o que você já sabe que é certo. O assert não faz nada se estiver certo e dá erro se estiver errado.
+def dobro(n):
+    return n * 2
+assert dobro(3) == 6
+assert dobro(0) == 0
+print("Tudo certo")
+P: Crie a função fatorial(n), que multiplica de 1 até n; Escreva três assert: de 1 dá 1, de 4 dá 24 e de 5 dá 120; No fim, mostre Passou
+D: assert fatorial(4) == 24
+M:
+def fatorial(n):
+    r = 1
+    for i in range(1, n + 1):
+        r *= i
+    return r
+
+assert fatorial(1) == 1
+assert fatorial(4) == 24
+assert fatorial(5) == 120
+print("Passou")
+U: assert, def fatorial
+# Primeiro teste | Usar o unittest | teste1.py
+K: guia/testes
+A: O unittest organiza os testes em uma classe. Cada função que começa com test é um teste.
+import unittest
+def soma(a, b):
+    return a + b
+class TestaSoma(unittest.TestCase):
+    def test_simples(self):
+        self.assertEqual(soma(2, 3), 5)
+unittest.main()
+A: No resultado, cada ponto é um teste que passou. Um F mostra uma falha.
+certos = 3
+print("." * certos)
+print("OK")
+P: Teste a função maiuscula, que já está pronta; Crie a classe Testa com test_palavra, que confere se maiuscula("sol") é "SOL"; Crie test_vazio, que confere se maiuscula("") é ""; Chame unittest.main()
+D: self.assertEqual(maiuscula("sol"), "SOL")
+I: 4
+M:
+import unittest
+
+def maiuscula(t):
+    return t.upper()
+
+class Testa(unittest.TestCase):
+    def test_palavra(self):
+        self.assertEqual(maiuscula("sol"), "SOL")
+
+    def test_vazio(self):
+        self.assertEqual(maiuscula(""), "")
+
+unittest.main()
+U: assertEqual, test_vazio
+# Testar casos estranhos | Procurar os limites | limites.py
+K: guia/testes#conferencias
+A: Os erros moram nos limites: lista vazia, zero, número negativo, texto com espaço.
+def media(l):
+    if not l:
+        return 0
+    return sum(l) / len(l)
+assert media([4]) == 4
+assert media([]) == 0
+print("ok")
+A: O assertRaises confere se a função levanta o erro certo.
+import unittest
+class T(unittest.TestCase):
+    def test_erro(self):
+        with self.assertRaises(ValueError):
+            int("abc")
+unittest.main()
+P: A função primeira quebra com texto vazio; Conserte: para texto vazio, ela devolve texto vazio; Mantenha os três assert e mostre Passou no fim
+D: if not texto: return ""
+I:
+def primeira(texto):
+    return texto[0].upper()
+
+assert primeira("ana") == "A"
+assert primeira("") == ""
+assert primeira("é") == "É"
+print("Passou")
+M:
+def primeira(texto):
+    if not texto:
+        return ""
+    return texto[0].upper()
+
+assert primeira("ana") == "A"
+assert primeira("") == ""
+assert primeira("é") == "É"
+print("Passou")
+U: assert
+# Refazer sem quebrar | Melhorar com os testes por perto | refaz.py
+A: Refatorar é mudar o código por dentro sem mudar o que ele faz. Os testes avisam se algo quebrar.
+def maior(l):
+    return max(l)
+assert maior([2, 9, 4]) == 9
+print("Continua certo")
+P: A função conta funciona, mas é longa; Refaça o corpo em uma linha só, com count ou sum; Os assert precisam continuar passando
+D: return lista.count(alvo)
+I:
+def conta(lista, alvo):
+    n = 0
+    i = 0
+    while i < len(lista):
+        if lista[i] == alvo:
+            n = n + 1
+        i = i + 1
+    return n
+
+assert conta([1, 2, 1], 1) == 2
+assert conta([], 5) == 0
+print("Passou")
+M:
+def conta(lista, alvo):
+    return lista.count(alvo)
+
+assert conta([1, 2, 1], 1) == 2
+assert conta([], 5) == 0
+print("Passou")
+U: count
+# Nomes e estilo | Seguir a PEP 8
+K: tutorial/controlflow#intermezzo-coding-style
+A: A comunidade combinou um estilo, chamado PEP oito. Variáveis e funções usam minúsculas com traço baixo. Classes usam iniciais maiúsculas.
+preco_total = 10
+class ContaBancaria:
+    pass
+print(preco_total, ContaBancaria.__name__)
+A: Quatro espaços de recuo, espaço em volta dos sinais e linhas curtas. O código fica fácil de ler por qualquer pessoa.
+a = 2 + 3
+lista = [1, 2, 3]
+print(a, lista)
+Q: Qual nome de função segue o estilo? | calcula_frete | CalculaFrete | calculafreteTOTAL | Funções e variáveis usam minúsculas, com traço baixo entre as palavras.
+Q: E qual nome serve para uma classe? | PedidoOnline | pedido_online | PEDIDO | Classes juntam as palavras com iniciais maiúsculas.
+Q: Qual linha está mais legível? | total = preco * quantidade | total=preco*quantidade | t=p*q | Espaços em volta dos sinais e nomes completos ajudam a leitura.
+# Dicas de tipo | Dizer o que a função espera | tipos.py
+K: tutorial/controlflow#function-annotations
+A: Dá para anotar o tipo de cada parâmetro e do resultado. O Python não obriga, mas o editor avisa quando algo não combina.
+def soma(a: int, b: int) -> int:
+    return a + b
+print(soma(2, 3))
+print(soma.__annotations__["return"])
+A: Para listas e dicionários, diga também o que vai dentro.
+def total(precos: list[float]) -> float:
+    return sum(precos)
+print(total([1.5, 2]))
+P: Crie repete(texto: str, vezes: int = 2) que devolve str; Crie media(notas: list[float]) que devolve float; Mostre repete("oi") e media([7, 8])
+D: def repete(texto: str, vezes: int = 2) -> str:
+M:
+def repete(texto: str, vezes: int = 2) -> str:
+    return texto * vezes
+
+def media(notas: list[float]) -> float:
+    return sum(notas) / len(notas)
+
+print(repete("oi"))
+print(media([7, 8]))
+U: -> str, -> float
+# Encontrar lentidão | Contar o trabalho feito | lento.py
+A: Antes de acelerar, meça. Contar os passos já mostra onde está o peso.
+passos = 0
+lista = list(range(100))
+for x in lista:
+    passos += 1
+    if x == 99:
+        break
+print(passos)
+A: Procurar em um conjunto quase não depende do tamanho. Em uma lista, o Python olha item por item.
+grande = set(range(1000))
+print(999 in grande)
+P: O programa repete a mesma soma dentro do for, a cada volta; Tire a soma de dentro, para ela acontecer uma vez só; O resultado precisa ser o mesmo
+D: Calcule total = soma(notas) antes do for.
+I:
+chamadas = 0
+def soma(l):
+    global chamadas
+    chamadas += 1
+    return sum(l)
+
+notas = [6, 8, 10]
+for n in notas:
+    print(round(n / soma(notas), 2))
+print("somas:", chamadas)
+M:
+chamadas = 0
+def soma(l):
+    global chamadas
+    chamadas += 1
+    return sum(l)
+
+notas = [6, 8, 10]
+total = soma(notas)
+for n in notas:
+    print(round(n / total, 2))
+print("somas:", chamadas)
+# Senhas e dados pessoais | Guardar com cuidado | senhas.py
+A: Nunca guarde a senha como ela é. Guarde um resumo embaralhado, que não dá para desfazer, chamado hash.
+import hashlib
+h = hashlib.sha256("abacaxi".encode()).hexdigest()
+print(h[:12])
+print(len(h))
+A: O sal, um texto diferente para cada pessoa, faz senhas iguais terem resumos diferentes. Em um sistema de verdade, use funções próprias para senha, como o scrypt.
+import hashlib
+sal = "x7Kp"
+h = hashlib.sha256((sal + "abacaxi").encode())
+print(h.hexdigest()[:12])
+P: Crie resumo(senha), que devolve o sha256 da senha em hexdigest; O resumo guardado é o de girassol; Pergunte a senha e compare os resumos; Mostre Entrou ou Senha errada
+D: hashlib.sha256(senha.encode()).hexdigest(). É um treino: em um sistema real, prefira scrypt com sal.
+M:
+import hashlib
+
+def resumo(senha):
+    return hashlib.sha256(senha.encode()).hexdigest()
+
+guardado = resumo("girassol")
+if resumo(input("Senha? ")) == guardado:
+    print("Entrou")
+else:
+    print("Senha errada")
+E: girassol
+E: rosa
+U: hashlib, def resumo
+# Projeto: agenda de contatos | Guardar em arquivo e tratar erros | agenda.py
+A: A agenda é um dicionário salvo em JSON. Ao abrir, ela lê o arquivo; se ele não existir, começa vazia.
+import json
+try:
+    with open("ag.json") as arq:
+        agenda = json.load(arq)
+except FileNotFoundError:
+    agenda = {}
+print(agenda)
+P: Leia agenda.json, ou comece com um dicionário vazio; Pergunte a opção até vir sair; Com add, pergunte nome e telefone e guarde; Com ver, mostre os contatos em ordem, no formato Ana: 1111; Com sair, grave o arquivo e mostre Salvo
+D: json.dump(agenda, arq, ensure_ascii=False) no fim.
+F: agenda.json
+{"Rui": "2222"}
+M:
+import json
+
+try:
+    with open("agenda.json", encoding="utf-8") as arq:
+        agenda = json.load(arq)
+except FileNotFoundError:
+    agenda = {}
+
+while True:
+    opcao = input("add, ver ou sair? ")
+    if opcao == "add":
+        nome = input("Nome? ")
+        agenda[nome] = input("Telefone? ")
+    elif opcao == "ver":
+        for nome in sorted(agenda):
+            print(f"{nome}: {agenda[nome]}")
+    elif opcao == "sair":
+        with open("agenda.json", "w", encoding="utf-8") as arq:
+            json.dump(agenda, arq, ensure_ascii=False)
+        print("Salvo")
+        break
+E: ver;add;Ana;1111;ver;sair
+U: json
+# Projeto: testes da agenda | Testar cada função | testa_agenda.py
+A: Para testar fácil, separe a lógica das perguntas. Funções que recebem e devolvem valores são simples de conferir.
+def adiciona(ag, nome, fone):
+    if nome in ag:
+        raise ValueError("Já existe")
+    ag[nome] = fone
+ag = {}
+adiciona(ag, "Ana", "1")
+print(ag)
+P: O módulo agenda.py já tem adiciona e procura: veja na aba; Importe as duas; Crie a classe TestaAgenda com test_adiciona, test_repetido e test_procura_vazia; Confira que adicionar guarda o telefone, que repetir levanta ValueError e que procurar um nome que não existe devolve None; Chame unittest.main()
+D: with self.assertRaises(ValueError): no teste do repetido e self.assertIsNone no último.
+F: agenda.py
+def adiciona(ag, nome, fone):
+    if nome in ag:
+        raise ValueError("Já existe")
+    ag[nome] = fone
+
+def procura(ag, nome):
+    return ag.get(nome)
+M:
+import unittest
+from agenda import adiciona, procura
+
+class TestaAgenda(unittest.TestCase):
+    def test_adiciona(self):
+        ag = {}
+        adiciona(ag, "Ana", "1111")
+        self.assertEqual(ag["Ana"], "1111")
+
+    def test_repetido(self):
+        ag = {"Ana": "1111"}
+        with self.assertRaises(ValueError):
+            adiciona(ag, "Ana", "2222")
+
+    def test_procura_vazia(self):
+        self.assertIsNone(procura({}, "Rui"))
+
+unittest.main()
+U: test_adiciona, test_repetido, test_procura_vazia

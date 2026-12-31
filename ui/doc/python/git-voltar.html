@@ -1,0 +1,28 @@
+<h1>Git: voltar no tempo</h1>
+<p>Escolha o comando pelo lugar onde está o que você quer desfazer.</p>
+<table><thead><tr><th>Situação</th><th>Comando</th></tr></thead><tbody><tr><td>Mudei o arquivo e me arrependi</td><td><code>git restore arquivo</code></td></tr><tr><td>Preparei o arquivo errado</td><td><code>git restore --staged arquivo</code></td></tr><tr><td>Errei a mensagem do último commit</td><td><code>git commit --amend -m "Nova mensagem"</code></td></tr><tr><td>Quero desfazer um commit já enviado</td><td><code>git revert CÓDIGO</code></td></tr><tr><td>Quero apagar commits que só eu tenho</td><td><code>git reset</code></td></tr><tr><td>Quero um arquivo de antes</td><td><code>git restore --source CÓDIGO arquivo</code></td></tr></tbody></table>
+<div class="note"><p>O <code>git restore arquivo</code> e o <code>git reset --hard</code> apagam mudanças que não foram guardadas. Elas não voltam.</p></div>
+<h2 id="revert">Desfazer com segurança</h2>
+<p>O <code>revert</code> cria um commit novo, que faz o contrário do escolhido. A história continua inteira, e por isso ele é o certo quando outras pessoas já receberam o commit.</p>
+<pre>git log --oneline
+git revert 3f2a9c1</pre>
+<h2 id="reset">Voltar o ramo</h2>
+<table><thead><tr><th>Opção</th><th>O que acontece com as mudanças</th></tr></thead><tbody><tr><td><code>git reset --soft HEAD~1</code></td><td>Continuam preparadas</td></tr><tr><td><code>git reset HEAD~1</code></td><td>Continuam na pasta</td></tr><tr><td><code>git reset --hard HEAD~1</code></td><td>São apagadas</td></tr></tbody></table>
+<p>Use só em commits que ainda não foram enviados.</p>
+<h2 id="visitar">Visitar uma versão</h2>
+<pre>git switch --detach HEAD~2
+git switch main</pre>
+<p>O primeiro mostra a pasta como era. O segundo traz você de volta.</p>
+<h2 id="ignorar">Deixar arquivos de fora</h2>
+<p>Crie um arquivo chamado <code>.gitignore</code>, com um item por linha:</p>
+<pre>*.log
+__pycache__/
+.venv/
+.env</pre>
+<p>O asterisco vale por qualquer nome. A barra no fim indica uma pasta. Guarde o próprio <code>.gitignore</code> no Git.</p>
+<h2 id="segredo">Senhas e chaves</h2>
+<p>Nada secreto deve entrar no Git. Se entrou:</p>
+<ul><li>Troque a senha ou a chave no serviço, na mesma hora.</li><li>Tire o arquivo do Git: <code>git rm --cached .env</code></li><li>Ponha o nome no <code>.gitignore</code> e faça um commit.</li></ul>
+<p>Apagar o arquivo não basta: ele continua nos commits antigos.</p>
+<h2 id="stash">Guardar para depois</h2>
+<table><thead><tr><th>Comando</th><th>O que faz</th></tr></thead><tbody><tr><td><code>git stash</code></td><td>Guarda as mudanças em uma gaveta e limpa a pasta</td></tr><tr><td><code>git stash -u</code></td><td>Guarda também os arquivos novos</td></tr><tr><td><code>git stash list</code></td><td>Mostra o que há na gaveta</td></tr><tr><td><code>git stash pop</code></td><td>Traz de volta</td></tr></tbody></table>

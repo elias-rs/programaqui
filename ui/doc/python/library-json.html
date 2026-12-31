@@ -178,7 +178,7 @@ json.load(<em>fp</em>, <em><abbr>*</abbr></em>, <em>cls=None</em>, <em>object_ho
 <li><p><strong>cls</strong> (a <a href="#library/json#json.JSONDecoder"><code class="docutils">JSONDecoder</code></a> subclass) – Se definido, um decodificador JSON personalizado. Argumentos nomeados adicionais para <code class="docutils">load()</code> serão passados para o construtor de <em>cls</em>. Se <code class="docutils">None</code> (o padrão), <code class="docutils">JSONDecoder</code> é usado.</p></li>
 <li><p><strong>object_hook</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com o resultado de qualquer literal de objeto JSON decodificado (um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>). O valor de retorno desta função será usado em vez do <code class="docutils">dict</code>. Este recurso pode ser usado para implementar decodificadores personalizados, por exemplo dica de classes JSON-RPC. O padrão é <code class="docutils">None</code>.</p></li>
 <li><p><strong>object_pairs_hook</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com o resultado de qualquer literal de objeto JSON decodificado com uma lista ordenada de pares. O valor de retorno desta função será usado em vez de <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>. Este recurso pode ser usado para implementar decodificadores personalizados. Se <em>object_hook</em> também for definido, <em>object_pairs_hook</em> terá prioridade. O padrão é <code class="docutils">None</code>.</p></li>
-<li><p><strong>parse_float</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com a string de cada ponto flutuante JSON a ser decodificada. Se <code class="docutils">None</code> (o padrão), é equivalente a <code class="docutils">float(num_str)</code>. Isso pode ser usado para analisar pontos flutuantes JSON em tipos de dados personalizados, por exemplo <code class="docutils">decimal.Decimal</code>.</p></li>
+<li><p><strong>parse_float</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com a string de cada ponto flutuante JSON a ser decodificada. Se <code class="docutils">None</code> (o padrão), é equivalente a <code class="docutils">float(num_str)</code>. Isso pode ser usado para analisar pontos flutuantes JSON em tipos de dados personalizados, por exemplo <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a>.</p></li>
 <li><p><strong>parse_int</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com a string de cada int JSON a ser decodificado. Se <code class="docutils">None</code> (o padrão), é equivalente a <code class="docutils">int(num_str)</code>. Isso pode ser usado para analisar inteiros JSON em tipos de dados personalizados, por exemplo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p></li>
 <li><p><strong>parse_constant</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com uma das seguintes strings: <code class="docutils">'-Infinity'</code>, <code class="docutils">'Infinity'</code> ou <code class="docutils">'NaN'</code>. Isso pode ser usado para levantar uma exceção se números JSON inválidos forem encontrados. Padrão <code class="docutils">None</code>.</p></li>
 </ul>
@@ -268,7 +268,7 @@ json.loads(<em>s</em>, <em><abbr>*</abbr></em>, <em>cls=None</em>, <em>object_ho
 <div class="versionchanged">
 <p>Alterado na versão 3.1: Adicionado suporte para <em>object_pairs_hook</em>.</p>
 </div>
-<p><em>parse_float</em> é uma função opcional que será chamada com a string de cada ponto flutuante JSON para ser decodificado. Por padrão, equivale a <code class="docutils">float(num_str)</code>. Pode ser usado para qualquer outro tipo de dado ou analisador de pontos flutuante JSON (por exemplo, <code class="docutils">decimal.Decimal</code>).</p>
+<p><em>parse_float</em> é uma função opcional que será chamada com a string de cada ponto flutuante JSON para ser decodificado. Por padrão, equivale a <code class="docutils">float(num_str)</code>. Pode ser usado para qualquer outro tipo de dado ou analisador de pontos flutuante JSON (por exemplo, <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a>).</p>
 <p><em>parse_int</em> é uma função opcional que será chamada com a string de cada inteiro JSON para ser decodificado. Por padrão, equivale a <code class="docutils">int(num_str)</code>. Pode ser usado para qualquer outro tipo de dado ou analisador de inteiros JSON (por exemplo, <a href="#builtins/functions#float"><code class="docutils">float</code></a>).</p>
 <p><em>parse_constant</em> é uma função opcional que será chamada para cada um das seguintes strings: <code class="docutils">'-Infinity'</code>, <code class="docutils">'Infinity'</code>, <code class="docutils">'NaN'</code>. Isso pode ser usado para levantar uma exceção se forem encontrados números JSON inválidos.</p>
 <p>Se <em>strict</em> for falso (<code class="docutils">True</code> é o padrão), os caracteres de controle serão permitidos dentro das strings. Os caracteres de controle neste contexto são aqueles com códigos de caracteres no intervalo 0–31, incluindo <code class="docutils">'\t'</code> (tab), <code class="docutils">'\n'</code>, <code class="docutils">'\r'</code> e <code class="docutils">'\0'</code>.</p>
@@ -497,7 +497,7 @@ nan
 <li><p>o conteúdo e o tamanho máximo de strings JSON</p></li>
 </ul>
 <p>Esse módulo não impõe nenhum limite além daqueles já colocados pelas estruturas de dados Python ou pelo interpretador Python em si.</p>
-<p>Quando serializando para JSON, tenha cuidado com qualquer limitação nas aplicações que irão consumir seu JSON. Em particular, é comum para números JSON serem desserializados com números de precisão dupla definida em IEEE 754 e, portanto, sujeito a limitações de precisão e de intervalo da representação. Isso é especialmente relevante quando serializando valores Python <a href="#builtins/functions#int"><code class="docutils">int</code></a> de magnitude extremamente grande, ou quando  serializando instâncias de tipos numéricos “exóticos” como <code class="docutils">decimal.Decimal</code>.</p>
+<p>Quando serializando para JSON, tenha cuidado com qualquer limitação nas aplicações que irão consumir seu JSON. Em particular, é comum para números JSON serem desserializados com números de precisão dupla definida em IEEE 754 e, portanto, sujeito a limitações de precisão e de intervalo da representação. Isso é especialmente relevante quando serializando valores Python <a href="#builtins/functions#int"><code class="docutils">int</code></a> de magnitude extremamente grande, ou quando  serializando instâncias de tipos numéricos “exóticos” como <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a>.</p>
 </section>
 </section>
 <section id="module-json.tool">
@@ -505,7 +505,7 @@ nan
 <p><strong>Código-fonte:</strong> Lib/json/tool.py</p>
 <hr class="docutils">
 <p>O módulo <code class="docutils">json</code> pode ser invocado como um script via <code class="docutils">python -m json</code> para validar e fazer uma impressão bem formatada de objetos JSON. O submódulo <code class="docutils">json.tool</code> implementa essa interface.</p>
-<p>Se os argumentos opcionais <code class="docutils">infile</code> e <code class="docutils">outfile</code> não forem especificados, <code class="docutils">sys.stdin</code> e <code class="docutils">sys.stdout</code> serão usados respectivamente:</p>
+<p>Se os argumentos opcionais <code class="docutils">infile</code> e <code class="docutils">outfile</code> não forem especificados, <a href="#library/sys#sys.stdin"><code class="docutils">sys.stdin</code></a> e <a href="#library/sys#sys.stdout"><code class="docutils">sys.stdout</code></a> serão usados respectivamente:</p>
 <div><div><pre><span class="k-pr">$ </span><span class="k-func">echo</span> <span class="k-txt">'{"json": "obj"}'</span> | python -m json
 {
     "json": "obj"
@@ -539,13 +539,13 @@ infile</dt>
 ]
 </pre></div>
 </div>
-<p>Se <em>infile</em> não é especificado, lê de <code class="docutils">sys.stdin</code>.</p>
+<p>Se <em>infile</em> não é especificado, lê de <a href="#library/sys#sys.stdin"><code class="docutils">sys.stdin</code></a>.</p>
 </dd></dl>
 
 <dl>
 <dt class="sig" id="cmdoption-json-arg-outfile">
 outfile</dt>
-<dd><p>Escreve a saída de <em>infile</em> para o <em>outfile</em> dado. Caso contrário, escreve em <code class="docutils">sys.stdout</code>.</p>
+<dd><p>Escreve a saída de <em>infile</em> para o <em>outfile</em> dado. Caso contrário, escreve em <a href="#library/sys#sys.stdout"><code class="docutils">sys.stdout</code></a>.</p>
 </dd></dl>
 
 <dl>

@@ -9,7 +9,7 @@
 "{'a', 'c', 'd', 'e', 'f', 'g', ...}"
 </pre></div>
 </div>
-<p>O módulo <code class="docutils">pprint</code> oferece um controle mais sofisticado na exibição tanto de objetos embutidos quanto aqueles criados pelo usuário de maneira que fique legível para o interpretador. Quando o resultado é maior que uma linha, o “pretty printer” acrescenta quebras de linha e indentação para revelar as estruturas de maneira mais clara:</p>
+<p>O módulo <a href="#library/pprint#module-pprint"><code class="docutils">pprint</code></a> oferece um controle mais sofisticado na exibição tanto de objetos embutidos quanto aqueles criados pelo usuário de maneira que fique legível para o interpretador. Quando o resultado é maior que uma linha, o “pretty printer” acrescenta quebras de linha e indentação para revelar as estruturas de maneira mais clara:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> pprint
 <span class="k-pr">&gt;&gt;&gt; </span>t = [[[[<span class="k-txt">'preto'</span>, <span class="k-txt">'ciano'</span>], <span class="k-txt">'branco'</span>, [<span class="k-txt">'verde'</span>, <span class="k-txt">'vermelho'</span>]], [[<span class="k-txt">'magenta'</span>,
 <span class="k-pr">... </span>    <span class="k-txt">'amarelo'</span>], <span class="k-txt">'azul'</span>]]]
@@ -22,7 +22,7 @@
    'azul']]]
 </pre></div>
 </div>
-<p>O módulo <code class="docutils">textwrap</code> formata parágrafos de texto para que caibam em uma dada largura de tela:</p>
+<p>O módulo <a href="#library/textwrap#module-textwrap"><code class="docutils">textwrap</code></a> formata parágrafos de texto para que caibam em uma dada largura de tela:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> textwrap
 <span class="k-pr">&gt;&gt;&gt; </span>doc = <span class="k-txt">"""O método wrap() é como fill(), exceto que ele retorna</span>
 <span class="k-pr">... </span><span class="k-txt">uma lista de strings em vez de uma string grande com quebras</span>
@@ -51,7 +51,7 @@ linha para separar as linhas quebradas.
 </section>
 <section id="templating">
 <span id="tut-templating"></span><h2>11.2. Usando templates</h2>
-<p>módulo <code class="docutils">string</code> inclui a versátil classe <code class="docutils">Template</code> com uma sintaxe simplificada, adequada para ser editada por usuários finais. Isso permite que usuários personalizem suas aplicações sem a necessidade de alterar a aplicação.</p>
+<p>módulo <a href="#library/string#module-string"><code class="docutils">string</code></a> inclui a versátil classe <a href="#library/string#string.Template"><code class="docutils">Template</code></a> com uma sintaxe simplificada, adequada para ser editada por usuários finais. Isso permite que usuários personalizem suas aplicações sem a necessidade de alterar a aplicação.</p>
 <p>Em um template são colocadas marcações indicando o local onde o texto variável deve ser inserido. Uma marcação é formada por <code class="docutils">$</code> seguido de um identificador Python válido (caracteres alfanuméricos e underscores). Envolvendo-se o identificador da marcação entre chaves, permite que ele seja seguido por mais caracteres alfanuméricos sem a necessidade de espaços. Escrevendo-se <code class="docutils">$$</code> cria-se um único <code class="docutils">$</code>:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> string <span class="k-chave">import</span> Template
 <span class="k-pr">&gt;&gt;&gt; </span>t = Template(<span class="k-txt">'O povo de $</span><span class="k-txt">{vila}</span><span class="k-txt"> envia $$10 para $causa.'</span>)
@@ -59,7 +59,7 @@ linha para separar as linhas quebradas.
 'O povo de Nottingham envia $10 para o fundo de recuperação.'
 </pre></div>
 </div>
-<p>O método <code class="docutils">substitute()</code> levanta uma exceção <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a> quando o identificador de uma marcação não é fornecido em um dicionário ou em um argumento nomeado (<em>keyword argument</em>). Para aplicações que podem receber dados incompletos fornecidos pelo usuário, o método <code class="docutils">safe_substitute()</code> pode ser mais apropriado — deixará os marcadores intactos se os dados estiverem faltando:</p>
+<p>O método <a href="#library/string#string.Template.substitute"><code class="docutils">substitute()</code></a> levanta uma exceção <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a> quando o identificador de uma marcação não é fornecido em um dicionário ou em um argumento nomeado (<em>keyword argument</em>). Para aplicações que podem receber dados incompletos fornecidos pelo usuário, o método <a href="#library/string#string.Template.safe_substitute"><code class="docutils">safe_substitute()</code></a> pode ser mais apropriado — deixará os marcadores intactos se os dados estiverem faltando:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>t = Template(<span class="k-txt">'Devolva $item para $dono.'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>d = <span class="k-func">dict</span>(item=<span class="k-txt">'a andorinha descarregada'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>t.substitute(d)
@@ -95,7 +95,7 @@ img_1077.jpg --&gt; Ashley_2.jpg
 </section>
 <section id="working-with-binary-data-record-layouts">
 <span id="tut-binary-formats"></span><h2>11.3. Trabalhando com formatos binários de dados</h2>
-<p>O módulo <code class="docutils">struct</code> oferece as funções <code class="docutils">pack()</code> e <code class="docutils">unpack()</code> para trabalhar com registros binários de tamanho variável. O exemplo a seguir mostra como iterar através do cabeçalho de informação num aquivo ZIP sem usar o módulo <code class="docutils">zipfile</code>. Os códigos de empacotamento <code class="docutils">"H"</code> e <code class="docutils">"I"</code> representam números sem sinal de dois e quatro bytes respectivamente. O <code class="docutils">"&lt;"</code> indica que os números têm tamanho padrão e são little-endian (bytes menos significativos primeiro):</p>
+<p>O módulo <code class="docutils">struct</code> oferece as funções <code class="docutils">pack()</code> e <code class="docutils">unpack()</code> para trabalhar com registros binários de tamanho variável. O exemplo a seguir mostra como iterar através do cabeçalho de informação num aquivo ZIP sem usar o módulo <a href="#library/zipfile#module-zipfile"><code class="docutils">zipfile</code></a>. Os códigos de empacotamento <code class="docutils">"H"</code> e <code class="docutils">"I"</code> representam números sem sinal de dois e quatro bytes respectivamente. O <code class="docutils">"&lt;"</code> indica que os números têm tamanho padrão e são little-endian (bytes menos significativos primeiro):</p>
 <div class="py"><div><pre><span class="k-chave">import</span> struct
 
 <span class="k-chave">with</span> <span class="k-func">open</span>(<span class="k-txt">'meuarquivo.zip'</span>, <span class="k-txt">'rb'</span>) <span class="k-chave">as</span> arq:
@@ -224,7 +224,7 @@ Tratando tarefa1
         unsearched.extend(gen_moves(node))
 </pre></div>
 </div>
-<p>Além de implementações alternativas de listas, a biblioteca também oferece outras ferramentas como o módulo <code class="docutils">bisect</code> com funções para manipulação de listas ordenadas:</p>
+<p>Além de implementações alternativas de listas, a biblioteca também oferece outras ferramentas como o módulo <a href="#library/bisect#module-bisect"><code class="docutils">bisect</code></a> com funções para manipulação de listas ordenadas:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> bisect
 <span class="k-pr">&gt;&gt;&gt; </span>notas = [(<span class="k-num">100</span>, <span class="k-txt">'perl'</span>), (<span class="k-num">200</span>, <span class="k-txt">'tcl'</span>), (<span class="k-num">400</span>, <span class="k-txt">'lua'</span>), (<span class="k-num">500</span>, <span class="k-txt">'python'</span>)]
 <span class="k-pr">&gt;&gt;&gt; </span>bisect.insort(notas, (<span class="k-num">300</span>, <span class="k-txt">'ruby'</span>))
@@ -232,7 +232,7 @@ Tratando tarefa1
 [(100, 'perl'), (200, 'tcl'), (300, 'ruby'), (400, 'lua'), (500, 'python')]
 </pre></div>
 </div>
-<p>O módulo <code class="docutils">heapq</code> oferece funções para implementação de <em>heaps</em> baseadas em listas normais. O valor mais baixo é sempre mantido na posição zero. Isso é útil para aplicações que acessam repetidamente o menor elemento, mas não querem reordenar a lista toda a cada acesso:</p>
+<p>O módulo <a href="#library/heapq#module-heapq"><code class="docutils">heapq</code></a> oferece funções para implementação de <em>heaps</em> baseadas em listas normais. O valor mais baixo é sempre mantido na posição zero. Isso é útil para aplicações que acessam repetidamente o menor elemento, mas não querem reordenar a lista toda a cada acesso:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> heapq <span class="k-chave">import</span> heapify, heappop, heappush
 <span class="k-pr">&gt;&gt;&gt; </span>dados = [<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>, <span class="k-num">7</span>, <span class="k-num">9</span>, <span class="k-num">2</span>, <span class="k-num">4</span>, <span class="k-num">6</span>, <span class="k-num">8</span>, <span class="k-num">0</span>]
 <span class="k-pr">&gt;&gt;&gt; </span>heapify(dados)                      <span class="k-coment"># reorganiza a lista como um heap</span>
@@ -244,7 +244,7 @@ Tratando tarefa1
 </section>
 <section id="decimal-floating-point-arithmetic">
 <span id="tut-decimal-fp"></span><h2>11.8. Aritmética decimal com ponto flutuante</h2>
-<p>O módulo <code class="docutils">decimal</code> oferece o tipo <code class="docutils">Decimal</code> para aritmética decimal com ponto flutuante. Comparado a implementação embutida <a href="#builtins/functions#float"><code class="docutils">float</code></a> que usa aritmética binária de ponto flutuante, a classe é especialmente útil para:</p>
+<p>O módulo <a href="#library/decimal#module-decimal"><code class="docutils">decimal</code></a> oferece o tipo <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> para aritmética decimal com ponto flutuante. Comparado a implementação embutida <a href="#builtins/functions#float"><code class="docutils">float</code></a> que usa aritmética binária de ponto flutuante, a classe é especialmente útil para:</p>
 <ul>
 <li><p>aplicações financeiras que requerem representação decimal exata,</p></li>
 <li><p>controle sobre a precisão,</p></li>
@@ -260,8 +260,8 @@ Decimal('0.74')
 0.73
 </pre></div>
 </div>
-<p>O resultado de <code class="docutils">Decimal</code> considera zeros à direita, automaticamente inferindo quatro casas decimais a partir de multiplicandos com duas casas decimais. O módulo Decimal reproduz a aritmética como fazemos à mão e evita problemas que podem ocorrer quando a representação binária do ponto flutuante não consegue representar quantidades decimais com exatidão.</p>
-<p>A representação exata permite à classe <code class="docutils">Decimal</code> executar cálculos de módulo e testes de igualdade que não funcionam bem em ponto flutuante binário:</p>
+<p>O resultado de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> considera zeros à direita, automaticamente inferindo quatro casas decimais a partir de multiplicandos com duas casas decimais. O módulo Decimal reproduz a aritmética como fazemos à mão e evita problemas que podem ocorrer quando a representação binária do ponto flutuante não consegue representar quantidades decimais com exatidão.</p>
+<p>A representação exata permite à classe <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> executar cálculos de módulo e testes de igualdade que não funcionam bem em ponto flutuante binário:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'1.00'</span>) % Decimal(<span class="k-txt">'.10'</span>)
 Decimal('0.00')
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">1.00</span> % <span class="k-num">0.10</span>
@@ -273,7 +273,7 @@ True
 False
 </pre></div>
 </div>
-<p>O módulo <code class="docutils">decimal</code> implementa a aritmética com tanta precisão quanto necessária:</p>
+<p>O módulo <a href="#library/decimal#module-decimal"><code class="docutils">decimal</code></a> implementa a aritmética com tanta precisão quanto necessária:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">36</span>
 <span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">7</span>)
 Decimal('0.142857142857142857142857142857142857')

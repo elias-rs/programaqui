@@ -5,9 +5,10 @@ Relatos de erro e ideias são bem-vindos nas [issues](https://github.com/elias-r
 Para mudar o código:
 
 1. Rode `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings` e `cargo test --workspace`.
-2. As lições ficam em `ui/dados/logica.js` e `ui/dados/python.js`. Dá para criar ou ajustar lições sem mexer em Rust. As atividades ficam em `ui/nucleo/atividades.js`.
-3. Cada tela é um par de arquivos em `ui/telas`: o `.html` é o desenho e o `.js` é o comportamento. O motor das telas é nosso e está em `ui/nucleo/motor.js`.
-4. Com um servidor local simples na pasta `ui`, as telas abrem no navegador com perfis de mentira, só na memória. É útil para ajustar o visual.
+2. As lições ficam em `licoes/*.txt`, em um formato simples de texto, e as 60 primeiras em `ui/dados/logica.js` e `ui/dados/python.js`. Depois de mudar, rode `node licoes/confere.mjs`: ele executa todos os exemplos e soluções e monta os arquivos que o programa lê. O formato está explicado no começo de `licoes/LEIA.md`.
+3. Os guias em português ficam em `licoes/guias`. Para montar, rode `python3 licoes/guias.py` (precisa do pacote `pygments`).
+4. Cada tela é um arquivo em `ui/telas`. O que elas têm em comum fica em `ui/nucleo`: o editor, o terminal, as janelas (`janela.js`) e o Git de treino (`git.js`).
+5. Com um servidor local simples na pasta `ui`, as telas abrem no navegador com perfis de mentira, só na memória. É útil para ajustar o visual.
 
 Não aceitamos coleta de dados, propaganda nem recurso que dependa de internet. Personagens, textos e imagens precisam ser originais ou de uso livre.
 

@@ -1,0 +1,1366 @@
+<section id="module-re">
+<span id="re-regular-expression-operations"></span><h1><code class="docutils">re</code> — Operações com expressões regulares</h1>
+<p><strong>Código-fonte:</strong> Lib/re/</p>
+<hr class="docutils">
+<p>Este módulo fornece operações para correspondência de expressões regulares semelhantes às encontradas em Perl. O nome do módulo vem das iniciais do termo em inglês <em>regular expressions</em>, também frequentemente chamadas de <em>regex</em>.</p>
+<p>Tanto os padrões quanto as strings a serem pesquisados podem ser strings Unicode (<a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>) assim como strings de 8 bits (<a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>). No entanto, strings Unicode e strings de 8 bits não podem ser misturadas: ou seja, você não pode corresponder uma string Unicode com um padrão de bytes ou vice-versa; da mesma forma, ao solicitar uma substituição, a string de substituição deve ser do mesmo tipo que o padrão e a string de pesquisa.</p>
+<p>Expressões regulares usam o caractere de contrabarra (<code class="docutils">'\'</code>) para indicar formas especiais ou para permitir que caracteres especiais sejam usados sem invocar seu significado especial. Isso colide com o uso em Python do mesmo caractere para o mesmo propósito em literais de string; por exemplo, para corresponder a uma contrabarra literal, pode-se ter que escrever <code class="docutils">'\\\\'</code> como a string do padrão, porque a expressão regular deve ser <code class="docutils">\\</code>, e cada contrabarra deve ser expressa como <code class="docutils">\\</code> dentro de um literal de string Python regular. Além disso, observe que quaisquer sequências de escape inválidas no uso do Python da contrabarra em literais de string agora levantam uma exceção <a href="#builtins/exceptions#SyntaxWarning"><code class="docutils">SyntaxWarning</code></a> e no futuro isso se tornará um <a href="#builtins/exceptions#SyntaxError"><code class="docutils">SyntaxError</code></a>. Esse comportamento acontecerá mesmo se for uma sequência de escape válida para uma expressão regular.</p>
+<p>A solução é usar a notação de string bruta do Python para padrões de expressão regular; as contrabarras não são tratadas de nenhuma maneira especial em uma string literal com o prefixo <code class="docutils">'r'</code>. Portanto, <code class="docutils">r"\n"</code> é uma string de dois caracteres contendo <code class="docutils">'\'</code> e <code class="docutils">'n'</code>, enquanto <code class="docutils">"\n"</code> é uma string de um caractere contendo uma nova linha. Normalmente, os padrões serão expressos em código Python usando esta notação de string bruta.</p>
+<p>É importante notar que a maioria das operações de expressão regular estão disponíveis como funções e métodos em nível de módulo em <a href="#library/re#re-objects">expressões regulares compiladas</a>. As funções são atalhos que não exigem que você compile um objeto de expressão regular primeiro, mas perdem-se alguns parâmetros de ajuste fino.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>O módulo de terceiros regex possui uma API compatível com o módulo da biblioteca padrão <code class="docutils">re</code>, mas oferece funcionalidades adicionais e um suporte mais completo a Unicode.</p>
+</div>
+<section id="regular-expression-syntax">
+<span id="re-syntax"></span><h2>Sintaxe de expressão regular</h2>
+<p>Uma expressão regular (ou ER) especifica um conjunto de strings que corresponde a ela; as funções neste módulo permitem que você verifique se uma determinada string corresponde a uma determinada expressão regular (ou se uma determinada expressão regular corresponde a uma determinada string, o que resulta na mesma coisa).</p>
+<p>As expressões regulares podem ser concatenadas para formar novas expressões regulares; se <em>A</em> e <em>B</em> forem expressões regulares, então <em>AB</em> também será uma expressão regular. Em geral, se uma string <em>p</em> corresponder a <em>A</em> e outra string <em>q</em> corresponder a <em>B</em>, a string <em>pq</em> corresponderá a AB. Isso é válido, a menos que <em>A</em> ou <em>B</em> contenham operações de baixa precedência; condições de contorno entre <em>A</em> e <em>B</em>; ou ter referências de grupo numeradas. Assim, expressões complexas podem ser facilmente construídas a partir de expressões primitivas mais simples, como as descritas aqui. Para obter detalhes sobre a teoria e implementação de expressões regulares, consulte o livro de Friedl <a href="#library/re#frie09">[Frie09]</a>, ou quase qualquer livro sobre construção de compiladores.</p>
+<p>Segue uma breve explicação do formato das expressões regulares. Para mais informações e uma apresentação mais suave, consulte o tutorial de <a href="#howto/regex#regex-howto">Regular expression guide</a>.</p>
+<p>As expressões regulares podem conter caracteres especiais e comuns. A maioria dos caracteres comuns, como <code class="docutils">'A'</code>, <code class="docutils">'a'</code> ou <code class="docutils">'0'</code>, são as expressões regulares mais simples; eles simplesmente se correspondem. Você pode concatenar caracteres comuns, de forma que <code class="docutils">último</code> corresponda à string <code class="docutils">'último'</code>. (No restante desta seção, escreveremos ERs <code class="docutils">neste estilo especial</code>, geralmente sem aspas, e strings para serem correspondidas <code class="docutils">'entre aspas simples'</code>.)</p>
+<p>Alguns caracteres, como <code class="docutils">'|'</code> ou <code class="docutils">'('</code>, são especiais. Os caracteres especiais representam classes de caracteres comuns ou afetam como as expressões regulares em torno deles são interpretadas.</p>
+<p>Operadores de repetição ou quantificadores (<code class="docutils">*</code>, <code class="docutils">+</code>, <code class="docutils">?</code>, <code class="docutils">{m,n}</code> etc) não podem ser aninhados diretamente. Isso evita ambiguidade com o sufixo modificador não guloso <code class="docutils">?</code>, e com outros modificadores em outras implementações. Para aplicar uma segunda repetição a uma repetição interna, podem ser usados parênteses. Por exemplo, a expressão <code class="docutils">(?:a{6})*</code> corresponde a qualquer múltiplo de seis caracteres <code class="docutils">'a'</code>.</p>
+<section id="special-characters">
+<h3>Special characters</h3>
+<p>Os caracteres especiais são:</p>
+<section id="re-syntax-dot">
+<span id="id2"></span><h4><code class="docutils">.</code></h4>
+<p>(Ponto.) No modo padrão, corresponde a qualquer caractere, exceto uma nova linha. Se o sinalizador <a href="#library/re#re.DOTALL"><code class="docutils">DOTALL</code></a> foi especificado, ele corresponde a qualquer caractere, incluindo uma nova linha. <code class="docutils">(?s:.)</code> corresponde a qualquer caractere independente de sinalizadores.</p>
+</section>
+<section id="re-syntax-caret">
+<span id="id3"></span><h4><code class="docutils">^</code></h4>
+<p>(Sinal de circunflexo.) Corresponde ao início da string, e no modo <a href="#library/re#re.MULTILINE"><code class="docutils">MULTILINE</code></a> também corresponde imediatamente após cada nova linha.</p>
+</section>
+<section id="re-syntax-dollar">
+<span id="id4"></span><h4><code class="docutils">$</code></h4>
+<p>Corresponde ao final da string ou logo antes da nova linha no final da string, e no modo <a href="#library/re#re.MULTILINE"><code class="docutils">MULTILINE</code></a> também corresponde antes de uma nova linha. <code class="docutils">foo</code> corresponde a ‘foo’ e ‘foobar’, enquanto a expressão regular <code class="docutils">foo$</code> corresponde apenas a ‘foo’. Mais interessante, pesquisar por <code class="docutils">foo.$</code> em <code class="docutils">'foo1\nfoo2\n'</code> corresponde a ‘foo2’ normalmente, mas ‘foo1’ no modo <code class="docutils">MULTILINE</code>; procurando por um único <code class="docutils">$</code> em <code class="docutils">'foo\n'</code> encontrará duas correspondências (vazias): uma logo antes da nova linha e uma no final da string.</p>
+</section>
+<section id="re-syntax-asterisk">
+<span id="id5"></span><h4><code class="docutils">*</code></h4>
+<p>Faz a ER resultante corresponder a 0 ou mais repetições da ER anterior, tantas repetições quantas forem possíveis. <code class="docutils">ab*</code> corresponderá a ‘a’, ‘ab’ ou ‘a’ seguido por uma quantidade qualquer de ‘b’s.</p>
+</section>
+<section id="re-syntax-plus">
+<span id="id6"></span><h4><code class="docutils">+</code></h4>
+<p>Faz com que a ER resultante corresponda a 1 ou mais repetições da ER anterior. <code class="docutils">ab+</code> irá corresponder a ‘a’ seguido por qualquer número diferente de zero de ‘b’s; não corresponderá apenas a ‘a’.</p>
+</section>
+<section id="re-syntax-question-mark">
+<span id="id7"></span><h4><code class="docutils">?</code></h4>
+<p>Faz a ER resultante corresponder a 0 ou 1 repetição da ER anterior. <code class="docutils">ab?</code> irá corresponder a ‘a’ ou ‘ab’.</p>
+</section>
+<section id="re-syntax-non-greedy-quantifiers">
+<span id="id8"></span><h4><code class="docutils">*?</code>, <code class="docutils">+?</code>, <code class="docutils">??</code></h4>
+<p>Os quantificadores <code class="docutils">'*'</code>, <code class="docutils">'+'</code> e <code class="docutils">'?'</code> são todos <em>gulosos</em>; eles correspondem ao máximo de texto possível. Às vezes, esse comportamento não é desejado; se a ER <code class="docutils">&lt;.*&gt;</code> for correspondida com <code class="docutils">'&lt;a&gt; b &lt;c&gt;'</code>, ela irá corresponder a toda a string, e não apenas <code class="docutils">'&lt;a&gt;'</code>. Adicionar <code class="docutils">?</code> após o quantificador faz com que ele execute a correspondência da maneira <em>não gulosa</em> ou <em>minimalista</em>; tão <em>poucos</em> caracteres quanto possível serão correspondidos. Usando a ER <code class="docutils">&lt;.*?&gt;</code> irá corresponder apenas <code class="docutils">'&lt;a&gt;'</code>.</p>
+</section>
+<section id="re-syntax-possessive-quantifiers">
+<span id="id9"></span><h4><code class="docutils">*+</code>, <code class="docutils">++</code>, <code class="docutils">?+</code></h4>
+<p>Como os quantificadores <code class="docutils">'*'</code>, <code class="docutils">'+'</code> e <code class="docutils">'?'</code>, aqueles em que <code class="docutils">'+'</code> é anexado também correspondem tantas vezes quanto possível. No entanto, ao contrário dos quantificadores realmente gulosos, eles não permitem retrocesso quando a expressão que o segue não corresponde. Estes são conhecidos como quantificadores <em>possessivos</em>. Por exemplo, <code class="docutils">a*a</code> corresponderá a <code class="docutils">'aaaa'</code> porque o <code class="docutils">a*</code> corresponderá a todos os 4 <code class="docutils">'a'</code>s, mas, quando o final <code class="docutils">'a'</code> for encontrado, a expressão é retrocedida para que no final o <code class="docutils">a*</code> acabe correspondendo a 3 <code class="docutils">'a'</code>s no total, e o quarto <code class="docutils">'a'</code> seja correspondido por o final <code class="docutils">'a'</code>. No entanto, quando <code class="docutils">a*+a</code> é usado para corresponder a <code class="docutils">'aaaa'</code>, o <code class="docutils">a*+</code> corresponderá a todos os 4 <code class="docutils">'a'</code>, mas quando o <code class="docutils">'a'</code> final não encontrar mais caracteres para corresponder, a expressão não pode ser retrocedida e, portanto, não corresponderá. <code class="docutils">x*+</code>, <code class="docutils">x++</code> e <code class="docutils">x?+</code> são equivalentes a <code class="docutils">(?&gt;x*)</code>, <code class="docutils">(?&gt;x+)</code> e <code class="docutils">(?&gt;x?)</code> respectivamente.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</section>
+<section id="m">
+<span id="re-syntax-curly-brackets"></span><h4><code class="docutils">{m}</code></h4>
+<p>Especifica que exatamente <em>m</em> cópias da ER anterior devem ser correspondidas; menos correspondências fazem com que toda a ER não seja correspondida. Por exemplo, <code class="docutils">a{6}</code> irá corresponder exatamente a seis caracteres <code class="docutils">'a'</code>, mas não a cinco.</p>
+</section>
+<section id="m-n">
+<h4><code class="docutils">{m,n}</code></h4>
+<p>Faz a ER resultante corresponder de <em>m</em> a <em>n</em> repetições da ER anterior, tentando corresponder ao máximo de repetições possível. Por exemplo, <code class="docutils">a{3,5}</code> irá corresponder de 3 a 5 caracteres <code class="docutils">'a'</code>. A omissão de <em>m</em> especifica um limite inferior de zero e a omissão de <em>n</em> especifica um limite superior infinito. Como exemplo, <code class="docutils">a{4,}b</code> irá corresponder a <code class="docutils">'aaaab'</code> ou mil caracteres <code class="docutils">'a'</code> seguidos por um <code class="docutils">'b'</code>, mas não <code class="docutils">'aaab'</code>. A vírgula não pode ser omitida ou o modificador será confundido com a forma descrita anteriormente.</p>
+</section>
+<section id="id10">
+<h4><code class="docutils">{m,n}?</code></h4>
+<p>Faz a ER resultante corresponder de <em>m</em> a <em>n</em> repetições da ER anterior, tentando corresponder o <em>mínimo</em> de repetições possível. Esta é a versão não gulosa do quantificador anterior. Por exemplo, na string de 6 caracteres <code class="docutils">'aaaaaa'</code>, <code class="docutils">a{3,5}</code> irá corresponder a 5 caracteres <code class="docutils">'a'</code>, enquanto <code class="docutils">a{3,5}?</code> corresponderá apenas a 3 caracteres.</p>
+</section>
+<section id="id11">
+<h4><code class="docutils">{m,n}+</code></h4>
+<p>Faz a ER resultante corresponder de <em>m</em> a <em>n</em> repetições da ER anterior, tentando corresponder o maior número possível de repetições <em>sem</em> estabelecer nenhum ponto de retrocesso. Esta é a versão possessiva do quantificador acima. Por exemplo, na string de 6 caracteres <code class="docutils">'aaaaaa'</code>, <code class="docutils">a{3,5}+aa</code> tenta corresponder 5 caracteres <code class="docutils">'a'</code>, então, requerer mais 2 <code class="docutils">'a'</code>s, precisará de mais caracteres do que os disponíveis e, portanto, falhará, enquanto <code class="docutils">a{3,5}aa</code> corresponderá a <code class="docutils">a{3,5}</code> capturando 5, depois 4 <code class="docutils">'a'</code>s por retrocesso e então os 2 <code class="docutils">'a'</code>s finais são combinados com o <code class="docutils">aa</code> final no padrão. <code class="docutils">x{m,n}+</code> é equivalente a <code class="docutils">(?&gt;x{m,n})</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</section>
+<section id="re-syntax-backslash">
+<span id="id12"></span><h4><code class="docutils">\</code></h4>
+<p>Ou anula o efeito de caracteres especiais (permitindo a você corresponder caracteres como <code class="docutils">'*'</code>, <code class="docutils">'?'</code> e assim por diante), ou sinaliza uma sequência especial; sequências especiais são discutidas abaixo.</p>
+<p>Se você não estiver usando uma string bruta para expressar o padrão, lembre-se de que o Python também usa a contrabarra como uma sequência de escape em literais de string; se a sequência de escape não for reconhecida pelo analisador sintático do Python, a contrabarra e o caractere subsequente serão incluídos na string resultante. No entanto, se Python reconhecer a sequência resultante, a contrabarra deve ser repetida duas vezes. Isso é complicado e difícil de entender, portanto, é altamente recomendável que você use strings brutas para todas as expressões, exceto as mais simples.</p>
+</section>
+<section id="re-syntax-square-brackets">
+<span id="id13"></span><h4><code class="docutils">[]</code></h4>
+<p>Usado para indicar um conjunto de caracteres. Em um conjunto:</p>
+<ul>
+<li><p>Caracteres podem ser listados individualmente, por exemplo, <code class="docutils">[amk]</code> vai corresponder a <code class="docutils">'a'</code>, <code class="docutils">'m'</code> ou <code class="docutils">'k'</code>.</p></li>
+</ul>
+<ul id="re-syntax-square-brackets-minus">
+<li><p>Intervalos de caracteres podem ser indicados fornecendo dois caracteres e separando-os por <code class="docutils">'-'</code>, por exemplo <code class="docutils">[a-z]</code> irá corresponder a qualquer letra ASCII minúscula, <code class="docutils">[0-5][0-9]</code> irá corresponder a todos os números de dois dígitos de <code class="docutils">00</code> a <code class="docutils">59</code>, e <code class="docutils">[0-9A-Fa-f]</code> irá corresponder a qualquer dígito hexadecimal. Se <code class="docutils">-</code> for precedido de uma contrabarra (por exemplo, <code class="docutils">[a\-z]</code>) ou se for colocado como o primeiro ou último caractere (por exemplo, <code class="docutils">[-a]</code> ou <code class="docutils">[a-]</code>), ele corresponderá a um literal <code class="docutils">'-'</code>.</p></li>
+<li><p>Os caracteres especiais, exceto contrabarra, perdem seu significado especial dentro dos conjuntos. Por exemplo, <code class="docutils">[(+*)]</code> vai corresponder a qualquer um dos caracteres literais <code class="docutils">'('</code>, <code class="docutils">'+'</code>, <code class="docutils">'*'</code> ou <code class="docutils">')'</code>.</p></li>
+</ul>
+<ul id="re-syntax-square-brackets-backslash">
+<li><p>A contrabarra escapa caracteres que têm significado especial em um conjunto, como <code class="docutils">'-'</code>, <code class="docutils">']'</code>, <code class="docutils">'^'</code> e <code class="docutils">'\\'</code>, ou sinaliza uma sequência especial que representa um único caractere, como <code class="docutils">\xa0</code> ou <code class="docutils">\n</code>, ou uma classe de caracteres como <code class="docutils">\w</code> ou <code class="docutils">\S</code> (definida abaixo). Observe que <code class="docutils">\b</code> representa um único caractere de “backspace”, não um limite de palavra como fora de um conjunto, e escapes numéricos como <code class="docutils">\1</code> são sempre escapes octais, não referências de grupo. Sequências especiais que não correspondem a um único caractere, como <code class="docutils">\A</code> e <code class="docutils">\z</code>, não são permitidas.</p></li>
+</ul>
+<ul id="re-syntax-square-brackets-caret">
+<li><p>Os caracteres que não estão dentro de um intervalo podem ser correspondidos <em>complementando</em> o conjunto. Se o primeiro caractere do conjunto for <code class="docutils">'^'</code>, todos os caracteres que <em>não</em> estiverem no conjunto serão correspondidos. Por exemplo, <code class="docutils">[^5]</code> irá corresponder a qualquer caractere exceto <code class="docutils">'5'</code>, e <code class="docutils">[^^]</code> irá corresponder a qualquer caractere exceto <code class="docutils">'^'</code>. <code class="docutils">^</code> não tem nenhum significado especial se não for o primeiro caractere do conjunto.</p></li>
+<li><p>Para corresponder a um <code class="docutils">']'</code> literal dentro de um conjunto, preceda-o com uma contrabarra ou coloque-o no início do conjunto. Por exemplo, <code class="docutils">[()[\]{}]</code> e <code class="docutils">[]()[{}]</code> vai corresponder ao colchete à direita, assim como o colchete, chave ou parêntese à esquerda.</p></li>
+</ul>
+<ul>
+<li><p>Suporte para conjuntos aninhados e operações de conjunto como no Padrão Técnico do Unicode #18 podem ser adicionados no futuro. Isso mudaria a sintaxe, então para facilitar essa mudança uma <a href="#builtins/exceptions#FutureWarning"><code class="docutils">FutureWarning</code></a> será levantada em casos ambíguos por enquanto. Isso inclui conjuntos que começam com um <code class="docutils">'['</code> literal ou contendo sequências de caracteres literais <code class="docutils">'--'</code>, <code class="docutils">'&amp;&amp;'</code>, <code class="docutils">'~~'</code> e <code class="docutils">'||'</code>. Para evitar um aviso, use uma contrabarra antes deles.</p></li>
+</ul>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: <a href="#builtins/exceptions#FutureWarning"><code class="docutils">FutureWarning</code></a> é levantada se um conjunto de caracteres contém construções que mudarão semanticamente no futuro.</p>
+</div>
+</section>
+<section id="re-syntax-vertical-bar">
+<span id="id14"></span><h4><code class="docutils">|</code></h4>
+<p><code class="docutils">A|B</code>, onde <em>A</em> e <em>B</em> podem ser ERs arbitrárias, cria uma expressão regular que corresponderá a <em>A</em> ou <em>B</em>. Um número arbitrário de ERs pode ser separado por <code class="docutils">'|'</code> desta forma. Isso também pode ser usado dentro de grupos (veja abaixo). Conforme a string alvo é percorrida, ERs separadas por <code class="docutils">'|'</code> são avaliadas da esquerda para a direita. Quando um padrão corresponde completamente, essa ramificação é aceita. Isso significa que, assim que <em>A</em> corresponder, <em>B</em> não será avaliado posteriormente, mesmo que produza uma correspondência geral mais longa. Em outras palavras, o operador <code class="docutils">'|'</code> nunca é guloso. Para corresponder a um <code class="docutils">'|'</code> literal, use <code class="docutils">\|</code>, ou coloque-o dentro de uma classe de caractere, como em <code class="docutils">[|]</code>.</p>
+</section>
+<section id="re-syntax-parentheses">
+<span id="id15"></span><h4><code class="docutils">(...)</code></h4>
+<p>Corresponde a qualquer expressão regular que esteja entre parênteses e indica o início e o fim de um grupo; o conteúdo de um grupo pode ser recuperado após uma correspondência ter sido realizada e pode ser correspondido posteriormente na string com a sequência especial <code class="docutils">\número</code>, descrita abaixo. Para corresponder aos literais <code class="docutils">'('</code> ou <code class="docutils">')'</code>, use <code class="docutils">\(</code> ou <code class="docutils">\)</code>, ou coloque-os dentro de uma classe de caracteres: <code class="docutils">[(]</code>, <code class="docutils">[)]</code>.</p>
+</section>
+<section id="re-syntax-extension">
+<span id="id16"></span><h4><code class="docutils">(?...)</code></h4>
+<p>Esta é uma notação de extensão (um <code class="docutils">'?'</code> após um <code class="docutils">'('</code> não é significativo de outra forma). O primeiro caractere após o <code class="docutils">'?'</code> determina qual o significado e sintaxe posterior da construção. As extensões normalmente não criam um novo grupo; <code class="docutils">(?P&lt;nome&gt;...)</code> é a única exceção a esta regra. A seguir estão as extensões atualmente implementadas.</p>
+</section>
+<section id="ailmsux">
+<span id="re-syntax-inline-flags"></span><h4><code class="docutils">(?aiLmsux)</code></h4>
+<p>(Uma ou mais letras do conjunto <code class="docutils">'a'</code>, <code class="docutils">'i'</code>, <code class="docutils">'L'</code>, <code class="docutils">'m'</code>, <code class="docutils">'s'</code>, <code class="docutils">'u'</code>, <code class="docutils">'x'</code>.) O grupo corresponde à string vazia; as letras definem os sinalizadores correspondentes para toda a expressão regular:</p>
+<ul>
+<li><p><a href="#library/re#re.A"><code class="docutils">re.A</code></a> (correspondência somente ASCII)</p></li>
+<li><p><a href="#library/re#re.I"><code class="docutils">re.I</code></a> (ignorar maiúsculas/minúsculas)</p></li>
+<li><p><a href="#library/re#re.L"><code class="docutils">re.L</code></a> (dependente da localidade)</p></li>
+<li><p><a href="#library/re#re.M"><code class="docutils">re.M</code></a> (multi-linha)</p></li>
+<li><p><a href="#library/re#re.S"><code class="docutils">re.S</code></a> (ponto corresponde a tudo)</p></li>
+<li><p><a href="#library/re#re.U"><code class="docutils">re.U</code></a> (correspondência Unicode)</p></li>
+<li><p><a href="#library/re#re.X"><code class="docutils">re.X</code></a> (verboso)</p></li>
+</ul>
+<p>(Os sinalizadores são descritos em <a href="#library/re#contents-of-module-re">Conteúdo do módulo</a>.) Isso é útil se você deseja incluir os sinalizadores como parte da expressão regular, em vez de passar um argumento <em>flag</em> para a função <a href="#library/re#re.compile"><code class="docutils">re.compile()</code></a>. Os sinalizadores devem ser usados primeiro na string de expressão.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Esta construção só pode ser usada no início da expressão.</p>
+</div>
+</section>
+<section id="re-syntax-non-capturing">
+<span id="id17"></span><h4><code class="docutils">(?:...)</code></h4>
+<p>Uma versão de não-captura de parênteses regulares. Corresponde a qualquer expressão regular que esteja entre parênteses, mas a substring correspondida pelo grupo <em>não pode</em> ser recuperada após realizar uma correspondência ou referenciada posteriormente no padrão.</p>
+</section>
+<section id="ailmsux-imsx">
+<span id="re-syntax-inline-flags-group"></span><h4><code class="docutils">(?aiLmsux-imsx:...)</code></h4>
+<p>(Zero ou mais letras do conjunto <code class="docutils">'a'</code>, <code class="docutils">'i'</code>, <code class="docutils">'L'</code>, <code class="docutils">'m'</code>, <code class="docutils">'s'</code>, <code class="docutils">'u'</code>, <code class="docutils">'x'</code>, opcionalmente seguidas por <code class="docutils">'-'</code> seguido por uma ou mais letras do conjunto <code class="docutils">'i'</code>, <code class="docutils">'m'</code>, <code class="docutils">'s'</code>, <code class="docutils">'x'</code>.) O conjunto de letras define ou remove os sinalizadores correspondentes para a parte da expressão:</p>
+<ul>
+<li><p><a href="#library/re#re.A"><code class="docutils">re.A</code></a> (correspondência somente ASCII)</p></li>
+<li><p><a href="#library/re#re.I"><code class="docutils">re.I</code></a> (ignorar maiúsculas/minúsculas)</p></li>
+<li><p><a href="#library/re#re.L"><code class="docutils">re.L</code></a> (dependente da localidade)</p></li>
+<li><p><a href="#library/re#re.M"><code class="docutils">re.M</code></a> (multi-linha)</p></li>
+<li><p><a href="#library/re#re.S"><code class="docutils">re.S</code></a> (ponto corresponde a tudo)</p></li>
+<li><p><a href="#library/re#re.U"><code class="docutils">re.U</code></a> (correspondência Unicode)</p></li>
+<li><p><a href="#library/re#re.X"><code class="docutils">re.X</code></a> (verboso)</p></li>
+</ul>
+<p>(Os sinalizadores são descritos em <a href="#library/re#contents-of-module-re">Conteúdo do módulo</a>.)</p>
+<p>As letras <code class="docutils">'a'</code>, <code class="docutils">'L'</code> e <code class="docutils">'u'</code> são mutuamente exclusivas quando usadas como sinalizadores em linha, portanto, não podem ser combinadas ou seguir <code class="docutils">'-'</code>. Em vez disso, quando um deles aparece em um grupo embutido, ele substitui o modo de correspondência no grupo anexo. Em padrões Unicode <code class="docutils">(?a:...)</code> muda para correspondência somente ASCII, e <code class="docutils">(?u:...)</code> muda para correspondência Unicode (padrão). Em padrões de bytes <code class="docutils">(?L:...)</code> muda para a correspondência dependente da localidade, e <code class="docutils">(?a:...)</code> muda para correspondência apenas ASCII (padrão). Esta substituição só tem efeito para o grupo estreito em linha e o modo de correspondência original é restaurado fora do grupo.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.6.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: As letras <code class="docutils">'a'</code>, <code class="docutils">'L'</code> e <code class="docutils">'u'</code> também podem ser usadas em um grupo.</p>
+</div>
+</section>
+<section id="re-syntax-atomic-group">
+<span id="id18"></span><h4><code class="docutils">(?&gt;...)</code></h4>
+<p>Tenta corresponder <code class="docutils">...</code> como se fosse uma expressão regular separada e, se for bem-sucedida, continua correspondendo ao restante do padrão que a segue. Se o padrão subsequente não corresponder, a pilha só pode ser desenrolada até um ponto <em>antes</em> do <code class="docutils">(?&gt;...)</code> porque, uma vez encerrada, a expressão, conhecida como <em>grupo atômico</em>, jogou fora todos os pontos de pilha dentro de si. Assim, <code class="docutils">(?&gt;.*).</code> nunca corresponderia a nada porque primeiro o <code class="docutils">.*</code> corresponderia a todos os caracteres possíveis, então, não tendo mais nada para corresponder, o <code class="docutils">.</code> final falharia em corresponder. Como não há pontos de pilha salvos no Grupo Atômico e não há ponto de pilha antes dele, a expressão inteira não corresponderia.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</section>
+<section id="p-name">
+<span id="re-syntax-named-capture"></span><h4><code class="docutils">(?P&lt;nome&gt;...)</code></h4>
+<p>Semelhante aos parênteses regulares, mas a substring correspondida pelo grupo é acessível por meio do nome de grupo simbólico <em>nome</em>. Os nomes de grupo devem ser identificadores Python válidos e em padrões <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> eles só podem conter bytes no intervalo ASCII. Cada nome de grupo deve ser definido apenas uma vez em uma expressão regular. Um grupo simbólico também é um grupo numerado, como se o grupo não tivesse um nome.</p>
+<p>Grupos nomeados podem ser referenciados em três contextos. Se o padrão for <code class="docutils">(?P&lt;citação&gt;['"]).*?(?P=citação)</code> (ou seja, corresponder a uma string entre aspas simples ou duplas):</p>
+<table class="docutils">
+<thead>
+<tr><th><p>Contexto de referência ao grupo “citação”</p></th>
+<th><p>Formas de referenciá-lo</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p>no mesmo padrão</p></td>
+<td><ul>
+<li><p><code class="docutils">(?P=citação)</code> (como mostrado)</p></li>
+<li><p><code class="docutils">\1</code></p></li>
+</ul>
+</td>
+</tr>
+<tr><td><p>ao processar a correspondência do objeto <em>m</em></p></td>
+<td><ul>
+<li><p><code class="docutils">m.group('citação')</code></p></li>
+<li><p><code class="docutils">m.end('citação')</code> (etc.)</p></li>
+</ul>
+</td>
+</tr>
+<tr><td><p>em uma string passada para o argumento <em>repl</em> de <code class="docutils">re.sub()</code></p></td>
+<td><ul>
+<li><p><code class="docutils">\g&lt;citação&gt;</code></p></li>
+<li><p><code class="docutils">\g&lt;1&gt;</code></p></li>
+<li><p><code class="docutils">\1</code></p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: Nos padrões <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>, o grupo <em>nome</em> só pode conter bytes no intervalo ASCII (<code class="docutils">b'\x00'</code>-<code class="docutils">b'\x7f'</code>).</p>
+</div>
+</section>
+<section id="re-syntax-named-backreference">
+<span id="id19"></span><h4><code class="docutils">(?P=nome)</code></h4>
+<p>Uma referência anterior a um grupo nomeado; corresponde a qualquer texto que corresponda ao grupo anterior denominado <em>nome</em>.</p>
+</section>
+<section id="re-syntax-comment">
+<span id="id20"></span><h4><code class="docutils">(?#...)</code></h4>
+<p>Um comentário; o conteúdo dos parênteses é simplesmente ignorado.</p>
+</section>
+<section id="re-syntax-lookahead">
+<span id="id21"></span><h4><code class="docutils">(?=...)</code></h4>
+<p>Corresponde se <code class="docutils">...</code> corresponder a próxima, mas não consome nada da string. Isso é chamado de <em>asserção preditiva</em>. Por exemplo, <code class="docutils">Isaac (?=Asimov)</code> corresponderá a <code class="docutils">'Isaac '</code> apenas se for seguido por <code class="docutils">'Asimov'</code>.</p>
+</section>
+<section id="re-syntax-negative-lookahead">
+<span id="id22"></span><h4><code class="docutils">(?!...)</code></h4>
+<p>Corresponde se <code class="docutils">...</code> não corresponder a próxima. Isso é uma <em>asserção preditiva negativa</em>. Por exemplo, <code class="docutils">Isaac (?!Asimov)</code> corresponderá a <code class="docutils">'Isaac '</code> apenas se <em>não</em> for seguido por <code class="docutils">'Asimov'</code>.</p>
+</section>
+<section id="re-syntax-lookbehind">
+<span id="id23"></span><h4><code class="docutils">(?&lt;=...)</code></h4>
+<p>Corresponde se a posição atual na string for precedida por uma correspondência para <code class="docutils">...</code> que termina na posição atual. Isso é chamado de <em>asserção retroativa positiva</em>. <code class="docutils">(?&lt;=abc)def</code> irá encontrar uma correspondência em <code class="docutils">'abcdef'</code>, uma vez que a expressão regular vai voltar 3 caracteres e verificar se o padrão contido corresponde. O padrão contido deve corresponder apenas a strings de algum comprimento fixo, o que significa que <code class="docutils">abc</code> ou <code class="docutils">a|b</code> são permitidos, mas <code class="docutils">a*</code> e <code class="docutils">a{3,4}</code> não são. Observe que os padrões que começam com asserções retroativas positivas não corresponderão ao início da string que está sendo pesquisada; você provavelmente desejará usar a função <a href="#library/re#re.search"><code class="docutils">search()</code></a> em vez da função <a href="#library/re#re.match"><code class="docutils">match()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> re
+<span class="k-pr">&gt;&gt;&gt; </span>m = re.search(<span class="k-txt">'(?&lt;=abc)def'</span>, <span class="k-txt">'abcdef'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">0</span>)
+'def'
+</pre></div>
+</div>
+<p>Este exemplo procura por uma palavra logo após um hífen:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.search(<span class="k-txt">r</span><span class="k-txt">'(?&lt;=-)\w+'</span>, <span class="k-txt">'spam-egg'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">0</span>)
+'egg'
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Adicionado suporte para referências de grupo de comprimento fixo.</p>
+</div>
+</section>
+<section id="re-syntax-negative-lookbehind">
+<span id="id24"></span><h4><code class="docutils">(?&lt;!...)</code></h4>
+<p>Corresponde se a posição atual na string não for precedida por uma correspondência para <code class="docutils">...</code>. Isso é chamado de <em>asserção retroativa negativa</em>. Semelhante às asserções retroativas positivas, o padrão contido deve corresponder apenas a strings de algum comprimento fixo. Os padrões que começam com asserções retroativas negativas podem corresponder ao início da string que está sendo pesquisada.</p>
+</section>
+<section id="index-0">
+<span id="re-conditional-expression"></span><span id="re-syntax-yes-no-pattern"></span><span id="id-name-yes-pattern-no-pattern"></span><h4><code class="docutils">(?(id/nome)padrão-sim|padrão-não)</code></h4>
+<p>Tentará corresponder com <code class="docutils">padrão-sim</code> se o grupo com determinado <em>id</em> ou <em>nome</em> existir, e com <code class="docutils">padrão-não</code> se não existir. <code class="docutils">padrão-não</code> é opcional e pode ser omitido. Por exemplo, <code class="docutils">(&lt;)?(\w+@\w+(?:\.\w+)+)(?(1)&gt;|$)</code> é um padrão ruim de correspondência de e-mail, que corresponde a <code class="docutils">'&lt;usuario@host.com&gt;'</code> e a <code class="docutils">'usuario@host.com'</code>, mas não corresponde a <code class="docutils">'&lt;usuario@host.com'</code> nem <code class="docutils">'usuario@host.com&gt;'</code> totalmente (<a href="#library/re#re.search"><code class="docutils">re.search()</code></a> só encontra <code class="docutils">'usuario@host.com'</code> no primeiro caso).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: O grupo <em>id</em> só podem conter dígitos ASCII. Nos padrões <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>, o grupo <em>nome</em> só pode conter bytes no intervalo ASCII (<code class="docutils">b'\x00'</code>-<code class="docutils">b'\x7f'</code>).</p>
+</div>
+</section>
+</section>
+<section id="special-sequences">
+<span id="re-special-sequences"></span><h3>Special sequences</h3>
+<p>As sequências especiais consistem em <code class="docutils">'\'</code> e um caractere da lista abaixo. Se o caractere comum não for um dígito ASCII ou uma letra ASCII, a ER resultante corresponderá ao segundo caractere. Por exemplo, <code class="docutils">\$</code> corresponde ao caractere <code class="docutils">'$'</code>.</p>
+<section id="number">
+<span id="re-syntax-special-group-reference"></span><h4><code class="docutils">\número</code></h4>
+<p>Corresponde ao conteúdo do grupo de mesmo número. Os grupos são numerados a partir de 1. Por exemplo, <code class="docutils">(.+) \1</code> corresponde a <code class="docutils">'de de'</code> ou <code class="docutils">'55 55'</code>, mas não <code class="docutils">'dede'</code> (note o espaço após o grupo). Esta sequência especial só pode ser usada para corresponder a um dos primeiros 99 grupos. Se o primeiro dígito de <em>número</em> for 0, ou <em>número</em> tiver 3 dígitos octais de comprimento, ele não será interpretado como uma correspondência de grupo, mas como o caractere com <em>número</em> de valor octal. Dentro de <code class="docutils">'['</code> e <code class="docutils">']'</code> de uma classe de caracteres, todos os escapes numéricos são tratados como caracteres.</p>
+</section>
+<section id="a">
+<span id="re-syntax-special-start"></span><h4><code class="docutils">\A</code></h4>
+<p>Corresponde apenas ao início da string.</p>
+</section>
+<section id="b">
+<span id="re-syntax-special-word-boundary"></span><h4><code class="docutils">\b</code></h4>
+<p>Corresponde à string vazia, mas apenas no início ou no final de uma palavra. Uma palavra é definida como uma sequência de caracteres de palavras. Observe que, formalmente, <code class="docutils">\b</code> é definido como a fronteira entre um caractere <code class="docutils">\w</code> e um <code class="docutils">\W</code> (ou vice-versa), ou entre <code class="docutils">\w</code> e o início/fim da string. Isso significa que <code class="docutils">r'\bat\b'</code> corresponde a <code class="docutils">'at'</code>, <code class="docutils">'at.'</code>, <code class="docutils">'(at)'</code>, <code class="docutils">'as at ay'</code>, mas não a <code class="docutils">'attempt'</code> ou <code class="docutils">'atlas'</code>.</p>
+<p>Os caracteres de palavras predefinidos em padrões Unicode (str) são alfanuméricos Unicode e o sublinhado, mas isso pode ser alterado usando o sinalizador <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a>. Os limites das palavras são determinados pela localidade atual se o sinalizador <a href="#library/re#re.LOCALE"><code class="docutils">LOCALE</code></a> for usado.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Dentro de um intervalo de caracteres, <code class="docutils">\b</code> representa o caractere backspace, para compatibilidade com strings literais do Python.</p>
+</div>
+</section>
+<section id="re-syntax-special-inside-word">
+<span id="id25"></span><h4><code class="docutils">\B</code></h4>
+<p>Corresponde à string vazia, mas apenas quando <em>não</em> estiver no início ou no final de uma palavra. Isso significa que <code class="docutils">r'at\B'</code> corresponde a <code class="docutils">'athens'</code>, <code class="docutils">'atom'</code>, <code class="docutils">'attorney'</code>, mas não <code class="docutils">'at'</code>, <code class="docutils">'at.'</code> ou <code class="docutils">'at!'</code>. <code class="docutils">\B</code> é exatamente o oposto de <code class="docutils">\b</code>, então caracteres de palavras em padrões Unicode são alfanuméricos Unicode ou o sublinhado, embora isso possa ser alterado usando o sinalizador <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a>. Os limites das palavras são determinados pela localidade atual se o sinalizador <a href="#library/re#re.LOCALE"><code class="docutils">LOCALE</code></a> for usado.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: <code class="docutils">\B</code> agora corresponde string de entrada vazia.</p>
+</div>
+</section>
+<section id="d">
+<span id="re-syntax-special-digits"></span><h4><code class="docutils">\d</code></h4>
+<dl>
+<dt>Para padrões Unicode (str):</dt><dd><p>Corresponde a qualquer dígito decimal Unicode (ou seja, qualquer caractere na categoria de caractere Unicode [Nd]). Isso inclui <code class="docutils">[0-9]</code>, e também muitos outros caracteres de dígitos.</p>
+<p>Se o sinalizador <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> for usado, apenas <code class="docutils">[0-9]</code> será correspondido.</p>
+</dd>
+<dt>Para padrões de 8 bits (isto é, bytes):</dt><dd><p>Corresponde a qualquer dígito decimal no conjunto de caracteres ASCII; isso é equivalente a <code class="docutils">[0-9]</code>.</p>
+</dd>
+</dl>
+</section>
+<section id="re-syntax-special-non-digits">
+<span id="id27"></span><h4><code class="docutils">\D</code></h4>
+<p>Corresponde a qualquer caractere que não seja um dígito decimal. Isso é o oposto de <code class="docutils">\d</code>.</p>
+<p>Se o sinalizador <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> for usado, apenas <code class="docutils">[^0-9]</code> será correspondido.</p>
+</section>
+<section id="s">
+<span id="re-syntax-special-whitespace"></span><h4><code class="docutils">\s</code></h4>
+<dl>
+<dt>Para padrões Unicode (str):</dt><dd><p>Corresponde a caracteres de espaço em branco Unicode (como definido por <a href="#builtins/stdtypes#str.isspace"><code class="docutils">str.isspace()</code></a>) . Isso inclui <code class="docutils">[ \t\n\r\f\v]</code>, e também muitos outros caracteres, como, por exemplo, os espaços não separáveis exigidos pelas regras de tipografia em muitos idiomas.</p>
+<p>Se o sinalizador  <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> for usado, apenas <code class="docutils">[ \t\n\r\f\v]</code> é correspondido.</p>
+</dd>
+<dt>Para padrões de 8 bits (isto é, bytes):</dt><dd><p>Corresponde a caracteres considerados espaços em branco no conjunto de caracteres ASCII; isso é equivalente a <code class="docutils">[ \t\n\r\f\v]</code>.</p>
+</dd>
+</dl>
+</section>
+<section id="re-syntax-special-non-whitespace">
+<span id="id28"></span><h4><code class="docutils">\S</code></h4>
+<p>Corresponde a qualquer caractere que não seja um espaço em branco. Isso é o oposto de <code class="docutils">\s</code>.</p>
+<p>Se o sinalizador  <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> for usado, apenas <code class="docutils">[^ \t\n\r\f\v]</code> é correspondido.</p>
+</section>
+<section id="w">
+<span id="re-syntax-special-word"></span><h4><code class="docutils">\w</code></h4>
+<dl>
+<dt>Para padrões Unicode (str):</dt><dd><p>Corresponde a caracteres de palavras Unicode; isso inclui todos os caracteres alfanuméricos Unicode (conforme definido por <a href="#builtins/stdtypes#str.isalnum"><code class="docutils">str.isalnum()</code></a>), bem como o sublinhado (<code class="docutils">_</code>).</p>
+<p>Se o sinalizador <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> for usado, apenas <code class="docutils">[a-zA-Z0-9_]</code> será correspondido.</p>
+</dd>
+<dt>Para padrões de 8 bits (isto é, bytes):</dt><dd><p>Corresponde a caracteres considerados alfanuméricos no conjunto de caracteres ASCII; isso é equivalente a <code class="docutils">[a-zA-Z0-9_]</code>. Se o sinalizador <a href="#library/re#re.LOCALE"><code class="docutils">LOCALE</code></a> for usado, corresponde aos caracteres considerados alfanuméricos na localidade atual e o sublinhado.</p>
+</dd>
+</dl>
+</section>
+<section id="re-syntax-special-non-word">
+<span id="id29"></span><h4><code class="docutils">\W</code></h4>
+<p>Corresponde a qualquer caractere que não seja um caractere de palavra. Isso é o oposto de <code class="docutils">\w</code>. Por padrão, corresponde a caracteres que não são sublinhados (<code class="docutils">_</code>) para os quais <a href="#builtins/stdtypes#str.isalnum"><code class="docutils">str.isalnum()</code></a> retorna <code class="docutils">False</code>.</p>
+<p>Se o sinalizador <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> for usado, apenas <code class="docutils">[^a-zA-Z0-9_]</code> será correspondido.</p>
+<p>Se o sinalizador <a href="#library/re#re.LOCALE"><code class="docutils">LOCALE</code></a> for usado, corresponde a caracteres que não são alfanuméricos na localidade atual nem ao sublinhado.</p>
+</section>
+<section id="z">
+<span id="re-syntax-special-end"></span><h4><code class="docutils">\z</code></h4>
+<p>Corresponde apenas ao final da string.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</section>
+<section id="id30">
+<h4><code class="docutils">\Z</code></h4>
+<p>O mesmo que <code class="docutils">\z</code>. Para compatibilidade com versões mais antigas de Python.</p>
+</section>
+</section>
+<section id="standard-escapes">
+<span id="re-syntax-standard-escapes"></span><h3>Standard escapes</h3>
+<p>A maioria das sequências de escape com suporte das literais de string Python também são aceitos pelo analisador sintático de expressão regular:</p>
+<div class="py"><div><pre>\a      \b      \f      \n
+\N      \r      \t      \u
+\U      \v      \x      \\
+</pre></div>
+</div>
+<p>(Observe que <code class="docutils">\b</code> é usado para representar limites de palavras e significa fazer “backspace” apenas dentro das classes de caracteres.)</p>
+<p>As sequências de escape <code class="docutils">'\u'</code>, <code class="docutils">'\U'</code> e <code class="docutils">'\N'</code> são reconhecidas apenas em padrões Unicode (str). Em padrões de bytes, eles são erros. Escapes desconhecidos de letras ASCII são reservados para uso futuro e tratados como erros.</p>
+<p>Os escapes octais são incluídos em um formulário limitado. Se o primeiro dígito for 0, ou se houver três dígitos octais, é considerado um escape octal. Caso contrário, é uma referência de grupo. Quanto aos literais de string, os escapes octais têm sempre no máximo três dígitos.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: As sequências de escape <code class="docutils">'\u'</code> e <code class="docutils">'\U'</code> foram adicionadas.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Escapes desconhecidos consistindo em <code class="docutils">'\'</code> e uma letra ASCII agora são erros.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: A sequência de escape <code class="docutils">'\N{<em>name</em>}'</code> foi adicionada. Como em literais de string, ela se expande para o caractere Unicode nomeado (por exemplo, <code class="docutils">'\N{EM DASH}'</code>).</p>
+</div>
+</section>
+</section>
+<section id="module-contents">
+<span id="contents-of-module-re"></span><h2>Conteúdo do módulo</h2>
+<p>O módulo define várias funções, constantes e uma exceção. Algumas das funções são versões simplificadas dos métodos completos para expressões regulares compiladas. A maioria das aplicações não triviais sempre usa a forma compilada.</p>
+<section id="flags">
+<h3>Sinalizadores</h3>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Constantes de sinalizadores agora são instâncias de <a href="#library/re#re.RegexFlag"><code class="docutils">RegexFlag</code></a>, que é uma subclasse de <code class="docutils">enum.IntFlag</code>.</p>
+</div>
+<dl>
+<dt class="sig" id="re.RegexFlag">
+<span class="k-chave">class</span> re.RegexFlag</dt>
+<dd><p>Uma subclasse de <code class="docutils">enum.IntFlag</code> contendo as opções de expressão regular listadas abaixo.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11: - added to <code class="docutils">__all__</code></p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.A">
+re.A</dt>
+<dt class="sig" id="re.ASCII">
+re.ASCII</dt>
+<dd><p>Faz com que <code class="docutils">\w</code>, <code class="docutils">\W</code>, <code class="docutils">\b</code>, <code class="docutils">\B</code>, <code class="docutils">\d</code>, <code class="docutils">\D</code>, <code class="docutils">\s</code> e <code class="docutils">\S</code> executem a correspondência somente ASCII em vez da correspondência Unicode completa. Isso é significativo apenas para padrões Unicode (str) e é ignorado para padrões de bytes.</p>
+<p>Corresponde ao sinalizador em linha <code class="docutils">(?a)</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O sinalizador <a href="#library/re#re.U"><code class="docutils">U</code></a> ainda existe para compatibilidade com versões anteriores, mas é redundante no Python 3, pois as correspondências são feitas em Unicode por padrão para padrões de <code class="docutils">str</code> e correspondência Unicode não é permitida para padrões de “bytes”. <a href="#library/re#re.UNICODE"><code class="docutils">UNICODE</code></a> e o sinalizador em linha <code class="docutils">(?u)</code> são igualmente redundantes.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.DEBUG">
+re.DEBUG</dt>
+<dd><p>Exibe informações de depuração sobre a expressão compilada.</p>
+<p>Nenhum sinalizador em linha correspondente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.I">
+re.I</dt>
+<dt class="sig" id="re.IGNORECASE">
+re.IGNORECASE</dt>
+<dd><p>Faz uma correspondência que não diferencia maiúsculas de minúsculas; expressões como <code class="docutils">[A-Z]</code> também corresponderão a letras minúsculas. A correspondência Unicode completa (como <code class="docutils">Ü</code> correspondendo a <code class="docutils">ü</code>) também funciona, a menos que o sinalizador <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> seja usado para desabilitar correspondências não ASCII. A localidade atual não muda o efeito deste sinalizador a menos que o sinalizador <a href="#library/re#re.LOCALE"><code class="docutils">LOCALE</code></a> também seja usado.</p>
+<p>Corresponde ao sinalizador em linha <code class="docutils">(?i)</code>.</p>
+<p>Observe que quando os padrões Unicode <code class="docutils">[a-z]</code> ou <code class="docutils">[A-Z]</code> são usados em combinação com o sinalizador <a href="#library/re#re.IGNORECASE"><code class="docutils">IGNORECASE</code></a>, eles corresponderão às 52 letras ASCII e 4 letras não-ASCII adicionais: ‘İ’ (U+0130, letra latina I maiúscula com ponto em cima), ‘ı’ (U+0131, letra latina i minúscula sem ponto), ‘ſ’ (U+017F, letra latina s minúscula longa) e ‘K’ (U+212A, sinal de Kelvin). Se o sinalizador <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> for usado, apenas as letras ‘a’ a ‘z’ e ‘A’ a ‘Z’ serão correspondidas.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.L">
+re.L</dt>
+<dt class="sig" id="re.LOCALE">
+re.LOCALE</dt>
+<dd><p>Faz com que <code class="docutils">\w</code>, <code class="docutils">\W</code>, <code class="docutils">\b</code>, <code class="docutils">\B</code> e a correspondência sem diferenciação de maiúsculas e minúsculas dependam da localidade atual. Esse sinalizador só pode ser usado com padrões de bytes.</p>
+<p>Corresponde ao sinalizador em linha <code class="docutils">(?L)</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>Este sinalizador é desencorajado; considere usar correspondência Unicode em vez disso. O mecanismo de localidade é muito pouco confiável, pois só manipula uma “cultura” por vez e só funciona com localidades de 8 bits. A correspondência Unicode é habilitada por padrão para padrões Unicode (str) e é capaz de manipular diferentes localidades e idiomas.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: <a href="#library/re#re.LOCALE"><code class="docutils">LOCALE</code></a> pode ser usado apenas com padrões de bytes e não é compatível com <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Objetos de expressão regular compilados com o sinalizador <a href="#library/re#re.LOCALE"><code class="docutils">LOCALE</code></a> não dependem mais da localidade em tempo de compilação. Apenas a localidade no momento da correspondência afeta o resultado da correspondência.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.M">
+re.M</dt>
+<dt class="sig" id="re.MULTILINE">
+re.MULTILINE</dt>
+<dd><p>Quando especificado, o caractere padrão <code class="docutils">'^'</code> corresponde ao início da string e ao início de cada linha (imediatamente após cada nova linha); e o caractere padrão <code class="docutils">'$'</code> corresponde ao final da string e ao final de cada linha (imediatamente antes de cada nova linha). Por padrão, <code class="docutils">'^'</code> corresponde apenas no início da string, e <code class="docutils">'$'</code> apenas no final da string e imediatamente antes da nova linha (se houver) no final da string.</p>
+<p>Corresponde ao sinalizador em linha <code class="docutils">(?m)</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.NOFLAG">
+re.NOFLAG</dt>
+<dd><p>Indica que nenhum sinalizador está sendo aplicado, o valor é <code class="docutils">0</code>. Este sinalizador pode ser usado como um valor padrão para um argumento nomeado de função ou como um valor base que será condicionalmente OU com outros sinalizadores. Exemplo de uso como valor padrão:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">minha_funcao</span>(texto, sinalizador=re.NOFLAG):
+    <span class="k-chave">return</span> re.match(texto, sinalizador)
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.S">
+re.S</dt>
+<dt class="sig" id="re.DOTALL">
+re.DOTALL</dt>
+<dd><p>Faz o caractere especial <code class="docutils">'.'</code> corresponder com qualquer caractere que seja, incluindo uma nova linha; sem este sinalizador, <code class="docutils">'.'</code> irá corresponder a qualquer coisa, <em>exceto</em> uma nova linha.</p>
+<p>Corresponde ao sinalizador em linha <code class="docutils">(?s)</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.U">
+re.U</dt>
+<dt class="sig" id="re.UNICODE">
+re.UNICODE</dt>
+<dd><p>Em Python 3, os caracteres Unicode são correspondidos por padrão para padrões <code class="docutils">str</code>. Esse sinalizador é, portanto, redundante e <strong>sem efeito</strong>, sendo mantido apenas para compatibilidade com versões anteriores.</p>
+<p>Veja <a href="#library/re#re.ASCII"><code class="docutils">ASCII</code></a> para restringir a correspondência apenas a caracteres ASCII.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.X">
+re.X</dt>
+<dt class="sig" id="re.VERBOSE">
+re.VERBOSE</dt>
+<dd><p id="index-1">Este sinalizador permite que você escreva expressões regulares que parecem mais agradáveis e são mais legíveis, permitindo que você separe visualmente seções lógicas do padrão e adicione comentários. O espaço em branco dentro do padrão é ignorado, exceto quando em uma classe de caractere, ou quando precedido por uma contrabarra sem escape, ou dentro de tokens como <code class="docutils">*?</code>, <code class="docutils">(?:</code> ou <code class="docutils">(?P&lt;...&gt;</code>. Por exemplo, <code class="docutils">(? :</code> e <code class="docutils">* ?</code> não são permitidos. Quando uma linha contém um <code class="docutils">#</code> que não está em uma classe de caractere e não é precedido por uma contrabarra sem escape, todos os caracteres a partir do <code class="docutils">#</code> mais à esquerda até o final da linha são ignorados.</p>
+<p>Isso significa que os dois seguintes objetos expressão regular que correspondem a um número decimal são funcionalmente iguais:</p>
+<div class="py"><div><pre>a = re.compile(<span class="k-txt">r</span><span class="k-txt">"""\d +  # a parte inteira</span>
+<span class="k-txt">                   \.    # o ponto decimal</span>
+<span class="k-txt">                   \d *  # alguns digitos fracionários"""</span>, re.X)
+b = re.compile(<span class="k-txt">r</span><span class="k-txt">"\d+\.\d*"</span>)
+</pre></div>
+</div>
+<p>Corresponde ao sinalizador em linha <code class="docutils">(?x)</code>.</p>
+</dd></dl>
+
+</section>
+<section id="functions">
+<h3>Funções</h3>
+<dl>
+<dt class="sig" id="re.compile">
+re.compile(<em>pattern</em>, <em>flags=0</em>)</dt>
+<dd><p>Compila um padrão de expressão regular em um <a href="#library/re#re-objects">objeto expressão regular</a>, que pode ser usado para correspondência usando seu <a href="#library/re#re.Pattern.match"><code class="docutils">match()</code></a>, <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a> e outros métodos, descritos abaixo.</p>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+<p>A sequência</p>
+<div class="py"><div><pre>prog = re.compile(pattern)
+result = prog.match(string)
+</pre></div>
+</div>
+<p>equivale a</p>
+<div class="py"><div><pre>result = re.match(pattern, string)
+</pre></div>
+</div>
+<p>mas usar <a href="#library/re#re.compile"><code class="docutils">re.compile()</code></a> e salvar o objeto expressão regular resultante para reutilização é mais eficiente quando a expressão será usada várias vezes em um único programa.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>As versões compiladas dos padrões mais recentes passados para <a href="#library/re#re.compile"><code class="docutils">re.compile()</code></a> e as funções de correspondência em nível de módulo são armazenadas em cache, de modo que programas que usam apenas algumas expressões regulares por vez não precisam se preocupar em compilar expressões regulares.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.search">
+re.search(<em>pattern</em>, <em>string</em>, <em>flags=0</em>)</dt>
+<dd><p>Percorre a <em>string</em> procurando o primeiro local onde o padrão <em>pattern</em> de expressão regular produz uma correspondência e retorna um <a href="#library/re#re.Match"><code class="docutils">Match</code></a> correspondente. Retorna <code class="docutils">None</code> se nenhuma posição na string corresponder ao padrão; observe que isso é diferente de encontrar uma correspondência de comprimento zero em algum ponto da string.</p>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.match">
+re.match(<em>pattern</em>, <em>string</em>, <em>flags=0</em>)</dt>
+<dd><p>Se zero ou mais caracteres no início da <em>string</em> corresponderem ao padrão <em>pattern</em> da expressão regular, retorna um <a href="#library/re#re.Match"><code class="docutils">Match</code></a> correspondente. Retorna <code class="docutils">None</code> se a string não corresponder ao padrão; observe que isso é diferente de uma correspondência de comprimento zero.</p>
+<p>Observe que mesmo no modo <a href="#library/re#re.MULTILINE"><code class="docutils">MULTILINE</code></a>, <a href="#library/re#re.match"><code class="docutils">re.match()</code></a> irá corresponder apenas no início da string e não no início de cada linha.</p>
+<p>Se você quiser localizar uma correspondência em qualquer lugar em <em>string</em>, use <a href="#library/re#re.search"><code class="docutils">search()</code></a> (veja também <a href="#library/re#search-vs-match">search() vs. match()</a>).</p>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.fullmatch">
+re.fullmatch(<em>pattern</em>, <em>string</em>, <em>flags=0</em>)</dt>
+<dd><p>Se toda a <em>string</em> corresponder ao padrão <em>pattern</em> da expressão regular, retorna um <a href="#library/re#re.Match"><code class="docutils">Match</code></a> correspondente. Retorna <code class="docutils">None</code> se a string não corresponder ao padrão; observe que isso é diferente de uma correspondência de comprimento zero.</p>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.split">
+re.split(<em>pattern</em>, <em>string</em>, <em>maxsplit=0</em>, <em>flags=0</em>)</dt>
+<dd><p>Divide a <em>string</em> pelas ocorrências do padrão <em>pattern</em>. Se parênteses de captura forem usados em <em>pattern</em>, o texto de todos os grupos no padrão também será retornado como parte da lista resultante. Se <em>maxsplit</em> for diferente de zero, no máximo <em>maxsplit</em> divisões ocorrerão e o restante da string será retornado como o elemento final da lista.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.split(<span class="k-txt">r</span><span class="k-txt">'\W+'</span>, <span class="k-txt">'Palavras, palavras, palavras.'</span>)
+['Palavras', 'palavras', 'palavras', '']
+<span class="k-pr">&gt;&gt;&gt; </span>re.split(<span class="k-txt">r</span><span class="k-txt">'(\W+)'</span>, <span class="k-txt">'Palavras, palavras, palavras.'</span>)
+['Palavras', ', ', 'palavras', ', ', 'palavras', '.', '']
+<span class="k-pr">&gt;&gt;&gt; </span>re.split(<span class="k-txt">r</span><span class="k-txt">'\W+'</span>, <span class="k-txt">'Palavras, palavras, palavras.'</span>, maxsplit=<span class="k-num">1</span>)
+['Palavras', 'palavras, palavras.']
+<span class="k-pr">&gt;&gt;&gt; </span>re.split(<span class="k-txt">'[a-f]+'</span>, <span class="k-txt">'0a3B9'</span>, flags=re.IGNORECASE)
+['0', '3', '9']
+</pre></div>
+</div>
+<p>Se houver grupos de captura no separador e ele corresponder ao início da string, o resultado começará com uma string vazia. O mesmo vale para o final da string:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.split(<span class="k-txt">r</span><span class="k-txt">'(\W+)'</span>, <span class="k-txt">'...palavras, palavras...'</span>)
+['', '...', 'palavras', ', ', 'palavras', '...', '']
+</pre></div>
+</div>
+<p>Dessa forma, os componentes do separador são sempre encontrados nos mesmos índices relativos na lista de resultados.</p>
+<p>Correspondências vazias adjacentes não são possíveis, mas uma correspondência vazia pode ocorrer imediatamente após uma correspondência não-vazia.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.split(<span class="k-txt">r</span><span class="k-txt">'\b'</span>, <span class="k-txt">'Palavras, palavras, palavras.'</span>)
+['', 'Palavras', ', ', 'palavras', ', ', 'palavras', '.']
+<span class="k-pr">&gt;&gt;&gt; </span>re.split(<span class="k-txt">r</span><span class="k-txt">'\W*'</span>, <span class="k-txt">'...palavras...'</span>)
+['', '', 'p', 'a', 'l', 'a', 'v', 'r', 'a', 's', '', '']
+<span class="k-pr">&gt;&gt;&gt; </span>re.split(<span class="k-txt">r</span><span class="k-txt">'(\W*)'</span>, <span class="k-txt">'...palavras...'</span>)
+['', '...', '', '', 'p', '', 'a', '', 'l', '', 'a', '', 'v', '', 'r', '', 'a', '', 's', '...', '', '', '']
+</pre></div>
+</div>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Adicionado o argumento de sinalizadores opcionais.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Adicionado suporte de divisão em um padrão que pode corresponder a uma string vazia.</p>
+</div>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.13: </span>Passar <em>maxsplit</em> e <em>flags</em> como argumentos posicionais foi descontinuado. Nas versões futuras do Python eles serão <a href="#glossary#keyword-only-parameter">parâmetros somente-nomeados</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.findall">
+re.findall(<em>pattern</em>, <em>string</em>, <em>flags=0</em>)</dt>
+<dd><p>Retorna todas as correspondências não sobrepostas do padrão <em>pattern</em> em <em>string</em>, como uma lista de strings ou tuplas. A <em>string</em> é verificada da esquerda para a direita e as correspondências são retornadas na ordem encontrada. Correspondências vazias são incluídas no resultado.</p>
+<p>O resultado depende do número de grupos de captura no padrão. Se não houver grupos, retorna uma lista de strings que correspondem a todo o padrão. Se houver exatamente um grupo, retorna uma lista de strings correspondentes a esse grupo. Se vários grupos estiverem presentes, retorna uma lista de tuplas de strings correspondentes aos grupos. Grupos de não-captura não afetam a forma do resultado.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.findall(<span class="k-txt">r</span><span class="k-txt">'\bf[a-z]*'</span>, <span class="k-txt">'which foot or hand fell fastest'</span>)
+['foot', 'fell', 'fastest']
+<span class="k-pr">&gt;&gt;&gt; </span>re.findall(<span class="k-txt">r</span><span class="k-txt">'(\w+)=(\d+)'</span>, <span class="k-txt">'set width=20 and height=10'</span>)
+[('width', '20'), ('height', '10')]
+</pre></div>
+</div>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Correspondências não vazias agora podem começar logo após uma correspondência vazia anterior.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.finditer">
+re.finditer(<em>pattern</em>, <em>string</em>, <em>flags=0</em>)</dt>
+<dd><p>Retorna um <a href="#glossary#term-iterator">iterador</a> produzindo objetos <a href="#library/re#re.Match"><code class="docutils">Match</code></a> sobre todas as correspondências não sobrepostas para o padrão <em>pattern</em> em <em>string</em>. A <em>string</em> é percorrida da esquerda para a direita e as correspondências são retornadas na ordem encontrada. Correspondências vazias são incluídas no resultado.</p>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Correspondências não vazias agora podem começar logo após uma correspondência vazia anterior.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.sub">
+re.sub(<em>pattern</em>, <em>repl</em>, <em>string</em>, <em>count=0</em>, <em>flags=0</em>)</dt>
+<dd><p>Retorna a string obtida substituindo as ocorrências não sobrepostas da extremidade esquerda do padrão <em>pattern</em> na <em>string</em> por <em>repl</em>. Se o padrão não for encontrado, <em>string</em> será retornado inalterado. <em>repl</em> pode ser uma string ou uma função; se for uma string, qualquer escape de contrabarra será processado. Ou seja, <code class="docutils">\n</code> é convertido em um único caractere de nova linha, <code class="docutils">\r</code> é convertido em um retorno de carro e assim por diante. Escapes desconhecidos de letras ASCII são reservados para uso futuro e tratados como erros. Outros escapes desconhecidos como <code class="docutils">\&amp;</code> são deixados como estão. Referências anteriores, como <code class="docutils">\6</code>, são substituídos pela substring correspondida pelo grupo 6 no padrão. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.sub(<span class="k-txt">r</span><span class="k-txt">'def\s+([a-zA-Z_][a-zA-Z_0-9]*)\s*\(\s*\):'</span>,
+<span class="k-pr">... </span>       <span class="k-txt">r</span><span class="k-txt">'static PyObject*\npy_\1(void)\n{'</span>,
+<span class="k-pr">... </span>       <span class="k-txt">'def myfunc():'</span>)
+'static PyObject*\npy_myfunc(void)\n{'
+</pre></div>
+</div>
+<p>Se <em>repl</em> for uma função, ela será chamada para cada ocorrência não sobreposta do padrão <em>pattern</em>. A função recebe um único argumento <a href="#library/re#re.Match"><code class="docutils">Match</code></a> e retorna a string de substituição. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">dashrepl</span>(matchobj):
+<span class="k-pr">... </span>    <span class="k-chave">if</span> matchobj.group(<span class="k-num">0</span>) == <span class="k-txt">'-'</span>: <span class="k-chave">return</span> <span class="k-txt">' '</span>
+<span class="k-pr">... </span>    <span class="k-chave">else</span>: <span class="k-chave">return</span> <span class="k-txt">'-'</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>re.sub(<span class="k-txt">'-{1,2}'</span>, dashrepl, <span class="k-txt">'arquivos-de-pro----grama'</span>)
+'arquivos de pro--grama'
+<span class="k-pr">&gt;&gt;&gt; </span>re.sub(<span class="k-txt">r</span><span class="k-txt">'\sE\s'</span>, <span class="k-txt">' &amp; '</span>, <span class="k-txt">'Feijões queimados e spam'</span>, flags=re.IGNORECASE)
+'Feijões queimados &amp; spam'
+</pre></div>
+</div>
+<p>O padrão pode ser uma string ou um <a href="#library/re#re.Pattern"><code class="docutils">Pattern</code></a>.</p>
+<p>O argumento opcional <code class="docutils">count</code> é o número máximo de ocorrências do padrão a ser substituído; <code class="docutils">count</code> deve ser um número inteiro não negativo. Se omitido ou igual a zero, todas as ocorrências serão substituídas.</p>
+<p>Correspondências vazias adjacentes não são possíveis, mas uma correspondência vazia pode ocorrer imediatamente após uma correspondência não-vazia. Como resultado, <code class="docutils">sub('x*', '-', 'abxd')</code> retorna <code class="docutils">'-a-b--d-'</code> invés de <code class="docutils">'-a-b-d-'</code>.</p>
+<p id="index-2">Em argumentos <em>repl</em> do tipo string, além dos escapes de caractere e referências anteriores descritas acima, <code class="docutils">\g&lt;nome&gt;</code> usará a substring correspondida pelo grupo denominado <code class="docutils">nome</code>, conforme definido pela sintaxe <code class="docutils">(?P&lt;nome&gt;...)</code>. <code class="docutils">\g&lt;número&gt;</code> usa o número do grupo correspondente; <code class="docutils">\g&lt;2&gt;</code> é portanto equivalente a <code class="docutils">\2</code>, mas não é ambíguo em uma substituição como <code class="docutils">\g&lt;2&gt;0</code>. <code class="docutils">\20</code> seria interpretado como uma referência ao grupo 20, não uma referência ao grupo 2 seguida pelo caractere literal <code class="docutils">'0'</code>. A referência anterior <code class="docutils">\g6</code> substitui em toda a substring correspondida pela ER.</p>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Adicionado o argumento de sinalizadores opcionais.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Grupos sem correspondência são substituídos por uma string vazia.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Escapes desconhecidos no padrão <em>pattern</em> consistindo em <code class="docutils">'\'</code> e uma letra ASCII agora são erros.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Escapes desconhecidos em <em>repl</em> consistindo em <code class="docutils">'\'</code> e uma letra ASCII agora são erros. Uma correspondência vazia pode ocorrer imediatamente após uma correspondência não-vazia.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: O grupo <em>id</em> só pode conter dígitos ASCII. Nas strings de substituição <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>, o grupo <em>name</em> só pode conter bytes no intervalo ASCII (<code class="docutils">b'\x00'</code>-<code class="docutils">b'\x7f'</code>).</p>
+</div>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.13: </span>Passar <em>count</em> e <em>flags</em> como argumentos posicionais foi descontinuado. Nas versões futuras do Python eles serão <a href="#glossary#keyword-only-parameter">parâmetros somente-nomeados</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.subn">
+re.subn(<em>pattern</em>, <em>repl</em>, <em>string</em>, <em>count=0</em>, <em>flags=0</em>)</dt>
+<dd><p>Executa a mesma operação que <a href="#library/re#re.sub"><code class="docutils">sub()</code></a>, mas retorna uma tupla <code class="docutils">(nova_string, número_de_substituições_feitas)</code>.</p>
+<p>O comportamento da expressão pode ser modificado especificando um valor para o parâmetro <em>flags</em>. Os valores podem ser qualquer um dos <a href="#library/re#flags">sinalizadores</a>, combinados usando OU bit a bit (o operador <code class="docutils">|</code>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.escape">
+re.escape(<em>pattern</em>)</dt>
+<dd><p>Escapa caracteres especiais no padrão <em>pattern</em>. Isso é útil se você deseja corresponder uma string literal arbitrária que pode conter metacaracteres de expressão regular. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(re.escape(<span class="k-txt">'https://www.python.org'</span>))
+https://www\.python\.org
+
+<span class="k-pr">&gt;&gt;&gt; </span>legal_chars = string.ascii_lowercase + string.digits + <span class="k-txt">"!#$%&amp;'*+-.^_`|~:"</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'[</span><span class="k-txt">%s</span><span class="k-txt">]+'</span> % re.escape(legal_chars))
+[abcdefghijklmnopqrstuvwxyz0123456789!\#\$%\&amp;'\*\+\-\.\^_`\|\~:]+
+
+<span class="k-pr">&gt;&gt;&gt; </span>operators = [<span class="k-txt">'+'</span>, <span class="k-txt">'-'</span>, <span class="k-txt">'*'</span>, <span class="k-txt">'/'</span>, <span class="k-txt">'**'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'|'</span>.join(<span class="k-func">map</span>(re.escape, <span class="k-func">sorted</span>(operators, reverse=<span class="k-chave">True</span>))))
+/|\-|\+|\*\*|\*
+</pre></div>
+</div>
+<p>Esta função não deve ser usada para a string de substituição em <a href="#library/re#re.sub"><code class="docutils">sub()</code></a> e <a href="#library/re#re.subn"><code class="docutils">subn()</code></a>, apenas contrabarras devem ser escapadas. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>digits_re = <span class="k-txt">r</span><span class="k-txt">'\d+'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>sample = <span class="k-txt">'/usr/sbin/sendmail - 0 errors, 12 warnings'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(re.sub(digits_re, digits_re.replace(<span class="k-txt">'</span><span class="k-txt">\\</span><span class="k-txt">'</span>, <span class="k-txt">r</span><span class="k-txt">'</span><span class="k-txt">\\</span><span class="k-txt">'</span>), sample))
+/usr/sbin/sendmail - \d+ errors, \d+ warnings
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: O caractere <code class="docutils">'_'</code> não é mais escapado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Somente caracteres que podem ter um significado especial em uma expressão regular são escapados. Como resultado, <code class="docutils">'!'</code>, <code class="docutils">'"'</code>, <code class="docutils">'%'</code>, <code class="docutils">"'"</code>, <code class="docutils">','</code>, <code class="docutils">'/'</code>, <code class="docutils">':'</code>, <code class="docutils">';'</code>, <code class="docutils">'&lt;'</code>, <code class="docutils">'='</code>, <code class="docutils">'&gt;'</code>, <code class="docutils">'@'</code>, e <code class="docutils">"`"</code> não são mais escapados.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.purge">
+re.purge()</dt>
+<dd><p>Limpa o cache da expressão regular.</p>
+</dd></dl>
+
+</section>
+<section id="exceptions">
+<h3>Exceções</h3>
+<dl>
+<dt class="sig" id="re.PatternError">
+<span class="k-chave">exception</span> re.PatternError(<em>msg</em>, <em>pattern=None</em>, <em>pos=None</em>)</dt>
+<dd><p>Exceção levantada quando uma string passada para uma das funções desde módulo não é uma expressão regular válida (por exemplo, ela pode conter parênteses não correspondentes) ou quando algum outro erro ocorre durante a compilação ou correspondência. Nunca é um erro se uma string não contém correspondência para um padrão. A instância de <code class="docutils">PatternError</code> possui os seguintes atributos adicionais:</p>
+<dl>
+<dt class="sig" id="re.PatternError.msg">
+msg</dt>
+<dd><p>A mensagem de erro não formatada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.PatternError.pattern">
+pattern</dt>
+<dd><p>O padrão da expressão regular.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.PatternError.pos">
+pos</dt>
+<dd><p>O índice no padrão <em>pattern</em> no qual a compilação falhou (pode ser <code class="docutils">None</code>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.PatternError.lineno">
+lineno</dt>
+<dd><p>A linha correspondente a <em>pos</em> (pode ser <code class="docutils">None</code>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.PatternError.colno">
+colno</dt>
+<dd><p>A coluna correspondente a <em>pos</em> (pode ser <code class="docutils">None</code>).</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Adicionados os atributos adicionais.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: <code class="docutils">PatternError</code> era originalmente chamado de <code class="docutils">error</code>; o último é mantido como um apelido para compatibilidade com versões anteriores.</p>
+</div>
+</dd></dl>
+
+</section>
+</section>
+<section id="regular-expression-objects">
+<span id="re-objects"></span><h2>Objetos expressão regular</h2>
+<dl>
+<dt class="sig" id="re.Pattern">
+<span class="k-chave">class</span> re.Pattern</dt>
+<dd><p>Objeto expressão regular compilado retornado por <a href="#library/re#re.compile"><code class="docutils">re.compile()</code></a>.</p>
+<p>Patterns are <a href="#library/typing#generics">generic</a> over the type of string they handle
+(<a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> or <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: <a href="#library/re#re.Pattern"><code class="docutils">re.Pattern</code></a> tem suporte a <code class="docutils">[]</code> para indicar um padrão Unicode (str) ou bytes. Veja <a href="#builtins/stdtypes#types-genericalias">Tipo Generic Alias</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.search">
+Pattern.search(<em>string</em>[, <em>pos</em>[, <em>endpos</em>]])</dt>
+<dd><p>Percorre a <em>string</em> procurando o primeiro local onde esta expressão regular produz uma correspondência e retorna um <a href="#library/re#re.Match"><code class="docutils">Match</code></a> correspondente. Retorna <code class="docutils">None</code> se nenhuma posição na string corresponder ao padrão; observe que isso é diferente de encontrar uma correspondência de comprimento zero em algum ponto da string.</p>
+<p>O segundo parâmetro opcional <em>pos</em> fornece um índice na string onde a pesquisa deve começar; o padrão é <code class="docutils">0</code>. Isso não é totalmente equivalente a fatiar a string; o caractere padrão <code class="docutils">'^'</code> corresponde no início real da string e nas posições logo após uma nova linha, mas não necessariamente no índice onde a pesquisa deve começar.</p>
+<p>O parâmetro opcional <em>endpos</em> limita o quão longe a string será pesquisada; será como se a string tivesse <em>endpos</em> caracteres, então apenas os caracteres de <em>pos</em> a <code class="docutils">endpos - 1</code> serão procurados por uma correspondência. Se <em>endpos</em> for menor que <em>pos</em>, nenhuma correspondência será encontrada; caso contrário, se <em>rx</em> é um objeto de expressão regular compilado, <code class="docutils">rx.search(string, 0, 50)</code> é equivalente a <code class="docutils">rx.search(string[:50], 0)</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>pattern = re.compile(<span class="k-txt">"d"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>pattern.search(<span class="k-txt">"dog"</span>)     <span class="k-coment"># Correspondeu no índice 0</span>
+&lt;re.Match object; span=(0, 1), match='d'&gt;
+<span class="k-pr">&gt;&gt;&gt; </span>pattern.search(<span class="k-txt">"dog"</span>, <span class="k-num">1</span>)  <span class="k-coment"># Não correspondeu; a busca não inclui "d"</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.match">
+Pattern.match(<em>string</em>[, <em>pos</em>[, <em>endpos</em>]])</dt>
+<dd><p>Se zero ou mais caracteres no início da <em>string</em> corresponderem a esta expressão regular, retorna um <a href="#library/re#re.Match"><code class="docutils">Match</code></a> correspondente. Retorna <code class="docutils">None</code> se a string não corresponder ao padrão; observe que isso é diferente de uma correspondência de comprimento zero.</p>
+<p>Os parâmetros opcionais <em>pos</em> e <em>endpos</em> têm o mesmo significado que para o método <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>pattern = re.compile(<span class="k-txt">"o"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>pattern.match(<span class="k-txt">"dog"</span>)      <span class="k-coment"># Não correspondeu, pois "o" não é o início de "dog".</span>
+<span class="k-pr">&gt;&gt;&gt; </span>pattern.match(<span class="k-txt">"dog"</span>, <span class="k-num">1</span>)   <span class="k-coment"># Correspondeu, pois "o" é o 2º caractere de "dog".</span>
+&lt;re.Match object; span=(1, 2), match='o'&gt;
+</pre></div>
+</div>
+<p>Se você quiser localizar uma correspondência em qualquer lugar em <em>string</em>, use <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a> ao invés (veja também <a href="#library/re#search-vs-match">search() vs. match()</a>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.fullmatch">
+Pattern.fullmatch(<em>string</em>[, <em>pos</em>[, <em>endpos</em>]])</dt>
+<dd><p>Se toda a <em>string</em> corresponder a esta expressão regular, retorna um <a href="#library/re#re.Match"><code class="docutils">Match</code></a> correspondente. Retorna <code class="docutils">None</code> se a string não corresponder ao padrão; observe que isso é diferente de uma correspondência de comprimento zero.</p>
+<p>Os parâmetros opcionais <em>pos</em> e <em>endpos</em> têm o mesmo significado que para o método <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>pattern = re.compile(<span class="k-txt">"o[gh]"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>pattern.fullmatch(<span class="k-txt">"dog"</span>)      <span class="k-coment"># Não correspondeu, pois "o" não é o início de "dog".</span>
+<span class="k-pr">&gt;&gt;&gt; </span>pattern.fullmatch(<span class="k-txt">"ogre"</span>)     <span class="k-coment"># Não correspondeu, pois não é uma correspondência da string inteira.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>pattern.fullmatch(<span class="k-txt">"doggie"</span>, <span class="k-num">1</span>, <span class="k-num">3</span>)   <span class="k-coment"># Corresponde dentro dos limites dados.</span>
+&lt;re.Match object; span=(1, 3), match='og'&gt;
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.split">
+Pattern.split(<em>string</em>, <em>maxsplit=0</em>)</dt>
+<dd><p>Idêntico à função <a href="#library/re#re.split"><code class="docutils">split()</code></a>, usando o padrão compilado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.findall">
+Pattern.findall(<em>string</em>[, <em>pos</em>[, <em>endpos</em>]])</dt>
+<dd><p>Semelhante à função <a href="#library/re#re.findall"><code class="docutils">findall()</code></a>, usando o padrão compilado, mas também aceita os parâmetros <em>pos</em> e <em>endpos</em> opcionais que limitam a região de pesquisa como para <a href="#library/re#re.search"><code class="docutils">search()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.finditer">
+Pattern.finditer(<em>string</em>[, <em>pos</em>[, <em>endpos</em>]])</dt>
+<dd><p>Semelhante à função <a href="#library/re#re.finditer"><code class="docutils">finditer()</code></a>, usando o padrão compilado, mas também aceita os parâmetros <em>pos</em> e <em>endpos</em> opcionais que limitam a região de pesquisa como para <a href="#library/re#re.search"><code class="docutils">search()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.sub">
+Pattern.sub(<em>repl</em>, <em>string</em>, <em>count=0</em>)</dt>
+<dd><p>Idêntico à função <a href="#library/re#re.sub"><code class="docutils">sub()</code></a>, usando o padrão compilado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.subn">
+Pattern.subn(<em>repl</em>, <em>string</em>, <em>count=0</em>)</dt>
+<dd><p>Idêntico à função <a href="#library/re#re.subn"><code class="docutils">subn()</code></a>, usando o padrão compilado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.flags">
+Pattern.flags</dt>
+<dd><p>Os sinalizadores de correspondência de expressões regulares. Esta é uma combinação dos sinalizadores fornecidos para <a href="#library/re#re.compile"><code class="docutils">compile()</code></a>, qualquer  sinalizador em linha <code class="docutils">(?...)</code> no padrão e sinalizadores implícitos como <a href="#library/re#re.UNICODE"><code class="docutils">UNICODE</code></a> se o padrão for uma string Unicode.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.groups">
+Pattern.groups</dt>
+<dd><p>O número de grupos de captura no padrão.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.groupindex">
+Pattern.groupindex</dt>
+<dd><p>Um dicionário que mapeia qualquer nome de grupo simbólico definido por <code class="docutils">(?P&lt;id&gt;)</code> para números de grupo. O dicionário estará vazio se nenhum grupo simbólico for usado no padrão.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Pattern.pattern">
+Pattern.pattern</dt>
+<dd><p>A string de padrão da qual o objeto de padrão foi compilado.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Adicionado suporte de <a href="#library/copy#copy.copy"><code class="docutils">copy.copy()</code></a> e <a href="#library/copy#copy.deepcopy"><code class="docutils">copy.deepcopy()</code></a>. Os objetos expressão regular compilados são considerados atômicos.</p>
+</div>
+</section>
+<section id="match-objects">
+<span id="id31"></span><h2>Objetos correspondência</h2>
+<p>Objetos correspondência sempre têm um valor booleano de <code class="docutils">True</code>. Como <a href="#library/re#re.Pattern.match"><code class="docutils">match()</code></a> e <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a> retornam <code class="docutils">None</code> quando não há correspondência, você pode testar se houve uma correspondência com uma simples instrução <code class="docutils">if</code>:</p>
+<div class="py"><div><pre>match = re.search(pattern, string)
+<span class="k-chave">if</span> match:
+    process(match)
+</pre></div>
+</div>
+<dl>
+<dt class="sig" id="re.Match">
+<span class="k-chave">class</span> re.Match</dt>
+<dd><p>Objeto correspondência retornado por <code class="docutils">match</code>s e <code class="docutils">search</code>s bem sucedidos.</p>
+<p>Matches are <a href="#library/typing#generics">generic</a> over the type of string which was
+matched (<a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> or <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: <a href="#library/re#re.Match"><code class="docutils">re.Match</code></a> tem suporte a <code class="docutils">[]</code> para indicar uma correspondência Unicode (str) ou bytes. Veja <a href="#builtins/stdtypes#types-genericalias">Tipo Generic Alias</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.expand">
+Match.expand(<em>template</em>)</dt>
+<dd><p>Retorna a string obtida fazendo a substituição da contrabarra na string template <em>template</em>, como feito pelo método <a href="#library/re#re.Pattern.sub"><code class="docutils">sub()</code></a>. Escapes como <code class="docutils">\n</code> são convertidos para os caracteres apropriados, e referências anteriores numéricas (<code class="docutils">\1</code>, <code class="docutils">\2</code>) e referências anteriores nomeadas (<code class="docutils">\g&lt;1&gt;</code>, <code class="docutils">\g&lt;nome&gt;</code>) são substituídas pelo conteúdo do grupo correspondente. A referência anterior <code class="docutils">\g&lt;0&gt;</code> será substituída pela correspondência completa.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Grupos sem correspondência são substituídos por uma string vazia.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.group">
+Match.group([<em>group1</em>, <em>...</em>])</dt>
+<dd><p>Returns one or more subgroups of the match.  If there is a single argument, the
+result is a single string; if there are multiple arguments, the result is a
+tuple with one item per argument. Without arguments, <em>group1</em> defaults to zero
+(the whole match is returned). If a <em>groupN</em> argument is zero, the corresponding
+return value is the entire matching string; if it is a positive integer, it is
+the string matching the corresponding parenthesized group.  If a group number is
+negative or larger than the number of groups defined in the pattern, an
+<a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a> exception is raised. If a group is contained in a
+part of the pattern that did not match, the corresponding result is <code class="docutils">None</code>.
+If a group is contained in a part of the pattern that matched multiple times,
+the last match is returned.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.match(<span class="k-txt">r</span><span class="k-txt">"(\w+) (\w+)"</span>, <span class="k-txt">"Isaac Newton, físico"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">0</span>)       <span class="k-coment"># A correspondência inteira</span>
+'Isaac Newton'
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">1</span>)       <span class="k-coment"># O primeiro subgrupo entre parênteses.</span>
+'Isaac'
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">2</span>)       <span class="k-coment"># O segundo subgrupo entre parênteses.</span>
+'Newton'
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">1</span>, <span class="k-num">2</span>)    <span class="k-coment"># Múltiplos argumentos retornam uma tupla.</span>
+('Isaac', 'Newton')
+</pre></div>
+</div>
+<p>Se a expressão regular usa a sintaxe <code class="docutils">(?P&lt;nome&gt;...)</code>, os argumentos <em>groupN</em> também podem ser strings que identificam grupos por seus nomes de grupo. Se um argumento string não for usado como um nome de grupo no padrão, uma exceção <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a> é levantada.</p>
+<p>Um exemplo moderadamente complicado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.match(<span class="k-txt">r</span><span class="k-txt">"(?P&lt;primeiro_nome&gt;\w+) (?P&lt;sobrenome&gt;\w+)"</span>, <span class="k-txt">"Malcolm Reynolds"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-txt">'primeiro_nome'</span>)
+'Malcolm'
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-txt">'sobrenome'</span>)
+'Reynolds'
+</pre></div>
+</div>
+<p>Grupos nomeados também podem ser referidos por seu índice:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">1</span>)
+'Malcolm'
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">2</span>)
+'Reynolds'
+</pre></div>
+</div>
+<p>Se um grupo corresponder várias vezes, apenas a última correspondência estará acessível:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.match(<span class="k-txt">r</span><span class="k-txt">"(..)+"</span>, <span class="k-txt">"a1b2c3"</span>)  <span class="k-coment"># Corresponde 3 vezes.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>m.group(<span class="k-num">1</span>)                        <span class="k-coment"># Retorna somente a última correspondência.</span>
+'c3'
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.__getitem__">
+Match.__getitem__(<em>g</em>)</dt>
+<dd><p>Isso é idêntico a <code class="docutils">m.group(g)</code>. Isso permite acesso mais fácil a um grupo individual de uma correspondência:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.match(<span class="k-txt">r</span><span class="k-txt">"(\w+) (\w+)"</span>, <span class="k-txt">"Isaac Newton, físico"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m[<span class="k-num">0</span>]       <span class="k-coment"># A correspondência inteira</span>
+'Isaac Newton'
+<span class="k-pr">&gt;&gt;&gt; </span>m[<span class="k-num">1</span>]       <span class="k-coment"># O primeiro subgrupo entre parênteses.</span>
+'Isaac'
+<span class="k-pr">&gt;&gt;&gt; </span>m[<span class="k-num">2</span>]       <span class="k-coment"># O segundo subgrupo entre parênteses.</span>
+'Newton'
+</pre></div>
+</div>
+<p>Também há suporte para grupos nomeados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.match(<span class="k-txt">r</span><span class="k-txt">"(?P&lt;primeiro_nome&gt;\w+) (?P&lt;sobrenome&gt;\w+)"</span>, <span class="k-txt">"Isaac Newton"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m[<span class="k-txt">'primeiro_nome'</span>]
+'Isaac'
+<span class="k-pr">&gt;&gt;&gt; </span>m[<span class="k-txt">'sobrenome'</span>]
+'Newton'
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.6.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.groups">
+Match.groups(<em>default=None</em>)</dt>
+<dd><p>Retorna uma tupla contendo todos os subgrupos da correspondência, de 1 até quantos grupos estiverem no padrão. O argumento <em>default</em> é usado para grupos que não participaram da correspondência; o padrão é <code class="docutils">None</code>.</p>
+<p>Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.match(<span class="k-txt">r</span><span class="k-txt">"(\d+)\.(\d+)"</span>, <span class="k-txt">"24.1632"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m.groups()
+('24', '1632')
+</pre></div>
+</div>
+<p>Se colocarmos a casa decimal e tudo depois dela opcional, nem todos os grupos podem participar da correspondência. Esses grupos serão padronizados como <code class="docutils">None</code>, a menos que o argumento <em>default</em> seja fornecido:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.match(<span class="k-txt">r</span><span class="k-txt">"(\d+)\.?(\d+)?"</span>, <span class="k-txt">"24"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m.groups()      <span class="k-coment"># Segundo grupo padronizado para None.</span>
+('24', None)
+<span class="k-pr">&gt;&gt;&gt; </span>m.groups(<span class="k-txt">'0'</span>)   <span class="k-coment"># Agora, o segundo grupo é padronizado para '0'.</span>
+('24', '0')
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.groupdict">
+Match.groupdict(<em>default=None</em>)</dt>
+<dd><p>Retorna um dicionário contendo todos os subgrupos <em>nomeados</em> da correspondência, tendo como chave o nome do subgrupo. O argumento <em>default</em> usado para grupos que não participaram da correspondência; o padrão é <code class="docutils">None</code>. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = re.match(<span class="k-txt">r</span><span class="k-txt">"(?P&lt;primeiro_nome&gt;\w+) (?P&lt;sobrenome&gt;\w+)"</span>, <span class="k-txt">"Malcolm Reynolds"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>m.groupdict()
+{'primeiro_nome': 'Malcolm', 'sobrenome': 'Reynolds'}
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.start">
+Match.start([<em>group</em>])</dt>
+<dt class="sig" id="re.Match.end">
+Match.end([<em>group</em>])</dt>
+<dd><p>Retorna os índices de início e fim da substring correspondida pelo grupo <em>group</em>; <em>group</em> tem como padrão  zero (o que significa que toda a substring é correspondida). Retorna <code class="docutils">-1</code> se <em>group</em> existe, mas não contribuiu para a correspondência. Para um objeto correspondência <em>m</em> e um grupo <em>g</em> que contribuiu para a correspondência, a substring correspondida pelo grupo <em>g</em> (equivalente a <code class="docutils">m.group(g)</code>) é</p>
+<div class="py"><div><pre>m.string[m.start(g):m.end(g)]
+</pre></div>
+</div>
+<p>Observe que <code class="docutils">m.start(group)</code> será igual a <code class="docutils">m.end(group)</code> se <em>group</em> correspondeu a uma string nula. Por exemplo, após <code class="docutils">m = re.search('b(c?)', 'cba')</code>, <code class="docutils">m.start(0)</code> é 1, <code class="docutils">m.end(0)</code> é 2, <code class="docutils">m.start(1)</code> e <code class="docutils">m.end(1)</code> são 2, e <code class="docutils">m.start(2)</code> levanta uma exceção <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>.</p>
+<p>Um exemplo que removerá <em>remova_isto</em> dos endereços de e-mail:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>email = <span class="k-txt">"tony@tiremova_istoger.net"</span>
+<span class="k-pr">&gt;&gt;&gt; </span>m = re.search(<span class="k-txt">"remova_isto"</span>, email)
+<span class="k-pr">&gt;&gt;&gt; </span>email[:m.start()] + email[m.end():]
+'tony@tiger.net'
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.span">
+Match.span([<em>group</em>])</dt>
+<dd><p>Para uma correspondência <em>m</em>, retorna a tupla com dois elementos <code class="docutils">(m.start(group), m.end(group))</code>. Observe que se <em>group</em> não contribuiu para a correspondência, isso é <code class="docutils">(-1, -1)</code>. <em>group</em> tem como padrão zero, a correspondência inteira.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.pos">
+Match.pos</dt>
+<dd><p>O valor de <em>pos</em> que foi passado para o método <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a> ou <a href="#library/re#re.Pattern.match"><code class="docutils">match()</code></a> de um <a href="#library/re#re-objects">objeto expressão regular</a>. Este é o índice da string na qual o mecanismo de ER começou a procurar uma correspondência.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.endpos">
+Match.endpos</dt>
+<dd><p>O valor de <em>endpos</em> que foi passado para o método <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a> ou <a href="#library/re#re.Pattern.match"><code class="docutils">match()</code></a> de um <a href="#library/re#re-objects">objeto expressão regular</a>. Este é o índice da string após o qual o mecanismo de ER não vai chegar.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.lastindex">
+Match.lastindex</dt>
+<dd><p>O índice em número inteiro do último grupo de captura correspondido, ou <code class="docutils">None</code> se nenhum grupo foi correspondido. Por exemplo, as expressões <code class="docutils">(a)b</code>, <code class="docutils">((a)(b))</code> e <code class="docutils">((ab))</code> terão <code class="docutils">lastindex == 1</code> se aplicadas à string <code class="docutils">'ab'</code>, enquanto a expressão <code class="docutils">(a)(b)</code> terá <code class="docutils">lastindex == 2</code>, se aplicada à mesma string.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.lastgroup">
+Match.lastgroup</dt>
+<dd><p>O nome do último grupo de captura correspondido, ou <code class="docutils">None</code> se o grupo não tinha um nome, ou se nenhum grupo foi correspondido.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.re">
+Match.re</dt>
+<dd><p>O <a href="#library/re#re-objects">objeto expressão regular</a> cujo método <a href="#library/re#re.Pattern.match"><code class="docutils">match()</code></a> ou <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a> produziu esta instância de correspondência.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="re.Match.string">
+Match.string</dt>
+<dd><p>A string passada para <a href="#library/re#re.Pattern.match"><code class="docutils">match()</code></a> ou <a href="#library/re#re.Pattern.search"><code class="docutils">search()</code></a>.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Adicionado suporte para <a href="#library/copy#copy.copy"><code class="docutils">copy.copy()</code></a> e <a href="#library/copy#copy.deepcopy"><code class="docutils">copy.deepcopy()</code></a>. Objetos correspondência são considerados atômicos.</p>
+</div>
+</section>
+<section id="regular-expression-examples">
+<span id="re-examples"></span><h2>Exemplos de expressão regular</h2>
+<section id="checking-for-a-pair">
+<h3>Verificando por um par</h3>
+<p>Neste exemplo, usaremos a seguinte função auxiliar para exibir objetos correspondência com um pouco mais de elegância:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">displaymatch</span>(match):
+    <span class="k-chave">if</span> match <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        <span class="k-chave">return</span> <span class="k-chave">None</span>
+    <span class="k-chave">return</span> <span class="k-txt">'&lt;Match: </span><span class="k-txt">%r</span><span class="k-txt">, groups=</span><span class="k-txt">%r</span><span class="k-txt">&gt;'</span> % (match.group(), match.groups())
+</pre></div>
+</div>
+<p>Suponha que você esteja escrevendo um programa de pôquer onde a mão de um jogador é representada como uma string de 5 caracteres com cada caractere representando uma carta, “a” para ás, “k” para rei, “q” para dama, “j” para valete, “t” para 10 e “2” a “9” representando a carta com esse valor.</p>
+<p>Para ver se uma determinada string é uma mão válida, pode-se fazer o seguinte:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>valid = re.compile(<span class="k-txt">r</span><span class="k-txt">"^[a2-9tjqk]</span><span class="k-txt">{5}</span><span class="k-txt">$"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>displaymatch(valid.match(<span class="k-txt">"akt5q"</span>))  <span class="k-coment"># Válida.</span>
+"&lt;Match: 'akt5q', groups=()&gt;"
+<span class="k-pr">&gt;&gt;&gt; </span>displaymatch(valid.match(<span class="k-txt">"akt5e"</span>))  <span class="k-coment"># Inválida.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>displaymatch(valid.match(<span class="k-txt">"akt"</span>))    <span class="k-coment"># Inválida.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>displaymatch(valid.match(<span class="k-txt">"727ak"</span>))  <span class="k-coment"># Válida.</span>
+"&lt;Match: '727ak', groups=()&gt;"
+</pre></div>
+</div>
+<p>Essa última mão, <code class="docutils">"727ak"</code>, continha um par, ou duas cartas com o mesmo valor. Para combinar isso com uma expressão regular, pode-se usar referências anteriores como:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>pair = re.compile(<span class="k-txt">r</span><span class="k-txt">".*(.).*\1"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>displaymatch(pair.match(<span class="k-txt">"717ak"</span>))     <span class="k-coment"># Par de 7s.</span>
+"&lt;Match: '717', groups=('7',)&gt;"
+<span class="k-pr">&gt;&gt;&gt; </span>displaymatch(pair.match(<span class="k-txt">"718ak"</span>))     <span class="k-coment"># Sem pares.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>displaymatch(pair.match(<span class="k-txt">"354aa"</span>))     <span class="k-coment"># Par de áses.</span>
+"&lt;Match: '354aa', groups=('a',)&gt;"
+</pre></div>
+</div>
+<p>Para descobrir em que carta o par consiste, pode-se usar o método <a href="#library/re#re.Match.group"><code class="docutils">group()</code></a> do objeto correspondência da seguinte maneira:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>pair = re.compile(<span class="k-txt">r</span><span class="k-txt">".*(.).*\1"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>pair.match(<span class="k-txt">"717ak"</span>).group(<span class="k-num">1</span>)
+'7'
+
+# Erro porque re.match() retorna None, que não tem um método group()::
+<span class="k-pr">&gt;&gt;&gt; </span>pair.match(<span class="k-txt">"718ak"</span>).group(<span class="k-num">1</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;pyshell#23&gt;"</span>, line 1, in &lt;module&gt;
+    re.match(<span class="k-txt">r</span><span class="k-txt">".*(.).*\1"</span>, <span class="k-txt">"718ak"</span>).group(<span class="k-num">1</span>)
+<span class="k-erro">AttributeError</span>: 'NoneType' object has no attribute 'group'
+
+<span class="k-pr">&gt;&gt;&gt; </span>pair.match(<span class="k-txt">"354aa"</span>).group(<span class="k-num">1</span>)
+'a'
+</pre></div>
+</div>
+</section>
+<section id="simulating-scanf">
+<h3>Simulando scanf()</h3>
+<p id="index-3">Atualmente, Python não possui um equivalente a <code class="docutils">scanf()</code>. Expressões regulares são geralmente mais poderosas, embora também mais prolixas, do que strings de formato <code class="docutils">scanf()</code>. A tabela abaixo oferece alguns mapeamentos mais ou menos equivalentes entre strings de formato <code class="docutils">scanf()</code> e expressões regulares.</p>
+<table class="docutils">
+<thead>
+<tr><th><p>Símbolo do <code class="docutils">scanf()</code></p></th>
+<th><p>Expressão regular</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">%c</code></p></td>
+<td><p><code class="docutils">.</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">%5c</code></p></td>
+<td><p><code class="docutils">.{5}</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">%d</code></p></td>
+<td><p><code class="docutils">[-+]?\d+</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">%e</code>, <code class="docutils">%E</code>, <code class="docutils">%f</code>, <code class="docutils">%g</code></p></td>
+<td><p><code class="docutils">[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">%i</code></p></td>
+<td><p><code class="docutils">[-+]?(0[xX][\dA-Fa-f]+|0[0-7]*|\d+)</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">%o</code></p></td>
+<td><p><code class="docutils">[-+]?[0-7]+</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">%s</code></p></td>
+<td><p><code class="docutils">\S+</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">%u</code></p></td>
+<td><p><code class="docutils">\d+</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">%x</code>, <code class="docutils">%X</code></p></td>
+<td><p><code class="docutils">[-+]?(0[xX])?[\dA-Fa-f]+</code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Para extrair um nome de arquivo e números de uma string como</p>
+<div class="py"><div><pre>/usr/sbin/sendmail - <span class="k-num">0</span> errors, <span class="k-num">4</span> warnings
+</pre></div>
+</div>
+<p>você usaria um formato <code class="docutils">scanf()</code> como</p>
+<div class="py"><div><pre>%s - %d errors, %d warnings
+</pre></div>
+</div>
+<p>A expressão regular equivalente seria</p>
+<div class="py"><div><pre>(\S+) - (\d+) errors, (\d+) warnings
+</pre></div>
+</div>
+</section>
+<section id="search-vs-match">
+<span id="id32"></span><h3>search() vs. match()</h3>
+<p>Python oferece diferentes operações primitivas baseadas em expressões regulares:</p>
+<ul>
+<li><p><a href="#library/re#re.match"><code class="docutils">re.match()</code></a> verifica uma correspondência apenas no início da string</p></li>
+<li><p><a href="#library/re#re.search"><code class="docutils">re.search()</code></a> verifica uma correspondência em qualquer lugar na string (isso é o que o Perl faz por padrão)</p></li>
+<li><p><a href="#library/re#re.fullmatch"><code class="docutils">re.fullmatch()</code></a> verifica toda a string para ser uma correspondência</p></li>
+</ul>
+<p>Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.match(<span class="k-txt">"c"</span>, <span class="k-txt">"abcdef"</span>)    <span class="k-coment"># Sem correspondência</span>
+<span class="k-pr">&gt;&gt;&gt; </span>re.search(<span class="k-txt">"c"</span>, <span class="k-txt">"abcdef"</span>)   <span class="k-coment"># Correspondência</span>
+&lt;re.Match object; span=(2, 3), match='c'&gt;
+<span class="k-pr">&gt;&gt;&gt; </span>re.fullmatch(<span class="k-txt">"p.*n"</span>, <span class="k-txt">"python"</span>) <span class="k-coment"># Correspondência</span>
+&lt;re.Match object; span=(0, 6), match='python'&gt;
+<span class="k-pr">&gt;&gt;&gt; </span>re.fullmatch(<span class="k-txt">"r.*n"</span>, <span class="k-txt">"python"</span>) <span class="k-coment"># Sem correspondência</span>
+</pre></div>
+</div>
+<p>Expressões regulares começando com <code class="docutils">'^'</code> podem ser usadas com <a href="#library/re#re.search"><code class="docutils">search()</code></a> para restringir a correspondência no início da string:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.match(<span class="k-txt">"c"</span>, <span class="k-txt">"abcdef"</span>)    <span class="k-coment"># Sem correspondência</span>
+<span class="k-pr">&gt;&gt;&gt; </span>re.search(<span class="k-txt">"^c"</span>, <span class="k-txt">"abcdef"</span>)  <span class="k-coment"># Sem correspondência</span>
+<span class="k-pr">&gt;&gt;&gt; </span>re.search(<span class="k-txt">"^a"</span>, <span class="k-txt">"abcdef"</span>)  <span class="k-coment"># Correspondência</span>
+&lt;re.Match object; span=(0, 1), match='a'&gt;
+</pre></div>
+</div>
+<p>Observe, entretanto, que no modo <a href="#library/re#re.MULTILINE"><code class="docutils">MULTILINE</code></a> <a href="#library/re#re.match"><code class="docutils">match()</code></a> apenas corresponde ao início da string, enquanto que usar <a href="#library/re#re.search"><code class="docutils">search()</code></a> com uma expressão regular começando com <code class="docutils">'^'</code> irá corresponder no início de cada linha.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.match(<span class="k-txt">"X"</span>, <span class="k-txt">"A</span><span class="k-txt">\n</span><span class="k-txt">B</span><span class="k-txt">\n</span><span class="k-txt">X"</span>, re.MULTILINE)  <span class="k-coment"># Sem correspondência</span>
+<span class="k-pr">&gt;&gt;&gt; </span>re.search(<span class="k-txt">"^X"</span>, <span class="k-txt">"A</span><span class="k-txt">\n</span><span class="k-txt">B</span><span class="k-txt">\n</span><span class="k-txt">X"</span>, re.MULTILINE)  <span class="k-coment"># Correspondência</span>
+&lt;re.Match object; span=(4, 5), match='X'&gt;
+</pre></div>
+</div>
+</section>
+<section id="making-a-phonebook">
+<h3>Criando uma lista telefônica</h3>
+<p><a href="#library/re#re.split"><code class="docutils">split()</code></a> divide uma string em uma lista delimitada pelo padrão passado. O método é inestimável para converter dados textuais em estruturas de dados que podem ser facilmente lidas e modificadas pelo Python, conforme demonstrado no exemplo a seguir que cria uma lista telefônica.</p>
+<p>Primeiro, aqui está a entrada. Normalmente pode vir de um arquivo, aqui estamos usando a sintaxe de string entre aspas triplas.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>texto = <span class="k-txt">"""Ross McFluff: 834.345.1254 155 Elm Street</span>
+<span class="k-pr">...</span>
+<span class="k-pr">... </span><span class="k-txt">Ronald Heathmore: 892.345.3428 436 Finley Avenue</span>
+<span class="k-pr">... </span><span class="k-txt">Frank Burger: 925.541.7625 662 South Dogwood Way</span>
+<span class="k-pr">...</span>
+<span class="k-pr">...</span>
+<span class="k-pr">... </span><span class="k-txt">Heather Albrecht: 548.326.4584 919 Park Place"""</span>
+</pre></div>
+</div>
+<p>Os registros são separados por uma ou mais novas linhas. Agora, convertemos a string em uma lista com cada linha não vazia tendo seu próprio registro:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>registros = re.split(<span class="k-txt">"</span><span class="k-txt">\n</span><span class="k-txt">+"</span>, texto)
+<span class="k-pr">&gt;&gt;&gt; </span>registros
+['Ross McFluff: 834.345.1254 155 Elm Street',
+'Ronald Heathmore: 892.345.3428 436 Finley Avenue',
+'Frank Burger: 925.541.7625 662 South Dogwood Way',
+'Heather Albrecht: 548.326.4584 919 Park Place']
+</pre></div>
+</div>
+<p>Finalmente, divida cada registro em uma lista com nome, sobrenome, número de telefone e endereço. Usamos o parâmetro <code class="docutils">maxsplit</code> de <a href="#library/re#re.split"><code class="docutils">split()</code></a> porque o endereço contém espaços, nosso padrão de divisão:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>[re.split(<span class="k-txt">":? "</span>, registro, maxsplit=<span class="k-num">3</span>) <span class="k-chave">for</span> registro <span class="k-chave">in</span> registros]
+[['Ross', 'McFluff', '834.345.1254', '155 Elm Street'],
+['Ronald', 'Heathmore', '892.345.3428', '436 Finley Avenue'],
+['Frank', 'Burger', '925.541.7625', '662 South Dogwood Way'],
+['Heather', 'Albrecht', '548.326.4584', '919 Park Place']]
+</pre></div>
+</div>
+<p>O padrão <code class="docutils">:?</code> corresponde ao caractere de dois pontos após o sobrenome, de modo que não ocorre na lista de resultados. Com um <code class="docutils">maxsplit</code> de <code class="docutils">4</code>, podemos separar o número da casa do nome da rua:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>[re.split(<span class="k-txt">":? "</span>, registro, maxsplit=<span class="k-num">4</span>) <span class="k-chave">for</span> registro <span class="k-chave">in</span> registros]
+[['Ross', 'McFluff', '834.345.1254', '155', 'Elm Street'],
+['Ronald', 'Heathmore', '892.345.3428', '436', 'Finley Avenue'],
+['Frank', 'Burger', '925.541.7625', '662', 'South Dogwood Way'],
+['Heather', 'Albrecht', '548.326.4584', '919', 'Park Place']]
+</pre></div>
+</div>
+</section>
+<section id="text-munging">
+<h3>Mastigando texto</h3>
+<p><a href="#library/re#re.sub"><code class="docutils">sub()</code></a> substitui cada ocorrência de um padrão por uma string ou o resultado de uma função. Este exemplo demonstra o uso de <code class="docutils">sub()</code> com uma função para “mastigar” o texto ou aleatorizar a ordem de todos os caracteres em cada palavra de uma frase, exceto o primeiro e o último caracteres:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">repl</span>(m):
+<span class="k-pr">... </span>    inner_word = <span class="k-func">list</span>(m.group(<span class="k-num">2</span>))
+<span class="k-pr">... </span>    random.shuffle(inner_word)
+<span class="k-pr">... </span>    <span class="k-chave">return</span> m.group(<span class="k-num">1</span>) + <span class="k-txt">""</span>.join(inner_word) + m.group(<span class="k-num">3</span>)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>text = <span class="k-txt">"Professor Masanori, favor comunicar suas ausências imediatamente."</span>
+<span class="k-pr">&gt;&gt;&gt; </span>re.sub(<span class="k-txt">r</span><span class="k-txt">"(\w)(\w+)(\w)"</span>, repl, text)
+'Psesforor Mranoasi, favor cmounacir suas acaêiusns idaaeemttnmie.'
+<span class="k-pr">&gt;&gt;&gt; </span>re.sub(<span class="k-txt">r</span><span class="k-txt">"(\w)(\w+)(\w)"</span>, repl, text)
+'Prfseosor Monsaari, fovar camonucir saus acuêsains ientdaammetie.'
+</pre></div>
+</div>
+</section>
+<section id="finding-all-adverbs">
+<h3>Encontrando todos os advérbios</h3>
+<p><a href="#library/re#re.findall"><code class="docutils">findall()</code></a> corresponde <em>todas</em> as ocorrências de um padrão, não apenas a primeira como <a href="#library/re#re.search"><code class="docutils">search()</code></a> faz. Por exemplo, se uma pessoa deseja encontrar todos os advérbios em algum texto, ela pode usar <code class="docutils">findall()</code> da seguinte maneira:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>text = <span class="k-txt">"Ele estava cuidadosamente disfarçado, mas foi rapidamente capturado pela polícia."</span>
+<span class="k-pr">&gt;&gt;&gt; </span>re.findall(<span class="k-txt">r</span><span class="k-txt">"\w+mente\b"</span>, text)
+['cuidadosamente', 'rapidamente']
+</pre></div>
+</div>
+</section>
+<section id="finding-all-adverbs-and-their-positions">
+<h3>Encontrando todos os advérbios e suas posições</h3>
+<p>Se alguém deseja obter mais informações sobre todas as correspondências de um padrão além do texto correspondido, <a href="#library/re#re.finditer"><code class="docutils">finditer()</code></a> é útil, pois fornece objetos <a href="#library/re#re.Match"><code class="docutils">Match</code></a> em vez de strings. Continuando com o exemplo anterior, se um escritor quisesse encontrar todos os advérbios <em>e suas posições</em> em algum texto, ele usaria <code class="docutils">finditer()</code> da seguinte maneira:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>text = <span class="k-txt">"Ele estava cuidadosamente disfarçado, mas foi rapidamente capturado pela polícia."</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> m <span class="k-chave">in</span> re.finditer(<span class="k-txt">r</span><span class="k-txt">"\w+mente\b"</span>, text):
+<span class="k-pr">... </span><span class="k-func">print</span>(<span class="k-txt">'</span><span class="k-txt">%02d</span><span class="k-txt">-</span><span class="k-txt">%02d</span><span class="k-txt">: </span><span class="k-txt">%s</span><span class="k-txt">'</span> % (m.start(), m.end(), m.group(<span class="k-num">0</span>)))
+11-25: cuidadosamente
+46-57: rapidamente
+</pre></div>
+</div>
+</section>
+<section id="raw-string-notation">
+<h3>Notação de string bruta</h3>
+<p>A notação de string bruta (<code class="docutils">r"texto"</code>) mantém as expressões regulares sãs. Sem ela, cada contrabarra (<code class="docutils">'\'</code>) em uma expressão regular teria que ser prefixada com outra para ter seu efeito de caractere especial anulado. Por exemplo, as duas linhas de código a seguir são funcionalmente idênticas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.match(<span class="k-txt">r</span><span class="k-txt">"\W(.)\1\W"</span>, <span class="k-txt">" ff "</span>)
+&lt;re.Match object; span=(0, 4), match=' ff '&gt;
+<span class="k-pr">&gt;&gt;&gt; </span>re.match(<span class="k-txt">"</span><span class="k-txt">\\</span><span class="k-txt">W(.)</span><span class="k-txt">\\</span><span class="k-txt">1</span><span class="k-txt">\\</span><span class="k-txt">W"</span>, <span class="k-txt">" ff "</span>)
+&lt;re.Match object; span=(0, 4), match=' ff '&gt;
+</pre></div>
+</div>
+<p>Quando se deseja corresponder a uma contrabarra literal, ela deve ser prefixada com outra contrabarra na expressão regular. Com a notação de string bruta, isso significa <code class="docutils">r"\\"</code>. Sem a notação de string bruta, deve-se usar <code class="docutils">"\\\\"</code>, tornando as seguintes linhas de código funcionalmente idênticas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>re.match(<span class="k-txt">r</span><span class="k-txt">"</span><span class="k-txt">\\</span><span class="k-txt">"</span>, <span class="k-txt">r</span><span class="k-txt">"</span><span class="k-txt">\\</span><span class="k-txt">"</span>)
+&lt;re.Match object; span=(0, 1), match='\\'&gt;
+<span class="k-pr">&gt;&gt;&gt; </span>re.match(<span class="k-txt">"</span><span class="k-txt">\\\\</span><span class="k-txt">"</span>, <span class="k-txt">r</span><span class="k-txt">"</span><span class="k-txt">\\</span><span class="k-txt">"</span>)
+&lt;re.Match object; span=(0, 1), match='\\'&gt;
+</pre></div>
+</div>
+</section>
+<section id="writing-a-tokenizer">
+<h3>Escrevendo um tokenizador</h3>
+<p>Um tokenizador ou scanner analisa uma string para categorizar grupos de caracteres. Este é um primeiro passo útil para escrever um compilador ou interpretador.</p>
+<p>As categorias de texto são especificadas com expressões regulares. A técnica é combiná-las em uma única expressão regular mestre e fazer um laço em correspondências sucessivas:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> typing <span class="k-chave">import</span> NamedTuple
+<span class="k-chave">import</span> re
+
+<span class="k-chave">class</span> Token(NamedTuple):
+    <span class="k-func">type</span>: <span class="k-func">str</span>
+    value: <span class="k-func">int</span> | <span class="k-func">float</span> | <span class="k-func">str</span>
+    line: <span class="k-func">int</span>
+    column: <span class="k-func">int</span>
+
+<span class="k-chave">def</span> <span class="k-func">tokenize</span>(code):
+    keywords = {<span class="k-txt">'IF'</span>, <span class="k-txt">'THEN'</span>, <span class="k-txt">'ENDIF'</span>, <span class="k-txt">'FOR'</span>, <span class="k-txt">'NEXT'</span>, <span class="k-txt">'GOSUB'</span>, <span class="k-txt">'RETURN'</span>}
+    token_specification = [
+        (<span class="k-txt">'NUMBER'</span>,   <span class="k-txt">r</span><span class="k-txt">'\d+(\.\d*)?'</span>),  <span class="k-coment"># Integer or decimal number</span>
+        (<span class="k-txt">'ASSIGN'</span>,   <span class="k-txt">r</span><span class="k-txt">':='</span>),           <span class="k-coment"># Assignment operator</span>
+        (<span class="k-txt">'END'</span>,      <span class="k-txt">r</span><span class="k-txt">';'</span>),            <span class="k-coment"># Statement terminator</span>
+        (<span class="k-txt">'ID'</span>,       <span class="k-txt">r</span><span class="k-txt">'[A-Za-z]+'</span>),    <span class="k-coment"># Identifiers</span>
+        (<span class="k-txt">'OP'</span>,       <span class="k-txt">r</span><span class="k-txt">'[+\-*/]'</span>),      <span class="k-coment"># Arithmetic operators</span>
+        (<span class="k-txt">'NEWLINE'</span>,  <span class="k-txt">r</span><span class="k-txt">'\n'</span>),           <span class="k-coment"># Line endings</span>
+        (<span class="k-txt">'SKIP'</span>,     <span class="k-txt">r</span><span class="k-txt">'[ \t]+'</span>),       <span class="k-coment"># Skip over spaces and tabs</span>
+        (<span class="k-txt">'MISMATCH'</span>, <span class="k-txt">r</span><span class="k-txt">'.'</span>),            <span class="k-coment"># Any other character</span>
+    ]
+    tok_regex = <span class="k-txt">'|'</span>.join(<span class="k-txt">'(?P&lt;</span><span class="k-txt">%s</span><span class="k-txt">&gt;</span><span class="k-txt">%s</span><span class="k-txt">)'</span> % pair <span class="k-chave">for</span> pair <span class="k-chave">in</span> token_specification)
+    line_num = <span class="k-num">1</span>
+    line_start = <span class="k-num">0</span>
+    <span class="k-chave">for</span> mo <span class="k-chave">in</span> re.finditer(tok_regex, code):
+        kind = mo.lastgroup
+        value = mo.group()
+        column = mo.start() - line_start
+        <span class="k-chave">if</span> kind == <span class="k-txt">'NUMBER'</span>:
+            value = <span class="k-func">float</span>(value) <span class="k-chave">if</span> <span class="k-txt">'.'</span> <span class="k-chave">in</span> value <span class="k-chave">else</span> <span class="k-func">int</span>(value)
+        <span class="k-chave">elif</span> kind == <span class="k-txt">'ID'</span> <span class="k-chave">and</span> value <span class="k-chave">in</span> keywords:
+            kind = value
+        <span class="k-chave">elif</span> kind == <span class="k-txt">'NEWLINE'</span>:
+            line_start = mo.end()
+            line_num += <span class="k-num">1</span>
+            <span class="k-chave">continue</span>
+        <span class="k-chave">elif</span> kind == <span class="k-txt">'SKIP'</span>:
+            <span class="k-chave">continue</span>
+        <span class="k-chave">elif</span> kind == <span class="k-txt">'MISMATCH'</span>:
+            <span class="k-chave">raise</span> <span class="k-func">RuntimeError</span>(<span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span>value<span class="k-txt">!r}</span><span class="k-txt"> unexpected on line </span><span class="k-txt">{</span>line_num<span class="k-txt">}</span><span class="k-txt">'</span>)
+        <span class="k-chave">yield</span> Token(kind, value, line_num, column)
+
+statements = <span class="k-txt">'''</span>
+<span class="k-txt">    IF quantity THEN</span>
+<span class="k-txt">        total := total + price * quantity;</span>
+<span class="k-txt">        tax := price * 0.05;</span>
+<span class="k-txt">    ENDIF;</span>
+<span class="k-txt">'''</span>
+
+<span class="k-chave">for</span> token <span class="k-chave">in</span> tokenize(statements):
+    <span class="k-func">print</span>(token)
+</pre></div>
+</div>
+<p>O tokenizador produz a seguinte saída:</p>
+<div class="py"><div><pre>Token(<span class="k-func">type</span>=<span class="k-txt">'IF'</span>, value=<span class="k-txt">'IF'</span>, line=<span class="k-num">2</span>, column=<span class="k-num">4</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ID'</span>, value=<span class="k-txt">'quantity'</span>, line=<span class="k-num">2</span>, column=<span class="k-num">7</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'THEN'</span>, value=<span class="k-txt">'THEN'</span>, line=<span class="k-num">2</span>, column=<span class="k-num">16</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ID'</span>, value=<span class="k-txt">'total'</span>, line=<span class="k-num">3</span>, column=<span class="k-num">8</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ASSIGN'</span>, value=<span class="k-txt">':='</span>, line=<span class="k-num">3</span>, column=<span class="k-num">14</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ID'</span>, value=<span class="k-txt">'total'</span>, line=<span class="k-num">3</span>, column=<span class="k-num">17</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'OP'</span>, value=<span class="k-txt">'+'</span>, line=<span class="k-num">3</span>, column=<span class="k-num">23</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ID'</span>, value=<span class="k-txt">'price'</span>, line=<span class="k-num">3</span>, column=<span class="k-num">25</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'OP'</span>, value=<span class="k-txt">'*'</span>, line=<span class="k-num">3</span>, column=<span class="k-num">31</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ID'</span>, value=<span class="k-txt">'quantity'</span>, line=<span class="k-num">3</span>, column=<span class="k-num">33</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'END'</span>, value=<span class="k-txt">';'</span>, line=<span class="k-num">3</span>, column=<span class="k-num">41</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ID'</span>, value=<span class="k-txt">'tax'</span>, line=<span class="k-num">4</span>, column=<span class="k-num">8</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ASSIGN'</span>, value=<span class="k-txt">':='</span>, line=<span class="k-num">4</span>, column=<span class="k-num">12</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ID'</span>, value=<span class="k-txt">'price'</span>, line=<span class="k-num">4</span>, column=<span class="k-num">15</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'OP'</span>, value=<span class="k-txt">'*'</span>, line=<span class="k-num">4</span>, column=<span class="k-num">21</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'NUMBER'</span>, value=<span class="k-num">0.05</span>, line=<span class="k-num">4</span>, column=<span class="k-num">23</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'END'</span>, value=<span class="k-txt">';'</span>, line=<span class="k-num">4</span>, column=<span class="k-num">27</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'ENDIF'</span>, value=<span class="k-txt">'ENDIF'</span>, line=<span class="k-num">5</span>, column=<span class="k-num">4</span>)
+Token(<span class="k-func">type</span>=<span class="k-txt">'END'</span>, value=<span class="k-txt">';'</span>, line=<span class="k-num">5</span>, column=<span class="k-num">9</span>)
+</pre></div>
+</div>
+<div>
+<div id="frie09">
+[Frie09]
+<p>Friedl, Jeffrey. Mastering Regular Expressions. 3ª ed., O’Reilly Media, 2009. A terceira edição do livro não cobre mais o Python, mas a primeira edição cobriu a escrita de bons padrões de expressão regular em grandes detalhes.</p>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+            <div></div>

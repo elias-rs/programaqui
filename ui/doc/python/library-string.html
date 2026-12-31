@@ -1,0 +1,658 @@
+<section id="module-string">
+<span id="string-common-string-operations"></span><h1><code class="docutils">string</code> — Operações comuns de strings</h1>
+<p><strong>Código-fonte:</strong> Lib/string/__init__.py</p>
+<hr class="docutils">
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p><a href="#builtins/stdtypes#textseq">Tipo sequência de texto — str</a></p>
+<p><a href="#builtins/stdtypes#string-methods">String Methods</a></p>
+</div>
+<section id="string-constants">
+<h2>Constantes de strings</h2>
+<p>As constantes definidas neste módulo são:</p>
+<dl>
+<dt class="sig" id="string.ascii_letters">
+string.ascii_letters</dt>
+<dd><p>A concatenação das constantes <a href="#library/string#string.ascii_lowercase"><code class="docutils">ascii_lowercase</code></a> e <a href="#library/string#string.ascii_uppercase"><code class="docutils">ascii_uppercase</code></a> descritas abaixo. Este valor não depende da localidade.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.ascii_lowercase">
+string.ascii_lowercase</dt>
+<dd><p>As letras minúsculas <code class="docutils">'abcdefghijklmnopqrstuvwxyz'</code>. Este valor não depende da localidade e não mudará.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.ascii_uppercase">
+string.ascii_uppercase</dt>
+<dd><p>As letras maiúsculas <code class="docutils">'ABCDEFGHIJKLMNOPQRSTUVWXYZ'</code>. Este valor não depende da localidade e não mudará.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.digits">
+string.digits</dt>
+<dd><p>A string <code class="docutils">'0123456789'</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.hexdigits">
+string.hexdigits</dt>
+<dd><p>A string <code class="docutils">'0123456789abcdefABCDEF'</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.octdigits">
+string.octdigits</dt>
+<dd><p>A string <code class="docutils">'01234567'</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.punctuation">
+string.punctuation</dt>
+<dd><p>String de caracteres ASCII que são considerados caracteres de pontuação na localidade <code class="docutils">C</code>: <code class="docutils">!"#$%&amp;'()*+,-./:;&lt;=&gt;?@[\]^_`{|}~</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.printable">
+string.printable</dt>
+<dd><p>String de caracteres ASCII que são considerados imprimíveis pelo Python. Esta é uma combinação de <a href="#library/string#string.digits"><code class="docutils">digits</code></a>, <a href="#library/string#string.ascii_letters"><code class="docutils">ascii_letters</code></a>, <a href="#library/string#string.punctuation"><code class="docutils">punctuation</code></a> e <a href="#library/string#string.whitespace"><code class="docutils">whitespace</code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Por design, <a href="#builtins/stdtypes#str.isprintable"><code class="docutils">string.printable.isprintable()</code></a> retorna <code class="docutils">False</code>. Em particular, <code class="docutils">string.printable</code> não é imprimível no sentido POSIX (veja <em>LC_CTYPE</em>).</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.whitespace">
+string.whitespace</dt>
+<dd><p>Uma string contendo todos os caracteres ASCII que são considerados espaços em branco. Isso inclui espaço de caracteres, tabulação, avanço de linha, retorno, avanço de formulário e tabulação vertical.</p>
+</dd></dl>
+
+</section>
+<section id="custom-string-formatting">
+<span id="string-formatting"></span><h2>Formatação personalizada de strings</h2>
+<p>A classe embutida de string fornece a capacidade de substituir variáveis complexas e de formatar valores por meio do método <a href="#builtins/stdtypes#str.format"><code class="docutils">format()</code></a> descrito na <span id="index-19"></span><strong>PEP 3101</strong>. A classe <a href="#library/string#string.Formatter"><code class="docutils">Formatter</code></a> no módulo <code class="docutils">string</code> permite que você crie e personalize seus próprios comportamentos de formatação de strings, usando a mesma implementação do método embutido <code class="docutils">format()</code>.</p>
+<dl>
+<dt class="sig" id="string.Formatter">
+<span class="k-chave">class</span> string.Formatter</dt>
+<dd><p>A classe <a href="#library/string#string.Formatter"><code class="docutils">Formatter</code></a> tem os seguintes métodos públicos:</p>
+<dl>
+<dt class="sig" id="string.Formatter.format">
+format(<em>format_string</em>, <em><abbr>/</abbr></em>, <em>*args</em>, <em>**kwargs</em>)</dt>
+<dd><p>O método principal da API. Ele aceita uma string de formato e um conjunto arbitrário de argumentos posicionais e nomeados. É apenas um invólucro que chama <a href="#library/string#string.Formatter.vformat"><code class="docutils">vformat()</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Um argumento de string de formato é agora <a href="#glossary#positional-only-parameter">somente-posicional</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Formatter.vformat">
+vformat(<em>format_string</em>, <em>args</em>, <em>kwargs</em>)</dt>
+<dd><p>Esta função realiza o trabalho real de formatação. Ela é exposta como uma função separada para casos em que você deseja passar um dicionário predefinido de argumentos, em vez de desempacotar e empacotar novamente o dicionário como argumentos individuais usando a sintaxe <code class="docutils">*args</code> e <code class="docutils">**kwargs</code>. <a href="#library/string#string.Formatter.vformat"><code class="docutils">vformat()</code></a> faz o trabalho de quebrar a string de formato em dados de caracteres e campos de substituição. Ela chama os vários métodos descritos a seguir.</p>
+</dd></dl>
+
+<p>Além disso, o <a href="#library/string#string.Formatter"><code class="docutils">Formatter</code></a> define uma série de métodos que devem ser substituídos por subclasses:</p>
+<dl>
+<dt class="sig" id="string.Formatter.parse">
+parse(<em>format_string</em>)</dt>
+<dd><p>Percorre format_string e retorna um iterável de tuplas (<em>literal_text</em>, <em>field_name</em>, <em>format_spec</em>, <em>conversion</em>). Isso é usado por <a href="#library/string#string.Formatter.vformat"><code class="docutils">vformat()</code></a> para quebrar a string em texto literal ou em campos de substituição.</p>
+<p>Os valores da tupla representam, conceitualmente, um intervalo de texto literal, seguido de um único campo de substituição. Se não houver texto literal (o que pode ocorrer se dois campos de substituição forem consecutivos), <em>literal_text</em> será uma string de comprimento zero. Se não houver campo de substituição, os valores de <em>field_name</em>, <em>format_spec</em> e <em>conversion</em> serão <code class="docutils">None</code>. O valor de <em>field_name</em> não é modificado, e a numeração automática de campos posicionais não numerados é realizada por <a href="#library/string#string.Formatter.vformat"><code class="docutils">vformat()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Formatter.get_field">
+get_field(<em>field_name</em>, <em>args</em>, <em>kwargs</em>)</dt>
+<dd><p>Dado <em>field_name</em>, converte-o em um objeto a ser formatado. A autonumeração de <em>field_name</em> retornada de <a href="#library/string#string.Formatter.parse"><code class="docutils">parse()</code></a> é feita por <a href="#library/string#string.Formatter.vformat"><code class="docutils">vformat()</code></a> antes de chamar este método. Retorna uma tupla (obj, used_key). A versão padrão aceita strings no formato definido na <span id="index-20"></span><strong>PEP 3101</strong>, como “0[name]” ou “label.title”. <em>args</em> e <em>kwargs</em> são como os argumentos passados para <code class="docutils">vformat()</code>. O valor de retorno <em>used_key</em> tem o mesmo significado que o parâmetro <em>key</em> em <a href="#library/string#string.Formatter.get_value"><code class="docutils">get_value()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Formatter.get_value">
+get_value(<em>key</em>, <em>args</em>, <em>kwargs</em>)</dt>
+<dd><p>Obtém o valor de um campo. O argumento <em>key</em> será um inteiro ou uma string. Se for um inteiro, ele representa o índice do argumento posicional em <em>args</em>; se for uma string, representa um argumento nomeado em <em>kwargs</em>.</p>
+<p>O parâmetro <em>args</em> é definido para a lista de argumentos posicionais de <a href="#library/string#string.Formatter.vformat"><code class="docutils">vformat()</code></a>, e o parâmetro <em>kwargs</em> é definido para o dicionário de argumentos nomeados.</p>
+<p>Para nomes de campos compostos, essas funções são chamadas apenas para o primeiro componente do nome do campo; os componentes subsequentes são tratados por meio de operações normais de atributo e de indexação.</p>
+<p>Então, por exemplo, a expressão de campo ‘0.name’ faria com que <a href="#library/string#string.Formatter.get_value"><code class="docutils">get_value()</code></a> fosse chamado com o argumento <em>key</em> 0. O atributo <code class="docutils">name</code> será pesquisado após a função <code class="docutils">get_value()</code> retornar, chamando a função embutida <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a>.</p>
+<p>Se o índice ou palavra-chave se referir a um item que não existe, um <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a> ou <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a> deve ser levantado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Formatter.check_unused_args">
+check_unused_args(<em>used_args</em>, <em>args</em>, <em>kwargs</em>)</dt>
+<dd><p>Implementa a verificação de argumentos não usados, se desejar. Os argumentos para esta função são o conjunto de todas as chaves de argumento realmente referidas na string de formato (inteiros para argumentos posicionais e strings para argumentos nomeados), e uma referência a <em>args</em> e <em>kwargs</em> que foi passada para vformat. O conjunto de argumentos não utilizados pode ser calculado com base nesses parâmetros. Presume-se que  <a href="#library/string#string.Formatter.check_unused_args"><code class="docutils">check_unused_args()</code></a> levante uma exceção caso a verificação falhe.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Formatter.format_field">
+format_field(<em>value</em>, <em>format_spec</em>)</dt>
+<dd><p><a href="#library/string#string.Formatter.format_field"><code class="docutils">format_field()</code></a> simplesmente chama o global embutido <a href="#builtins/functions#format"><code class="docutils">format()</code></a>. O método é fornecido para que as subclasses possam substituí-lo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Formatter.convert_field">
+convert_field(<em>value</em>, <em>conversion</em>)</dt>
+<dd><p>Converte o valor (retornado por <a href="#library/string#string.Formatter.get_field"><code class="docutils">get_field()</code></a>) de acordo com um tipo de conversão (como na tupla retornada pelo método <a href="#library/string#string.Formatter.parse"><code class="docutils">parse()</code></a>). A versão padrão entende os tipos de conversão “s” (str), “r” (repr) e “a” (ascii).</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="format-string-syntax">
+<span id="formatstrings"></span><h2>Sintaxe das strings de formato</h2>
+<p>O método <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a> e a classe <a href="#library/string#string.Formatter"><code class="docutils">Formatter</code></a> compartilham a mesma sintaxe para strings de formato (embora no caso de <code class="docutils">Formatter</code>, as subclasses possam definir sua própria sintaxe de string de formato). A sintaxe é relacionada a literais de strings formatadas e literais de strings templates, mas é menos sofisticada e, em especial, não oferece suporte a expressões arbitrárias em interpolações.</p>
+<p id="index-2">As strings de formato contêm “campos de substituição” entre chaves <code class="docutils">{}</code>. Tudo o que não estiver entre chaves é considerado texto literal e é copiado inalterado para a saída. Se você precisar incluir um caractere de chave no texto literal, ele pode ser escapado duplicando-o: <code class="docutils">{{</code> e <code class="docutils">}}</code>.</p>
+<p>A gramática para um campo de substituição é a seguinte:</p>
+<pre>
+<strong id="grammar-token-format-string-replacement_field">replacement_field</strong>: "{" [<a href="#library/string#grammar-token-format-string-field_name"><code class="docutils">field_name</code></a>] ["!" <a href="#library/string#grammar-token-format-string-conversion"><code class="docutils">conversion</code></a>] [":" <a href="#library/string#grammar-token-format-string-format_spec"><code class="docutils">format_spec</code></a>] "}"
+<strong id="grammar-token-format-string-field_name">field_name</strong>:        <a href="#library/string#grammar-token-format-string-arg_name"><code class="docutils">arg_name</code></a> ("." <a href="#library/string#grammar-token-format-string-attribute_name"><code class="docutils">attribute_name</code></a> | "[" <a href="#library/string#grammar-token-format-string-element_index"><code class="docutils">element_index</code></a> "]")*
+<strong id="grammar-token-format-string-arg_name">arg_name</strong>:          [<code class="docutils">identifier</code> | <code class="docutils">digit</code>+]
+<strong id="grammar-token-format-string-attribute_name">attribute_name</strong>:    <code class="docutils">identifier</code>
+<strong id="grammar-token-format-string-element_index">element_index</strong>:     <code class="docutils">digit</code>+ | <a href="#library/string#grammar-token-format-string-index_string"><code class="docutils">index_string</code></a>
+<strong id="grammar-token-format-string-index_string">index_string</strong>:      &lt;any source character except "]"&gt; +
+<strong id="grammar-token-format-string-conversion">conversion</strong>:        "r" | "s" | "a"
+<strong id="grammar-token-format-string-format_spec">format_spec</strong>:       <a href="#library/string#grammar-token-format-spec-format_spec"><code class="docutils">format-spec:format_spec</code></a>
+</pre>
+<p>Em termos menos formais, o campo de substituição pode começar com um <em>field_name</em> que especifica o objeto cujo valor deve ser formatado e inserido na saída, em vez do próprio campo de substituição. O <em>field_name</em> é opcionalmente seguido de um campo <em>conversion</em>, que é precedido por um ponto de exclamação <code class="docutils">'!'</code>, e de um <em>format_spec</em>, que é precedido por dois pontos <code class="docutils">':'</code>. Eles especificam um formato não padrão para o valor de substituição.</p>
+<p>Veja também a seção <a href="#library/string#formatspec">Minilinguagem de especificação de formato</a>.</p>
+<p>O próprio <em>field_name</em> começa com um <em>arg_name</em>, que pode ser um número ou uma palavra-chave. Se for um número, ele se refere a um argumento posicional, e se for uma palavra-chave, ele se refere a um argumento nomeado. Um <em>arg_name</em> é tratado como um número se uma chamada à <a href="#builtins/stdtypes#str.isdecimal"><code class="docutils">str.isdecimal()</code></a> na string retornar verdadeiro. Se os arg_names numéricos em uma string de formato forem 0, 1, 2, … em sequência, eles podem ser todos omitidos (não apenas alguns) e os números 0, 1, 2, … serão inseridos automaticamente nessa ordem. Como <em>arg_name</em> não está delimitado por aspas, não é possível especificar chaves de dicionário arbitrárias (por exemplo, as strings <code class="docutils">'10'</code> ou <code class="docutils">':-]'</code>) em uma string de formato. O <em>arg_name</em> pode ser seguido por qualquer número de expressões de índice ou de atributo. Uma expressão da forma <code class="docutils">'.name'</code> seleciona o atributo nomeado com <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a>, enquanto uma expressão da forma <code class="docutils">'[index]'</code> faz uma pesquisa de índice com <code class="docutils">__getitem__()</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Os especificadores de argumento posicional podem ser omitidos para <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, de forma que <code class="docutils">'{} {}'.format(a, b)</code> é equivalente a <code class="docutils">'{0} {1}'.format(a, b)</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Os especificadores de argumento posicional podem ser omitidos para <a href="#library/string#string.Formatter"><code class="docutils">Formatter</code></a>.</p>
+</div>
+<p>Alguns exemplos simples de string de formato:</p>
+<div class="py"><div><pre><span class="k-txt">"Primeiro, tu deverás contar até </span><span class="k-txt">{0}</span><span class="k-txt">"</span>  <span class="k-coment"># Referencia o primeiro argumento posicional</span>
+<span class="k-txt">"Traga-me um </span><span class="k-txt">{}</span><span class="k-txt">"</span>                       <span class="k-coment"># Referencia implicitamente o primeiro argumento posicional</span>
+<span class="k-txt">"De </span><span class="k-txt">{}</span><span class="k-txt"> para </span><span class="k-txt">{}</span><span class="k-txt">"</span>                        <span class="k-coment"># Mesmo que "De {0} para {1}"</span>
+<span class="k-txt">"Minha missão é </span><span class="k-txt">{nome}</span><span class="k-txt">"</span>                <span class="k-coment"># Referencia argumento nomeado 'nome'</span>
+<span class="k-txt">"Peso em toneladas </span><span class="k-txt">{0.peso}</span><span class="k-txt">"</span>           <span class="k-coment"># O atributo 'peso' do primeiro argumento posicional</span>
+<span class="k-txt">"Unidades destruídas: </span><span class="k-txt">{jogadores[0]}</span><span class="k-txt">"</span>  <span class="k-coment"># Primeiro elemento do argumento nomeado 'jogadores'.</span>
+</pre></div>
+</div>
+<p id="formatstrings-conversion">O campo <em>conversion</em> causa uma coerção de tipo antes da formatação. Normalmente, o trabalho de formatação de um valor é feito pelo método <code class="docutils">__format__()</code> do próprio valor. No entanto, em alguns casos, é desejável forçar um tipo a ser formatado como string, substituindo sua própria definição de formatação. Ao converter o valor em uma string antes de chamar <code class="docutils">__format__()</code>, a lógica de formatação normal é contornada.</p>
+<p>Atualmente, há suporte para três sinalizadores de conversão: <code class="docutils">'!s'</code>, que chama <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> no valor; <code class="docutils">'!r'</code>, que chama <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a>; e <code class="docutils">'!a'</code>, que chama <a href="#builtins/functions#ascii"><code class="docutils">ascii()</code></a>.</p>
+<p>Alguns exemplos:</p>
+<div class="py"><div><pre><span class="k-txt">"Harold é um </span><span class="k-txt">{0!s}</span><span class="k-txt"> esperto"</span>        <span class="k-coment"># Chama str() no primeiro argumento</span>
+<span class="k-txt">"Trazei à luz o </span><span class="k-txt">{name!r}</span><span class="k-txt"> sagrado"</span>    <span class="k-coment"># Chama repr() no primeiro argumento</span>
+<span class="k-txt">"Mais </span><span class="k-txt">{!a}</span><span class="k-txt">"</span>                      <span class="k-coment"># Chama ascii() no primeiro argumento</span>
+</pre></div>
+</div>
+<p>O campo <em>format_spec</em> contém uma especificação de como o valor deve ser apresentado, incluindo detalhes como a largura do campo, o alinhamento, o preenchimento, a precisão decimal e assim por diante. Cada tipo de valor pode definir sua própria “minilinguagem de formatação” ou interpretação de <em>format_spec</em>.</p>
+<p>A maioria dos tipos embutidos oferece suporte a uma minilinguagem de formatação comum, descrita na próxima seção.</p>
+<p>O campo <em>format_spec</em> também pode conter campos de substituição aninhados. Esses campos de substituição aninhados podem conter um nome de campo, um sinalizador de conversão e uma especificação de formato, mas um aninhamento mais profundo não é permitido. Os campos de substituição em format_spec são substituídos antes que a string <em>format_spec</em> seja interpretada. Isso permite que a formatação de um valor seja especificada dinamicamente.</p>
+<p>Veja a seção <a href="#library/string#formatexamples">Exemplos de formato</a> para alguns exemplos.</p>
+<section id="format-specification-mini-language">
+<span id="formatspec"></span><h3>Minilinguagem de especificação de formato</h3>
+<p>“Especificações de formato” são usadas nos campos de substituição contidos em uma string de formato para definir como os valores individuais são apresentados (consulte <a href="#library/string#formatstrings">Sintaxe das strings de formato</a>, f-strings e t-strings). Elas também podem ser passadas diretamente para a função embutida <a href="#builtins/functions#format"><code class="docutils">format()</code></a>. Cada tipo formatável pode definir como a especificação do formato deve ser interpretada.</p>
+<p>A maioria dos tipos embutidos implementa as seguintes opções para especificações de formato, embora algumas das opções de formatação sejam válidas apenas para tipos numéricos.</p>
+<p>Uma convenção geral é que uma especificação de formato vazia produz o mesmo resultado que se você tivesse chamado <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> no valor. Uma especificação de formato não vazio geralmente modifica o resultado.</p>
+<p>A forma geral de um <em>especificador de formato padrão</em> é:</p>
+<pre>
+<strong id="grammar-token-format-spec-format_spec">format_spec</strong>:             [<a href="#library/string#grammar-token-format-spec-options"><code class="docutils">options</code></a>][<a href="#library/string#grammar-token-format-spec-width_and_precision"><code class="docutils">width_and_precision</code></a>][<a href="#library/string#grammar-token-format-spec-type"><code class="docutils">type</code></a>]
+<strong id="grammar-token-format-spec-options">options</strong>:                 [[<a href="#library/string#grammar-token-format-spec-fill"><code class="docutils">fill</code></a>]<a href="#library/string#grammar-token-format-spec-align"><code class="docutils">align</code></a>][<a href="#library/string#grammar-token-format-spec-sign"><code class="docutils">sign</code></a>]["z"]["#"]["0"]
+<strong id="grammar-token-format-spec-fill">fill</strong>:                    &lt;any character&gt;
+<strong id="grammar-token-format-spec-align">align</strong>:                   "&lt;" | "&gt;" | "=" | "^"
+<strong id="grammar-token-format-spec-sign">sign</strong>:                    "+" | "-" | " "
+<strong id="grammar-token-format-spec-width_and_precision">width_and_precision</strong>:     [<a href="#library/string#grammar-token-format-spec-width_with_grouping"><code class="docutils">width_with_grouping</code></a>][<a href="#library/string#grammar-token-format-spec-precision_with_grouping"><code class="docutils">precision_with_grouping</code></a>]
+<strong id="grammar-token-format-spec-width_with_grouping">width_with_grouping</strong>:     [<a href="#library/string#grammar-token-format-spec-width"><code class="docutils">width</code></a>][<a href="#library/string#grammar-token-format-spec-grouping"><code class="docutils">grouping</code></a>]
+<strong id="grammar-token-format-spec-precision_with_grouping">precision_with_grouping</strong>: "." [<a href="#library/string#grammar-token-format-spec-precision"><code class="docutils">precision</code></a>][<a href="#library/string#grammar-token-format-spec-grouping"><code class="docutils">grouping</code></a>] | "." <a href="#library/string#grammar-token-format-spec-grouping"><code class="docutils">grouping</code></a>
+<strong id="grammar-token-format-spec-width">width</strong>:                   <code class="docutils">digit</code>+
+<strong id="grammar-token-format-spec-precision">precision</strong>:               <code class="docutils">digit</code>+
+<strong id="grammar-token-format-spec-grouping">grouping</strong>:                "," | "_"
+<strong id="grammar-token-format-spec-type">type</strong>:                    "b" | "c" | "d" | "e" | "E" | "f" | "F" | "g"
+                         | "G" | "n" | "o" | "s" | "x" | "X" | "%"
+</pre>
+<p>Se um valor <em>align</em>  válido for especificado, ele pode ser precedido por um caractere de preenchimento <em>fill</em> que pode ser qualquer caractere e o padrão é um espaço se omitido. Não é possível usar uma chave literal (”<code class="docutils">{</code>” ou “<code class="docutils">}</code>”) como o caractere <em>fill</em> em uma string formatada literal ou ao usar o método <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>. No entanto, é possível inserir uma chave com um campo de substituição aninhado. Esta limitação não afeta a função <a href="#builtins/functions#format"><code class="docutils">format()</code></a>.</p>
+<p>O significado das várias opções de alinhamento é o seguinte:</p>
+<table class="docutils" id="index-3">
+<thead>
+<tr><th><p>Opção</p></th>
+<th><p>Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">'&lt;'</code></p></td>
+<td><p>Força o alinhamento à esquerda do campo no espaço disponível (este é o padrão para a maioria dos objetos).</p></td>
+</tr>
+<tr><td><p><code class="docutils">'&gt;'</code></p></td>
+<td><p>Força o alinhamento à direita do campo no espaço disponível (este é o padrão para números).</p></td>
+</tr>
+<tr><td><p><code class="docutils">'='</code></p></td>
+<td><p>Força o preenchimento a ser colocado após o sinal (se houver), mas antes dos dígitos. É usado para imprimir campos na forma “+000000120”. Esta opção de alinhamento só é válida para tipos numéricos, excluindo <a href="#builtins/functions#complex"><code class="docutils">complex</code></a>. Torna-se o padrão para números quando “0” precede imediatamente a largura do campo.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'^'</code></p></td>
+<td><p>Força a centralização do campo no espaço disponível.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Observe que, a menos que uma largura de campo mínima seja definida, a largura do campo sempre será igual à largura dos dados que preenchem, de modo que a opção de alinhamento não tem significado neste caso.</p>
+<p>A opção <em>sign</em> só é válida para tipos numéricos e pode ser um dos seguintes:</p>
+<table class="docutils" id="index-4">
+<thead>
+<tr><th><p>Opção</p></th>
+<th><p>Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">'+'</code></p></td>
+<td><p>Indica que um sinal deve ser usado para números positivos e negativos.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'-'</code></p></td>
+<td><p>Indica que um sinal deve ser usado apenas para números negativos (este é o comportamento padrão).</p></td>
+</tr>
+<tr><td><p>espaço</p></td>
+<td><p>Indica que um espaço inicial deve ser usado em números positivos e um sinal de menos em números negativos.</p></td>
+</tr>
+</tbody>
+</table>
+<p id="index-5">A opção <code class="docutils">'z'</code> força valores de ponto flutuante de zero negativo para zero positivo após o arredondamento, conforme a precisão do formato. Esta opção só é válida para tipos de apresentação de ponto flutuante.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionada a opção <code class="docutils">'z'</code> (veja também <span id="index-21"></span><strong>PEP 682</strong>).</p>
+</div>
+<p id="index-7">A opção <code class="docutils">'#'</code> faz com que a “forma alternativa” seja usada na conversão. A forma alternativa é definida de forma diferente para cada tipo. Esta opção é válida apenas para tipos inteiros, pontos flutuantes e complexos. Para inteiros, quando a saída binária, octal ou hexadecimal é usada, esta opção adiciona o prefixo respectivo <code class="docutils">'0b'</code>, <code class="docutils">'0o'</code>, <code class="docutils">'0x'</code> ou <code class="docutils">'0X'</code> ao valor de saída. Para pontos flutuantes e complexos, a forma alternativa faz com que o resultado da conversão sempre contenha um caractere de ponto decimal, mesmo que não haja nenhum dígito após. Normalmente, um caractere de ponto decimal aparece no resultado dessas conversões apenas se houver um dígito depois. Além disso, nas conversões <code class="docutils">'g'</code> e <code class="docutils">'G'</code>, os zeros finais não são removidos do resultado.</p>
+<p>O <em>width</em> é um número inteiro decimal que define a largura mínima total do campo, incluindo quaisquer prefixos, separadores e outros caracteres de formatação. Se não for especificado, a largura do campo será determinada pelo conteúdo.</p>
+<p>Quando nenhum alinhamento explícito é fornecido, preceder o campo <em>width</em> com um caractere zero (<code class="docutils">'0'</code>) habilita o preenchimento por zero, com reconhecimento de sinal, para tipos numéricos, exceto <a href="#builtins/functions#complex"><code class="docutils">complex</code></a>. Isso é equivalente a um caractere <em>fill</em> de valor <code class="docutils">'0'</code> e <em>alignment</em> de <code class="docutils">'='</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Preceder o campo <em>width</em> com <code class="docutils">'0'</code> não afeta mais o alinhamento padrão de strings.</p>
+</div>
+<p><em>precision</em> é um número decimal que indica quantos dígitos devem ser exibidos depois do ponto decimal para um valor de ponto flutuante formatado com <code class="docutils">'f'</code> e <code class="docutils">'F'</code>, ou antes e depois do ponto decimal para um valor de ponto flutuante formatado com <code class="docutils">'g'</code> ou <code class="docutils">'G'</code>. Para tipos não numéricos, o campo indica o tamanho máximo do campo – em outras palavras, quantos caracteres serão usados do conteúdo do campo. <em>precision</em> não é permitido para valores inteiros.</p>
+<p>A opção <em>grouping</em> após os campos <em>width</em> e <em>precision</em> especifica um separador de grupo de dígitos para as partes inteira e fracionária de um número, respectivamente. Pode ser um dos seguintes:</p>
+<table class="docutils" id="index-8">
+<thead>
+<tr><th><p>Opção</p></th>
+<th><p>Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">','</code></p></td>
+<td><p>Insere uma vírgula a cada 3 dígitos para tipos de apresentação inteiros <code class="docutils">'d'</code> e de ponto flutuante, excluindo <code class="docutils">'n'</code>. Não há suporte para essa opção em outros tipos de apresentação.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'_'</code></p></td>
+<td><p>Insere um sublinhado a cada 3 dígitos para tipos de apresentação inteiros <code class="docutils">'d'</code> e tipos de apresentação de ponto flutuante, excluindo <code class="docutils">'n'</code>. Para os tipos de apresentação inteiros <code class="docutils">'b'</code>, <code class="docutils">'o'</code>, <code class="docutils">'x'</code> e <code class="docutils">'X'</code>, os sublinhados são inseridos a cada 4 dígitos. Para outros tipos de apresentação, esta opção não é suportada.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Para um separador que respeita as configurações da localidade, utilize em vez disso o <code class="docutils">'n'</code> do <a href="#library/string#n-format-float">tipo de apresentação para ponto flutuante</a> ou do <a href="#library/string#n-format-integer">tipo de apresentação para números inteiros</a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Adicionada a opção <code class="docutils">','</code> (veja também <span id="index-22"></span><strong>PEP 378</strong>).</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Adicionada a opção <code class="docutils">'_'</code> (veja também <span id="index-23"></span><strong>PEP 515</strong>).</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Suporte a opção <em>grouping</em> para a parte fracionária.</p>
+</div>
+<p>Finalmente, o <em>type</em> determina como os dados devem ser apresentados.</p>
+<p>Os tipos de apresentação de string disponíveis são:</p>
+<blockquote>
+<div><table class="docutils">
+<thead>
+<tr><th><p>Tipo</p></th>
+<th><p>Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">'s'</code></p></td>
+<td><p>Formato de string. Este é o tipo padrão para strings e pode ser omitido.</p></td>
+</tr>
+<tr><td><p>None</p></td>
+<td><p>O mesmo que <code class="docutils">'s'</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
+<p>Os tipos de apresentação inteira disponíveis são:</p>
+<blockquote>
+<div><table class="docutils">
+<thead>
+<tr><th><p>Tipo</p></th>
+<th><p>Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">'b'</code></p></td>
+<td><p>Formato binário. Exibe o número na base 2.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'c'</code></p></td>
+<td><p>Caractere. Converte o inteiro no caractere Unicode correspondente antes de imprimir.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'d'</code></p></td>
+<td><p>Inteiro decimal. Exibe o número na base 10.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'o'</code></p></td>
+<td><p>Formato octal. Exibe o número na base 8.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'x'</code></p></td>
+<td><p>Formato hexadecimal. Produz o número na base 16, usando letras minúsculas para os dígitos acima de 9.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'X'</code></p></td>
+<td><p>Formato hexadecimal. Exibe o número na base 16, usando letras maiúsculas para os dígitos acima de 9. No caso de <code class="docutils">'#'</code> ser especificado, o prefixo <code class="docutils">'0x'</code> será maiúsculo para <code class="docutils">'0X'</code> também.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'n'</code></p></td>
+<td><p id="n-format-integer">Número. É o mesmo que <code class="docutils">'d'</code>, exceto pelo fato de utilizar a configuração de localidade atual para inserir os separadores de grupo de dígitos apropriados. Observe que a localidade padrão não é a localidade do sistema. Dependendo do seu caso de uso, talvez você queira definir <code class="docutils">LC_NUMERIC</code> com <code class="docutils">locale.setlocale()</code> antes de usar <code class="docutils">'n'</code>.</p>
+</td>
+</tr>
+<tr><td><p>None</p></td>
+<td><p>O mesmo que <code class="docutils">'d'</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
+<p>Além dos tipos de apresentação acima, os inteiros podem ser formatados com os tipos de apresentação de ponto flutuante listados abaixo (exceto <code class="docutils">'n'</code> e <code class="docutils">None</code>). Ao fazer isso, <a href="#builtins/functions#float"><code class="docutils">float()</code></a> é usado para converter o inteiro em um número de ponto flutuante antes da formatação.</p>
+<p>Os tipos de apresentação disponíveis para valores <a href="#builtins/functions#float"><code class="docutils">float</code></a> e <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> são:</p>
+<blockquote>
+<div><table class="docutils">
+<thead>
+<tr><th><p>Tipo</p></th>
+<th><p>Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">'e'</code></p></td>
+<td><p>Notação científica. Para uma dada precisão <code class="docutils">p</code>, formata o número em notação científica com a letra “e” separando o coeficiente do expoente. O coeficiente tem um dígito antes e <code class="docutils">p</code> dígitos depois do ponto decimal, totalizando <code class="docutils">p + 1</code> dígitos significativos. Sem precisão fornecida, usa uma precisão de <code class="docutils">6</code> dígitos após o ponto decimal para <a href="#builtins/functions#float"><code class="docutils">float</code></a> e mostra todos os dígitos de coeficiente para <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>. Se <code class="docutils">p=0</code>, o ponto decimal é omitido a menos que a opção <code class="docutils">#</code> seja usada.</p>
+<p>Para <a href="#builtins/functions#float"><code class="docutils">float</code></a>, o expoente sempre contém pelo menos dois dígitos e é zero se o valor for zero.</p>
+</td>
+</tr>
+<tr><td><p><code class="docutils">'E'</code></p></td>
+<td><p>Notação científica. O mesmo que <code class="docutils">'e'</code>, exceto que usa um ‘E’ maiúsculo como caractere separador.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'f'</code></p></td>
+<td><p>Notação de ponto fixo. Para uma dada precisão <code class="docutils">p</code>, formata o número como um número decimal com exatamente <code class="docutils">p</code> dígitos após o ponto decimal. Sem precisão fornecida, usa uma precisão de <code class="docutils">6</code> dígitos após o ponto decimal para <a href="#builtins/functions#float"><code class="docutils">float</code></a> e uma precisão grande o suficiente para mostrar todos os dígitos de coeficiente para <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>. Se <code class="docutils">p=0</code>, o ponto decimal é omitido a menos que a opção <code class="docutils">#</code> seja usada.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'F'</code></p></td>
+<td><p>Notação de ponto fixo. O mesmo que <code class="docutils">'f'</code>, mas converte <code class="docutils">nan</code> para  <code class="docutils">NAN</code> e <code class="docutils">inf</code> para <code class="docutils">INF</code>.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'g'</code></p></td>
+<td><p>Formato geral. Para uma determinada precisão <code class="docutils">p &gt;= 1</code>, isso arredonda o número para <code class="docutils">p</code> dígitos significativos e, então, formata o resultado em ponto fixo ou em notação científica, conforme sua magnitude. Uma precisão de <code class="docutils">0</code> é tratada como equivalente a uma precisão de <code class="docutils">1</code>.</p>
+<p>As regras precisas são as seguintes: suponha que o resultado formatado com tipo de apresentação <code class="docutils">'e'</code> e precisão <code class="docutils">p-1</code> teria o expoente <code class="docutils">exp</code>. Então, se <code class="docutils">m &lt;= exp &lt; p</code>, onde <code class="docutils">m</code> é -4 para pontos flutuantes e -6 para <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimals</code></a>, o número é formatado com o tipo de apresentação <code class="docutils">'f'</code> e precisão <code class="docutils">p-1-exp</code>. Caso contrário, o número é formatado com o tipo de apresentação <code class="docutils">'e'</code> e a precisão <code class="docutils">p-1</code>. Em ambos os casos, zeros à direita insignificantes são removidos do significando, e o ponto decimal também é removido se não houver dígitos restantes após ele, a menos que a opção <code class="docutils">'#'</code> seja usada.</p>
+<p>Sem precisão fornecida, usa uma precisão de <code class="docutils">6</code> dígitos significativos para <a href="#builtins/functions#float"><code class="docutils">float</code></a>. Para <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>, o coeficiente do resultado é formado a partir dos dígitos do coeficiente do valor; a notação científica é usada para valores menores que <code class="docutils">1e-6</code> em valor absoluto e valores em que o valor posicional do dígito menos significativo é maior que 1, e a notação de ponto fixo é usada de outra forma.</p>
+<p>Infinito positivo e negativo, zero positivo e negativo e não-números, são formatados como <code class="docutils">inf</code>, <code class="docutils">-inf</code>, <code class="docutils">0</code>, <code class="docutils">-0</code> e <code class="docutils">nan</code>, respectivamente, independentemente da precisão.</p>
+</td>
+</tr>
+<tr><td><p><code class="docutils">'G'</code></p></td>
+<td><p>Formato geral. O mesmo que <code class="docutils">'g'</code>, exceto muda para <code class="docutils">'E'</code> se o número ficar muito grande. As representações de infinito e de NaN também são maiúsculas.</p></td>
+</tr>
+<tr><td><p><code class="docutils">'n'</code></p></td>
+<td><p id="n-format-float">Número. É o mesmo que <code class="docutils">'g'</code>, exceto pelo fato de utilizar a configuração de localidade atual para inserir os separadores de grupo de dígitos apropriados para a parte inteira de um número. Observe que a localidade padrão não é a localidade do sistema. Dependendo do seu caso de uso, talvez você queira definir <code class="docutils">LC_NUMERIC</code> com <code class="docutils">locale.setlocale()</code> antes de usar <code class="docutils">'n'</code>.</p>
+</td>
+</tr>
+<tr><td><p><code class="docutils">'%'</code></p></td>
+<td><p>Porcentagem. Multiplica o número por 100 e exibe no formato fixo (<code class="docutils">'f'</code>), seguido de um sinal de porcentagem.</p></td>
+</tr>
+<tr><td><p>None</p></td>
+<td><p>Para <a href="#builtins/functions#float"><code class="docutils">float</code></a>, é o como o tipo <code class="docutils">'g'</code>, exceto que quando a notação de ponto fixo é usada para formatar o resultado, ela sempre inclui pelo menos um dígito após o ponto decimal, e troca para a notação científica quando <code class="docutils">exp &gt;= p - 1</code>. Quando a precisão não é especificada, este último será tão grande quanto necessário para representar o valor fornecido fielmente.</p>
+<p>Para <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>, é o mesmo que <code class="docutils">'g'</code> ou <code class="docutils">'G'</code>, dependendo do valor de <code class="docutils">context.capitals</code> no contexto decimal atual.</p>
+<p>O efeito geral é combinar a saída de <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> conforme alterada pelos demais modificadores de formato.</p>
+</td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
+<p>O resultado deve ser arredondado corretamente para uma dada precisão <code class="docutils">p</code> de dígitos após o ponto decimal. O modo de arredondamento para <a href="#builtins/functions#float"><code class="docutils">float</code></a> corresponde ao da função embutida <a href="#builtins/functions#round"><code class="docutils">round()</code></a>. Para <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>, o modo de arredondamento do <a href="#library/decimal#decimal-context">contexto</a> atual será aplicado.</p>
+<p>Os tipos de apresentação disponíveis para <a href="#builtins/functions#complex"><code class="docutils">complex</code></a> são os mesmos que para <a href="#builtins/functions#float"><code class="docutils">float</code></a> (<code class="docutils">'%'</code> não é permitido). Os componentes real e imaginário de um número complexo são formatados como números de ponto flutuante, conforme o tipo de apresentação especificado. Eles são separados pelo sinal obrigatório da parte imaginária, que é terminada por um sufixo <code class="docutils">j</code>. Se o tipo de apresentação estiver faltando, o resultado corresponderá à saída de <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> (números complexos com uma parte real diferente de zero também são cercados por parênteses), possivelmente alterado por outros modificadores de formato.</p>
+</section>
+<section id="format-examples">
+<span id="formatexamples"></span><h3>Exemplos de formato</h3>
+<p>Esta seção contém exemplos da sintaxe de <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a> e comparação com a antiga formatação com <code class="docutils">%</code>.</p>
+<p>Na maioria dos casos, a sintaxe é semelhante à antiga formatação com <code class="docutils">%</code>, com a adição de <code class="docutils">{}</code> e o uso de <code class="docutils">:</code> em vez de <code class="docutils">%</code>. Por exemplo, <code class="docutils">'%03.2f'</code> pode ser traduzido para <code class="docutils">'{:03.2f}'</code>.</p>
+<p>A nova sintaxe de formato também oferece suporte a novas e diferentes opções, como mostradas nos exemplos a seguir.</p>
+<p>Acessando argumentos por posição:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{0}</span><span class="k-txt">, </span><span class="k-txt">{1}</span><span class="k-txt">, </span><span class="k-txt">{2}</span><span class="k-txt">'</span>.format(<span class="k-txt">'a'</span>, <span class="k-txt">'b'</span>, <span class="k-txt">'c'</span>)
+'a, b, c'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{}</span><span class="k-txt">, </span><span class="k-txt">{}</span><span class="k-txt">, </span><span class="k-txt">{}</span><span class="k-txt">'</span>.format(<span class="k-txt">'a'</span>, <span class="k-txt">'b'</span>, <span class="k-txt">'c'</span>)  <span class="k-coment"># somente 3.1+</span>
+'a, b, c'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{2}</span><span class="k-txt">, </span><span class="k-txt">{1}</span><span class="k-txt">, </span><span class="k-txt">{0}</span><span class="k-txt">'</span>.format(<span class="k-txt">'a'</span>, <span class="k-txt">'b'</span>, <span class="k-txt">'c'</span>)
+'c, b, a'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{2}</span><span class="k-txt">, </span><span class="k-txt">{1}</span><span class="k-txt">, </span><span class="k-txt">{0}</span><span class="k-txt">'</span>.format(*<span class="k-txt">'abc'</span>)      <span class="k-coment"># desempacotando sequência de argumentos</span>
+'c, b, a'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{0}{1}{0}</span><span class="k-txt">'</span>.format(<span class="k-txt">'abra'</span>, <span class="k-txt">'cad'</span>)   <span class="k-coment"># índices dos argumentos podem ser repetidos</span>
+'abracadabra'
+</pre></div>
+</div>
+<p>Acessando argumentos por nome:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'Coordinates: </span><span class="k-txt">{latitude}</span><span class="k-txt">, </span><span class="k-txt">{longitude}</span><span class="k-txt">'</span>.format(latitude=<span class="k-txt">'37.24N'</span>, longitude=<span class="k-txt">'-115.81W'</span>)
+'Coordinates: 37.24N, -115.81W'
+<span class="k-pr">&gt;&gt;&gt; </span>coord = {<span class="k-txt">'latitude'</span>: <span class="k-txt">'37.24N'</span>, <span class="k-txt">'longitude'</span>: <span class="k-txt">'-115.81W'</span>}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'Coordinates: </span><span class="k-txt">{latitude}</span><span class="k-txt">, </span><span class="k-txt">{longitude}</span><span class="k-txt">'</span>.format(**coord)
+'Coordinates: 37.24N, -115.81W'
+</pre></div>
+</div>
+<p>Acessando atributos dos argumentos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = <span class="k-num">3</span>-<span class="k-num">5</span>j
+<span class="k-pr">&gt;&gt;&gt; </span>(<span class="k-txt">'The complex number </span><span class="k-txt">{0}</span><span class="k-txt"> is formed from the real part </span><span class="k-txt">{0.real}</span><span class="k-txt"> '</span>
+<span class="k-pr">... </span> <span class="k-txt">'and the imaginary part </span><span class="k-txt">{0.imag}</span><span class="k-txt">.'</span>).format(c)
+'The complex number (3-5j) is formed from the real part 3.0 and the imaginary part -5.0.'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> Point:
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, x, y):
+<span class="k-pr">... </span>        <span class="k-func">self</span>.x, <span class="k-func">self</span>.y = x, y
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__str__</span>(<span class="k-func">self</span>):
+<span class="k-pr">... </span>        <span class="k-chave">return</span> <span class="k-txt">'Point(</span><span class="k-txt">{self.x}</span><span class="k-txt">, </span><span class="k-txt">{self.y}</span><span class="k-txt">)'</span>.format(<span class="k-func">self</span>=<span class="k-func">self</span>)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">str</span>(Point(<span class="k-num">4</span>, <span class="k-num">2</span>))
+'Point(4, 2)'
+</pre></div>
+</div>
+<p>Acessando itens dos argumentos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>coord = (<span class="k-num">3</span>, <span class="k-num">5</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'X: </span><span class="k-txt">{0[0]}</span><span class="k-txt">;  Y: </span><span class="k-txt">{0[1]}</span><span class="k-txt">'</span>.format(coord)
+'X: 3;  Y: 5'
+</pre></div>
+</div>
+<p>Substituindo <code class="docutils">%s</code> e <code class="docutils">%r</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">"repr() mostra aspas: </span><span class="k-txt">{!r}</span><span class="k-txt">; str() não mostra: </span><span class="k-txt">{!s}</span><span class="k-txt">"</span>.format(<span class="k-txt">'teste1'</span>, <span class="k-txt">'teste2'</span>)
+"repr() mostra aspas: 'teste1'; str() não mostra: teste2"
+</pre></div>
+</div>
+<p>Alinhando o texto e especificando uma largura:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:&lt;30}</span><span class="k-txt">'</span>.format(<span class="k-txt">'alinhado à esquerda'</span>)
+'alinhado à esquerda           '
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:&gt;30}</span><span class="k-txt">'</span>.format(<span class="k-txt">'alinhado à direita'</span>)
+'            alinhado à direita'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:^30}</span><span class="k-txt">'</span>.format(<span class="k-txt">'centralizado'</span>)
+'         centralizado         '
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:*^30}</span><span class="k-txt">'</span>.format(<span class="k-txt">'centralizado'</span>)  <span class="k-coment"># usa '*' como preenchimento</span>
+'*********centralizado*********'
+</pre></div>
+</div>
+<p>Substituindo <code class="docutils">%+f</code>, <code class="docutils">%-f</code> e <code class="docutils">% f</code> e especificando um sinal:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:+f}</span><span class="k-txt">; </span><span class="k-txt">{:+f}</span><span class="k-txt">'</span>.format(<span class="k-num">3.14</span>, -<span class="k-num">3.14</span>)  <span class="k-coment"># mostra sempre</span>
+'+3.140000; -3.140000'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{: f}</span><span class="k-txt">; </span><span class="k-txt">{: f}</span><span class="k-txt">'</span>.format(<span class="k-num">3.14</span>, -<span class="k-num">3.14</span>)  <span class="k-coment"># mostra um espaço para números positivos</span>
+' 3.140000; -3.140000'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:-f}</span><span class="k-txt">; </span><span class="k-txt">{:-f}</span><span class="k-txt">'</span>.format(<span class="k-num">3.14</span>, -<span class="k-num">3.14</span>)  <span class="k-coment"># mostra apenas o sinal de menos -- o mesmo que '{:f}; {:f}'</span>
+'3.140000; -3.140000'
+</pre></div>
+</div>
+<p>Substituindo <code class="docutils">%x</code> e <code class="docutils">%o</code> e convertendo o valor para bases diferentes:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># format também tem suporte a números binários</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">"int: </span><span class="k-txt">{0:d}</span><span class="k-txt">;  hex: </span><span class="k-txt">{0:x}</span><span class="k-txt">;  oct: </span><span class="k-txt">{0:o}</span><span class="k-txt">;  bin: </span><span class="k-txt">{0:b}</span><span class="k-txt">"</span>.format(<span class="k-num">42</span>)
+'int: 42;  hex: 2a;  oct: 52;  bin: 101010'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># com 0x, 0o ou 0b como prefixo:</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">"int: </span><span class="k-txt">{0:d}</span><span class="k-txt">;  hex: </span><span class="k-txt">{0:#x}</span><span class="k-txt">;  oct: </span><span class="k-txt">{0:#o}</span><span class="k-txt">;  bin: </span><span class="k-txt">{0:#b}</span><span class="k-txt">"</span>.format(<span class="k-num">42</span>)
+'int: 42;  hex: 0x2a;  oct: 0o52;  bin: 0b101010'
+</pre></div>
+</div>
+<p>Usando a vírgula ou o sublinhado como separador de grupos de dígitos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:,}</span><span class="k-txt">'</span>.format(<span class="k-num">1234567890</span>)
+'1,234,567,890'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'{:_}'</span>.format(<span class="k-num">1234567890</span>)
+'1_234_567_890'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'{:_b}'</span>.format(<span class="k-num">1234567890</span>)
+'100_1001_1001_0110_0000_0010_1101_0010'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'{:_x}'</span>.format(<span class="k-num">1234567890</span>)
+'4996_02d2'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'{:_}'</span>.format(<span class="k-num">123456789.123456789</span>)
+'123_456_789.12345679'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'{:.,}'</span>.format(<span class="k-num">123456789.123456789</span>)
+'123456789.123,456,79'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'{:,._}'</span>.format(<span class="k-num">123456789.123456789</span>)
+'123,456,789.123_456_79'
+</pre></div>
+</div>
+<p>Expressando uma porcentagem:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>points = <span class="k-num">19</span>
+<span class="k-pr">&gt;&gt;&gt; </span>total = <span class="k-num">22</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'Correct answers: </span><span class="k-txt">{:.2%}</span><span class="k-txt">'</span>.format(points/total)
+'Correct answers: 86.36%'
+</pre></div>
+</div>
+<p>Usando formatação específica do tipo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> datetime <span class="k-chave">as</span> dt
+<span class="k-pr">&gt;&gt;&gt; </span>d = dt.datetime(<span class="k-num">2010</span>, <span class="k-num">7</span>, <span class="k-num">4</span>, <span class="k-num">12</span>, <span class="k-num">15</span>, <span class="k-num">58</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'{:%Y-%m-</span><span class="k-txt">%d</span><span class="k-txt"> %H:%M:%S}'</span>.format(d)
+'2010-07-04 12:15:58'
+</pre></div>
+</div>
+<p>Aninhando argumentos e exemplos mais complexos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> align, text <span class="k-chave">in</span> <span class="k-func">zip</span>(<span class="k-txt">'&lt;^&gt;'</span>, [<span class="k-txt">'left'</span>, <span class="k-txt">'center'</span>, <span class="k-txt">'right'</span>]):
+<span class="k-pr">... </span>    <span class="k-txt">'{0:</span><span class="k-txt">{fill}{align}</span><span class="k-txt">16}'</span>.format(text, fill=align, align=align)
+<span class="k-pr">...</span>
+'left&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;'
+'^^^^^center^^^^^'
+'&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;right'
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span>octets = [<span class="k-num">192</span>, <span class="k-num">168</span>, <span class="k-num">0</span>, <span class="k-num">1</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:02X}{:02X}{:02X}{:02X}</span><span class="k-txt">'</span>.format(*octets)
+'C0A80001'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">int</span>(_, <span class="k-num">16</span>)
+3232235521
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span>width = <span class="k-num">5</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> num <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">5</span>,<span class="k-num">12</span>):
+<span class="k-pr">... </span>    <span class="k-chave">for</span> base <span class="k-chave">in</span> <span class="k-txt">'dXob'</span>:
+<span class="k-pr">... </span>        <span class="k-func">print</span>(<span class="k-txt">'{0:</span><span class="k-txt">{width}{base}</span><span class="k-txt">}'</span>.format(num, base=base, width=width), end=<span class="k-txt">' '</span>)
+<span class="k-pr">... </span>    <span class="k-func">print</span>()
+<span class="k-pr">...</span>
+    5     5     5   101
+    6     6     6   110
+    7     7     7   111
+    8     8    10  1000
+    9     9    11  1001
+   10     A    12  1010
+   11     B    13  1011
+</pre></div>
+</div>
+</section>
+</section>
+<section id="template-strings-strings">
+<span id="template-strings-pep292"></span><h2>Strings template ($-strings)</h2>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O recurso descrito aqui foi introduzido no Python 2.4; um método de modelagem simples baseado em expressões regulares. Ele é anterior a <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, literais de strings formatadas e literais de strings templates.</p>
+<p>Não tem relação com os literais de string template (t-strings), introduzidos no Python 3.14. Estes são avaliados como objetos da classe <code class="docutils">string.templatelib.Template</code>, encontrados no módulo <code class="docutils">string.templatelib</code>.</p>
+</div>
+<p>Strings template fornecem substituições de string mais simples, conforme descrito em <span id="index-24"></span><strong>PEP 292</strong>. Um caso de uso primário para strings template é a internacionalização (i18n), uma vez que, nesse contexto, a sintaxe e a funcionalidade mais simples tornam mais fácil traduzir do que outros recursos embutidos de formatação de strings no Python. Como um exemplo de biblioteca construída sobre strings template para i18n, veja o pacote flufl.i18n.</p>
+<p id="index-12">Strings template oferecem suporte a substituições baseadas em <code class="docutils">$</code>, usando as seguintes regras:</p>
+<ul>
+<li><p><code class="docutils">$$</code> é um escape; é substituído por um único <code class="docutils">$</code>.</p></li>
+<li><p><code class="docutils">$identifier</code> nomeia um espaço reservado de substituição correspondente à chave de mapeamento <code class="docutils">"identifier"</code>. Por padrão, <code class="docutils">"identifier"</code> é restrito a qualquer string ASCII alfanumérica que não distingue maiúsculas e minúsculas (incluindo sublinhados) e que começa com um sublinhado ou com uma letra ASCII. O primeiro caractere não identificador após o caractere <code class="docutils">$</code> termina esta especificação de espaço reservado.</p></li>
+<li><p><code class="docutils">${identifier}</code>  é equivalente a <code class="docutils">$identifier</code>. É necessário quando caracteres identificadores válidos seguem o marcador de posição, mas não fazem parte do marcador, como <code class="docutils">"${noun}ification"</code>.</p></li>
+</ul>
+<p>Qualquer outra ocorrência de <code class="docutils">$</code> na string resultará em uma <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> sendo levantada.</p>
+<p>O módulo <code class="docutils">string</code> fornece uma classe <a href="#library/string#string.Template"><code class="docutils">Template</code></a> que implementa essas regras. Os métodos de <code class="docutils">Template</code> são:</p>
+<dl>
+<dt class="sig" id="string.Template">
+<span class="k-chave">class</span> string.Template(<em>template</em>)</dt>
+<dd><p>O construtor recebe um único argumento que é a string template</p>
+<dl>
+<dt class="sig" id="string.Template.substitute">
+substitute(<em>mapping={}</em>, <em><abbr>/</abbr></em>, <em>**kwds</em>)</dt>
+<dd><p>Executa a substituição do modelo, retornando uma nova string. <em>mapping</em> é qualquer objeto dicionário ou similar com chaves que correspondem aos marcadores de posição no modelo. Como alternativa, você pode fornecer argumentos nomeados, os quais são espaços reservados. Quando <em>mapping</em> e <em>kwds</em> são fornecidos e há duplicatas, os marcadores de <em>kwds</em> têm precedência.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Template.safe_substitute">
+safe_substitute(<em>mapping={}</em>, <em><abbr>/</abbr></em>, <em>**kwds</em>)</dt>
+<dd><p>Como <a href="#library/string#string.Template.substitute"><code class="docutils">substitute()</code></a>, exceto que se os espaços reservados estiverem faltando em <em>mapping</em> e <em>kwds</em>, em vez de levantar uma exceção <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a>, o espaço reservado original aparecerá na string resultante intacta. Além disso, ao contrário de <code class="docutils">substitute()</code>, qualquer outra ocorrência de <code class="docutils">$</code> simplesmente retornará <code class="docutils">$</code> em vez de levantar <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>.</p>
+<p>Embora outras exceções ainda possam ocorrer, esse método é chamado de “seguro” porque sempre tenta retornar uma string utilizável em vez de levantar uma exceção. Em outro sentido, <a href="#library/string#string.Template.safe_substitute"><code class="docutils">safe_substitute()</code></a> pode ser qualquer coisa diferente de seguro, uma vez que irá ignorar silenciosamente modelos malformados contendo delimitadores pendentes, chaves não correspondidas ou espaços reservados que não são identificadores Python válidos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Template.is_valid">
+is_valid()</dt>
+<dd><p>Retorna <code class="docutils">False</code> se o modelo tiver espaços reservados inválidos que farão com que <a href="#library/string#string.Template.substitute"><code class="docutils">substitute()</code></a> levante <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="string.Template.get_identifiers">
+get_identifiers()</dt>
+<dd><p>Retorna uma lista dos identificadores válidos no modelo, na ordem em que aparecem pela primeira vez, ignorando quaisquer identificadores inválidos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<p>Instâncias de <a href="#library/string#string.Template"><code class="docutils">Template</code></a> também fornecem um atributo de dados públicos:</p>
+<dl>
+<dt class="sig" id="string.Template.template">
+template</dt>
+<dd><p>Este é o objeto passado para o argumento <em>template</em> do construtor. Em geral, você não deve alterá-lo, mas o acesso somente leitura não é obrigatório.</p>
+</dd></dl>
+
+</dd></dl>
+
+<p>Aqui está um exemplo de como usar uma instância de Template:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> string <span class="k-chave">import</span> Template
+<span class="k-pr">&gt;&gt;&gt; </span>s = Template(<span class="k-txt">'$who likes $what'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>s.substitute(who=<span class="k-txt">'tim'</span>, what=<span class="k-txt">'kung pao'</span>)
+'tim likes kung pao'
+<span class="k-pr">&gt;&gt;&gt; </span>d = <span class="k-func">dict</span>(who=<span class="k-txt">'tim'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>Template(<span class="k-txt">'Give $who $100'</span>).substitute(d)
+<span class="k-erro">Traceback (most recent call last):</span>
+<span class="k-coment">...</span>
+<span class="k-erro">ValueError</span>: Invalid placeholder in string: line 1, col 11
+<span class="k-pr">&gt;&gt;&gt; </span>Template(<span class="k-txt">'$who likes $what'</span>).substitute(d)
+<span class="k-erro">Traceback (most recent call last):</span>
+<span class="k-coment">...</span>
+<span class="k-erro">KeyError</span>: 'what'
+<span class="k-pr">&gt;&gt;&gt; </span>Template(<span class="k-txt">'$who likes $what'</span>).safe_substitute(d)
+'tim likes $what'
+</pre></div>
+</div>
+<p>Uso avançado: você pode derivar subclasses de <a href="#library/string#string.Template"><code class="docutils">Template</code></a> para personalizar a sintaxe do espaço reservado, caractere delimitador ou toda a expressão regular usada para analisar strings template. Para fazer isso, você pode substituir estes atributos de classe:</p>
+<ul>
+<li><p><em>delimiter</em> – Este é a string literal que descreve um delimitador de introdução do espaço reservado. O valor padrão é <code class="docutils">$</code>. Note que esta <em>não</em> deve ser uma expressão regular, já que a implementação irá chamar <a href="#library/re#re.escape"><code class="docutils">re.escape()</code></a> nesta string conforme necessário. Observe também que você não pode alterar o delimitador após a criação da classe (ou seja, um delimitador diferente deve ser definido no espaço de nomes da classe da subclasse).</p></li>
+<li><p><em>idpattern</em> – Esta é a expressão regular que descreve o padrão para espaço reservado sem envolto em chaves. O valor padrão é a expressão regular <code class="docutils">(?a:[_a-z][_a-z0-9]*)</code>. Se for fornecido e <em>braceidpattern</em> for <code class="docutils">None</code>, esse padrão também se aplicará o espaço reservado com chaves.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Uma vez que <em>flags</em> padrão é <code class="docutils">re.IGNORECASE</code>, o padrão <code class="docutils">[a-z]</code> pode corresponder a alguns caracteres não ASCII. É por isso que usamos o sinalizador local <code class="docutils">a</code> aqui.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: <em>braceidpattern</em> pode ser usado para definir padrões separados usados dentro e fora das chaves.</p>
+</div>
+</li>
+<li><p><em>braceidpattern</em> – É como <em>idpattern</em>, mas descreve o padrão para espaços reservados com chaves. O padrão é <code class="docutils">None</code>, o que significa recorrer a <em>idpattern</em> (ou seja, o mesmo padrão é usado dentro e fora das chaves). Se fornecido, permite definir padrões diferentes para espaço reservado com e sem chaves.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</li>
+<li><p><em>flags</em> – Os sinalizadores de expressão regular que serão aplicados ao compilar a expressão regular usada para reconhecer substituições. O valor padrão é <code class="docutils">re.IGNORECASE</code>. Note que <code class="docutils">re.VERBOSE</code> sempre será adicionado aos sinalizadores, então <em>idpattern</em>s personalizados devem seguir as convenções para expressões regulares verbosas.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</li>
+</ul>
+<p>Como alternativa, você pode fornecer todo o padrão de expressão regular substituindo o atributo <em>pattern</em> de classe. Se você fizer isso, o valor deve ser uma string de padrão de expressão regular, ou um objeto compilado de expressão regular, com quatro grupos de captura nomeados. Os grupos de captura correspondem às regras fornecidas acima, junto com a regra inválida do espaço reservado:</p>
+<ul>
+<li><p><em>escaped</em> – Este grupo corresponde à sequência de escape, por exemplo <code class="docutils">$$</code>, no padrão.</p></li>
+<li><p><em>named</em> – Este grupo corresponde ao nome do espaço reservado sem chaves; não deve incluir o delimitador no grupo de captura.</p></li>
+<li><p><em>braced</em> – Este grupo corresponde ao nome do espaço reservado entre chaves; ele não deve incluir o delimitador ou chaves no grupo de captura.</p></li>
+<li><p><em>invalid</em> – Esse grupo corresponde a qualquer outro padrão de delimitador (geralmente um único delimitador) e deve aparecer por último na expressão regular.</p></li>
+</ul>
+<p>Os métodos nesta classe irão levantar <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se o padrão corresponder ao modelo sem que um desses grupos nomeados corresponda.</p>
+</section>
+<section id="helper-functions">
+<h2>Funções auxiliares</h2>
+<dl>
+<dt class="sig" id="string.capwords">
+string.capwords(<em>s</em>, <em>sep=None</em>)</dt>
+<dd><p>Divide o argumento em palavras usando <a href="#builtins/stdtypes#str.split"><code class="docutils">str.split()</code></a>, coloca cada palavra em maiúscula usando <a href="#builtins/stdtypes#str.capitalize"><code class="docutils">str.capitalize()</code></a>, e junte as palavras em maiúsculas usando <a href="#builtins/stdtypes#str.join"><code class="docutils">str.join()</code></a>. Se o segundo argumento opcional <em>sep</em> estiver ausente ou <code class="docutils">None</code>, os caracteres de espaço em branco são substituídos por um único espaço e os espaços em branco à esquerda e à direita são removidos, caso contrário <em>sep</em> é usado para dividir e unir as palavras.</p>
+</dd></dl>
+
+</section>
+</section>
+
+            <div></div>

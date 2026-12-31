@@ -1,0 +1,1459 @@
+=== Listas e tuplas | tutorial/introduction#lists
+# Criar e acessar | Pegar itens pela posição | posicoes.py
+A: A lista guarda vários valores em ordem. A primeira posição é a zero, e a última pode ser chamada de menos um.
+cores = ["azul", "verde", "rosa"]
+print(cores[0])
+print(cores[-1])
+print(len(cores))
+A: Você também troca o valor de uma posição.
+notas = [5, 7, 9]
+notas[0] = 6
+print(notas)
+P: Crie a lista dias com seg, ter, qua, qui e sex; Mostre o primeiro e o último na mesma linha; Troque qua por quarta; Mostre a lista inteira
+D: dias[2] é o terceiro item.
+M:
+dias = ["seg", "ter", "qua", "qui", "sex"]
+print(dias[0], dias[-1])
+dias[2] = "quarta"
+print(dias)
+U: dias[
+# Acrescentar e tirar | Mudar o tamanho da lista | muda_lista.py
+K: tutorial/datastructures#more-on-lists
+A: O append põe no fim, e o insert põe em uma posição. O pop tira e devolve o item.
+fila = ["Ana", "Rui"]
+fila.append("Bia")
+fila.insert(0, "Leo")
+print(fila)
+print(fila.pop())
+print(fila)
+A: O remove tira pelo valor. Se o valor não existir, dá erro.
+l = [4, 7, 4]
+l.remove(4)
+print(l)
+P: Comece com compras valendo pão e leite; Acrescente café no fim; Ponha ovos na posição 1; Tire leite pelo nome; Tire o último com pop e mostre qual foi; Mostre a lista
+D: compras.remove("leite") e print(compras.pop())
+M:
+compras = ["pão", "leite"]
+compras.append("café")
+compras.insert(1, "ovos")
+compras.remove("leite")
+print(compras.pop())
+print(compras)
+U: append, insert, remove, pop
+# Fatias | Pegar um pedaço da lista | fatias.py
+A: Com dois pontos, você pega um pedaço. O começo entra, e o fim fica de fora.
+n = [10, 20, 30, 40, 50]
+print(n[1:3])
+print(n[:2])
+print(n[3:])
+A: O terceiro número é o passo. Com menos um, a lista sai de trás para a frente.
+n = [1, 2, 3, 4, 5]
+print(n[::2])
+print(n[::-1])
+P: Com a lista meses, mostre os três primeiros; Mostre os dois últimos; Mostre um sim, um não, começando do primeiro; Mostre a lista ao contrário
+D: meses[-2:] pega os dois últimos.
+I: 1
+M:
+meses = ["jan", "fev", "mar", "abr", "mai", "jun"]
+print(meses[:3])
+print(meses[-2:])
+print(meses[::2])
+print(meses[::-1])
+U: ::2, ::-1
+# Procurar na lista | Saber se está e onde está | procura.py
+K: tutorial/datastructures#more-on-lists
+A: O in responde se o valor está na lista. O index diz a posição, e o count diz quantas vezes aparece.
+l = ["a", "b", "a"]
+print("b" in l)
+print(l.index("b"))
+print(l.count("a"))
+A: Antes do index, confira com in, porque ele dá erro quando não acha.
+l = ["a", "b"]
+if "z" in l:
+    print(l.index("z"))
+else:
+    print("não está")
+P: Pergunte um nome; Se ele estiver na lista, mostre Lugar 2, contando a partir do 1; Senão, mostre Não está na lista
+D: A posição começa em zero, então some 1.
+I: 1
+M:
+nomes = ["Ana", "Rui", "Bia", "Leo"]
+nome = input("Nome? ")
+if nome in nomes:
+    print("Lugar", nomes.index(nome) + 1)
+else:
+    print("Não está na lista")
+E: Rui
+E: Zeca
+U: in nomes, index
+# Copiar sem susto | Não mudar a original sem querer | copia.py
+K: library/copy
+A: O sinal de igual não copia a lista. As duas variáveis passam a apontar para a mesma.
+a = [1, 2]
+b = a
+b.append(3)
+print(a)
+A: Para copiar de verdade, use copy. Assim, mudar uma não muda a outra.
+a = [1, 2]
+b = a.copy()
+b.append(3)
+print(a, b)
+P: Faça uma cópia da lista original; Na cópia, troque o primeiro item por 100 e acrescente 4; Mostre a original e depois a cópia; Mostre se as duas são o mesmo objeto, com is
+D: copia = original.copy()
+I: 1
+M:
+original = [1, 2, 3]
+copia = original.copy()
+copia[0] = 100
+copia.append(4)
+print(original)
+print(copia)
+print(original is copia)
+U: is
+# Ordenar | Escolher entre sort e sorted | ordenar.py
+K: tutorial/datastructures#more-on-lists
+A: O sort muda a própria lista e não devolve nada. O sorted deixa a original quieta e devolve outra.
+n = [3, 1, 2]
+novo = sorted(n)
+print(n, novo)
+n.sort()
+print(n)
+P: Mostre as notas em ordem crescente, sem mudar a lista; Mostre a maior e a menor na mesma linha; Agora ordene a própria lista, da maior para a menor; Mostre as três melhores
+D: notas.sort(reverse=True) e notas[:3]
+I: 1
+M:
+notas = [7, 9.5, 4, 8, 10, 6]
+print(sorted(notas))
+print(max(notas), min(notas))
+notas.sort(reverse=True)
+print(notas[:3])
+U: sorted, sort(reverse=True)
+# Listas dentro de listas | Montar uma tabela | tabela.py
+K: tutorial/datastructures#nested-list-comprehensions
+A: Uma lista de listas funciona como uma tabela. O primeiro número escolhe a linha, e o segundo, a coluna.
+t = [[1, 2, 3], [4, 5, 6]]
+print(t[0])
+print(t[1][2])
+A: Para passar por tudo, use um for dentro do outro.
+t = [[1, 2], [3, 4]]
+for linha in t:
+    for v in linha:
+        print(v)
+P: O mapa tem três linhas; Troque o ponto da linha 1, coluna 2, por X, contando do zero; Mostre cada linha junta, sem espaços; Mostre quantos pontos sobraram
+D: "".join(linha) junta as letras de uma lista.
+I:
+mapa = [[".", ".", "."],
+        [".", ".", "."],
+        [".", ".", "."]]
+M:
+mapa = [[".", ".", "."],
+        [".", ".", "."],
+        [".", ".", "."]]
+mapa[1][2] = "X"
+pontos = 0
+for linha in mapa:
+    print("".join(linha))
+    pontos += linha.count(".")
+print(pontos)
+U: mapa[1][2]
+# Tuplas | Guardar o que não muda | tuplas.py
+K: tutorial/datastructures#tuples-and-sequences
+A: A tupla parece uma lista, mas não pode ser mudada. Serve para dados que andam juntos, como um ponto.
+p = (3, 7)
+x, y = p
+print(x)
+print(y)
+try:
+    p[0] = 9
+except TypeError:
+    print("tupla não muda")
+A: Uma função pode devolver uma tupla para entregar dois resultados.
+def menor_maior(l):
+    return min(l), max(l)
+print(menor_maior([4, 9, 2]))
+P: Crie a função resumo(notas), que devolve a soma e a média em uma tupla; Guarde os dois resultados em total e media, com a lista [8, 6, 10]; Mostre total e media, um por linha; Mostre o nome do tipo do que a função devolve
+D: total, media = resumo([8, 6, 10])
+M:
+def resumo(notas):
+    return sum(notas), sum(notas) / len(notas)
+
+total, media = resumo([8, 6, 10])
+print(total)
+print(media)
+print(type(resumo([8, 6, 10])).__name__)
+U: total, media
+# Percorrer duas listas | Usar zip e enumerate | duas_listas.py
+K: tutorial/datastructures#looping-techniques
+A: O zip anda pelas duas listas ao mesmo tempo. O enumerate dá a posição junto com o valor.
+nomes = ["Ana", "Rui"]
+notas = [9, 7]
+for n, v in zip(nomes, notas):
+    print(n, v)
+for i, n in enumerate(nomes, 1):
+    print(i, n)
+P: Mostre cada produto com o preço, no formato 1. pão: R$ 0.75, com a numeração na frente; No fim, mostre o total, com duas casas
+D: for i, (p, v) in enumerate(zip(produtos, precos), 1):
+I: 2
+M:
+produtos = ["pão", "leite", "café"]
+precos = [0.75, 6, 18.5]
+for i, (p, v) in enumerate(zip(produtos, precos), 1):
+    print(f"{i}. {p}: R$ {v:.2f}")
+print(f"{sum(precos):.2f}")
+U: zip, enumerate
+# Desafio: diário de notas | Trabalhar com listas de tuplas | diario_notas.py
+A: Cada aluno pode ser uma tupla com o nome e a lista de notas.
+turma = [("Ana", [8, 9]), ("Rui", [5, 6])]
+for nome, notas in turma:
+    print(nome, sum(notas) / len(notas))
+P: Mostre a média de cada aluno, com uma casa, no formato Ana: 8.5; Mostre o nome de quem tem a maior média; Mostre a lista com os nomes de quem ficou abaixo de 6, em ordem alfabética
+D: Monte primeiro uma lista de tuplas com média e nome.
+I:
+turma = [("Rui", [5, 6, 4]), ("Ana", [8, 9, 8.5]),
+         ("Davi", [3, 7, 6]), ("Bia", [10, 9, 7])]
+M:
+turma = [("Rui", [5, 6, 4]), ("Ana", [8, 9, 8.5]),
+         ("Davi", [3, 7, 6]), ("Bia", [10, 9, 7])]
+medias = [(sum(ns) / len(ns), nome) for nome, ns in turma]
+for m, nome in medias:
+    print(f"{nome}: {m:.1f}")
+print(max(medias)[1])
+print(sorted(nome for m, nome in medias if m < 6))
+=== Dicionários e conjuntos | tutorial/datastructures#dictionaries
+# Chave e valor | Achar pelo nome, não pela posição | chaves.py
+A: O dicionário liga uma chave a um valor. Você procura pela chave, como em uma agenda.
+fones = {"Ana": "1111", "Rui": "2222"}
+print(fones["Rui"])
+print(len(fones))
+A: A chave pode ser texto, número ou tupla. O valor pode ser qualquer coisa, até uma lista.
+aluno = {"nome": "Bia", "notas": [9, 8]}
+print(aluno["notas"][0])
+P: Crie o dicionário capitais com Bahia ligada a Salvador e Ceará ligado a Fortaleza; Mostre a capital da Bahia; Mostre se Acre está no dicionário; Mostre quantos estados há
+D: "Acre" in capitais procura nas chaves.
+M:
+capitais = {"Bahia": "Salvador", "Ceará": "Fortaleza"}
+print(capitais["Bahia"])
+print("Acre" in capitais)
+print(len(capitais))
+U: capitais["Bahia"]
+# Acrescentar e trocar | Mudar um dicionário | muda_dic.py
+A: Usar uma chave nova acrescenta. Usar uma que já existe troca o valor. O del apaga.
+e = {"pão": 10}
+e["leite"] = 4
+e["pão"] = 8
+print(e)
+del e["leite"]
+print(e)
+A: O update junta outro dicionário de uma vez.
+a = {"x": 1}
+a.update({"y": 2, "x": 9})
+print(a)
+P: Comece com estoque valendo pastel 5 e suco 8; Acrescente bolo com 3; Tire 2 do pastel; Apague o suco; Mostre o dicionário
+D: estoque["pastel"] -= 2 e del estoque["suco"]
+M:
+estoque = {"pastel": 5, "suco": 8}
+estoque["bolo"] = 3
+estoque["pastel"] -= 2
+del estoque["suco"]
+print(estoque)
+U: del
+# Chave que não existe | Usar get e setdefault | sem_chave.py
+K: builtins/stdtypes#mapping-types-dict
+A: Pedir uma chave que não existe dá KeyError. O get devolve um valor padrão em vez de parar.
+d = {"Ana": 9}
+print(d.get("Rui"))
+print(d.get("Rui", 0))
+try:
+    d["Rui"]
+except KeyError:
+    print("não existe")
+P: Pergunte o nome de um produto; Mostre o preço, ou Sem preço se ele não estiver na tabela; Depois mostre quanto custam 3 unidades, contando 0 se não estiver
+D: precos.get(nome, "Sem preço") e precos.get(nome, 0) * 3
+I: 1
+M:
+precos = {"pão": 1, "leite": 6}
+nome = input("Produto? ")
+print(precos.get(nome, "Sem preço"))
+print(precos.get(nome, 0) * 3)
+E: leite
+E: queijo
+U: get
+# Percorrer um dicionário | Usar items, keys e values | percorre.py
+K: tutorial/datastructures#looping-techniques
+A: O for em um dicionário passa pelas chaves. Com items, você recebe a chave e o valor juntos.
+d = {"Ana": 9, "Rui": 7}
+for nome in d:
+    print(nome)
+for nome, nota in d.items():
+    print(nome, nota)
+print(sum(d.values()))
+P: Mostre cada time com os pontos, do maior para o menor, no formato Verde: 25; Mostre a soma de todos os pontos; Mostre o time com menos pontos
+D: sorted(pontos.items(), key=lambda p: p[1], reverse=True) e min(pontos, key=pontos.get)
+I: 1
+M:
+pontos = {"Azul": 10, "Verde": 25, "Preto": 18}
+for time, p in sorted(pontos.items(), key=lambda x: x[1], reverse=True):
+    print(f"{time}: {p}")
+print(sum(pontos.values()))
+print(min(pontos, key=pontos.get))
+U: items, values
+# Contar palavras | Usar o dicionário como contador | conta_palavras.py
+K: library/collections#collections.Counter
+A: Para contar, some um na chave de cada item. O get começa do zero quando a palavra é nova.
+c = {}
+for l in "banana":
+    c[l] = c.get(l, 0) + 1
+print(c)
+A: O Counter, do módulo collections, já faz isso pronto.
+from collections import Counter
+c = Counter("banana")
+print(c["a"])
+print(c.most_common(1))
+P: Conte quantas vezes cada palavra aparece na frase, sem ligar para maiúsculas; Mostre as palavras em ordem alfabética, no formato mar 2; Mostre a que mais aparece
+D: frase.lower().split() separa as palavras.
+I: 1
+M:
+frase = "O mar encontra o rio e o rio vira mar mas o mar fica"
+conta = {}
+for p in frase.lower().split():
+    conta[p] = conta.get(p, 0) + 1
+for p in sorted(conta):
+    print(p, conta[p])
+print(max(conta, key=conta.get))
+# Agrupar | Juntar itens por categoria | agrupa.py
+K: library/collections#collections.defaultdict
+A: Para agrupar, o valor de cada chave é uma lista. O setdefault cria a lista vazia se ela ainda não existir.
+g = {}
+for n in ["Ana", "Alex", "Bia"]:
+    g.setdefault(n[0], []).append(n)
+print(g)
+A: O defaultdict cria sozinho o valor inicial.
+from collections import defaultdict
+g = defaultdict(list)
+for n in [1, 2, 3, 4]:
+    g["par" if n % 2 == 0 else "ímpar"].append(n)
+print(dict(g))
+P: Agrupe os alunos por turma em um dicionário; Mostre cada turma em ordem, no formato 7A: Ana, Leo, com os nomes na ordem da lista
+D: ", ".join(nomes) junta os nomes com vírgula.
+I: 1
+M:
+alunos = [("Ana", "7A"), ("Rui", "8B"), ("Leo", "7A"), ("Bia", "8B"), ("Zeca", "6C")]
+turmas = {}
+for nome, turma in alunos:
+    turmas.setdefault(turma, []).append(nome)
+for t in sorted(turmas):
+    print(f"{t}: {', '.join(turmas[t])}")
+# Conjuntos | Guardar sem repetir | conjuntos.py
+K: tutorial/datastructures#sets
+A: Um conjunto não repete valores e não tem ordem. Saber se algo está nele é muito rápido.
+s = {3, 1, 3, 2}
+print(len(s))
+print(1 in s)
+A: O add põe e o discard tira. Um conjunto vazio se cria com set, porque as chaves vazias fazem um dicionário.
+s = set()
+s.add("Ana")
+s.add("Ana")
+s.discard("Rui")
+print(s)
+P: Crie o conjunto vazio visitas; Passe pela lista entradas, colocando cada nome nele; Mostre quantas pessoas diferentes vieram; Mostre os nomes em ordem alfabética
+D: visitas = set()
+I: 1
+M:
+entradas = ["Rui", "Ana", "Rui", "Bia", "Ana", "Rui"]
+visitas = set()
+for nome in entradas:
+    visitas.add(nome)
+print(len(visitas))
+print(sorted(visitas))
+U: set(), add
+# União e diferença | Comparar dois grupos | grupos.py
+K: tutorial/datastructures#sets
+A: A barra em pé junta os dois grupos. O e comercial pega o que está nos dois. O sinal de menos tira o que está no outro.
+a = {1, 2, 3}
+b = {3, 4}
+print(a | b)
+print(a & b)
+print(a - b)
+P: Mostre, em ordem alfabética, quem faz futebol e xadrez; Quem faz só futebol; Todos os alunos; Quem faz só uma das duas atividades
+D: O acento circunflexo, futebol ^ xadrez, dá quem está em só um dos dois.
+I: 2
+M:
+futebol = {"Ana", "Rui", "Leo"}
+xadrez = {"Bia", "Rui", "Ana", "Davi"}
+print(sorted(futebol & xadrez))
+print(sorted(futebol - xadrez))
+print(sorted(futebol | xadrez))
+print(sorted(futebol ^ xadrez))
+U: &, |
+# Tirar repetidos | Limpar uma lista | sem_repetir.py
+K: tutorial/datastructures#sets
+A: Passar por um conjunto tira os repetidos, mas perde a ordem. O dict fromkeys tira e mantém a ordem.
+l = ["c", "a", "c", "b"]
+print(sorted(set(l)))
+print(list(dict.fromkeys(l)))
+P: Crie a função unicos(lista), que devolve a lista sem repetidos, na ordem em que apareceram; Mostre unicos(nomes); Mostre quantos itens foram tirados; Crie repetidos, com os nomes que aparecem mais de uma vez, em ordem alfabética, e mostre
+D: Um conjunto chamado vistos ajuda a lembrar do que já passou.
+I: 1
+M:
+nomes = ["Bia", "Ana", "Bia", "Leo", "Ana", "Bia"]
+
+def unicos(lista):
+    vistos = set()
+    r = []
+    for x in lista:
+        if x not in vistos:
+            vistos.add(x)
+            r.append(x)
+    return r
+
+u = unicos(nomes)
+print(u)
+print(len(nomes) - len(u))
+repetidos = sorted(n for n in u if nomes.count(n) > 1)
+print(repetidos)
+U: def unicos
+# Desafio: lista de presença | Unir conjuntos e dicionários | presenca.py
+A: A diferença entre a turma e quem veio mostra quem faltou.
+turma = {"Ana", "Rui", "Bia"}
+veio = {"Ana", "Bia"}
+print(turma - veio)
+P: Para cada dia, em ordem, mostre quem faltou, no formato seg: Leo, Rui ou seg: ninguém; Mostre quem veio todos os dias, em ordem; Conte as faltas de cada aluno e mostre só quem faltou mais de uma vez, no formato Rui 2
+D: Comece todos os dias com veio.copy() e vá usando &.
+I:
+turma = {"Ana", "Rui", "Bia", "Leo"}
+dias = {"seg": {"Ana", "Bia"}, "ter": {"Ana", "Rui", "Bia", "Leo"},
+        "qua": {"Ana", "Leo"}}
+M:
+turma = {"Ana", "Rui", "Bia", "Leo"}
+dias = {"seg": {"Ana", "Bia"}, "ter": {"Ana", "Rui", "Bia", "Leo"},
+        "qua": {"Ana", "Leo"}}
+sempre = turma.copy()
+faltas = {}
+for dia, veio in dias.items():
+    faltou = sorted(turma - veio)
+    print(f"{dia}: {', '.join(faltou) or 'ninguém'}")
+    sempre &= veio
+    for n in faltou:
+        faltas[n] = faltas.get(n, 0) + 1
+print(sorted(sempre))
+for n in sorted(faltas):
+    if faltas[n] > 1:
+        print(n, faltas[n])
+=== Pilhas, filas e ligações | tutorial/datastructures#using-lists-as-stacks
+# Pilha: o último sai primeiro | Empilhar e desempilhar | pilha.py
+A: Pense em pratos empilhados: o último que entrou é o primeiro a sair. Em Python, append empilha e pop desempilha.
+p = []
+p.append("prato 1")
+p.append("prato 2")
+print(p.pop())
+print(p)
+A: O topo da pilha é o último item. Antes de tirar, confira se ela não está vazia.
+p = [5, 8]
+print("topo:", p[-1])
+while p:
+    print(p.pop())
+P: Pergunte uma palavra; Empilhe cada letra; Desempilhe todas, formando a palavra ao contrário; Mostre o resultado
+D: while pilha: resultado += pilha.pop()
+M:
+palavra = input("Palavra? ")
+pilha = []
+for l in palavra:
+    pilha.append(l)
+resultado = ""
+while pilha:
+    resultado += pilha.pop()
+print(resultado)
+E: amor
+E: arara
+U: append, pop
+# Desfazer com pilha | Guardar os passos dados | desfazer.py
+A: O desfazer dos programas é uma pilha. Cada mudança empilha como estava antes.
+texto = "oi"
+antes = []
+antes.append(texto)
+texto = "oi, Ana"
+print(texto)
+texto = antes.pop()
+print(texto)
+P: Comece com texto vazio e a pilha antes vazia; Pergunte uma palavra até vir fim; Se for desfazer, volte ao texto anterior, ou mostre Nada para desfazer; Se for outra palavra, empilhe o texto e junte a palavra; Depois de cada passo, mostre o texto entre colchetes
+D: print(f"[{texto}]")
+M:
+texto = ""
+antes = []
+while True:
+    p = input("> ")
+    if p == "fim":
+        break
+    if p == "desfazer":
+        if antes:
+            texto = antes.pop()
+        else:
+            print("Nada para desfazer")
+    else:
+        antes.append(texto)
+        texto += p
+    print(f"[{texto}]")
+E: a;b;desfazer;c;desfazer;desfazer;desfazer;fim
+U: append, pop
+# Fila: o primeiro sai primeiro | Atender por ordem de chegada | fila.py
+K: tutorial/datastructures#using-lists-as-queues
+A: Na fila, quem chega primeiro sai primeiro. O deque, do módulo collections, faz isso rápido.
+from collections import deque
+f = deque(["Ana", "Rui"])
+f.append("Bia")
+print(f.popleft())
+print(list(f))
+P: Crie uma fila vazia com deque; Entram Ana, Rui e Bia; Atenda uma pessoa, mostrando Atendendo Ana; Entra Leo; Atenda todos os que restam, um por linha; No fim, mostre Fila vazia
+D: while fila: print("Atendendo", fila.popleft())
+M:
+from collections import deque
+fila = deque()
+fila.append("Ana")
+fila.append("Rui")
+fila.append("Bia")
+print("Atendendo", fila.popleft())
+fila.append("Leo")
+while fila:
+    print("Atendendo", fila.popleft())
+print("Fila vazia")
+U: deque, popleft
+# Fila de dois lados | Entrar e sair pelas duas pontas | dois_lados.py
+K: library/collections#collections.deque
+A: O deque aceita mexer nas duas pontas. Com maxlen, ele guarda só os últimos e esquece os antigos.
+from collections import deque
+d = deque(maxlen=3)
+for n in [1, 2, 3, 4, 5]:
+    d.append(n)
+print(list(d))
+A: O rotate gira os itens, como em uma roda.
+from collections import deque
+d = deque(["a", "b", "c"])
+d.rotate(1)
+print(list(d))
+P: Guarde as últimas 3 páginas visitadas em um deque com maxlen 3; Visite inicio, fotos, contato, ajuda e sobre; Mostre a lista guardada; Ponha urgente na ponta esquerda e mostre de novo
+D: appendleft põe na esquerda. Com a lista cheia, sai o da direita.
+M:
+from collections import deque
+ultimas = deque(maxlen=3)
+for p in ["inicio", "fotos", "contato", "ajuda", "sobre"]:
+    ultimas.append(p)
+print(list(ultimas))
+ultimas.appendleft("urgente")
+print(list(ultimas))
+U: maxlen, appendleft
+# Fila com prioridade | Atender primeiro o mais urgente | prioridade.py
+K: library/heapq
+A: O heapq mantém o menor valor sempre pronto para sair. O número menor é a maior urgência.
+import heapq
+f = []
+heapq.heappush(f, (3, "gripe"))
+heapq.heappush(f, (1, "queda"))
+heapq.heappush(f, (2, "febre"))
+print(heapq.heappop(f))
+print(heapq.heappop(f))
+P: Ponha cada paciente da lista na fila com prioridade; Atenda todos, do mais urgente para o menos, no formato 1 Bia; No começo, mostre quantos esperam
+D: heapq.heappush(fila, (urgencia, nome))
+I: 1
+M:
+pacientes = [("Ana", 3), ("Bia", 1), ("Rui", 2), ("Leo", 1)]
+import heapq
+fila = []
+for nome, urgencia in pacientes:
+    heapq.heappush(fila, (urgencia, nome))
+print(len(fila))
+while fila:
+    u, nome = heapq.heappop(fila)
+    print(u, nome)
+U: heappush, heappop
+# Lista ligada | Cada peça aponta para a próxima | ligada.py
+K: tutorial/classes
+A: Na lista ligada, cada peça, chamada nó, guarda um valor e aponta para a próxima. Como em uma caça ao tesouro.
+class No:
+    def __init__(self, valor):
+        self.valor = valor
+        self.prox = None
+a = No("praia")
+a.prox = No("árvore")
+print(a.valor)
+print(a.prox.valor)
+A: Para percorrer, comece na primeira e siga até o próximo ser None.
+class No:
+    def __init__(self, v, prox=None):
+        self.v, self.prox = v, prox
+no = No(1, No(2, No(3)))
+while no:
+    print(no.v)
+    no = no.prox
+P: Use a classe No para ligar Ana, Rui e Bia, nessa ordem; Guarde a primeira em inicio; Percorra mostrando cada nome; No fim, mostre quantos nós passaram
+D: atual = inicio, e no fim do while, atual = atual.prox
+I: 4
+M:
+class No:
+    def __init__(self, valor):
+        self.valor = valor
+        self.prox = None
+
+inicio = No("Ana")
+inicio.prox = No("Rui")
+inicio.prox.prox = No("Bia")
+atual = inicio
+n = 0
+while atual:
+    print(atual.valor)
+    n += 1
+    atual = atual.prox
+print(n)
+U: prox, while
+# Inserir na lista ligada | Trocar só as ligações | insere.py
+K: tutorial/classes
+A: Para pôr no meio, a peça nova aponta para a seguinte, e a anterior aponta para a nova. Nada mais se move.
+class No:
+    def __init__(self, v, prox=None):
+        self.v, self.prox = v, prox
+c = No("C")
+a = No("A", c)
+a.prox = No("B", a.prox)
+no = a
+while no:
+    print(no.v)
+    no = no.prox
+P: Complete a classe Lista: no_comeco(v) põe na frente; depois_de(alvo, v) põe logo depois do primeiro nó com o valor alvo; Crie a lista, ponha 3 e depois 1 no começo; Ponha 2 depois de 1; Mostre a lista com mostra()
+D: no_comeco: self.inicio = No(v, self.inicio)
+I:
+class No:
+    def __init__(self, v, prox=None):
+        self.v = v
+        self.prox = prox
+
+class Lista:
+    def __init__(self):
+        self.inicio = None
+
+    def mostra(self):
+        no, r = self.inicio, []
+        while no:
+            r.append(str(no.v))
+            no = no.prox
+        print(" -> ".join(r))
+M:
+class No:
+    def __init__(self, v, prox=None):
+        self.v = v
+        self.prox = prox
+
+class Lista:
+    def __init__(self):
+        self.inicio = None
+
+    def mostra(self):
+        no, r = self.inicio, []
+        while no:
+            r.append(str(no.v))
+            no = no.prox
+        print(" -> ".join(r))
+
+    def no_comeco(self, v):
+        self.inicio = No(v, self.inicio)
+
+    def depois_de(self, alvo, v):
+        no = self.inicio
+        while no and no.v != alvo:
+            no = no.prox
+        if no:
+            no.prox = No(v, no.prox)
+
+l = Lista()
+l.no_comeco(3)
+l.no_comeco(1)
+l.depois_de(1, 2)
+l.mostra()
+U: def no_comeco, def depois_de
+# Remover da lista ligada | Pular uma peça | remove.py
+K: tutorial/classes
+A: Para tirar uma peça, a anterior passa a apontar para a seguinte. A peça do meio fica solta e some.
+class No:
+    def __init__(self, v, prox=None):
+        self.v, self.prox = v, prox
+a = No("A", No("B", No("C")))
+a.prox = a.prox.prox
+no = a
+while no:
+    print(no.v)
+    no = no.prox
+P: Escreva a função tira(inicio, v), que tira o primeiro nó com o valor v e devolve o começo da lista; Cuide do caso em que ele é o primeiro nó; Se não existir, a lista fica igual; Tire B, depois A, depois Z, mostrando a lista depois de cada um
+D: Se inicio.v == v, devolva inicio.prox. Senão, ande guardando o anterior.
+I:
+class No:
+    def __init__(self, v, prox=None):
+        self.v = v
+        self.prox = prox
+
+def mostra(no):
+    r = []
+    while no:
+        r.append(no.v)
+        no = no.prox
+    print(r)
+
+l = No("A", No("B", No("C", No("D"))))
+M:
+class No:
+    def __init__(self, v, prox=None):
+        self.v = v
+        self.prox = prox
+
+def mostra(no):
+    r = []
+    while no:
+        r.append(no.v)
+        no = no.prox
+    print(r)
+
+l = No("A", No("B", No("C", No("D"))))
+
+def tira(inicio, v):
+    if inicio is None:
+        return None
+    if inicio.v == v:
+        return inicio.prox
+    no = inicio
+    while no.prox and no.prox.v != v:
+        no = no.prox
+    if no.prox:
+        no.prox = no.prox.prox
+    return inicio
+
+for x in ["B", "A", "Z"]:
+    l = tira(l, x)
+    mostra(l)
+U: def tira
+# Escolher a estrutura | Usar a ferramenta certa
+K: tutorial/datastructures
+A: Pergunte como você vai usar os dados: achar pelo nome, atender em ordem, desfazer ou evitar repetidos.
+escolhas = {"achar pelo nome": "dicionário",
+            "atender em ordem": "fila",
+            "desfazer": "pilha",
+            "não repetir": "conjunto"}
+for uso, e in escolhas.items():
+    print(uso, "->", e)
+Q: Guardar o telefone de cada cliente e achar pelo nome. | Dicionário | Pilha | Lista ligada | A chave é o nome e o valor é o telefone.
+Q: O botão voltar do navegador. | Pilha | Conjunto | Fila | A última página visitada é a primeira a voltar.
+Q: Impressora com vários documentos esperando. | Fila | Pilha | Dicionário | Quem mandou primeiro é impresso primeiro.
+Q: Saber quantas pessoas diferentes entraram no site. | Conjunto | Tupla | Pilha | O conjunto não repete, então basta contar os itens.
+# Desafio: fila do posto | Atender por urgência e chegada | posto.py
+K: library/heapq
+A: Quando a urgência é igual, atenda quem chegou antes. Um número de chegada na tupla resolve o empate.
+import heapq
+f = []
+heapq.heappush(f, (2, 1, "Zeca"))
+heapq.heappush(f, (2, 2, "Ana"))
+print(heapq.heappop(f)[2])
+P: Pergunte o comando até vir fim; chega pergunta nome e urgência, de 1 a 3, e põe na fila; atende mostra Atendendo e o nome, ou Ninguém na fila; Em empate de urgência, vale a ordem de chegada; No fim, mostre quantos ficaram esperando
+D: Some 1 no contador chegada a cada pessoa que entra.
+M:
+import heapq
+fila = []
+chegada = 0
+while True:
+    c = input("Comando? ")
+    if c == "chega":
+        nome = input("Nome? ")
+        u = int(input("Urgência? "))
+        chegada += 1
+        heapq.heappush(fila, (u, chegada, nome))
+    elif c == "atende":
+        if fila:
+            print("Atendendo", heapq.heappop(fila)[2])
+        else:
+            print("Ninguém na fila")
+    elif c == "fim":
+        print(len(fila))
+        break
+E: atende;chega;Zeca;2;chega;Ana;2;chega;Bia;1;atende;atende;fim
+E: fim
+=== Árvores e grafos | tutorial/classes
+# O que é uma árvore | Conhecer raiz, filhos e folhas
+A: Uma árvore começa na raiz e se abre em filhos. As pastas do computador são assim. Quem não tem filhos é folha.
+pastas = {"casa": ["fotos", "textos"],
+          "fotos": ["praia"],
+          "textos": [], "praia": []}
+for p, filhos in pastas.items():
+    print(p, filhos or "folha")
+A: Cada peça tem um só pai, e a raiz não tem nenhum. Não existem voltas.
+pai = {"fotos": "casa", "textos": "casa", "praia": "fotos"}
+no = "praia"
+while no in pai:
+    print(no, "fica em", pai[no])
+    no = pai[no]
+Q: Em uma árvore genealógica que começa na bisavó, quem é a raiz? | A bisavó | O bisneto mais novo | Todos | A raiz é o ponto de onde tudo começa.
+Q: Um nó sem filhos se chama... | folha | raiz | galho | As folhas ficam nas pontas da árvore.
+Q: Qual destes é uma árvore? | As pastas de um computador | As ruas de uma cidade | As amizades de uma turma | Ruas e amizades têm voltas e vários caminhos. São grafos.
+# Percorrer uma árvore | Visitar todos os nós | percorre_arvore.py
+A: Uma árvore pode ser feita com nós que guardam uma lista de filhos. Uma pilha ajuda a visitar todos.
+class No:
+    def __init__(self, nome, *filhos):
+        self.nome, self.filhos = nome, filhos
+r = No("casa", No("fotos", No("praia")), No("textos"))
+pilha = [r]
+while pilha:
+    no = pilha.pop()
+    print(no.nome)
+    pilha.extend(reversed(no.filhos))
+P: Percorra a árvore da escola com uma pilha, mostrando cada nome; Conte quantas folhas existem; No fim, mostre Folhas: e o número
+D: Uma folha tem a lista filhos vazia.
+I: 10
+M:
+class No:
+    def __init__(self, nome, *filhos):
+        self.nome = nome
+        self.filhos = filhos
+
+escola = No("Escola",
+            No("Manhã", No("6A"), No("7A")),
+            No("Tarde", No("8B")),
+            No("Biblioteca"))
+
+pilha = [escola]
+folhas = 0
+while pilha:
+    no = pilha.pop()
+    print(no.nome)
+    if not no.filhos:
+        folhas += 1
+    pilha.extend(reversed(no.filhos))
+print("Folhas:", folhas)
+# Recursão | Uma função que chama ela mesma | recursao.py
+K: tutorial/controlflow#defining-functions
+A: Na recursão, a função resolve um pedaço e chama ela mesma para o resto. Ela precisa de um caso em que para.
+def conta(n):
+    if n == 0:
+        print("fim")
+        return
+    print(n)
+    conta(n - 1)
+conta(3)
+A: Cada chamada espera a de dentro terminar. Depois, os resultados voltam um a um.
+def fatorial(n):
+    if n <= 1:
+        return 1
+    return n * fatorial(n - 1)
+print(fatorial(4))
+P: Crie, com recursão, soma(lista), que devolve 0 para lista vazia, ou o primeiro mais a soma do resto; Crie, com recursão, contrario(texto); Mostre soma([4, 6, 10]) e contrario("roma")
+D: return lista[0] + soma(lista[1:])
+M:
+def soma(lista):
+    if not lista:
+        return 0
+    return lista[0] + soma(lista[1:])
+
+def contrario(texto):
+    if len(texto) <= 1:
+        return texto
+    return contrario(texto[1:]) + texto[0]
+
+print(soma([4, 6, 10]))
+print(contrario("roma"))
+U: soma(lista[1:]), def contrario
+# Árvore de busca | Menores à esquerda, maiores à direita | arvore_busca.py
+A: Na árvore de busca, cada nó tem até dois lados. Os menores ficam à esquerda, e os maiores, à direita.
+class No:
+    def __init__(self, v, esq=None, dir=None):
+        self.v, self.esq, self.dir = v, esq, dir
+r = No(8, No(3, No(1), No(6)), No(10))
+print(r.v, r.esq.v, r.dir.v)
+print(r.esq.dir.v)
+A: Se você visitar a esquerda, o nó e a direita, nessa ordem, os valores saem em ordem crescente.
+class No:
+    def __init__(self, v, esq=None, dir=None):
+        self.v, self.esq, self.dir = v, esq, dir
+def ordem(no):
+    if no:
+        ordem(no.esq)
+        print(no.v)
+        ordem(no.dir)
+ordem(No(5, No(2), No(9)))
+P: Monte, com a classe No, a árvore de raiz 50, com 30 à esquerda e 70 à direita, e 20 e 40 embaixo do 30; Crie em_ordem(no), que devolve uma lista com os valores em ordem; Crie altura(no), que devolve 0 para None, ou 1 mais a maior altura dos lados; Mostre as duas
+D: return em_ordem(no.esq) + [no.v] + em_ordem(no.dir)
+I: 5
+M:
+class No:
+    def __init__(self, v, esq=None, dir=None):
+        self.v = v
+        self.esq = esq
+        self.dir = dir
+
+raiz = No(50, No(30, No(20), No(40)), No(70))
+
+def em_ordem(no):
+    if no is None:
+        return []
+    return em_ordem(no.esq) + [no.v] + em_ordem(no.dir)
+
+def altura(no):
+    if no is None:
+        return 0
+    return 1 + max(altura(no.esq), altura(no.dir))
+
+print(em_ordem(raiz))
+print(altura(raiz))
+U: def em_ordem, def altura
+# Inserir e procurar | Usar a ordem para andar menos | insere_procura.py
+A: Para procurar, compare: se é menor, vá para a esquerda; se é maior, para a direita. Metade da árvore é deixada de lado a cada passo.
+arvore = {50: (30, 70), 30: (20, 40), 70: (60, 80)}
+no, alvo = 50, 60
+while no != alvo:
+    esq, dir = arvore[no]
+    print("estou no", no)
+    no = esq if alvo < no else dir
+print("achei", no)
+P: Complete insere(no, v), que devolve o nó, criando um novo quando chega em None; Complete procura(no, v), que devolve quantos nós olhou até achar, ou 0 se não achar; Insira os valores da lista; Mostre procura de 50, de 60 e de 99
+D: Em insere: if no is None: return No(v). Depois, no.esq = insere(no.esq, v).
+I:
+class No:
+    def __init__(self, v):
+        self.v = v
+        self.esq = None
+        self.dir = None
+
+valores = [50, 30, 70, 20, 40, 60, 80]
+M:
+class No:
+    def __init__(self, v):
+        self.v = v
+        self.esq = None
+        self.dir = None
+
+valores = [50, 30, 70, 20, 40, 60, 80]
+
+def insere(no, v):
+    if no is None:
+        return No(v)
+    if v < no.v:
+        no.esq = insere(no.esq, v)
+    elif v > no.v:
+        no.dir = insere(no.dir, v)
+    return no
+
+def procura(no, v):
+    olhados = 0
+    while no:
+        olhados += 1
+        if v == no.v:
+            return olhados
+        no = no.esq if v < no.v else no.dir
+    return 0
+
+raiz = None
+for v in valores:
+    raiz = insere(raiz, v)
+for alvo in [50, 60, 99]:
+    print(procura(raiz, alvo))
+U: def insere, def procura
+# O que é um grafo | Ligar pontos sem regra de pai e filho
+A: Um grafo tem pontos e ligações entre eles: cidades e estradas, pessoas e amizades. Pode haver voltas e vários caminhos.
+estradas = {"Ilhéus": ["Itabuna", "Una"],
+            "Itabuna": ["Ilhéus"],
+            "Una": ["Ilhéus"]}
+print(estradas["Ilhéus"])
+print(len(estradas), "cidades")
+A: A ligação pode ter sentido, como seguir alguém, e pode ter peso, como a distância em quilômetros.
+dist = {("Ilhéus", "Itabuna"): 30, ("Ilhéus", "Una"): 60}
+print(dist[("Ilhéus", "Una")])
+Q: Em um mapa do metrô, o que são os pontos do grafo? | As estações | Os trens | Os passageiros | As estações são os pontos, e os trilhos são as ligações.
+Q: Seguir alguém em uma rede social é uma ligação... | com sentido | sem sentido, sempre dos dois lados | com peso | Você pode seguir sem ser seguido. A ligação vai para um lado só.
+Q: Como guardar um grafo em Python de um jeito simples? | Dicionário com a lista de vizinhos | Uma tupla só | Um número inteiro | Cada ponto é uma chave, e o valor é a lista de quem está ligado a ele.
+# Vizinhos | Montar um grafo a partir das ligações | vizinhos.py
+K: tutorial/datastructures#dictionaries
+A: Cada ligação aparece dos dois lados: se Ana é amiga de Rui, Rui é amigo de Ana.
+g = {}
+for a, b in [("Ana", "Rui"), ("Rui", "Bia")]:
+    g.setdefault(a, set()).add(b)
+    g.setdefault(b, set()).add(a)
+for p in sorted(g):
+    print(p, sorted(g[p]))
+P: Monte o grafo com as amizades da lista; Mostre cada pessoa com os amigos em ordem, no formato Ana: Bia, Rui; Mostre quem tem mais amigos; Mostre os amigos em comum de Ana e Leo
+D: g["Ana"] & g["Leo"] dá os amigos em comum.
+I: 2
+M:
+amizades = [("Ana", "Rui"), ("Ana", "Bia"), ("Rui", "Leo"),
+            ("Bia", "Leo"), ("Rui", "Bia"), ("Rui", "Davi")]
+g = {}
+for a, b in amizades:
+    g.setdefault(a, set()).add(b)
+    g.setdefault(b, set()).add(a)
+for p in sorted(g):
+    print(f"{p}: {', '.join(sorted(g[p]))}")
+print(max(g, key=lambda p: len(g[p])))
+print(sorted(g["Ana"] & g["Leo"]))
+# Caminhar em largura | Achar o caminho mais curto | largura.py
+K: library/collections#collections.deque
+A: Na busca em largura, visite primeiro todos os vizinhos, depois os vizinhos deles, como uma onda na água. Uma fila cuida da ordem.
+from collections import deque
+g = {"A": "BC", "B": "D", "C": "D", "D": ""}
+fila, vistos = deque(["A"]), {"A"}
+while fila:
+    p = fila.popleft()
+    print(p)
+    for v in g[p]:
+        if v not in vistos:
+            vistos.add(v)
+            fila.append(v)
+P: Crie passos(g, de, ate), que devolve o menor número de ligações entre dois pontos, ou -1 se não houver caminho; Use uma fila com o ponto e a distância; Mostre de casa até escola, de casa até casa e de casa até ilha
+D: fila.append((vizinho, d + 1))
+I:
+g = {"casa": ["praça", "mercado"], "praça": ["casa", "rio"],
+     "mercado": ["casa", "banco"], "banco": ["mercado", "escola"],
+     "rio": ["praça"], "escola": ["banco"], "ilha": []}
+M:
+g = {"casa": ["praça", "mercado"], "praça": ["casa", "rio"],
+     "mercado": ["casa", "banco"], "banco": ["mercado", "escola"],
+     "rio": ["praça"], "escola": ["banco"], "ilha": []}
+from collections import deque
+
+def passos(g, de, ate):
+    fila = deque([(de, 0)])
+    vistos = {de}
+    while fila:
+        p, d = fila.popleft()
+        if p == ate:
+            return d
+        for v in g[p]:
+            if v not in vistos:
+                vistos.add(v)
+                fila.append((v, d + 1))
+    return -1
+
+print(passos(g, "casa", "escola"))
+print(passos(g, "casa", "casa"))
+print(passos(g, "casa", "ilha"))
+U: def passos, deque
+# Caminhar em profundidade | Ir até o fim e voltar | profundidade.py
+K: tutorial/controlflow#defining-functions
+A: Na busca em profundidade, siga por um caminho até o fim. Se não der, volte e tente o outro. A recursão faz isso com naturalidade.
+g = {"A": "BC", "B": "D", "C": "", "D": ""}
+vistos = []
+def visita(p):
+    vistos.append(p)
+    for v in g[p]:
+        if v not in vistos:
+            visita(v)
+visita("A")
+print(vistos)
+P: Crie alcanca(g, p, vistos), que coloca em vistos tudo o que dá para alcançar a partir de p; Mostre, em ordem alfabética, o que se alcança a partir de A; Conte quantos grupos separados existem no grafo e mostre
+D: Para contar grupos, passe por todos os pontos: se ainda não foi visto, é um grupo novo.
+I: 1
+M:
+g = {"A": ["B"], "B": ["A", "C"], "C": ["B"], "D": ["E"], "E": ["D"], "F": []}
+
+def alcanca(g, p, vistos):
+    vistos.add(p)
+    for v in g[p]:
+        if v not in vistos:
+            alcanca(g, v, vistos)
+
+a = set()
+alcanca(g, "A", a)
+print(sorted(a))
+vistos = set()
+grupos = 0
+for p in g:
+    if p not in vistos:
+        grupos += 1
+        alcanca(g, p, vistos)
+print(grupos)
+U: def alcanca
+# Desafio: saída do labirinto | Achar o caminho em um mapa | labirinto.py
+K: library/collections#collections.deque
+A: No mapa, cada casa é um ponto, e os vizinhos são as casas ao lado. O sustenido é parede.
+mapa = ["E.#", "..S"]
+for i, linha in enumerate(mapa):
+    for j, c in enumerate(linha):
+        if c in "ES":
+            print(c, "está em", i, j)
+P: Ache a posição de E, a entrada, e de S, a saída; Use a busca em largura, andando para cima, baixo, esquerda e direita, sem passar por #; Mostre Saída em 9 passos, com o número certo, ou Sem saída
+D: for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]: e confira se a casa está dentro do mapa.
+I:
+mapa = ["E.#....",
+        "#.#.##.",
+        "#...#..",
+        "###.#S#",
+        "#.....#"]
+M:
+mapa = ["E.#....",
+        "#.#.##.",
+        "#...#..",
+        "###.#S#",
+        "#.....#"]
+from collections import deque
+
+for i, linha in enumerate(mapa):
+    for j, c in enumerate(linha):
+        if c == "E":
+            entrada = (i, j)
+        if c == "S":
+            saida = (i, j)
+
+fila = deque([(entrada, 0)])
+vistos = {entrada}
+achou = None
+while fila:
+    (i, j), d = fila.popleft()
+    if (i, j) == saida:
+        achou = d
+        break
+    for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        a, b = i + di, j + dj
+        if 0 <= a < len(mapa) and 0 <= b < len(mapa[0]):
+            if mapa[a][b] != "#" and (a, b) not in vistos:
+                vistos.add((a, b))
+                fila.append(((a, b), d + 1))
+if achou is None:
+    print("Sem saída")
+else:
+    print(f"Saída em {achou} passos")
+U: deque
+=== Buscar e ordenar | tutorial/datastructures
+# Busca simples | Olhar um por um | busca_simples.py
+A: A busca simples olha cada item até achar. Funciona sempre, mas, no pior caso, olha a lista inteira.
+l = [7, 3, 9, 4]
+olhados = 0
+for v in l:
+    olhados += 1
+    if v == 9:
+        print("achei")
+        break
+print(olhados, "olhados")
+P: Crie busca(lista, alvo), que devolve a posição do alvo, ou -1 se não achar, sem usar index; Mostre busca(l, 4), busca(l, 7) e busca(l, 100)
+D: for i, v in enumerate(lista): e return i
+I: 1
+M:
+l = [7, 3, 9, 4]
+
+def busca(lista, alvo):
+    for i, v in enumerate(lista):
+        if v == alvo:
+            return i
+    return -1
+
+print(busca(l, 4))
+print(busca(l, 7))
+print(busca(l, 100))
+U: def busca
+# Busca binária | Cortar pela metade | busca_binaria.py
+K: library/bisect
+A: Se a lista está em ordem, olhe o meio. Se o alvo é maior, descarte a metade de baixo. Repita até achar.
+l = [2, 5, 8, 12, 16, 23, 38]
+ini, fim = 0, len(l) - 1
+while ini <= fim:
+    meio = (ini + fim) // 2
+    print("olho", l[meio])
+    if l[meio] == 23:
+        break
+    if l[meio] < 23:
+        ini = meio + 1
+    else:
+        fim = meio - 1
+P: Crie binaria(lista, alvo), que devolve quantos itens olhou até achar, ou -1 se não estiver; Mostre o resultado para 512, para 1 e para 2000, na lista de 1 a 1000
+D: Conte um olhar a cada volta do while.
+I: 1
+M:
+numeros = list(range(1, 1001))
+
+def binaria(lista, alvo):
+    ini, fim = 0, len(lista) - 1
+    olhou = 0
+    while ini <= fim:
+        meio = (ini + fim) // 2
+        olhou += 1
+        if lista[meio] == alvo:
+            return olhou
+        if lista[meio] < alvo:
+            ini = meio + 1
+        else:
+            fim = meio - 1
+    return -1
+
+print(binaria(numeros, 512))
+print(binaria(numeros, 1))
+print(binaria(numeros, 2000))
+U: def binaria, //
+# Quanto tempo leva | Pensar no crescimento | quanto_tempo.py
+K: library/timeit
+A: Pergunte: se a lista dobrar, o trabalho dobra também? Na busca simples, sim. Na binária, só aumenta um passo.
+import math
+for n in [100, 200, 400]:
+    b = math.ceil(math.log2(n + 1))
+    print(n, "simples", n, "binária", b)
+A: Dois for, um dentro do outro, crescem muito mais: dobrar a lista faz quatro vezes mais trabalho.
+for n in [10, 20, 40]:
+    print(n, n * n)
+P: Crie pares(n), que conta quantas voltas dão dois for de 0 até n, um dentro do outro; Mostre pares(10), pares(20) e pares(40), um por linha; Mostre quantas vezes pares(40) é maior que pares(20)
+D: O último resultado usa a divisão inteira.
+M:
+def pares(n):
+    voltas = 0
+    for i in range(n):
+        for j in range(n):
+            voltas += 1
+    return voltas
+
+print(pares(10))
+print(pares(20))
+print(pares(40))
+print(pares(40) // pares(20))
+U: def pares
+# Ordenar por troca | Empurrar o maior para o fim | troca_ordem.py
+A: Compare cada par de vizinhos e troque se estiver fora de ordem. A cada volta, o maior chega ao fim, como uma bolha que sobe.
+l = [5, 2, 4]
+for i in range(len(l) - 1):
+    if l[i] > l[i + 1]:
+        l[i], l[i + 1] = l[i + 1], l[i]
+    print(l)
+P: Crie bolha(lista), que ordena uma cópia repetindo as passadas até não haver troca; Mostre a lista depois de cada passada que teve troca; No fim, mostre quantas passadas com troca aconteceram
+D: Uma variável trocou, que começa False em cada passada, diz se precisa continuar.
+I: 1
+M:
+numeros = [5, 1, 4, 2, 8]
+
+def bolha(lista):
+    l = lista.copy()
+    passadas = 0
+    trocou = True
+    while trocou:
+        trocou = False
+        for i in range(len(l) - 1):
+            if l[i] > l[i + 1]:
+                l[i], l[i + 1] = l[i + 1], l[i]
+                trocou = True
+        if trocou:
+            passadas += 1
+            print(l)
+    return passadas
+
+print(bolha(numeros))
+U: def bolha
+# Ordenar por inserção | Como arrumar cartas na mão | insercao.py
+A: Pegue uma carta por vez e ponha no lugar certo entre as que já estão arrumadas.
+mao = []
+for c in [7, 3, 5]:
+    i = 0
+    while i < len(mao) and mao[i] < c:
+        i += 1
+    mao.insert(i, c)
+    print(mao)
+P: Crie insercao(cartas), que devolve uma lista nova em ordem, sem usar sort nem sorted; Mostre a mão depois de cada carta; No fim, mostre o resultado com cartas repetidas também no lugar
+D: Procure a posição com while e use insert.
+I: 1
+M:
+cartas = [7, 3, 9, 3, 1]
+
+def insercao(cartas):
+    mao = []
+    for c in cartas:
+        i = 0
+        while i < len(mao) and mao[i] < c:
+            i += 1
+        mao.insert(i, c)
+        print(mao)
+    return mao
+
+print("Pronto:", insercao(cartas))
+U: def insercao, insert
+# Dividir para ordenar | Juntar duas metades em ordem | dividir.py
+A: Juntar duas listas que já estão em ordem é fácil: compare as primeiras e pegue a menor.
+a, b = [1, 5, 9], [2, 6]
+r = []
+while a and b:
+    r.append(a.pop(0) if a[0] < b[0] else b.pop(0))
+r += a + b
+print(r)
+A: Então divida a lista ao meio, ordene cada metade do mesmo jeito e junte. A lista de um item já está em ordem.
+l = [8, 3, 5, 1]
+meio = len(l) // 2
+print(l[:meio], l[meio:])
+P: Crie junta(a, b), que junta duas listas em ordem; Crie ordena(l), que divide, chama ela mesma nas metades e junta; Mostre ordena([8, 3, 5, 1, 9, 2])
+D: if len(l) <= 1: return l
+M:
+def junta(a, b):
+    r = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            r.append(a[i])
+            i += 1
+        else:
+            r.append(b[j])
+            j += 1
+    return r + a[i:] + b[j:]
+
+def ordena(l):
+    if len(l) <= 1:
+        return l
+    meio = len(l) // 2
+    return junta(ordena(l[:meio]), ordena(l[meio:]))
+
+print(ordena([8, 3, 5, 1, 9, 2]))
+U: def junta, def ordena
+# Comparar os jeitos | Contar as comparações | comparar.py
+A: Conte quantas comparações cada jeito faz. Com poucos itens, tanto faz. Com muitos, a diferença é enorme.
+import math
+for n in [10, 1000]:
+    d = round(n * math.log2(n))
+    print(n, "troca:", n * n, "divisão:", d)
+P: Complete com um contador global de comparações em cada função; Ordene a lista de 64 números ao contrário; Mostre troca: e o número, depois divisão: e o número; Mostre qual fez menos
+D: Some 1 logo antes de cada comparação entre dois valores.
+I:
+conta = 0
+
+def troca(l):
+    global conta
+    l = l.copy()
+    for i in range(len(l)):
+        for j in range(len(l) - 1 - i):
+            conta += 1
+            if l[j] > l[j + 1]:
+                l[j], l[j + 1] = l[j + 1], l[j]
+    return l
+
+def divisao(l):
+    if len(l) <= 1:
+        return l
+    m = len(l) // 2
+    a, b = divisao(l[:m]), divisao(l[m:])
+    r = []
+    while a and b:
+        r.append(a.pop(0) if a[0] <= b[0] else b.pop(0))
+    return r + a + b
+
+numeros = list(range(64, 0, -1))
+M:
+conta = 0
+
+def troca(l):
+    global conta
+    l = l.copy()
+    for i in range(len(l)):
+        for j in range(len(l) - 1 - i):
+            conta += 1
+            if l[j] > l[j + 1]:
+                l[j], l[j + 1] = l[j + 1], l[j]
+    return l
+
+def divisao(l):
+    global conta
+    if len(l) <= 1:
+        return l
+    m = len(l) // 2
+    a, b = divisao(l[:m]), divisao(l[m:])
+    r = []
+    while a and b:
+        conta += 1
+        r.append(a.pop(0) if a[0] <= b[0] else b.pop(0))
+    return r + a + b
+
+numeros = list(range(64, 0, -1))
+troca(numeros)
+t = conta
+conta = 0
+divisao(numeros)
+d = conta
+print("troca:", t)
+print("divisão:", d)
+print("menos: divisão" if d < t else "menos: troca")
+U: global conta
+# Memória e velocidade | Guardar o que já foi calculado | memoria.py
+K: guia/classes#cache
+A: Às vezes, gastar um pouco de memória poupa muito trabalho. Guarde a resposta e, na próxima vez, só consulte.
+chamadas = 0
+def fib(n):
+    global chamadas
+    chamadas += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+print(fib(12), chamadas)
+A: O decorador cache, do módulo functools, guarda as respostas sozinho.
+from functools import cache
+@cache
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+print(fib(80))
+P: Crie fib(n) com um dicionário chamado guardado, que evita calcular duas vezes; Conte as chamadas; Mostre fib(30); Mostre quantas chamadas foram feitas
+D: if n in guardado: return guardado[n], depois de contar a chamada.
+M:
+guardado = {}
+chamadas = 0
+
+def fib(n):
+    global chamadas
+    chamadas += 1
+    if n in guardado:
+        return guardado[n]
+    r = n if n < 2 else fib(n - 1) + fib(n - 2)
+    guardado[n] = r
+    return r
+
+print(fib(30))
+print(chamadas)
+U: guardado, def fib
+# Usar o que já vem pronto | Confiar no sorted e no bisect | pronto.py
+K: library/bisect
+A: No dia a dia, use o que já vem pronto. O sorted é muito rápido, e o bisect faz a busca binária.
+import bisect
+l = [10, 20, 30]
+print(bisect.bisect_left(l, 20))
+bisect.insort(l, 25)
+print(l)
+A: Entender os algoritmos ajuda a escolher bem, mas não precisa reescrever todos.
+import heapq
+print(heapq.nlargest(2, [4, 9, 1, 7]))
+P: Mantenha a lista recordes em ordem, inserindo cada ponto novo com insort; Mostre a lista; Mostre os 3 maiores com heapq.nlargest; Mostre quantos recordes são menores que 60, com bisect_left
+D: bisect.bisect_left(recordes, 60) já é a quantidade.
+I: 2
+M:
+recordes = [20, 45, 80]
+novos = [60, 10, 95]
+import bisect, heapq
+for n in novos:
+    bisect.insort(recordes, n)
+print(recordes)
+print(heapq.nlargest(3, recordes))
+print(bisect.bisect_left(recordes, 60))
+U: insort, nlargest
+# Projeto: catálogo da biblioteca | Juntar as estruturas da etapa | catalogo.py
+K: tutorial/datastructures
+A: Escolha antes de escrever: dicionário para achar pelo código, conjunto para os temas e lista ordenada para mostrar.
+livros = {1: ("Iracema", {"romance"}),
+          2: ("O Saci", {"infantil"})}
+print(livros[2][0])
+print(sorted(t for t, _ in livros.values()))
+P: Pergunte o comando até vir sair; add pergunta código, título e temas separados por vírgula; achar pergunta o código e mostra o título ou Não achei; tema pergunta um tema e mostra os títulos dele em ordem alfabética, um por linha, ou Nenhum livro; temas mostra todos os temas sem repetir, em ordem, em uma lista; tira pergunta o código e apaga, se existir
+D: Guarde cada livro como livros[codigo] = (titulo, set(temas)).
+M:
+livros = {}
+while True:
+    c = input("Comando? ")
+    if c == "add":
+        codigo = input("Código? ")
+        titulo = input("Título? ")
+        temas = input("Temas? ")
+        livros[codigo] = (titulo, {t.strip() for t in temas.split(",")})
+    elif c == "achar":
+        livro = livros.get(input("Código? "))
+        print(livro[0] if livro else "Não achei")
+    elif c == "tema":
+        t = input("Tema? ")
+        achados = sorted(titulo for titulo, ts in livros.values() if t in ts)
+        for titulo in achados:
+            print(titulo)
+        if not achados:
+            print("Nenhum livro")
+    elif c == "temas":
+        todos = set()
+        for _, ts in livros.values():
+            todos |= ts
+        print(sorted(todos))
+    elif c == "tira":
+        livros.pop(input("Código? "), None)
+    elif c == "sair":
+        break
+E: add;1;O Saci;infantil, folclore;add;2;Iracema;romance;add;3;A Lenda;folclore;achar;2;achar;9;tema;folclore;temas;tira;1;tema;infantil;sair
+E: sair

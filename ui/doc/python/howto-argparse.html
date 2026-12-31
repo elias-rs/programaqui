@@ -1,0 +1,742 @@
+<section id="argparse-tutorial">
+<span id="id1"></span><h1>Tutorial do argparse</h1>
+<dl>
+<dt>autor:</dt>
+<dd><p>Tshepang Mbambo</p>
+</dd>
+</dl>
+<p>Este tutorial pretende ser uma introdução gentil ao <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a> — o módulo recomendado na biblioteca padrão do Python para fazer a análise de linha de comando.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>A biblioteca padrão inclui duas outras bibliotecas diretamente relacionadas ao processamento de parâmetros de linha de comando: o módulo de nível inferior <code class="docutils">optparse</code> (que pode exigir mais código para configurar uma determinada aplicação, mas também permite que uma aplicação solicite comportamentos que <code class="docutils">argparse</code> não suporta), e o nível muito baixo <code class="docutils">getopt</code> (que serve especificamente como um equivalente à família de funções <code class="docutils">getopt()</code> disponível para programadores C). Embora nenhum desses módulos seja abordado diretamente neste guia, muitos dos conceitos principais em <code class="docutils">argparse</code> se originaram primeiro em <code class="docutils">optparse</code>, então alguns aspectos deste tutorial também serão relevantes para usuários de <code class="docutils">optparse</code>.</p>
+</div>
+<section id="concepts">
+<h2>Conceitos</h2>
+<p>Demonstraremos o tipo de funcionalidade que vamos explorar neste tutorial introdutório fazendo uso do comando <strong>ls</strong>:</p>
+<div><div><pre><span class="k-pr">$ </span>ls
+cpython  devguide  prog.py  pypy  rm-unused-function.patch
+<span class="k-pr">$ </span>ls pypy
+ctypes_configure  demo  dotviewer  include  lib_pypy  lib-python ...
+<span class="k-pr">$ </span>ls -l
+total 20
+drwxr-xr-x 19 wena wena 4096 Feb 18 18:51 cpython
+drwxr-xr-x  4 wena wena 4096 Feb  8 12:04 devguide
+-rwxr-xr-x  1 wena wena  535 Feb 19 00:05 prog.py
+drwxr-xr-x 14 wena wena 4096 Feb  7 00:59 pypy
+-rw-r--r--  1 wena wena  741 Feb 18 01:01 rm-unused-function.patch
+<span class="k-pr">$ </span>ls --help
+Uso: ls [OPÇÃO]... [ARQUIVO]...
+Lista informações sobre os ARQUIVOs (no diretório atual por padrão).
+Lista as entradas em ordem alfabética se não for usada nenhuma opção -cftuvSUX
+nem --sort..
+...
+</pre></div>
+</div>
+<p>Alguns conceitos que podemos aprender a partir destes quatro comandos:</p>
+<ul>
+<li><p>O comando <strong>ls</strong> é útil quando usado sem nenhuma opção. Por padrão, ele mostra o conteúdo do diretório atual.</p></li>
+<li><p>Se quisermos além do que ele fornece por padrão, contamos um pouco mais. Neste caso, queremos que ele exiba um diretório diferente, <code class="docutils">pypy</code>. O que fizemos foi especificar o que é conhecido como argumento posicional. Ele é chamado assim porque o programa deve saber o que fazer com o valor, apenas com base em onde ele aparece na linha de comando. Este conceito é mais relevante para um comando como <strong>cp</strong>, cujo uso mais básico é <code class="docutils">cp SRC DEST</code>. A primeira posição é <em>o que você deseja copiar</em> e a segunda posição é <em>para onde você deseja copiar</em>.</p></li>
+<li><p>Agora, digamos que queremos mudar o comportamento do programa. Em nosso exemplo, exibimos mais informações para cada arquivo em vez de apenas mostrar os nomes dos arquivos. O <code class="docutils">-l</code> nesse caso é conhecido como um argumento opcional.</p></li>
+<li><p>Esse é um trecho do texto de ajuda. É muito útil que possas encontrar um programa que nunca usastes antes e poder descobrir como o mesmo funciona simplesmente lendo o seu texto de ajuda.</p></li>
+</ul>
+</section>
+<section id="the-basics">
+<h2>O básico</h2>
+<p>Comecemos com um exemplo muito simples que irá fazer (quase) nada:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.parse_args()
+</pre></div>
+</div>
+<p>Here is the result of running the code:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py
+<span class="k-pr">$ </span>python prog.py --help
+usage: prog.py [-h]
+
+options:
+  -h, --help  show this help message and exit
+<span class="k-pr">$ </span>python prog.py --verbose
+usage: prog.py [-h]
+prog.py: error: unrecognized arguments: --verbose
+<span class="k-pr">$ </span>python prog.py foo
+usage: prog.py [-h]
+prog.py: error: unrecognized arguments: foo
+</pre></div>
+</div>
+<p>Eis aqui o que está acontecendo:</p>
+<ul>
+<li><p>Executar o script sem qualquer opção resultará que nada será exibido em stdout. Isso não é útil.</p></li>
+<li><p>O segundo começa a exibir as utilidades do módulo <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a>. Não fizemos quase nada, mas já recebemos uma boa mensagem de ajuda.</p></li>
+<li><p>A opção <code class="docutils">--help</code>, que também pode ser encurtada para <code class="docutils">-h</code>, é a única opção que obtemos livremente (ou seja, não é necessário determiná-la). Determinar qualquer outra coisa resulta num erro. Mas mesmo assim, recebemos uma mensagem de uso bastante útil, também de graça.</p></li>
+</ul>
+</section>
+<section id="introducing-positional-arguments">
+<h2>Introducing positional arguments</h2>
+<p>Um exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"echo"</span>)
+args = parser.parse_args()
+
+<span class="k-func">print</span>(args.echo)
+</pre></div>
+</div>
+<p>E executando o código:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py
+usage: prog.py [-h] echo
+prog.py: error: the following arguments are required: echo
+<span class="k-pr">$ </span>python prog.py --help
+usage: prog.py [-h] echo
+
+positional arguments:
+  echo
+
+options:
+  -h, --help  show this help message and exit
+<span class="k-pr">$ </span>python prog.py foo
+foo
+</pre></div>
+</div>
+<p>Aqui está o que acontecerá:</p>
+<ul>
+<li><p>Nós adicionamos o método <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>, cujo o mesmo usamos para especificar quais opções de linha de comando o programa está disposto a aceitar. Neste caso, eu o nomeei <code class="docutils">echo</code> para que ele esteja de acordo com sua função.</p></li>
+<li><p>Chamar o nosso programa neste momento, requer a especificação de uma opção.</p></li>
+<li><p>O método <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> realmente retorna alguns dados das opções especificadas, neste caso, <code class="docutils">echo</code>.</p></li>
+<li><p>A variável é uma forma de “mágica” que <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a> executa de brinde (ou seja, não é necessário especificar em qual variável esse valor é armazenado). Você também notará que seu nome corresponde ao argumento string dado ao método, <code class="docutils">echo</code>.</p></li>
+</ul>
+<p>Observe, no entanto, que, embora a tela de ajuda pareça boa e tudo, atualmente não é tão útil quanto poderia ser. Por exemplo, vemos que temos <code class="docutils">echo</code> como um argumento posicional, mas não sabemos o que ele faz, além de adivinhar ou ler o código-fonte. Então, vamos torná-lo um pouco mais útil:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"echo"</span>, help=<span class="k-txt">"echo the string you use here"</span>)
+args = parser.parse_args()
+
+<span class="k-func">print</span>(args.echo)
+</pre></div>
+</div>
+<p>E, iremos obter:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py -h
+usage: prog.py [-h] echo
+
+positional arguments:
+  echo        echo the string you use here
+
+options:
+  -h, --help  show this help message and exit
+</pre></div>
+</div>
+<p>Agora, que tal fazer algo ainda mais útil:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"square"</span>, help=<span class="k-txt">"display a square of a given number"</span>)
+args = parser.parse_args()
+
+<span class="k-func">print</span>(args.square**<span class="k-num">2</span>)
+</pre></div>
+</div>
+<p>Here is the result of running the code:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4
+Traceback (most recent call last):
+  File "prog.py", line 7, in &lt;module&gt;
+    print(args.square**2)
+          ~~~~~~~~~~~^^~
+TypeError: unsupported operand type(s) for ** or pow(): 'str' and 'int'
+</pre></div>
+</div>
+<p>Isso não correu tão bem. Isso porque <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a> trata as opções que damos a ele como strings, a menos que digamos o contrário. Então, vamos dizer ao <code class="docutils">argparse</code> para tratar essa entrada como um inteiro:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"square"</span>, help=<span class="k-txt">"display a square of a given number"</span>,
+                    <span class="k-func">type</span>=<span class="k-func">int</span>)
+args = parser.parse_args()
+
+<span class="k-func">print</span>(args.square**<span class="k-num">2</span>)
+</pre></div>
+</div>
+<p>Here is the result of running the code:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4
+16
+<span class="k-pr">$ </span>python prog.py four
+usage: prog.py [-h] square
+prog.py: error: argument square: invalid int value: 'four'
+</pre></div>
+</div>
+<p>Correu bem. O programa agora até fecha com ajuda de entrada ilegal ruim antes de prosseguir.</p>
+</section>
+<section id="introducing-optional-arguments">
+<h2>Introducing optional arguments</h2>
+<p>Até agora, jogamos com argumentos posicionais. Vamos dar uma olhada em como adicionar opcionais:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"--verbosity"</span>, help=<span class="k-txt">"increase output verbosity"</span>)
+args = parser.parse_args()
+
+<span class="k-chave">if</span> args.verbosity:
+    <span class="k-func">print</span>(<span class="k-txt">"verbosity turned on"</span>)
+</pre></div>
+</div>
+<p>E a saída:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py --verbosity 1
+verbosity turned on
+<span class="k-pr">$ </span>python prog.py
+<span class="k-pr">$ </span>python prog.py --help
+usage: prog.py [-h] [--verbosity VERBOSITY]
+
+options:
+  -h, --help            show this help message and exit
+  --verbosity VERBOSITY
+                        increase output verbosity
+<span class="k-pr">$ </span>python prog.py --verbosity
+usage: prog.py [-h] [--verbosity VERBOSITY]
+prog.py: error: argument --verbosity: expected one argument
+</pre></div>
+</div>
+<p>Eis aqui o que está acontecendo:</p>
+<ul>
+<li><p>O programa é escrito de forma a exibir algo quando <code class="docutils">--verbosity</code> é especificado e não exibir nada quando não for.</p></li>
+<li><p>Para mostrar que a opção é realmente opcional, não há erro ao executar o programa sem ela. Observe que, por padrão, se um argumento opcional não for usado, a variável relevante, neste caso <code class="docutils">args.verbosity</code>, recebe <code class="docutils">None</code> como valor, razão pela qual falha no teste de verdade da instrução <code class="docutils">if</code>.</p></li>
+<li><p>A mensagem de ajuda é um pouco diferente.</p></li>
+<li><p>Ao usar a opção <code class="docutils">--verbosity</code>, deve-se também especificar algum valor, qualquer valor.</p></li>
+</ul>
+<p>O exemplo acima aceita valores inteiros arbitrários para <code class="docutils">--verbosity</code>, mas para nosso programa simples, apenas dois valores são realmente úteis, <code class="docutils">True</code> ou <code class="docutils">False</code>. Vamos modificar o código de acordo:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"--verbose"</span>, help=<span class="k-txt">"increase output verbosity"</span>,
+                    action=<span class="k-txt">"store_true"</span>)
+args = parser.parse_args()
+
+<span class="k-chave">if</span> args.verbose:
+    <span class="k-func">print</span>(<span class="k-txt">"verbosity turned on"</span>)
+</pre></div>
+</div>
+<p>E a saída:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py --verbose
+verbosity turned on
+<span class="k-pr">$ </span>python prog.py --verbose 1
+usage: prog.py [-h] [--verbose]
+prog.py: error: unrecognized arguments: 1
+<span class="k-pr">$ </span>python prog.py --help
+usage: prog.py [-h] [--verbose]
+
+options:
+  -h, --help  show this help message and exit
+  --verbose   increase output verbosity
+</pre></div>
+</div>
+<p>Eis aqui o que está acontecendo:</p>
+<ul>
+<li><p>A opção agora é mais um sinalizador do que algo que requer um valor. Até mudamos o nome da opção para corresponder a essa ideia. Observe que agora especificamos uma nova palavra reservada, <code class="docutils">action</code>, e damos a ela o valor <code class="docutils">"store_true"</code>. Isso significa que, se a opção for especificada, atribui o valor <code class="docutils">True</code> para <code class="docutils">args.verbose</code>. Não especificá-la implica em <code class="docutils">False</code>.</p></li>
+<li><p>Ele reclama quando você especifica um valor, no verdadeiro espírito do que os sinalizadores realmente são.</p></li>
+<li><p>Observe o texto de ajuda diferente.</p></li>
+</ul>
+<section id="short-options">
+<h3>Opções curtas</h3>
+<p>If you are familiar with command-line usage,
+you will notice that I haven’t yet touched on the topic of short
+versions of the options. It’s quite simple:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbose"</span>, help=<span class="k-txt">"increase output verbosity"</span>,
+                    action=<span class="k-txt">"store_true"</span>)
+args = parser.parse_args()
+
+<span class="k-chave">if</span> args.verbose:
+    <span class="k-func">print</span>(<span class="k-txt">"verbosity turned on"</span>)
+</pre></div>
+</div>
+<p>E aqui vai:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py -v
+verbosity turned on
+<span class="k-pr">$ </span>python prog.py --help
+usage: prog.py [-h] [-v]
+
+options:
+  -h, --help     show this help message and exit
+  -v, --verbose  increase output verbosity
+</pre></div>
+</div>
+<p>Observe que a nova habilidade também é refletida no texto de ajuda.</p>
+</section>
+</section>
+<section id="combining-positional-and-optional-arguments">
+<h2>Combining positional and optional arguments</h2>
+<p>Nosso programa continua crescendo em complexidade:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"square"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>,
+                    help=<span class="k-txt">"display a square of a given number"</span>)
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbose"</span>, action=<span class="k-txt">"store_true"</span>,
+                    help=<span class="k-txt">"increase output verbosity"</span>)
+args = parser.parse_args()
+
+answer = args.square**<span class="k-num">2</span>
+<span class="k-chave">if</span> args.verbose:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"the square of </span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(answer)
+</pre></div>
+</div>
+<p>E agora a saída:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py
+usage: prog.py [-h] [-v] square
+prog.py: error: the following arguments are required: square
+<span class="k-pr">$ </span>python prog.py 4
+16
+<span class="k-pr">$ </span>python prog.py 4 --verbose
+the square of 4 equals 16
+<span class="k-pr">$ </span>python prog.py --verbose 4
+the square of 4 equals 16
+</pre></div>
+</div>
+<ul>
+<li><p>Trouxemos de volta um argumento posicional, daí a reclamação.</p></li>
+<li><p>Observe que a ordem não importa.</p></li>
+</ul>
+<p>How about we let our program accept multiple verbosity levels again,
+and actually make use of them:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"square"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>,
+                    help=<span class="k-txt">"display a square of a given number"</span>)
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbosity"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>,
+                    help=<span class="k-txt">"increase output verbosity"</span>)
+args = parser.parse_args()
+
+answer = args.square**<span class="k-num">2</span>
+<span class="k-chave">if</span> args.verbosity == <span class="k-num">2</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"the square of </span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">elif</span> args.verbosity == <span class="k-num">1</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt">^2 == </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(answer)
+</pre></div>
+</div>
+<p>E a saída:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4
+16
+<span class="k-pr">$ </span>python prog.py 4 -v
+usage: prog.py [-h] [-v VERBOSITY] square
+prog.py: error: argument -v/--verbosity: expected one argument
+<span class="k-pr">$ </span>python prog.py 4 -v 1
+4^2 == 16
+<span class="k-pr">$ </span>python prog.py 4 -v 2
+the square of 4 equals 16
+<span class="k-pr">$ </span>python prog.py 4 -v 3
+16
+</pre></div>
+</div>
+<p>Todos eles parecem bons, exceto o último, que expõe um bug em nosso programa. Vamos corrigi-lo restringindo os valores que a opção <code class="docutils">--verbosity</code> pode aceitar:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"square"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>,
+                    help=<span class="k-txt">"display a square of a given number"</span>)
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbosity"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, choices=[<span class="k-num">0</span>, <span class="k-num">1</span>, <span class="k-num">2</span>],
+                    help=<span class="k-txt">"increase output verbosity"</span>)
+args = parser.parse_args()
+
+answer = args.square**<span class="k-num">2</span>
+<span class="k-chave">if</span> args.verbosity == <span class="k-num">2</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"the square of </span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">elif</span> args.verbosity == <span class="k-num">1</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt">^2 == </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(answer)
+</pre></div>
+</div>
+<p>E a saída:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4 -v 3
+usage: prog.py [-h] [-v {0,1,2}] square
+prog.py: error: argument -v/--verbosity: invalid choice: 3 (choose from 0, 1, 2)
+<span class="k-pr">$ </span>python prog.py 4 -h
+usage: prog.py [-h] [-v {0,1,2}] square
+
+positional arguments:
+  square                display a square of a given number
+
+options:
+  -h, --help            show this help message and exit
+  -v, --verbosity {0,1,2}
+                        increase output verbosity
+</pre></div>
+</div>
+<p>Observe que a alteração também reflete tanto na mensagem de erro quanto na string de ajuda.</p>
+<p>Agora, vamos usar uma abordagem diferente de brincar com a verbosidade, que é bastante comum. Ele também corresponde à maneira como o executável do CPython trata seu próprio argumento de verbosidade (verifique a saída de <code class="docutils">python --help</code>):</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"square"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>,
+                    help=<span class="k-txt">"display the square of a given number"</span>)
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbosity"</span>, action=<span class="k-txt">"count"</span>,
+                    help=<span class="k-txt">"increase output verbosity"</span>)
+args = parser.parse_args()
+
+answer = args.square**<span class="k-num">2</span>
+<span class="k-chave">if</span> args.verbosity == <span class="k-num">2</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"the square of </span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">elif</span> args.verbosity == <span class="k-num">1</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt">^2 == </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(answer)
+</pre></div>
+</div>
+<p>Introduzimos outra ação, “contar”, para contar o número de ocorrências de opções específicas.</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4
+16
+<span class="k-pr">$ </span>python prog.py 4 -v
+4^2 == 16
+<span class="k-pr">$ </span>python prog.py 4 -vv
+the square of 4 equals 16
+<span class="k-pr">$ </span>python prog.py 4 --verbosity --verbosity
+the square of 4 equals 16
+<span class="k-pr">$ </span>python prog.py 4 -v 1
+usage: prog.py [-h] [-v] square
+prog.py: error: unrecognized arguments: 1
+<span class="k-pr">$ </span>python prog.py 4 -h
+usage: prog.py [-h] [-v] square
+
+positional arguments:
+  square           display a square of a given number
+
+options:
+  -h, --help       show this help message and exit
+  -v, --verbosity  increase output verbosity
+<span class="k-pr">$ </span>python prog.py 4 -vvv
+16
+</pre></div>
+</div>
+<ul>
+<li><p>Sim, agora é mais um sinalizador (semelhante a <code class="docutils">action="store_true"</code>) na versão anterior do nosso script. Isso deve explicar a reclamação.</p></li>
+<li><p>Ele também se comporta de maneira semelhante à ação “store_true”.</p></li>
+<li><p>Agora aqui está uma demonstração do que a ação “contar” oferece. Você provavelmente já viu esse tipo de uso antes.</p></li>
+<li><p>E se você não especificar o sinalizador <code class="docutils">-v</code>, esse sinalizador será considerado como tendo valor <code class="docutils">None</code>.</p></li>
+<li><p>Como deve ser esperado, especificando a forma longa do sinalizador, devemos obter a mesma saída.</p></li>
+<li><p>Sadly, our help output isn’t very informative on the new ability our script
+has acquired, but that can always be fixed by improving the documentation for
+our script (for example, via the <code class="docutils">help</code> keyword argument).</p></li>
+<li><p>Essa última saída expõe um bug em nosso programa.</p></li>
+</ul>
+<p>Vamos corrigir:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"square"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>,
+                    help=<span class="k-txt">"display a square of a given number"</span>)
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbosity"</span>, action=<span class="k-txt">"count"</span>,
+                    help=<span class="k-txt">"increase output verbosity"</span>)
+args = parser.parse_args()
+
+answer = args.square**<span class="k-num">2</span>
+
+<span class="k-coment"># bugfix: replace == with &gt;=</span>
+<span class="k-chave">if</span> args.verbosity &gt;= <span class="k-num">2</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"the square of </span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">elif</span> args.verbosity &gt;= <span class="k-num">1</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt">^2 == </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(answer)
+</pre></div>
+</div>
+<p>E isso aqui é o mesmo retorna:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4 -vvv
+the square of 4 equals 16
+<span class="k-pr">$ </span>python prog.py 4 -vvvv
+the square of 4 equals 16
+<span class="k-pr">$ </span>python prog.py 4
+Traceback (most recent call last):
+  File "prog.py", line 13, in &lt;module&gt;
+    if args.verbosity &gt;= 2:
+       ^^^^^^^^^^^^^^^^^^^
+TypeError: '&gt;=' not supported between instances of 'NoneType' and 'int'
+</pre></div>
+</div>
+<ul>
+<li><p>A primeira saída correu bem e corrige o bug que tínhamos antes. Ou seja, queremos que qualquer valor &gt;= 2 seja o mais detalhado possível.</p></li>
+<li><p>A terceira saída não está tão boa.</p></li>
+</ul>
+<p>Vamos corrigir esse bug:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"square"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>,
+                    help=<span class="k-txt">"display a square of a given number"</span>)
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbosity"</span>, action=<span class="k-txt">"count"</span>, default=<span class="k-num">0</span>,
+                    help=<span class="k-txt">"increase output verbosity"</span>)
+args = parser.parse_args()
+
+answer = args.square**<span class="k-num">2</span>
+<span class="k-chave">if</span> args.verbosity &gt;= <span class="k-num">2</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"the square of </span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">elif</span> args.verbosity &gt;= <span class="k-num">1</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.square<span class="k-txt">}</span><span class="k-txt">^2 == </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(answer)
+</pre></div>
+</div>
+<p>Acabamos de introduzir outra palavra reservada, <code class="docutils">default</code>. Nós o configuramos como <code class="docutils">0</code> para torná-lo comparável aos outros valores int. Lembre-se que por padrão, se um argumento opcional não for especificado, ele obtém o valor <code class="docutils">None</code>, e isso não pode ser comparado a um valor int (daí a exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>).</p>
+<p>E:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4
+16
+</pre></div>
+</div>
+<p>Você pode ir muito longe apenas com o que aprendemos até agora, e nós apenas arranhamos a superfície. O módulo <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a> é muito poderoso, e vamos explorar um pouco mais antes de terminar este tutorial.</p>
+</section>
+<section id="getting-a-little-more-advanced">
+<h2>Avançando um pouco mais</h2>
+<p>E se quiséssemos expandir nosso pequeno programa, ampliando seu potencial:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"x"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, help=<span class="k-txt">"the base"</span>)
+parser.add_argument(<span class="k-txt">"y"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, help=<span class="k-txt">"the exponent"</span>)
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbosity"</span>, action=<span class="k-txt">"count"</span>, default=<span class="k-num">0</span>)
+args = parser.parse_args()
+
+answer = args.x**args.y
+<span class="k-chave">if</span> args.verbosity &gt;= <span class="k-num">2</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.x<span class="k-txt">}</span><span class="k-txt"> to the power </span><span class="k-txt">{</span>args.y<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">elif</span> args.verbosity &gt;= <span class="k-num">1</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.x<span class="k-txt">}</span><span class="k-txt">^</span><span class="k-txt">{</span>args.y<span class="k-txt">}</span><span class="k-txt"> == </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(answer)
+</pre></div>
+</div>
+<p>Saída:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py
+usage: prog.py [-h] [-v] x y
+prog.py: error: the following arguments are required: x, y
+<span class="k-pr">$ </span>python prog.py -h
+usage: prog.py [-h] [-v] x y
+
+positional arguments:
+  x                the base
+  y                the exponent
+
+options:
+  -h, --help       show this help message and exit
+  -v, --verbosity
+<span class="k-pr">$ </span>python prog.py 4 2 -v
+4^2 == 16
+</pre></div>
+</div>
+<p>Observe que até agora estamos usando o nível de verbosidade para <em>alterar</em> o texto que é exibido. O exemplo a seguir usa o nível de verbosidade para exibir <em>mais</em> texto:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">"x"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, help=<span class="k-txt">"the base"</span>)
+parser.add_argument(<span class="k-txt">"y"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, help=<span class="k-txt">"the exponent"</span>)
+parser.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbosity"</span>, action=<span class="k-txt">"count"</span>, default=<span class="k-num">0</span>)
+args = parser.parse_args()
+
+answer = args.x**args.y
+<span class="k-chave">if</span> args.verbosity &gt;= <span class="k-num">2</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Running '</span><span class="k-txt">{</span>__file__<span class="k-txt">}</span><span class="k-txt">'"</span>)
+<span class="k-chave">if</span> args.verbosity &gt;= <span class="k-num">1</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.x<span class="k-txt">}</span><span class="k-txt">^</span><span class="k-txt">{</span>args.y<span class="k-txt">}</span><span class="k-txt"> == "</span>, end=<span class="k-txt">""</span>)
+<span class="k-func">print</span>(answer)
+</pre></div>
+</div>
+<p>Saída:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4 2
+16
+<span class="k-pr">$ </span>python prog.py 4 2 -v
+4^2 == 16
+<span class="k-pr">$ </span>python prog.py 4 2 -vv
+Running 'prog.py'
+4^2 == 16
+</pre></div>
+</div>
+<section id="specifying-ambiguous-arguments">
+<span id="id2"></span><h3>Especificando argumentos ambíguos</h3>
+<p>Quando há ambiguidade em decidir se um argumento é posicional ou para um argumento, <code class="docutils">--</code> pode ser usado para dizer <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> que tudo depois disso é um argumento posicional:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-n'</span>, nargs=<span class="k-txt">'+'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'args'</span>, nargs=<span class="k-txt">'*'</span>)
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># ambiguous, so parse_args assumes it's an option</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-f'</span>])
+usage: PROG [-h] [-n N [N ...]] [args ...]
+PROG: error: unrecognized arguments: -f
+
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--'</span>, <span class="k-txt">'-f'</span>])
+Namespace(args=['-f'], n=None)
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># ambiguous, so the -n option greedily accepts arguments</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-n'</span>, <span class="k-txt">'1'</span>, <span class="k-txt">'2'</span>, <span class="k-txt">'3'</span>])
+Namespace(args=[], n=['1', '2', '3'])
+
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-n'</span>, <span class="k-txt">'1'</span>, <span class="k-txt">'--'</span>, <span class="k-txt">'2'</span>, <span class="k-txt">'3'</span>])
+Namespace(args=['2', '3'], n=['1'])
+</pre></div>
+</div>
+</section>
+<section id="conflicting-options">
+<h3>Opções conflitantes</h3>
+<p>Até agora, trabalhamos com dois métodos de uma instância <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">argparse.ArgumentParser</code></a>. Vamos apresentar um terceiro, <a href="#library/argparse#argparse.ArgumentParser.add_mutually_exclusive_group"><code class="docutils">add_mutually_exclusive_group()</code></a>. Ele nos permite especificar opções que entram em conflito umas com as outras. Vamos também alterar o resto do programa para que a nova funcionalidade faça mais sentido: vamos introduzir a opção <code class="docutils">--quiet</code>, que será o oposto da opção <code class="docutils">--verbose</code>:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser()
+group = parser.add_mutually_exclusive_group()
+group.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbose"</span>, action=<span class="k-txt">"store_true"</span>)
+group.add_argument(<span class="k-txt">"-q"</span>, <span class="k-txt">"--quiet"</span>, action=<span class="k-txt">"store_true"</span>)
+parser.add_argument(<span class="k-txt">"x"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, help=<span class="k-txt">"the base"</span>)
+parser.add_argument(<span class="k-txt">"y"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, help=<span class="k-txt">"the exponent"</span>)
+args = parser.parse_args()
+
+answer = args.x**args.y
+<span class="k-chave">if</span> args.quiet:
+    <span class="k-func">print</span>(answer)
+<span class="k-chave">elif</span> args.verbose:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.x<span class="k-txt">}</span><span class="k-txt"> to the power </span><span class="k-txt">{</span>args.y<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.x<span class="k-txt">}</span><span class="k-txt">^</span><span class="k-txt">{</span>args.y<span class="k-txt">}</span><span class="k-txt"> == </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+</pre></div>
+</div>
+<p>Our program is now simpler, and we’ve lost some functionality for the sake of
+demonstration. Anyway, here’s the output:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py 4 2
+4^2 == 16
+<span class="k-pr">$ </span>python prog.py 4 2 -q
+16
+<span class="k-pr">$ </span>python prog.py 4 2 -v
+4 to the power 2 equals 16
+<span class="k-pr">$ </span>python prog.py 4 2 -vq
+usage: prog.py [-h] [-v | -q] x y
+prog.py: error: argument -q/--quiet: not allowed with argument -v/--verbose
+<span class="k-pr">$ </span>python prog.py 4 2 -v --quiet
+usage: prog.py [-h] [-v | -q] x y
+prog.py: error: argument -q/--quiet: not allowed with argument -v/--verbose
+</pre></div>
+</div>
+<p>That should be easy to follow. I’ve added that last output so you can see the
+sort of flexibility you get when mixing long-form options with short-form
+ones.</p>
+</section>
+</section>
+<section id="adding-help-text">
+<h2>Adding help text</h2>
+<p>Antes de concluirmos, você provavelmente quer dizer aos seus usuários o propósito principal do seu programa, caso eles não saibam:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser(description=<span class="k-txt">"calculate X to the power of Y"</span>)
+group = parser.add_mutually_exclusive_group()
+group.add_argument(<span class="k-txt">"-v"</span>, <span class="k-txt">"--verbose"</span>, action=<span class="k-txt">"store_true"</span>)
+group.add_argument(<span class="k-txt">"-q"</span>, <span class="k-txt">"--quiet"</span>, action=<span class="k-txt">"store_true"</span>)
+parser.add_argument(<span class="k-txt">"x"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, help=<span class="k-txt">"the base"</span>)
+parser.add_argument(<span class="k-txt">"y"</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, help=<span class="k-txt">"the exponent"</span>)
+args = parser.parse_args()
+
+answer = args.x**args.y
+<span class="k-chave">if</span> args.quiet:
+    <span class="k-func">print</span>(answer)
+<span class="k-chave">elif</span> args.verbose:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.x<span class="k-txt">}</span><span class="k-txt"> to the power </span><span class="k-txt">{</span>args.y<span class="k-txt">}</span><span class="k-txt"> equals </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-chave">else</span>:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>args.x<span class="k-txt">}</span><span class="k-txt">^</span><span class="k-txt">{</span>args.y<span class="k-txt">}</span><span class="k-txt"> == </span><span class="k-txt">{</span>answer<span class="k-txt">}</span><span class="k-txt">"</span>)
+</pre></div>
+</div>
+<p>Observe essa pequena diferença no texto de uso. Observe o <code class="docutils">[-v | -q]</code>, que nos diz que podemos usar <code class="docutils">-v</code> ou <code class="docutils">-q</code>, mas não ambos ao mesmo tempo:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py --help
+usage: prog.py [-h] [-v | -q] x y
+
+calculate X to the power of Y
+
+positional arguments:
+  x              the base
+  y              the exponent
+
+options:
+  -h, --help     show this help message and exit
+  -v, --verbose
+  -q, --quiet
+</pre></div>
+</div>
+</section>
+<section id="how-to-translate-the-argparse-output">
+<h2>Como traduzir a saída do argparse</h2>
+<p>The output of the <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a> module such as its help text and error
+messages are all made translatable using the <code class="docutils">gettext</code> module. This
+allows applications to easily localize messages produced by
+<code class="docutils">argparse</code>. See also Internacionalizando seus programas e módulos.</p>
+<p>For instance, in this <code class="docutils">argparse</code> output:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py --help
+usage: prog.py [-h] [-v | -q] x y
+
+calculate X to the power of Y
+
+positional arguments:
+  x              the base
+  y              the exponent
+
+options:
+  -h, --help     show this help message and exit
+  -v, --verbose
+  -q, --quiet
+</pre></div>
+</div>
+<p>As strings <code class="docutils">usage:</code>, <code class="docutils">positional arguments:</code>, <code class="docutils">options:</code> e <code class="docutils">show this help message and exit</code> são todos traduzíveis.</p>
+<p>Para traduzir essas strings, elas devem primeiro ser extraídas em um arquivo <code class="docutils">.po</code>. Por exemplo, usando Babel, execute este comando:</p>
+<pre>pybabel extract -o messages.po /usr/lib/python3.14/argparse.py</pre>
+<p>This command will extract all translatable strings from the <code class="docutils">argparse</code>
+module and output them into a file named <code class="docutils">messages.po</code>. This command assumes
+that your Python installation is in <code class="docutils">/usr/lib</code>.</p>
+<p>You can find out the location of the <code class="docutils">argparse</code> module on your system
+using this script:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+<span class="k-func">print</span>(argparse.__file__)
+</pre></div>
+</div>
+<p>Once the messages in the <code class="docutils">.po</code> file are translated and the translations are
+installed using <code class="docutils">gettext</code>, <code class="docutils">argparse</code> will be able to display the
+translated messages.</p>
+<p>To translate your own strings in the <code class="docutils">argparse</code> output, use <code class="docutils">gettext</code>.</p>
+</section>
+<section id="custom-type-converters">
+<h2>Conversores de tipo personalizados</h2>
+<p>O módulo <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a> permite que você especifique conversores de tipo personalizados para seus argumentos de linha de comando. Isso permite modificar a entrada de usuário antes de armazená-la na <a href="#library/argparse#argparse.Namespace"><code class="docutils">argparse.Namespace</code></a>. Isso pode ser útil quando você precisa pré-processar a entrada antes dela ser usada em seu programa.</p>
+<p>When using a custom type converter, you can use any callable that takes a
+single string argument (the argument value) and returns the converted value.
+However, if you need to handle more complex scenarios, you can use a custom
+action class with the <em>action</em> parameter instead.</p>
+<p>Por exemplo, digamos que vcoê deseja tratar de argumentos com diferentes prefixos e processá-los adequadamente:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser(prefix_chars=<span class="k-txt">'-+'</span>)
+
+parser.add_argument(<span class="k-txt">'-a'</span>, metavar=<span class="k-txt">'&lt;value&gt;'</span>, action=<span class="k-txt">'append'</span>,
+                    <span class="k-func">type</span>=<span class="k-chave">lambda</span> x: (<span class="k-txt">'-'</span>, x))
+parser.add_argument(<span class="k-txt">'+a'</span>, metavar=<span class="k-txt">'&lt;value&gt;'</span>, action=<span class="k-txt">'append'</span>,
+                    <span class="k-func">type</span>=<span class="k-chave">lambda</span> x: (<span class="k-txt">'+'</span>, x))
+args = parser.parse_args()
+
+<span class="k-func">print</span>(args)
+</pre></div>
+</div>
+<p>Saída:</p>
+<div><div><pre><span class="k-pr">$ </span>python prog.py -a valor1 +a valor2
+Namespace(a=[('-', 'valor1'), ('+', 'valor2')])
+</pre></div>
+</div>
+<p>Neste exemplos, nós:</p>
+<ul>
+<li><p>Criamos um analisador sintático com caracteres de prefixo personalizado usando parâmetro <code class="docutils">prefix_chars</code>.</p></li>
+<li><p>Definimos dois argumentos, <code class="docutils">-a</code> e <code class="docutils">+a</code>, que usaram o parâmetro <code class="docutils">type</code> para criar conversores de tipo personalizados para armazenar o valor em uma tupla com o prefixo.</p></li>
+</ul>
+<p>Sem os conversores de tipo personalizados, os argumentos tratariam <code class="docutils">-a</code> e <code class="docutils">+a</code> como o mesmo argumento, o que não era o desejado. Ao usar conversores de tipo personalizados, conseguimos diferenciar entre dois argumentos.</p>
+</section>
+<section id="conclusion">
+<h2>Conclusão</h2>
+<p>O módulo <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a> oferece muito mais do que o mostrado aqui. Sua documentação é bastante detalhada e completo, e cheia de exemplos. Tendo passado por este tutorial, você deve digeri-la facilmente sem se sentir sobrecarregado.</p>
+</section>
+</section>
+
+            <div></div>

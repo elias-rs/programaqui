@@ -1,0 +1,1492 @@
+=== Classes | tutorial/classes
+# O que é um objeto | Ver que tudo tem dados e ações | objetos.py
+K: builtins/stdtypes#list
+A: Um objeto junta dados com ações. Uma lista guarda itens e sabe fazer coisas, como append e sort.
+l = [3, 1, 2]
+l.sort()
+print(l)
+print(type(l).__name__)
+A: Um texto também é objeto. A classe diz que tipo de coisa ele é e o que ele sabe fazer.
+t = "sol"
+print(type(t).__name__)
+print(t.upper())
+P: Crie a lista cores com azul e verde; Use uma ação da lista para inserir vermelho na posição 0; Mostre a lista; Mostre o nome do tipo dela
+D: cores.insert(0, "vermelho") e type(cores).__name__
+M:
+cores = ["azul", "verde"]
+cores.insert(0, "vermelho")
+print(cores)
+print(type(cores).__name__)
+U: insert, type
+# A primeira classe | Criar um molde | gato.py
+A: A classe é um molde. Cada objeto feito com ela é uma peça diferente, com os seus próprios dados.
+class Gato:
+    pass
+mimi = Gato()
+mimi.cor = "preta"
+print(mimi.cor)
+A: Dois objetos da mesma classe não se misturam.
+class Copo:
+    pass
+a = Copo()
+b = Copo()
+a.agua = 5
+b.agua = 9
+print(a.agua, b.agua)
+P: Crie a classe Livro, vazia, com pass; Crie dois livros, a e b; Dê o título O Saci para a e Iracema para b; Mostre os dois títulos, um por linha
+D: a = Livro() e depois a.titulo = "O Saci"
+M:
+class Livro:
+    pass
+
+a = Livro()
+b = Livro()
+a.titulo = "O Saci"
+b.titulo = "Iracema"
+print(a.titulo)
+print(b.titulo)
+U: class Livro
+# Criar com __init__ | Dar os dados na hora de criar | init.py
+A: A função init, com dois traços baixos de cada lado, roda sozinha quando o objeto nasce. Ela recebe os dados iniciais.
+class Gato:
+    def __init__(self, nome):
+        self.nome = nome
+mimi = Gato("Mimi")
+print(mimi.nome)
+A: Assim nenhum objeto nasce incompleto.
+class Ponto:
+    def __init__(self, x, y=0):
+        self.x = x
+        self.y = y
+p = Ponto(5)
+print(p.x, p.y)
+P: Crie a classe Livro, que recebe titulo e paginas; Crie um livro com Dom Casmurro e 256; Mostre o título e, na linha de baixo, as páginas
+D: def __init__(self, titulo, paginas): e dentro self.titulo = titulo
+M:
+class Livro:
+    def __init__(self, titulo, paginas):
+        self.titulo = titulo
+        self.paginas = paginas
+
+l = Livro("Dom Casmurro", 256)
+print(l.titulo)
+print(l.paginas)
+U: __init__, self
+# Atributos | Guardar e mudar dados do objeto | atributos.py
+A: Os dados do objeto se chamam atributos. Você lê e muda com um ponto.
+class Jogador:
+    def __init__(self, nome):
+        self.nome = nome
+        self.vidas = 3
+j = Jogador("Bia")
+j.vidas -= 1
+print(j.nome, j.vidas)
+A: Um atributo pode ser uma lista. Cada objeto precisa criar a sua, dentro do init.
+class Turma:
+    def __init__(self):
+        self.alunos = []
+t = Turma()
+t.alunos.append("Ana")
+print(t.alunos)
+P: Crie a classe Carrinho, com dono e a lista itens, que começa vazia; Crie um carrinho para Rui; Acrescente pão e café na lista; Mostre o dono e a quantidade de itens, na mesma linha
+D: self.itens = [] dentro do __init__
+M:
+class Carrinho:
+    def __init__(self, dono):
+        self.dono = dono
+        self.itens = []
+
+c = Carrinho("Rui")
+c.itens.append("pão")
+c.itens.append("café")
+print(c.dono, len(c.itens))
+U: self.itens
+# Métodos | Ensinar o objeto a fazer algo | metodos.py
+A: Uma função dentro da classe se chama método. Ela usa os dados do próprio objeto.
+class Gato:
+    def __init__(self, nome):
+        self.nome = nome
+    def mia(self):
+        print(self.nome, "diz miau")
+Gato("Mimi").mia()
+A: O método também pode receber valores e mudar o objeto.
+class Copo:
+    def __init__(self):
+        self.ml = 0
+    def enche(self, ml):
+        self.ml += ml
+c = Copo()
+c.enche(200)
+c.enche(50)
+print(c.ml)
+P: Crie a classe Lampada, que nasce com acesa igual a False; Crie o método aperta, que troca de apagada para acesa e de volta; Crie o método estado, que devolve acesa ou apagada; Mostre o estado, aperte e mostre de novo
+D: self.acesa = not self.acesa
+M:
+class Lampada:
+    def __init__(self):
+        self.acesa = False
+
+    def aperta(self):
+        self.acesa = not self.acesa
+
+    def estado(self):
+        if self.acesa:
+            return "acesa"
+        return "apagada"
+
+l = Lampada()
+print(l.estado())
+l.aperta()
+print(l.estado())
+U: def aperta, def estado
+# O que é self | Entender quem está agindo | self_.py
+A: O self é o próprio objeto. Quando você escreve ana ponto fala, o Python põe ana no lugar do self.
+class Pessoa:
+    def __init__(self, nome):
+        self.nome = nome
+    def fala(self):
+        print("Sou", self.nome)
+ana = Pessoa("Ana")
+ana.fala()
+Pessoa.fala(ana)
+A: Sem o self na frente, a variável é só da função e some quando ela termina.
+class Conta:
+    def __init__(self):
+        self.n = 0
+    def soma(self):
+        self.n += 1
+c = Conta()
+c.soma()
+print(c.n)
+P: O código tem dois erros por falta do self; Conserte os dois; O resultado deve ser 2
+D: Faltou self no parâmetro de um método e na frente de um atributo.
+I:
+class Placar:
+    def __init__(self):
+        self.gols = 0
+
+    def gol():
+        gols += 1
+
+p = Placar()
+p.gol()
+p.gol()
+print(p.gols)
+M:
+class Placar:
+    def __init__(self):
+        self.gols = 0
+
+    def gol(self):
+        self.gols += 1
+
+p = Placar()
+p.gol()
+p.gol()
+print(p.gols)
+U: self.gols += 1
+# Vários objetos | Guardar objetos em uma lista | varios.py
+A: Objetos cabem em listas. Assim você percorre todos e pede a mesma ação para cada um.
+class Pet:
+    def __init__(self, nome, peso):
+        self.nome = nome
+        self.peso = peso
+pets = [Pet("Rex", 12), Pet("Mimi", 4)]
+for p in pets:
+    print(p.nome, p.peso)
+A: Com compreensão e sum, dá para calcular algo sobre todos.
+class Item:
+    def __init__(self, preco):
+        self.preco = preco
+itens = [Item(5), Item(8)]
+print(sum(i.preco for i in itens))
+P: Crie a classe Produto, com nome e preco; Faça uma lista com pão por 1, queijo por 35 e leite por 6; Mostre o nome dos que custam menos de 10; Mostre a soma de todos os preços
+D: for p in produtos: e if p.preco < 10:
+M:
+class Produto:
+    def __init__(self, nome, preco):
+        self.nome = nome
+        self.preco = preco
+
+produtos = [Produto("pão", 1), Produto("queijo", 35), Produto("leite", 6)]
+for p in produtos:
+    if p.preco < 10:
+        print(p.nome)
+print(sum(p.preco for p in produtos))
+U: class Produto
+# Mostrar um objeto | Escrever o __str__ | mostra.py
+A: Um print no objeto mostra algo feio. O método str diz como ele deve aparecer.
+class Livro:
+    def __init__(self, titulo):
+        self.titulo = titulo
+    def __str__(self):
+        return "Livro: " + self.titulo
+print(Livro("Iracema"))
+A: O repr é a versão para quem programa. Ele aparece quando o objeto está dentro de uma lista.
+class Ponto:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    def __repr__(self):
+        return f"Ponto({self.x}, {self.y})"
+print([Ponto(1, 2), Ponto(3, 4)])
+P: Crie a classe Musica, com nome e segundos; O __str__ mostra assim: Asa Branca (3:05); Crie Asa Branca com 185 segundos e mostre com print; Crie Trem das Onze com 160 e mostre
+D: f"{self.nome} ({self.segundos // 60}:{self.segundos % 60:02d})"
+M:
+class Musica:
+    def __init__(self, nome, segundos):
+        self.nome = nome
+        self.segundos = segundos
+
+    def __str__(self):
+        return f"{self.nome} ({self.segundos // 60}:{self.segundos % 60:02d})"
+
+print(Musica("Asa Branca", 185))
+print(Musica("Trem das Onze", 160))
+U: __str__
+# Desafio: conta de banco | Juntar dados, ações e regras | conta.py
+A: A conta guarda o saldo e cuida das regras: ninguém saca mais do que tem.
+class Cofre:
+    def __init__(self):
+        self.moedas = 0
+    def guarda(self, n):
+        self.moedas += n
+c = Cofre()
+c.guarda(5)
+print(c.moedas)
+P: Crie a classe Conta, com dono e saldo, que começa em 0; deposita(valor) soma ao saldo; saca(valor) mostra Saldo insuficiente se não der, ou diminui o saldo; O __str__ mostra Ana: R$ 70.00; Para Ana, deposite 100, saque 30, saque 500 e mostre a conta
+D: O if de saca compara valor com self.saldo.
+M:
+class Conta:
+    def __init__(self, dono):
+        self.dono = dono
+        self.saldo = 0
+
+    def deposita(self, valor):
+        self.saldo += valor
+
+    def saca(self, valor):
+        if valor > self.saldo:
+            print("Saldo insuficiente")
+        else:
+            self.saldo -= valor
+
+    def __str__(self):
+        return f"{self.dono}: R$ {self.saldo:.2f}"
+
+c = Conta("Ana")
+c.deposita(100)
+c.saca(30)
+c.saca(500)
+print(c)
+U: def deposita, def saca
+=== Proteger e organizar | tutorial/classes#private-variables
+# O que é de dentro e o que é de fora | Marcar o que não se deve mexer | dentro.py
+A: Um traço baixo no começo do nome avisa: isto é de dentro da classe, não mexa por fora.
+class Conta:
+    def __init__(self):
+        self._saldo = 0
+    def deposita(self, v):
+        self._saldo += v
+    def saldo(self):
+        return self._saldo
+c = Conta()
+c.deposita(50)
+print(c.saldo())
+A: O Python não proíbe, é um combinado entre quem programa. Quem usa a classe chama os métodos.
+nomes = ["saldo", "_saldo"]
+print([n for n in nomes if not n.startswith("_")])
+P: Crie a classe Contador, com _n começando em 0; O método soma aumenta 1; O método valor devolve _n; Some três vezes e mostre o valor
+D: Dentro da classe use self._n. Fora dela, só os métodos.
+M:
+class Contador:
+    def __init__(self):
+        self._n = 0
+
+    def soma(self):
+        self._n += 1
+
+    def valor(self):
+        return self._n
+
+c = Contador()
+c.soma()
+c.soma()
+c.soma()
+print(c.valor())
+U: self._n
+# Propriedades | Calcular como se fosse atributo | propriedade.py
+K: builtins/functions#property
+A: Com property, um método é usado como se fosse um atributo, sem parênteses.
+class Retangulo:
+    def __init__(self, a, b):
+        self.a, self.b = a, b
+    @property
+    def area(self):
+        return self.a * self.b
+r = Retangulo(3, 4)
+print(r.area)
+r.a = 10
+print(r.area)
+A: O valor é calculado na hora, então nunca fica desatualizado.
+class Pessoa:
+    def __init__(self, nome, sobrenome):
+        self.nome, self.sobrenome = nome, sobrenome
+    @property
+    def completo(self):
+        return f"{self.nome} {self.sobrenome}"
+print(Pessoa("Ana", "Luz").completo)
+P: Crie a classe Aluno, com nome e a lista notas; Crie a propriedade media, que devolve a média; Crie a propriedade aprovado, que devolve True se a média for 6 ou mais; Para Bia, com notas 7 e 9, mostre media e aprovado
+D: @property vai na linha de cima do def.
+M:
+class Aluno:
+    def __init__(self, nome, notas):
+        self.nome = nome
+        self.notas = notas
+
+    @property
+    def media(self):
+        return sum(self.notas) / len(self.notas)
+
+    @property
+    def aprovado(self):
+        return self.media >= 6
+
+a = Aluno("Bia", [7, 9])
+print(a.media)
+print(a.aprovado)
+U: @property
+# Conferir valores | Usar um setter | setter.py
+K: builtins/functions#property
+A: O setter roda quando alguém tenta mudar o valor. É o lugar certo para recusar o que não faz sentido.
+class Termometro:
+    def __init__(self):
+        self._t = 20
+    @property
+    def t(self):
+        return self._t
+    @t.setter
+    def t(self, novo):
+        if novo < -273:
+            raise ValueError("Frio demais")
+        self._t = novo
+a = Termometro()
+a.t = 30
+print(a.t)
+P: Crie a classe Produto, com nome e preco; No setter de preco, levante ValueError com o texto Preço inválido se ele for negativo; Crie pão por 1 e mude para 2, mostrando o preço; Tente mudar para -5 e mostre a mensagem do erro
+D: No __init__, use self.preco = preco: assim o setter confere desde o começo.
+M:
+class Produto:
+    def __init__(self, nome, preco):
+        self.nome = nome
+        self.preco = preco
+
+    @property
+    def preco(self):
+        return self._preco
+
+    @preco.setter
+    def preco(self, valor):
+        if valor < 0:
+            raise ValueError("Preço inválido")
+        self._preco = valor
+
+p = Produto("pão", 1)
+p.preco = 2
+print(p.preco)
+try:
+    p.preco = -5
+except ValueError as erro:
+    print(erro)
+U: @preco.setter
+# Métodos de classe | Criar objetos de outro jeito | de_classe.py
+K: builtins/functions#classmethod
+A: Um método de classe recebe a própria classe, e não um objeto. Serve para criar objetos a partir de outro formato.
+class Data:
+    def __init__(self, d, m):
+        self.d, self.m = d, m
+    @classmethod
+    def de_texto(cls, t):
+        d, m = t.split("/")
+        return cls(int(d), int(m))
+x = Data.de_texto("25/12")
+print(x.d, x.m)
+P: Crie a classe Pessoa, com nome e idade; Crie o método de classe de_linha(linha), que recebe Ana;12 e devolve uma Pessoa; Crie com Pessoa.de_linha("Leo;9"); Mostre o nome e a idade mais 1, na mesma linha
+D: nome, idade = linha.split(";") e return cls(nome, int(idade))
+M:
+class Pessoa:
+    def __init__(self, nome, idade):
+        self.nome = nome
+        self.idade = idade
+
+    @classmethod
+    def de_linha(cls, linha):
+        nome, idade = linha.split(";")
+        return cls(nome, int(idade))
+
+p = Pessoa.de_linha("Leo;9")
+print(p.nome, p.idade + 1)
+U: @classmethod, cls
+# Métodos estáticos | Guardar uma função dentro da classe | estatico.py
+K: builtins/functions#staticmethod
+A: Um método estático não usa nem o objeto nem a classe. É uma função que mora ali porque combina com o assunto.
+class Temperatura:
+    @staticmethod
+    def para_f(c):
+        return c * 9 / 5 + 32
+print(Temperatura.para_f(100))
+P: Crie a classe Cpf com o método estático limpa(texto), que tira pontos e traços; Crie o método estático tamanho_certo(texto), que devolve True se, depois de limpo, tiver 11 algarismos; Mostre Cpf.limpa("111.222.333-44"); Mostre Cpf.tamanho_certo("123")
+D: texto.replace(".", "").replace("-", "")
+M:
+class Cpf:
+    @staticmethod
+    def limpa(texto):
+        return texto.replace(".", "").replace("-", "")
+
+    @staticmethod
+    def tamanho_certo(texto):
+        t = Cpf.limpa(texto)
+        return t.isdigit() and len(t) == 11
+
+print(Cpf.limpa("111.222.333-44"))
+print(Cpf.tamanho_certo("123"))
+U: @staticmethod
+# Atributos da classe | Dividir um valor entre todos | da_classe.py
+K: tutorial/classes#class-and-instance-variables
+A: Um atributo escrito direto na classe vale para todos os objetos dela.
+class Robo:
+    total = 0
+    def __init__(self):
+        Robo.total += 1
+Robo()
+Robo()
+print(Robo.total)
+A: Cuidado com listas nesse lugar: elas seriam divididas por todos sem querer.
+class Errado:
+    itens = []
+a = Errado()
+b = Errado()
+a.itens.append("pão")
+print(b.itens)
+P: Crie a classe Produto com o atributo de classe taxa valendo 0.10; Cada produto tem preco; O método final devolve preco mais a taxa, com round de 2 casas; Mostre o final de um produto de 50; Mude Produto.taxa para 0.20 e mostre de novo
+D: round(self.preco * (1 + Produto.taxa), 2)
+M:
+class Produto:
+    taxa = 0.10
+
+    def __init__(self, preco):
+        self.preco = preco
+
+    def final(self):
+        return round(self.preco * (1 + Produto.taxa), 2)
+
+p = Produto(50)
+print(p.final())
+Produto.taxa = 0.20
+print(p.final())
+U: Produto.taxa
+# Comparar objetos | Dizer quando dois são iguais | compara.py
+K: tutorial/classes
+A: Dois objetos com os mesmos dados são diferentes para o Python, a menos que você ensine o método eq.
+class Ponto:
+    def __init__(self, x):
+        self.x = x
+    def __eq__(self, outro):
+        return self.x == outro.x
+print(Ponto(3) == Ponto(3))
+print(Ponto(3) == Ponto(4))
+P: Crie a classe Carta, com valor e naipe; Duas cartas são iguais se valor e naipe forem iguais; Mostre se 7 de copas é igual a 7 de copas; Mostre se 7 de copas é igual a 7 de ouros; Mostre se 7 de ouros está em uma lista com 2 de paus e 7 de ouros
+D: O in também usa o __eq__.
+M:
+class Carta:
+    def __init__(self, valor, naipe):
+        self.valor = valor
+        self.naipe = naipe
+
+    def __eq__(self, outra):
+        return self.valor == outra.valor and self.naipe == outra.naipe
+
+print(Carta(7, "copas") == Carta(7, "copas"))
+print(Carta(7, "copas") == Carta(7, "ouros"))
+print(Carta(7, "ouros") in [Carta(2, "paus"), Carta(7, "ouros")])
+U: __eq__
+# Ordenar objetos | Usar __lt__ ou key | ordena_obj.py
+K: builtins/functions#sorted
+A: O método lt responde se este objeto vem antes do outro. Com ele, o sorted já sabe ordenar.
+class Aluno:
+    def __init__(self, nome, nota):
+        self.nome, self.nota = nome, nota
+    def __lt__(self, outro):
+        return self.nota < outro.nota
+t = [Aluno("Ana", 9), Aluno("Rui", 6)]
+print([a.nome for a in sorted(t)])
+A: Para ordenar de outro jeito de vez em quando, use key.
+nomes = ["Rui", "Ana"]
+print(sorted(nomes, key=lambda n: n[-1]))
+P: Crie a classe Time, com nome e pontos; O __lt__ faz quem tem mais pontos vir primeiro; Ordene Azul com 10, Verde com 25 e Preto com 18; Mostre um por linha, no formato Verde 25
+D: return self.pontos > outro.pontos
+M:
+class Time:
+    def __init__(self, nome, pontos):
+        self.nome = nome
+        self.pontos = pontos
+
+    def __lt__(self, outro):
+        return self.pontos > outro.pontos
+
+times = [Time("Azul", 10), Time("Verde", 25), Time("Preto", 18)]
+for t in sorted(times):
+    print(t.nome, t.pontos)
+U: __lt__, sorted
+# Desafio: ficha de aluno | Usar propriedade, setter e str | ficha.py
+A: Pense em três perguntas: que dados a ficha guarda, o que ela calcula e o que ela recusa.
+class Ficha:
+    def __init__(self, nome):
+        self.nome = nome
+        self._notas = []
+f = Ficha("Ana")
+print(f.nome, f._notas)
+P: Crie a classe Ficha, com nome e _notas vazia; nova_nota(n) guarda a nota ou levanta ValueError com o texto Nota de 0 a 10; A propriedade media devolve 0 se não houver notas; O __str__ mostra Ana: média 8.5; Para Ana, guarde 8 e 9 e mostre a ficha; Tente guardar 11 e mostre a mensagem
+D: if not 0 <= n <= 10: raise ValueError(...)
+M:
+class Ficha:
+    def __init__(self, nome):
+        self.nome = nome
+        self._notas = []
+
+    def nova_nota(self, n):
+        if not 0 <= n <= 10:
+            raise ValueError("Nota de 0 a 10")
+        self._notas.append(n)
+
+    @property
+    def media(self):
+        if not self._notas:
+            return 0
+        return sum(self._notas) / len(self._notas)
+
+    def __str__(self):
+        return f"{self.nome}: média {self.media}"
+
+f = Ficha("Ana")
+f.nova_nota(8)
+f.nova_nota(9)
+print(f)
+try:
+    f.nova_nota(11)
+except ValueError as erro:
+    print(erro)
+U: @property, raise
+=== Herança | tutorial/classes#inheritance
+# Uma classe a partir de outra | Reaproveitar com herança | heranca.py
+A: Uma classe pode herdar de outra. Ela ganha tudo o que a primeira tem e acrescenta o que é só dela.
+class Bicho:
+    def come(self):
+        print("nhac")
+class Gato(Bicho):
+    def mia(self):
+        print("miau")
+g = Gato()
+g.come()
+g.mia()
+A: Leia assim: gato é um bicho. Se a frase não fizer sentido, a herança também não faz.
+class Bicho: pass
+class Gato(Bicho): pass
+print(isinstance(Gato(), Bicho))
+P: Crie a classe Veiculo com o método anda, que mostra Andando; Crie Moto, que herda de Veiculo e tem o método empina, que mostra Empinou!; Crie uma moto e chame os dois métodos; Mostre se ela é um Veiculo
+D: class Moto(Veiculo): e isinstance(m, Veiculo)
+M:
+class Veiculo:
+    def anda(self):
+        print("Andando")
+
+class Moto(Veiculo):
+    def empina(self):
+        print("Empinou!")
+
+m = Moto()
+m.anda()
+m.empina()
+print(isinstance(m, Veiculo))
+U: class Moto(Veiculo)
+# Usar super | Completar o que a mãe faz | super_.py
+K: builtins/functions#super
+A: O super chama o método da classe mãe. No init, ele cuida dos dados que já existiam lá.
+class Pessoa:
+    def __init__(self, nome):
+        self.nome = nome
+class Aluno(Pessoa):
+    def __init__(self, nome, turma):
+        super().__init__(nome)
+        self.turma = turma
+a = Aluno("Ana", "7A")
+print(a.nome, a.turma)
+P: A classe Conta já está pronta; Crie Poupanca, que recebe dono, saldo e juros; Use super para os dois primeiros; O método rende soma ao saldo o saldo vezes os juros; Para Bia, com 200 e juros 0.05, chame rende e mostre o saldo
+D: super().__init__(dono, saldo)
+I: 5
+M:
+class Conta:
+    def __init__(self, dono, saldo):
+        self.dono = dono
+        self.saldo = saldo
+
+class Poupanca(Conta):
+    def __init__(self, dono, saldo, juros):
+        super().__init__(dono, saldo)
+        self.juros = juros
+
+    def rende(self):
+        self.saldo += self.saldo * self.juros
+
+p = Poupanca("Bia", 200, 0.05)
+p.rende()
+print(p.saldo)
+U: super().__init__
+# Trocar o comportamento | Reescrever um método | troca.py
+A: Se a classe filha tem um método com o mesmo nome, vale o dela.
+class Bicho:
+    def som(self):
+        return "..."
+class Pato(Bicho):
+    def som(self):
+        return "quá"
+print(Bicho().som(), Pato().som())
+A: Dá para aproveitar o da mãe e acrescentar algo.
+class Aviso:
+    def texto(self):
+        return "Reunião às 9"
+class Urgente(Aviso):
+    def texto(self):
+        return "URGENTE: " + super().texto()
+print(Urgente().texto())
+P: Crie Funcionario, com nome e salario, e o método pagamento, que devolve o salário; Crie Gerente, que herda e devolve o pagamento da mãe mais 1000; Mostre o pagamento de Ana, funcionária com 3000; Mostre o de Rui, gerente com 3000
+D: return super().pagamento() + 1000
+M:
+class Funcionario:
+    def __init__(self, nome, salario):
+        self.nome = nome
+        self.salario = salario
+
+    def pagamento(self):
+        return self.salario
+
+class Gerente(Funcionario):
+    def pagamento(self):
+        return super().pagamento() + 1000
+
+print(Funcionario("Ana", 3000).pagamento())
+print(Gerente("Rui", 3000).pagamento())
+U: super().pagamento
+# Polimorfismo | Tratar objetos diferentes do mesmo jeito | formas.py
+A: Se várias classes têm o mesmo método, o programa pode chamar sem saber qual é a classe.
+class Quadrado:
+    def __init__(self, l): self.l = l
+    def area(self): return self.l ** 2
+class Triangulo:
+    def __init__(self, b, h): self.b, self.h = b, h
+    def area(self): return self.b * self.h / 2
+for f in [Quadrado(3), Triangulo(4, 5)]:
+    print(f.area())
+A: Para acrescentar uma forma nova, basta criar a classe. O for não muda.
+print("um for, muitas formas")
+P: Crie Cachorro, Gato e Vaca, cada uma com o método som, que devolve Au, Miau e Muu; Faça uma lista com um de cada; Percorra e mostre o som de todos; Mostre o total de bichos
+D: Os três métodos têm o mesmo nome: som.
+M:
+class Cachorro:
+    def som(self):
+        return "Au"
+
+class Gato:
+    def som(self):
+        return "Miau"
+
+class Vaca:
+    def som(self):
+        return "Muu"
+
+bichos = [Cachorro(), Gato(), Vaca()]
+for b in bichos:
+    print(b.som())
+print(len(bichos))
+U: def som
+# Classes abstratas | Obrigar as filhas a ter um método | abstrata.py
+K: library/abc
+A: Uma classe abstrata é só um contrato: diz o que as filhas precisam ter e não pode virar objeto.
+from abc import ABC, abstractmethod
+class Forma(ABC):
+    @abstractmethod
+    def area(self): ...
+class Quadrado(Forma):
+    def __init__(self, l): self.l = l
+    def area(self): return self.l ** 2
+print(Quadrado(4).area())
+try:
+    Forma()
+except TypeError:
+    print("Forma é só um contrato")
+P: Crie a classe abstrata Pagamento, com o método abstrato paga(valor); Crie Pix, que mostra Pix de R$ 50; Crie Boleto, que mostra Boleto de R$ 50; Percorra [Pix(), Boleto()] pagando 50 em cada; Tente criar Pagamento() e, no TypeError, mostre Não pode
+D: from abc import ABC, abstractmethod
+M:
+from abc import ABC, abstractmethod
+
+class Pagamento(ABC):
+    @abstractmethod
+    def paga(self, valor):
+        ...
+
+class Pix(Pagamento):
+    def paga(self, valor):
+        print(f"Pix de R$ {valor}")
+
+class Boleto(Pagamento):
+    def paga(self, valor):
+        print(f"Boleto de R$ {valor}")
+
+for p in [Pix(), Boleto()]:
+    p.paga(50)
+try:
+    Pagamento()
+except TypeError:
+    print("Não pode")
+U: ABC, @abstractmethod
+# Mais de uma origem | Herdar de duas classes | duas.py
+K: tutorial/classes#multiple-inheritance
+A: Uma classe pode herdar de duas. O Python procura o método na ordem em que você escreveu.
+class Nada:
+    def move(self): return "nada"
+class Voa:
+    def move(self): return "voa"
+class Pato(Nada, Voa):
+    pass
+print(Pato().move())
+A: Use pouco. Funciona melhor com classes pequenas, que só acrescentam uma habilidade.
+class Salva:
+    def salva(self):
+        print("salvo:", self.nome)
+class Desenho(Salva):
+    nome = "casa"
+Desenho().salva()
+P: Crie a classe Falante, com fala, que mostra Olá, sou e o nome; Crie Andante, com anda, que mostra o nome e deu um passo; Crie Robo, que herda das duas e recebe o nome; Para R1, chame fala e anda
+D: class Robo(Falante, Andante):
+M:
+class Falante:
+    def fala(self):
+        print("Olá, sou", self.nome)
+
+class Andante:
+    def anda(self):
+        print(self.nome, "deu um passo")
+
+class Robo(Falante, Andante):
+    def __init__(self, nome):
+        self.nome = nome
+
+r = Robo("R1")
+r.fala()
+r.anda()
+U: class Robo(Falante, Andante)
+# Quando não herdar | Preferir ter a ser
+A: Pergunte: é um ou tem um? Um carro tem um motor, não é um motor. Nesse caso, guarde o motor dentro do carro.
+class Motor:
+    def liga(self):
+        return "vrum"
+class Carro:
+    def __init__(self):
+        self.motor = Motor()
+print(Carro().motor.liga())
+A: Famílias muito altas também atrapalham: para entender um método, você precisa ler quatro classes.
+niveis = ["Bicho", "Mamífero", "Felino", "Gato"]
+print(len(niveis))
+Q: Turma e Aluno: qual é a relação? | A turma tem alunos | O aluno é uma turma | A turma é um aluno | A turma guarda uma lista de alunos. Isso é composição, não herança.
+Q: Em qual caso a herança combina? | Gerente e Funcionário | Casa e Porta | Pedido e Produto | O gerente é um funcionário. A casa tem portas, e o pedido tem produtos.
+Q: A classe filha não usa quase nada da mãe. O que isso indica? | A herança não era a melhor escolha | Falta mais herança | O Python está com erro | Se quase nada é aproveitado, guarde um objeto dentro do outro.
+# Ler uma família de classes | Descobrir de onde vem cada método | familia.py
+A: O mro mostra a ordem em que o Python procura os métodos: primeiro a própria classe, depois as mães.
+class A:
+    def oi(self): return "A"
+class B(A):
+    pass
+class C(B):
+    def oi(self): return "C e " + super().oi()
+print([k.__name__ for k in C.__mro__])
+print(C().oi())
+P: Leia as classes que já estão prontas; Sem executar, pense no que cada linha vai mostrar; Acrescente três prints: Base().nome(), Meio().nome() e Fim().nome(); Mostre também os nomes das classes de Fim.__mro__, em uma lista
+D: [c.__name__ for c in Fim.__mro__]
+I:
+class Base:
+    def nome(self):
+        return "base"
+
+class Meio(Base):
+    pass
+
+class Fim(Meio):
+    def nome(self):
+        return super().nome() + " + fim"
+
+M:
+class Base:
+    def nome(self):
+        return "base"
+
+class Meio(Base):
+    pass
+
+class Fim(Meio):
+    def nome(self):
+        return super().nome() + " + fim"
+
+print(Base().nome())
+print(Meio().nome())
+print(Fim().nome())
+print([c.__name__ for c in Fim.__mro__])
+U: __mro__
+# Desafio: bichos do sítio | Montar uma família de classes | sitio.py
+A: Coloque na mãe o que é igual em todos. Nas filhas, só o que muda.
+class Bicho:
+    def __init__(self, nome):
+        self.nome = nome
+    def fala(self):
+        return f"{self.nome}: {self.som}"
+class Galo(Bicho):
+    som = "cocoricó"
+print(Galo("Zé").fala())
+P: Crie Bicho, com nome e peso, e o método racao, que devolve peso vezes 0.03; Crie Galinha, com racao que devolve 0.1 fixo; Crie Vaca, com o método leite, que devolve 15; Faça a lista com Galinha Pintada de 2 quilos e Vaca Mimosa de 400; Mostre o nome e a ração de cada um, no formato Pintada: 0.1 kg; Mostre o leite da Mimosa
+D: Vaca não precisa reescrever racao: herda da mãe.
+M:
+class Bicho:
+    def __init__(self, nome, peso):
+        self.nome = nome
+        self.peso = peso
+
+    def racao(self):
+        return self.peso * 0.03
+
+class Galinha(Bicho):
+    def racao(self):
+        return 0.1
+
+class Vaca(Bicho):
+    def leite(self):
+        return 15
+
+sitio = [Galinha("Pintada", 2), Vaca("Mimosa", 400)]
+for b in sitio:
+    print(f"{b.nome}: {b.racao()} kg")
+print(sitio[1].leite())
+U: class Galinha(Bicho), class Vaca(Bicho)
+=== Compor | tutorial/classes#odds-and-ends
+# Objetos dentro de objetos | Montar com peças | pecas.py
+A: Um objeto pode guardar outro. É como montar com peças: cada uma cuida do seu trabalho.
+class Endereco:
+    def __init__(self, rua, cidade):
+        self.rua, self.cidade = rua, cidade
+class Pessoa:
+    def __init__(self, nome, end):
+        self.nome, self.end = nome, end
+p = Pessoa("Ana", Endereco("Rua A", "Itabuna"))
+print(p.end.cidade)
+P: Crie a classe Autor, com nome e pais; Crie Livro, com titulo e autor, que é um objeto Autor; Crie Jorge Amado, do Brasil, e o livro Capitães da Areia; Mostre o título e o nome do autor, na mesma linha; Mostre o país do autor do livro
+D: livro.autor.pais
+M:
+class Autor:
+    def __init__(self, nome, pais):
+        self.nome = nome
+        self.pais = pais
+
+class Livro:
+    def __init__(self, titulo, autor):
+        self.titulo = titulo
+        self.autor = autor
+
+l = Livro("Capitães da Areia", Autor("Jorge Amado", "Brasil"))
+print(l.titulo, l.autor.nome)
+print(l.autor.pais)
+U: class Autor, class Livro
+# Um para muitos | Guardar uma lista de objetos | pedido.py
+A: Um pedido tem vários itens. O pedido guarda a lista e sabe calcular o total.
+class Item:
+    def __init__(self, nome, preco):
+        self.nome, self.preco = nome, preco
+class Pedido:
+    def __init__(self):
+        self.itens = []
+    def poe(self, item):
+        self.itens.append(item)
+    def total(self):
+        return sum(i.preco for i in self.itens)
+p = Pedido()
+p.poe(Item("suco", 8))
+p.poe(Item("bolo", 6))
+print(p.total())
+P: Crie Musica, com nome e segundos; Crie Playlist, com nome e uma lista vazia; adiciona(m) guarda a música; duracao devolve a soma dos segundos; Na playlist Festa, adicione Sol com 200 e Mar com 185; Mostre a duração e a quantidade de músicas
+D: sum(m.segundos for m in self.musicas)
+M:
+class Musica:
+    def __init__(self, nome, segundos):
+        self.nome = nome
+        self.segundos = segundos
+
+class Playlist:
+    def __init__(self, nome):
+        self.nome = nome
+        self.musicas = []
+
+    def adiciona(self, m):
+        self.musicas.append(m)
+
+    def duracao(self):
+        return sum(m.segundos for m in self.musicas)
+
+p = Playlist("Festa")
+p.adiciona(Musica("Sol", 200))
+p.adiciona(Musica("Mar", 185))
+print(p.duracao())
+print(len(p.musicas))
+U: def adiciona, def duracao
+# Dividir responsabilidades | Uma classe, um trabalho | divide_resp.py
+A: Se uma classe calcula, grava e mostra, qualquer mudança mexe nela. Separe: uma para cada trabalho.
+class Venda:
+    def __init__(self, valor):
+        self.valor = valor
+class Impressora:
+    def mostra(self, v):
+        print(f"R$ {v.valor:.2f}")
+Impressora().mostra(Venda(9.5))
+P: A classe Nota faz tudo; Deixe em Nota só os itens e o método total; Crie Recibo, que recebe a nota e tem o método texto, que devolve Total: R$ 15.00; Mostre o texto do recibo de uma nota com 10 e 5
+D: Recibo guarda a nota em self.nota e chama self.nota.total().
+I:
+class Nota:
+    def __init__(self, itens):
+        self.itens = itens
+
+    def mostra(self):
+        t = sum(self.itens)
+        print(f"Total: R$ {t:.2f}")
+
+M:
+class Nota:
+    def __init__(self, itens):
+        self.itens = itens
+
+    def total(self):
+        return sum(self.itens)
+
+class Recibo:
+    def __init__(self, nota):
+        self.nota = nota
+
+    def texto(self):
+        return f"Total: R$ {self.nota.total():.2f}"
+
+print(Recibo(Nota([10, 5])).texto())
+U: class Recibo, def total
+# Classes de dados | Escrever menos com dataclass | dados.py
+K: guia/classes#dataclass
+A: Quando a classe só guarda dados, o dataclass escreve o init, a comparação e o repr por você.
+from dataclasses import dataclass
+@dataclass
+class Ponto:
+    x: int
+    y: int = 0
+p = Ponto(3)
+print(p)
+print(p == Ponto(3, 0))
+A: Para listas, use field com default factory: assim cada objeto ganha a sua.
+from dataclasses import dataclass, field
+@dataclass
+class Turma:
+    nome: str
+    alunos: list = field(default_factory=list)
+t = Turma("7A")
+t.alunos.append("Ana")
+print(t)
+P: Crie a dataclass Produto, com nome str, preco float e quantidade int valendo 1; Crie o método total, que devolve preco vezes quantidade; Mostre Produto("pão", 0.5, 10); Mostre o total dele
+D: Métodos funcionam normalmente em uma dataclass.
+M:
+from dataclasses import dataclass
+
+@dataclass
+class Produto:
+    nome: str
+    preco: float
+    quantidade: int = 1
+
+    def total(self):
+        return self.preco * self.quantidade
+
+p = Produto("pão", 0.5, 10)
+print(p)
+print(p.total())
+U: @dataclass
+# Enumerações | Dar nome às opções fixas | enum_.py
+K: guia/classes#enum
+A: Quando só existem algumas opções, use Enum. Fica impossível escrever uma opção que não existe.
+from enum import Enum
+class Cor(Enum):
+    VERDE = 1
+    AMARELO = 2
+    VERMELHO = 3
+c = Cor.VERDE
+print(c.name, c.value)
+print([x.name for x in Cor])
+P: Crie o Enum Estado com PENDENTE, PAGO e ENVIADO, valendo os textos pendente, pago e enviado; Crie a classe Pedido, que nasce PENDENTE; O método paga muda para PAGO; Crie um pedido, mostre estado.value, pague e mostre de novo
+D: self.estado = Estado.PENDENTE
+M:
+from enum import Enum
+
+class Estado(Enum):
+    PENDENTE = "pendente"
+    PAGO = "pago"
+    ENVIADO = "enviado"
+
+class Pedido:
+    def __init__(self):
+        self.estado = Estado.PENDENTE
+
+    def paga(self):
+        self.estado = Estado.PAGO
+
+p = Pedido()
+print(p.estado.value)
+p.paga()
+print(p.estado.value)
+U: class Estado(Enum), Estado.PAGO
+# Salvar objetos em arquivo | Ir e voltar do JSON | salva_obj.py
+K: library/json
+A: O JSON não conhece as suas classes. Transforme o objeto em dicionário para gravar e refaça o objeto ao ler.
+import json
+class Gato:
+    def __init__(self, nome):
+        self.nome = nome
+t = json.dumps(vars(Gato("Mimi")))
+print(t)
+g = Gato(**json.loads(t))
+print(g.nome)
+P: Crie a classe Tarefa, com texto e feita; Grave uma lista com Estudar feita e Dormir não feita em tarefas.json, usando vars em cada uma; Leia o arquivo e refaça os objetos; Mostre cada um no formato Estudar True
+D: [vars(t) for t in tarefas] para gravar e Tarefa(**d) para refazer.
+M:
+import json
+
+class Tarefa:
+    def __init__(self, texto, feita):
+        self.texto = texto
+        self.feita = feita
+
+tarefas = [Tarefa("Estudar", True), Tarefa("Dormir", False)]
+with open("tarefas.json", "w", encoding="utf-8") as arq:
+    json.dump([vars(t) for t in tarefas], arq)
+with open("tarefas.json", encoding="utf-8") as arq:
+    lidas = [Tarefa(**d) for d in json.load(arq)]
+for t in lidas:
+    print(t.texto, t.feita)
+U: vars, json.load
+# Testar classes | Conferir cada comportamento | testa_classe.py
+K: guia/testes
+A: O setUp roda antes de cada teste. Assim, cada um começa com um objeto novinho.
+import unittest
+class Copo:
+    ml = 0
+    def enche(self, n): self.ml += n
+class T(unittest.TestCase):
+    def setUp(self):
+        self.c = Copo()
+    def test_vazio(self):
+        self.assertEqual(self.c.ml, 0)
+    def test_enche(self):
+        self.c.enche(5)
+        self.assertEqual(self.c.ml, 5)
+unittest.main()
+P: A classe Fila já está pronta; Crie TestaFila com setUp, que cria self.f; test_nova confere que o tamanho é 0; test_ordem coloca Ana e Rui e confere que sai devolve Ana; Chame unittest.main()
+D: self.assertEqual(self.f.sai(), "Ana")
+I: 14
+M:
+import unittest
+
+class Fila:
+    def __init__(self):
+        self.p = []
+
+    def entra(self, nome):
+        self.p.append(nome)
+
+    def sai(self):
+        return self.p.pop(0)
+
+    def tamanho(self):
+        return len(self.p)
+
+class TestaFila(unittest.TestCase):
+    def setUp(self):
+        self.f = Fila()
+
+    def test_nova(self):
+        self.assertEqual(self.f.tamanho(), 0)
+
+    def test_ordem(self):
+        self.f.entra("Ana")
+        self.f.entra("Rui")
+        self.assertEqual(self.f.sai(), "Ana")
+
+unittest.main()
+U: setUp, test_nova, test_ordem
+# Desenhar antes de escrever | Planejar as classes no papel
+A: Leia o pedido e sublinhe os nomes: eles viram classes ou atributos. Os verbos viram métodos.
+pedido = "O leitor empresta um livro"
+print("classes: Leitor, Livro")
+print("método: empresta")
+A: Faça uma caixa para cada classe, com três partes: nome, dados e ações. Depois ligue as que se conhecem.
+print("Livro | titulo, disponivel | empresta(), devolve()")
+Q: No pedido “o cliente compra ingressos”, o que é provavelmente um método? | comprar | cliente | ingresso | Verbo costuma virar método. Cliente e ingresso são coisas, viram classes.
+Q: Cor do carro deve ser... | um atributo de Carro | uma classe que herda de Carro | um método | É um dado simples do carro, então basta um atributo.
+O: Coloque o planejamento em ordem. | Ler o pedido com calma | Listar os nomes e os verbos | Escolher as classes e os dados | Ligar as classes que se conhecem | Escrever o código
+# Desafio: biblioteca da escola | Ligar várias classes | biblioteca.py
+A: A biblioteca guarda livros, e cada livro sabe se está disponível.
+class Livro:
+    def __init__(self, titulo):
+        self.titulo = titulo
+        self.leitor = None
+l = Livro("Iracema")
+l.leitor = "Ana"
+print(l.titulo, "com", l.leitor)
+P: Crie Livro, com titulo e leitor valendo None; Crie Biblioteca, com o dicionário livros; adiciona(titulo) cria e guarda; empresta(titulo, leitor) mostra Livro não existe, Já está com Ana ou Emprestado para Ana; devolve(titulo) limpa o leitor; Adicione Iracema; empreste para Ana, depois para Rui; empreste Atlas para Rui; devolva Iracema e empreste para Rui
+D: Procure com self.livros.get(titulo).
+M:
+class Livro:
+    def __init__(self, titulo):
+        self.titulo = titulo
+        self.leitor = None
+
+class Biblioteca:
+    def __init__(self):
+        self.livros = {}
+
+    def adiciona(self, titulo):
+        self.livros[titulo] = Livro(titulo)
+
+    def empresta(self, titulo, leitor):
+        l = self.livros.get(titulo)
+        if l is None:
+            print("Livro não existe")
+        elif l.leitor:
+            print("Já está com", l.leitor)
+        else:
+            l.leitor = leitor
+            print("Emprestado para", leitor)
+
+    def devolve(self, titulo):
+        self.livros[titulo].leitor = None
+
+b = Biblioteca()
+b.adiciona("Iracema")
+b.empresta("Iracema", "Ana")
+b.empresta("Iracema", "Rui")
+b.empresta("Atlas", "Rui")
+b.devolve("Iracema")
+b.empresta("Iracema", "Rui")
+U: class Livro, class Biblioteca
+=== Projeto | tutorial/classes
+# Entender o pedido | Descobrir as regras da cantina
+A: O pedido: um sistema para a cantina da escola. Vender lanches, controlar o estoque e saber quanto entrou no dia.
+regras = ["vender", "controlar estoque", "somar o dia"]
+for r in regras:
+    print("-", r)
+A: Antes de programar, pergunte o que falta. O aluno pode comprar fiado? Quem repõe o estoque?
+perguntas = ["Pode fiado?", "Quem repõe?"]
+print(len(perguntas))
+Q: O que o sistema precisa entregar no fim do dia? | O total vendido | A receita dos lanches | A lista de alunos da escola | Foi o que o pedido disse: saber quanto entrou no dia.
+Q: Alguém pede 5 pastéis, e só há 3. O que fazer primeiro? | Perguntar qual é a regra para esse caso | Vender mesmo assim | Fechar o programa | A regra é de quem pediu o sistema. Aqui, vamos recusar a venda.
+O: Organize o trabalho do projeto. | Entender o pedido e as regras | Escolher as classes | Escrever a primeira versão | Tratar erros e guardar os dados | Testar com quem vai usar
+# Escolher as classes | Definir dados e ações | classes_cantina.py
+A: Duas classes bastam para começar: o produto, com preço e estoque, e a cantina, que guarda os produtos e vende.
+class Produto:
+    def __init__(self, nome, preco, estoque):
+        self.nome = nome
+        self.preco = preco
+        self.estoque = estoque
+p = Produto("suco", 5, 10)
+print(p.nome, p.estoque)
+P: Crie Produto, com nome, preco e estoque; Crie Cantina, com o dicionário produtos vazio e caixa valendo 0; cadastra(nome, preco, estoque) cria e guarda o produto; Cadastre pastel por 6 com 3 unidades; Mostre o preço do pastel guardado e a quantidade de produtos
+D: self.produtos[nome] = Produto(nome, preco, estoque)
+M:
+class Produto:
+    def __init__(self, nome, preco, estoque):
+        self.nome = nome
+        self.preco = preco
+        self.estoque = estoque
+
+class Cantina:
+    def __init__(self):
+        self.produtos = {}
+        self.caixa = 0
+
+    def cadastra(self, nome, preco, estoque):
+        self.produtos[nome] = Produto(nome, preco, estoque)
+
+c = Cantina()
+c.cadastra("pastel", 6, 3)
+print(c.produtos["pastel"].preco)
+print(len(c.produtos))
+U: class Produto, class Cantina, def cadastra
+# Primeira versão | Fazer a venda funcionar | venda.py
+A: Vender mexe em duas coisas: tira do estoque e soma no caixa.
+estoque = 3
+caixa = 0
+qtd = 2
+estoque -= qtd
+caixa += qtd * 6
+print(estoque, caixa)
+P: O começo do projeto está na aba cantina.py; Importe Cantina; Crie CantinaQueVende, que herda dela e tem vende(nome, qtd): diminui o estoque, soma no caixa e devolve o valor; Cadastre pastel por 6 com 3; Venda 2 e mostre o valor; Mostre o estoque do pastel e o caixa
+D: p = self.produtos[nome] facilita o resto.
+F: cantina.py
+class Produto:
+    def __init__(self, nome, preco, estoque):
+        self.nome = nome
+        self.preco = preco
+        self.estoque = estoque
+
+class Cantina:
+    def __init__(self):
+        self.produtos = {}
+        self.caixa = 0
+
+    def cadastra(self, nome, preco, estoque):
+        self.produtos[nome] = Produto(nome, preco, estoque)
+M:
+from cantina import Cantina
+
+class CantinaQueVende(Cantina):
+    def vende(self, nome, qtd):
+        p = self.produtos[nome]
+        p.estoque -= qtd
+        valor = p.preco * qtd
+        self.caixa += valor
+        return valor
+
+c = CantinaQueVende()
+c.cadastra("pastel", 6, 3)
+print(c.vende("pastel", 2))
+print(c.produtos["pastel"].estoque)
+print(c.caixa)
+U: def vende
+# Menu de uso | Ligar as perguntas às ações | menu_cantina.py
+A: O menu só conversa com a pessoa. Quem decide e calcula é a cantina.
+acoes = {"1": "vender", "2": "ver o caixa"}
+for tecla, nome in acoes.items():
+    print(tecla, "-", nome)
+P: Use a Cantina do arquivo cantina.py, que já vende; Cadastre suco por 5 com 10 unidades; Pergunte a opção: com 1, pergunte o produto e a quantidade e mostre Total: 10; com 2, mostre Caixa: 10; com 0, mostre Fim e pare
+D: A quantidade precisa virar int.
+F: cantina.py
+class Cantina:
+    def __init__(self):
+        self.produtos = {}
+        self.caixa = 0
+
+    def cadastra(self, nome, preco, estoque):
+        self.produtos[nome] = {"preco": preco, "estoque": estoque}
+
+    def vende(self, nome, qtd):
+        p = self.produtos[nome]
+        p["estoque"] -= qtd
+        self.caixa += p["preco"] * qtd
+        return p["preco"] * qtd
+M:
+from cantina import Cantina
+
+c = Cantina()
+c.cadastra("suco", 5, 10)
+while True:
+    op = input("1 vender, 2 caixa, 0 sair: ")
+    if op == "1":
+        nome = input("Produto? ")
+        qtd = int(input("Quantos? "))
+        print("Total:", c.vende(nome, qtd))
+    elif op == "2":
+        print("Caixa:", c.caixa)
+    elif op == "0":
+        print("Fim")
+        break
+E: 1;suco;2;2;0
+E: 0
+U: import Cantina
+# Guardar os dados | Salvar e carregar a cantina | guarda_cantina.py
+K: library/json
+A: Ao fechar, grave. Ao abrir, carregue. Assim o estoque de amanhã começa de onde parou hoje.
+import json
+dados = {"caixa": 30, "suco": 8}
+open("c.json", "w").write(json.dumps(dados))
+print(json.loads(open("c.json").read())["caixa"])
+P: Crie salva(produtos, caixa), que grava em cantina.json um dicionário com as chaves produtos e caixa; Crie carrega(), que lê e devolve o dicionário, ou um com produtos vazio e caixa 0 se o arquivo não existir; Mostre carrega() antes de salvar; Salve {"suco": 8} com caixa 10 e mostre carrega()["caixa"]
+D: except FileNotFoundError: return {"produtos": {}, "caixa": 0}
+M:
+import json
+
+def salva(produtos, caixa):
+    with open("cantina.json", "w", encoding="utf-8") as arq:
+        json.dump({"produtos": produtos, "caixa": caixa}, arq)
+
+def carrega():
+    try:
+        with open("cantina.json", encoding="utf-8") as arq:
+            return json.load(arq)
+    except FileNotFoundError:
+        return {"produtos": {}, "caixa": 0}
+
+print(carrega())
+salva({"suco": 8}, 10)
+print(carrega()["caixa"])
+U: def salva, def carrega
+# Tratar erros | Recusar o que não pode | erros_cantina.py
+K: tutorial/errors#user-defined-exceptions
+A: Crie um erro para cada regra quebrada. O menu trata e mostra uma mensagem clara.
+class SemEstoque(Exception):
+    pass
+def vende(tem, quer):
+    if quer > tem:
+        raise SemEstoque(f"Só há {tem}")
+    return tem - quer
+try:
+    vende(3, 5)
+except SemEstoque as e:
+    print(e)
+P: Crie os erros ProdutoNaoExiste e SemEstoque; Crie vende(estoque, nome, qtd), que levanta ProdutoNaoExiste com Não temos bolo, ou SemEstoque com Só restam 3; Senão, diminui e devolve o que sobrou; Com estoque pastel 3, tente vender 1 bolo, 5 pastéis e 2 pastéis, mostrando a mensagem ou o que sobrou
+D: except (ProdutoNaoExiste, SemEstoque) as erro: trata os dois juntos.
+M:
+class ProdutoNaoExiste(Exception):
+    pass
+
+class SemEstoque(Exception):
+    pass
+
+def vende(estoque, nome, qtd):
+    if nome not in estoque:
+        raise ProdutoNaoExiste(f"Não temos {nome}")
+    if qtd > estoque[nome]:
+        raise SemEstoque(f"Só restam {estoque[nome]}")
+    estoque[nome] -= qtd
+    return estoque[nome]
+
+estoque = {"pastel": 3}
+for nome, qtd in [("bolo", 1), ("pastel", 5), ("pastel", 2)]:
+    try:
+        print(vende(estoque, nome, qtd))
+    except (ProdutoNaoExiste, SemEstoque) as erro:
+        print(erro)
+U: class SemEstoque, raise
+# Testes | Garantir as regras da cantina | testa_cantina.py
+K: guia/testes
+A: Um teste para cada regra: vender diminui o estoque, vender demais dá erro, e o caixa soma certo.
+regras = ["diminui", "recusa", "soma"]
+print(len(regras), "testes")
+P: O módulo cantina.py já tem a classe Cantina; Escreva TestaCantina com setUp, que cadastra suco por 5 com 4; test_estoque vende 1 e confere que restam 3; test_caixa vende 2 e confere 10 no caixa; test_demais confere que vender 9 levanta ValueError; Chame unittest.main()
+D: c.estoque["suco"] guarda a quantidade.
+F: cantina.py
+class Cantina:
+    def __init__(self):
+        self.preco, self.estoque, self.caixa = {}, {}, 0
+
+    def cadastra(self, nome, preco, qtd):
+        self.preco[nome] = preco
+        self.estoque[nome] = qtd
+
+    def vende(self, nome, qtd):
+        if qtd > self.estoque[nome]:
+            raise ValueError("Sem estoque")
+        self.estoque[nome] -= qtd
+        self.caixa += self.preco[nome] * qtd
+M:
+import unittest
+from cantina import Cantina
+
+class TestaCantina(unittest.TestCase):
+    def setUp(self):
+        self.c = Cantina()
+        self.c.cadastra("suco", 5, 4)
+
+    def test_estoque(self):
+        self.c.vende("suco", 1)
+        self.assertEqual(self.c.estoque["suco"], 3)
+
+    def test_caixa(self):
+        self.c.vende("suco", 2)
+        self.assertEqual(self.c.caixa, 10)
+
+    def test_demais(self):
+        with self.assertRaises(ValueError):
+            self.c.vende("suco", 9)
+
+unittest.main()
+U: test_estoque, test_caixa, test_demais
+# Revisar o código | Olhar com calma antes de entregar | revisa.py
+K: tutorial/controlflow#intermezzo-coding-style
+A: Na revisão, procure nomes vagos, repetição, números soltos no meio da conta e casos sem tratamento.
+TAXA = 0.05
+def com_taxa(valor):
+    return round(valor * (1 + TAXA), 2)
+print(com_taxa(10))
+P: Revise o código: o número 0.9 aparece duas vezes e os nomes não dizem nada; Crie a constante DESCONTO valendo 0.9; Crie a função com_desconto(preco), que devolve o preço vezes DESCONTO; Use nas duas contas, mantendo o resultado
+D: Constantes se escrevem em maiúsculas, no alto do arquivo.
+I:
+a = 50
+b = 20
+print(a * 0.9)
+print(b * 0.9)
+M:
+DESCONTO = 0.9
+
+def com_desconto(preco):
+    return preco * DESCONTO
+
+lanche = 50
+suco = 20
+print(com_desconto(lanche))
+print(com_desconto(suco))
+U: DESCONTO, def com_desconto
+# Projeto: sistema da cantina | Juntar todas as partes | cantina_final.py
+A: Hora de juntar: classes, menu, erros e arquivo. Faça uma parte, teste, e só então passe para a próxima.
+partes = ["classes", "venda", "erros", "menu", "arquivo"]
+for i, p in enumerate(partes, 1):
+    print(i, p)
+P: Crie Cantina com estoque, preco e caixa; cadastra(nome, preco, qtd); vende(nome, qtd), que levanta ValueError com Não temos bolo ou Só restam 3; Cadastre pastel por 6 com 3 e suco por 5 com 10; No menu, vender pergunta produto e quantidade e mostra Total: 12 ou a mensagem do erro; caixa mostra Caixa: 12; sair grava caixa.txt com o valor do caixa e mostra Até amanhã
+D: Comece pela classe e teste a venda antes de fazer o menu.
+M:
+class Cantina:
+    def __init__(self):
+        self.preco = {}
+        self.estoque = {}
+        self.caixa = 0
+
+    def cadastra(self, nome, preco, qtd):
+        self.preco[nome] = preco
+        self.estoque[nome] = qtd
+
+    def vende(self, nome, qtd):
+        if nome not in self.estoque:
+            raise ValueError(f"Não temos {nome}")
+        if qtd > self.estoque[nome]:
+            raise ValueError(f"Só restam {self.estoque[nome]}")
+        self.estoque[nome] -= qtd
+        total = self.preco[nome] * qtd
+        self.caixa += total
+        return total
+
+c = Cantina()
+c.cadastra("pastel", 6, 3)
+c.cadastra("suco", 5, 10)
+while True:
+    op = input("vender, caixa ou sair? ")
+    if op == "vender":
+        nome = input("Produto? ")
+        qtd = int(input("Quantos? "))
+        try:
+            print("Total:", c.vende(nome, qtd))
+        except ValueError as erro:
+            print(erro)
+    elif op == "caixa":
+        print("Caixa:", c.caixa)
+    elif op == "sair":
+        with open("caixa.txt", "w", encoding="utf-8") as arq:
+            arq.write(str(c.caixa))
+        print("Até amanhã")
+        break
+E: vender;pastel;2;vender;bolo;1;vender;pastel;5;caixa;sair
+U: class Cantina

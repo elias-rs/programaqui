@@ -1,0 +1,663 @@
+<section id="module-calendar">
+<span id="calendar-general-calendar-related-functions"></span><h1><code class="docutils">calendar</code> — Funções gerais relacionadas ao calendário</h1>
+<p><strong>Código-fonte:</strong> Lib/calendar.py</p>
+<hr class="docutils">
+<p>This module allows you to output calendars like the Unix <strong>cal</strong> program,
+and provides additional useful functions related to the calendar. By default,
+these calendars have Monday as the first day of the week, and Sunday as the last
+(the European convention). Use <a href="#library/calendar#calendar.setfirstweekday"><code class="docutils">setfirstweekday()</code></a> to set the first day of
+the week to Sunday (6) or to any other weekday.  Parameters that specify dates
+are given as integers.</p>
+<p>As funções e classes definidas neste módulo usam um calendário idealizado, o calendário Gregoriano atual estendido indefinidamente nas duas direções. Isso corresponde à definição do calendário “proleptic Gregorian” (gregoriano proléptico) no livro “Calendrical Calculations” de Dershowitz e Reingold, onde está o calendário base para todas os cálculos. Anos com zero ou negativos são interpretados e prescritos pelo padrão ISO 8601. Ano 0 é 1 A.C., ano -1 é 2 A.C, e de assim em diante.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<dl>
+<dt>Módulo <a href="#library/datetime#module-datetime"><code class="docutils">datetime</code></a></dt><dd><p>Interface orientada a objetos para datas e horas com funcionalidade semelhante ao módulo <a href="#library/time#module-time"><code class="docutils">time</code></a>.</p>
+</dd>
+<dt>Módulo <a href="#library/time#module-time"><code class="docutils">time</code></a></dt><dd><p>Funções de baixo nível relacionadas ao tempo.</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig" id="calendar.Calendar">
+<span class="k-chave">class</span> calendar.Calendar(<em>firstweekday=0</em>)</dt>
+<dd><p>Cria um objeto <a href="#library/calendar#calendar.Calendar"><code class="docutils">Calendar</code></a>. <em>firstweekday</em> é um inteiro que especifica o primeiro dia da semana. <a href="#library/calendar#calendar.MONDAY"><code class="docutils">MONDAY</code></a> é <code class="docutils">0</code> (o padrão), <a href="#library/calendar#calendar.SUNDAY"><code class="docutils">SUNDAY</code></a> é <code class="docutils">6</code>.</p>
+<p>Um objeto <a href="#library/calendar#calendar.Calendar"><code class="docutils">Calendar</code></a> fornece vários métodos que podem ser usados para preparar os dados do calendário para formatação. Esta classe não realiza nenhuma formatação por si mesma. Esse é o trabalho das subclasses.</p>
+<p>Instâncias de <a href="#library/calendar#calendar.Calendar"><code class="docutils">Calendar</code></a> têm os seguintes métodos e atributos:</p>
+<dl>
+<dt class="sig" id="calendar.Calendar.firstweekday">
+firstweekday</dt>
+<dd><p>O primeiro dia da semana como um inteiro (0–6).</p>
+<p>Esta propriedade também pode ser definida e lida usando <a href="#library/calendar#calendar.Calendar.setfirstweekday"><code class="docutils">setfirstweekday()</code></a> e <a href="#library/calendar#calendar.Calendar.getfirstweekday"><code class="docutils">getfirstweekday()</code></a> respectivamente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.getfirstweekday">
+getfirstweekday()</dt>
+<dd><p>Retorna um <a href="#builtins/functions#int"><code class="docutils">int</code></a> correspondente ao primeiro dia da semana atual (0-6).</p>
+<p>Idêntico à leitura da propriedade <a href="#library/calendar#calendar.Calendar.firstweekday"><code class="docutils">firstweekday</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.setfirstweekday">
+setfirstweekday(<em>firstweekday</em>)</dt>
+<dd><p>Define o primeiro dia da semana como <em>firstweekday</em>, passado como <a href="#builtins/functions#int"><code class="docutils">int</code></a> (0–6).</p>
+<p>Idêntico à definição da propriedade <a href="#library/calendar#calendar.Calendar.firstweekday"><code class="docutils">firstweekday</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.iterweekdays">
+iterweekdays()</dt>
+<dd><p>Retorna um iterador dos números dos dias da semana que serão usados em uma semana. O primeiro valor do iterador será o mesmo que o da propriedade <a href="#library/calendar#calendar.Calendar.firstweekday"><code class="docutils">firstweekday</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.itermonthdates">
+itermonthdates(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna um iterador para o mês <em>month</em> (1–12) no ano <em>year</em>. Este iterador retornará todos os dias (como objetos <a href="#library/datetime#datetime.date"><code class="docutils">datetime.date</code></a>) do mês, bem como os dias antes do início do mês ou após o final do mês, necessários para obter uma semana completa.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.itermonthdays">
+itermonthdays(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna um iterador para o mês <em>month</em> no ano <em>year</em> semelhante a <a href="#library/calendar#calendar.Calendar.itermonthdates"><code class="docutils">itermonthdates()</code></a>, mas não restrito pelo intervalo de <a href="#library/datetime#datetime.date"><code class="docutils">datetime.date</code></a>. Os dias retornados serão simplesmente os números dos dias do mês. Para os dias fora do mês especificado, o número do dia será <code class="docutils">0</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.itermonthdays2">
+itermonthdays2(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna um iterador para o mês <em>month</em> no ano <em>year</em> semelhante a <a href="#library/calendar#calendar.Calendar.itermonthdates"><code class="docutils">itermonthdates()</code></a>, mas não restrito pelo intervalo de <a href="#library/datetime#datetime.date"><code class="docutils">datetime.date</code></a>. Os dias retornados serão tuplas consistindo de um número de dia do mês e um número de dia da semana.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.itermonthdays3">
+itermonthdays3(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna um iterador para o mês <em>month</em> no ano <em>year</em> semelhante a <a href="#library/calendar#calendar.Calendar.itermonthdates"><code class="docutils">itermonthdates()</code></a>, mas não restrito pelo intervalo de <a href="#library/datetime#datetime.date"><code class="docutils">datetime.date</code></a>. Os dias retornados serão tuplas consistindo de números de um ano, um mês e um dia do mês.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.itermonthdays4">
+itermonthdays4(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna um iterador para o mês <em>month</em> no ano <em>year</em> semelhante a <a href="#library/calendar#calendar.Calendar.itermonthdates"><code class="docutils">itermonthdates()</code></a>, mas não restrito pelo intervalo de <a href="#library/datetime#datetime.date"><code class="docutils">datetime.date</code></a>. Os dias retornados serão tuplas consistindo de números de um ano, um mês, um dia do mês e um dia da semana.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.monthdatescalendar">
+monthdatescalendar(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna uma lista das semanas do mês <em>month</em> do <em>year</em> como semanas completas. As semanas são listas de sete objetos <a href="#library/datetime#datetime.date"><code class="docutils">datetime.date</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.monthdays2calendar">
+monthdays2calendar(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna uma lista das semanas do mês <em>month</em> do ano <em>year</em> como semanas completas. As semanas são listas de sete tuplas de números dias e de dias de semanas.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.monthdayscalendar">
+monthdayscalendar(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna uma lista das semanas do mês <em>month</em> do ano <em>year</em> como semanas completas. As semanas são listas de números de sete dias.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.yeardatescalendar">
+yeardatescalendar(<em>year</em>, <em>width=3</em>)</dt>
+<dd><p>Retorna os dados para o ano especificado prontos para formatação. O valor de retorno é uma lista de linhas de meses. Cada linha de mês contém até <em>width</em> meses (padrão é 3). Cada mês contém entre 4 e 6 semanas, e cada semana contém 1–7 dias. Os dias são objetos <a href="#library/datetime#datetime.date"><code class="docutils">datetime.date</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.yeardays2calendar">
+yeardays2calendar(<em>year</em>, <em>width=3</em>)</dt>
+<dd><p>Retorna os dados para o ano especificado prontos para formatação (semelhante a <a href="#library/calendar#calendar.Calendar.yeardatescalendar"><code class="docutils">yeardatescalendar()</code></a>). Entradas nas listas semanais são tuplas de números de dias e números de dias de semana. Números de dias fora deste mês são zero.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Calendar.yeardayscalendar">
+yeardayscalendar(<em>year</em>, <em>width=3</em>)</dt>
+<dd><p>Retorna a data para o ano especificado prontos para formatação (semelhante a <a href="#library/calendar#calendar.Calendar.yeardatescalendar"><code class="docutils">yeardatescalendar()</code></a>). Entradas nas listas de semanas são números de dias. Números de dias fora deste mês são zero.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar">
+<span class="k-chave">class</span> calendar.TextCalendar(<em>firstweekday=0</em>)</dt>
+<dd><p>Esta classe pode ser usada para gerar texto plano para calendários.</p>
+<p>Instâncias de <a href="#library/calendar#calendar.TextCalendar"><code class="docutils">TextCalendar</code></a> têm os seguintes métodos:</p>
+<dl>
+<dt class="sig" id="calendar.TextCalendar.formatday">
+formatday(<em>day</em>, <em>weekday</em>, <em>width</em>)</dt>
+<dd><p>Return a string representing a single day formatted with the given <em>width</em>.
+If <em>day</em> is <code class="docutils">0</code>, return a string of spaces of
+the specified width, representing an empty day. The <em>weekday</em> parameter
+is unused.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar.formatweek">
+formatweek(<em>theweek</em>, <em>width</em>)</dt>
+<dd><p>Return a single week in a string with no newline. <em>width</em> specifies
+the width of the date columns, which are centered. Depends
+on the first weekday as specified in the constructor or set by the
+<a href="#library/calendar#calendar.Calendar.setfirstweekday"><code class="docutils">setfirstweekday()</code></a> method.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar.formatweekday">
+formatweekday(<em>day</em>, <em>width</em>)</dt>
+<dd><p>Return a string representing the name of a single weekday formatted to
+the specified <em>width</em>. The <em>day</em> parameter is an integer representing
+the day of the week, where <code class="docutils">0</code> is Monday and <code class="docutils">6</code> is Sunday.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar.formatweekheader">
+formatweekheader(<em>width</em>)</dt>
+<dd><p>Retorna uma string contendo a linha de cabeçalho dos nomes dos dias da semana, formatada com a largura fornecida por <em>width</em> para cada coluna. Os nomes dependem das configurações de localidade e são preenchidos até a largura especificada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar.formatmonth">
+formatmonth(<em>theyear</em>, <em>themonth</em>, <em>w=0</em>, <em>l=0</em>)</dt>
+<dd><p>Return a month’s calendar in a multi-line string. If <em>w</em> is provided, it
+specifies the width of the date columns, which are centered. If <em>l</em> is
+given, it specifies the number of lines that each week will use. Depends
+on the first weekday as specified in the constructor or set by the
+<a href="#library/calendar#calendar.Calendar.setfirstweekday"><code class="docutils">setfirstweekday()</code></a> method.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar.formatmonthname">
+formatmonthname(<em>theyear</em>, <em>themonth</em>, <em>width</em>, <em>withyear=True</em>)</dt>
+<dd><p>Retorna uma string representando o nome do mês centralizado dentro da largura especificada em <em>width</em>. Se <em>withyear</em> for <code class="docutils">True</code>, inclui o ano na saída. Os parâmetros <em>theyear</em> e <em>themonth</em> especificam o ano e o mês para o nome a ser formatado, respectivamente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar.prmonth">
+prmonth(<em>theyear</em>, <em>themonth</em>, <em>w=0</em>, <em>l=0</em>)</dt>
+<dd><p>Imprime um calendário do mês conforme retornado pelo <a href="#library/calendar#calendar.TextCalendar.formatmonth"><code class="docutils">formatmonth()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar.formatyear">
+formatyear(<em>theyear</em>, <em>w=2</em>, <em>l=1</em>, <em>c=6</em>, <em>m=3</em>)</dt>
+<dd><p>Return an <em>m</em>-column calendar for an entire year as a multi-line string.
+Optional parameters <em>w</em>, <em>l</em>, and <em>c</em> are for date column width, lines per
+week, and number of spaces between month columns, respectively. Depends on
+the first weekday as specified in the constructor or set by the
+<a href="#library/calendar#calendar.Calendar.setfirstweekday"><code class="docutils">setfirstweekday()</code></a> method.  The earliest year for which a
+calendar can be generated is platform-dependent.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.TextCalendar.pryear">
+pryear(<em>theyear</em>, <em>w=0</em>, <em>l=0</em>, <em>c=6</em>, <em>m=3</em>)</dt>
+<dd><p>Imprime o calendário para um ano inteiro conforme retornado por <a href="#library/calendar#calendar.TextCalendar.formatyear"><code class="docutils">formatyear()</code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar">
+<span class="k-chave">class</span> calendar.HTMLCalendar(<em>firstweekday=0</em>)</dt>
+<dd><p>Esta classse pode ser usada para gerar calendários HTML.</p>
+<p>Instâncias de <code class="docutils">HTMLCalendar</code> têm os seguintes métodos:</p>
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.formatmonth">
+formatmonth(<em>theyear</em>, <em>themonth</em>, <em>withyear=True</em>)</dt>
+<dd><p>Retorna um calendário do mês como uma tabela HTML. Se <em>withyear</em> for verdadeiro, o ano será incluído no cabeçalho, senão apenas o nome do mês será utilizado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.formatyear">
+formatyear(<em>theyear</em>, <em>width=3</em>)</dt>
+<dd><p>Retorna um calendário do ano como uma tabela HTML. <em>width</em> (padronizada para 3) especifica o número de meses por linha.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.formatyearpage">
+formatyearpage(<em>theyear</em>, <em>width=3</em>, <em>css='calendar.css'</em>, <em>encoding=None</em>)</dt>
+<dd><p>Retorna o calendário de um ano como uma página HTML completa. <em>width</em> (padrão 3) especifica o número de meses por linha. <em>css</em> é o nome da folha de estilo em cascata a ser usada. <code class="docutils">None</code> pode ser passado se nenhuma folha de estilo deve ser usada. <em>encoding</em> especifica a codificação a ser usada para a saída (padrão para a codificação padrão do sistema).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.formatmonthname">
+formatmonthname(<em>theyear</em>, <em>themonth</em>, <em>withyear=True</em>)</dt>
+<dd><p>Retorna um nome de mês como uma linha de tabela HTML. Se <em>withyear</em> for verdadeiro, o ano será incluído na linha, senão apenas o nome do mês será utilizado.</p>
+</dd></dl>
+
+<p><code class="docutils">HTMLCalendar</code> tem os seguintes atributos que você pode substituir para personalizar as classes CSS usadas pelo calendário:</p>
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.cssclasses">
+cssclasses</dt>
+<dd><p>Uma lista de classes CSS usadas para cada dia da semana. A lista de classes padrão é:</p>
+<div class="py"><div><pre>cssclasses = [<span class="k-txt">"mon"</span>, <span class="k-txt">"tue"</span>, <span class="k-txt">"wed"</span>, <span class="k-txt">"thu"</span>, <span class="k-txt">"fri"</span>, <span class="k-txt">"sat"</span>, <span class="k-txt">"sun"</span>]
+</pre></div>
+</div>
+<p>mais estilos podem ser adicionados para cada dia:</p>
+<div class="py"><div><pre>cssclasses = [<span class="k-txt">"mon text-bold"</span>, <span class="k-txt">"tue"</span>, <span class="k-txt">"wed"</span>, <span class="k-txt">"thu"</span>, <span class="k-txt">"fri"</span>, <span class="k-txt">"sat"</span>, <span class="k-txt">"sun red"</span>]
+</pre></div>
+</div>
+<p>Observe que o comprimento desta lista deve ser de sete itens.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.cssclass_noday">
+cssclass_noday</dt>
+<dd><p>A classe CSS para um dia da semana que ocorre no mês anterior ou seguinte.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.cssclasses_weekday_head">
+cssclasses_weekday_head</dt>
+<dd><p>Uma lista de classes CSS usadas para nomes de dias da semana na linha de cabeçalho. O padrão é o mesmo que <a href="#library/calendar#calendar.HTMLCalendar.cssclasses"><code class="docutils">cssclasses</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.cssclass_month_head">
+cssclass_month_head</dt>
+<dd><p>A classe CSS principal do mês (usada por <a href="#library/calendar#calendar.HTMLCalendar.formatmonthname"><code class="docutils">formatmonthname()</code></a>). O valor padrão é <code class="docutils">"month"</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.cssclass_month">
+cssclass_month</dt>
+<dd><p>A classe CSS para a tabela do mês inteiro (usada por <a href="#library/calendar#calendar.HTMLCalendar.formatmonth"><code class="docutils">formatmonth()</code></a>). O valor padrão é <code class="docutils">"month"</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.cssclass_year">
+cssclass_year</dt>
+<dd><p>A classe CSS para a tabela de tabelas do ano inteiro (usada por <a href="#library/calendar#calendar.HTMLCalendar.formatyear"><code class="docutils">formatyear()</code></a>). O valor padrão é <code class="docutils">"year"</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.HTMLCalendar.cssclass_year_head">
+cssclass_year_head</dt>
+<dd><p>A classe CSS para o cabeçalho da tabela para o ano inteiro (usado por <a href="#library/calendar#calendar.HTMLCalendar.formatyear"><code class="docutils">formatyear()</code></a>). O valor padrão é <code class="docutils">"year"</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<p>Note that although the naming for the above described class attributes is
+singular (for example, <code class="docutils">cssclass_month</code> or <code class="docutils">cssclass_noday</code>), one can
+replace the single CSS class with a space-separated list of CSS classes,
+for example:</p>
+<div class="py"><div><pre><span class="k-txt">"text-bold text-red"</span>
+</pre></div>
+</div>
+<p>Aqui está um exemplo de como <code class="docutils">HTMLCalendar</code> pode ser personalizado:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> CustomHTMLCal(calendar.HTMLCalendar):
+    cssclasses = [style + <span class="k-txt">" text-nowrap"</span> <span class="k-chave">for</span> style <span class="k-chave">in</span>
+                  calendar.HTMLCalendar.cssclasses]
+    cssclass_month_head = <span class="k-txt">"text-center month-head"</span>
+    cssclass_month = <span class="k-txt">"text-center month"</span>
+    cssclass_year = <span class="k-txt">"text-italic lead"</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.LocaleTextCalendar">
+<span class="k-chave">class</span> calendar.LocaleTextCalendar(<em>firstweekday=0</em>, <em>locale=None</em>)</dt>
+<dd><p>Esta subclasse de <a href="#library/calendar#calendar.TextCalendar"><code class="docutils">TextCalendar</code></a> pode receber um nome de localidade no construtor e retornará nomes de meses e dias da semana na localidade especificada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.LocaleHTMLCalendar">
+<span class="k-chave">class</span> calendar.LocaleHTMLCalendar(<em>firstweekday=0</em>, <em>locale=None</em>)</dt>
+<dd><p>Esta subclasse de <a href="#library/calendar#calendar.HTMLCalendar"><code class="docutils">HTMLCalendar</code></a> pode receber um nome de localidade no construtor e retornará nomes de meses e dias da semana na localidade especificada.</p>
+</dd></dl>
+
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Os métodos construtores <code class="docutils">formatweekday()</code> e <code class="docutils">formatmonthname()</code> dessas duas classes alteram temporariamente a localidade <code class="docutils">LC_TIME</code> para o <em>locale</em> fornecido. Como a localidade atual é uma configuração de todo o processo, eles não são seguros para threads.</p>
+</div>
+<p>Para calendários de texto simples, este módulo fornece as seguintes funções.</p>
+<dl>
+<dt class="sig" id="calendar.setfirstweekday">
+calendar.setfirstweekday(<em>firstweekday</em>)</dt>
+<dd><p>Define o dia da semana (<code class="docutils">0</code> é segunda-feira, <code class="docutils">6</code> é domingo) para começar cada semana. Os valores <a href="#library/calendar#calendar.MONDAY"><code class="docutils">MONDAY</code></a>, <a href="#library/calendar#calendar.TUESDAY"><code class="docutils">TUESDAY</code></a>, <a href="#library/calendar#calendar.WEDNESDAY"><code class="docutils">WEDNESDAY</code></a>, <a href="#library/calendar#calendar.THURSDAY"><code class="docutils">THURSDAY</code></a>, <a href="#library/calendar#calendar.FRIDAY"><code class="docutils">FRIDAY</code></a>, <a href="#library/calendar#calendar.SATURDAY"><code class="docutils">SATURDAY</code></a> e <a href="#library/calendar#calendar.SUNDAY"><code class="docutils">SUNDAY</code></a> são fornecidos para conveniência. Por exemplo, para definir o primeiro dia da semana como domingo:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> calendar
+calendar.setfirstweekday(calendar.SUNDAY)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.firstweekday">
+calendar.firstweekday()</dt>
+<dd><p>Retorna a configuração atual para o dia da semana que inicia cada semana.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.isleap">
+calendar.isleap(<em>year</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>year</em> for um ano bissexto, caso contrário, <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.leapdays">
+calendar.leapdays(<em>y1</em>, <em>y2</em>)</dt>
+<dd><p>Retorna o número de anos bissextos no intervalo de <em>y1</em> a <em>y2</em> (exclusivo), onde <em>y1</em> e <em>y2</em> são anos.</p>
+<p>Esta função funciona para intervalos que abrangem uma mudança de século.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.weekday">
+calendar.weekday(<em>year</em>, <em>month</em>, <em>day</em>)</dt>
+<dd><p>Returns the day of the week (<code class="docutils">0</code> is Monday) for <em>year</em>,
+<em>month</em> (<code class="docutils">1</code>–<code class="docutils">12</code>), <em>day</em> (<code class="docutils">1</code>–<code class="docutils">31</code>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.weekheader">
+calendar.weekheader(<em>width</em>)</dt>
+<dd><p>Retorna um cabeçalho contendo nomes abreviados de dias da semana. <em>width</em> especifica a largura em caracteres para um dia da semana.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.monthrange">
+calendar.monthrange(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna o dia da semana do primeiro dia do mês e o número de dias do mês, para o <em>year</em> e <em>month</em> especificados.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.monthcalendar">
+calendar.monthcalendar(<em>year</em>, <em>month</em>)</dt>
+<dd><p>Retorna uma matriz representando o calendário de um mês. Cada linha representa uma semana; dias fora do mês são representados por zeros. Cada semana começa com segunda-feira, a menos que seja definida por <a href="#library/calendar#calendar.setfirstweekday"><code class="docutils">setfirstweekday()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.prmonth">
+calendar.prmonth(<em>theyear</em>, <em>themonth</em>, <em>w=0</em>, <em>l=0</em>)</dt>
+<dd><p>Imprime um calendário do mês conforme retornado pelo <a href="#library/calendar#calendar.month"><code class="docutils">month()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.month">
+calendar.month(<em>theyear</em>, <em>themonth</em>, <em>w=0</em>, <em>l=0</em>)</dt>
+<dd><p>Retorna o calendário de um mês em uma string de várias linhas usando <a href="#library/calendar#calendar.TextCalendar.formatmonth"><code class="docutils">formatmonth()</code></a> da classe <a href="#library/calendar#calendar.TextCalendar"><code class="docutils">TextCalendar</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.prcal">
+calendar.prcal(<em>theyear</em>, <em>w=0</em>, <em>l=0</em>, <em>c=6</em>, <em>m=3</em>)</dt>
+<dd><p>Prints the calendar for an entire year as returned by
+<a href="#library/calendar#calendar.calendar"><code class="docutils">calendar()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.calendar">
+calendar.calendar(<em>theyear</em>, <em>w=2</em>, <em>l=1</em>, <em>c=6</em>, <em>m=3</em>)</dt>
+<dd><p>Returns an <em>m</em>-column calendar for an entire year as a multi-line string using
+the <a href="#library/calendar#calendar.TextCalendar.formatyear"><code class="docutils">formatyear()</code></a> of the <a href="#library/calendar#calendar.TextCalendar"><code class="docutils">TextCalendar</code></a> class.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.timegm">
+calendar.timegm(<em>tuple</em>)</dt>
+<dd><p>Uma função não relacionada, mas útil, que pega uma tupla de tempo, como a retornada pela função <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a> no módulo <a href="#library/time#module-time"><code class="docutils">time</code></a>, e retorna o valor de registro de data e hora Unix correspondente, persumindo uma época de 1970 e a codificação POSIX. Na verdade, <code class="docutils">time.gmtime()</code> e <a href="#library/calendar#calendar.timegm"><code class="docutils">timegm()</code></a> são inversos um do outro.</p>
+</dd></dl>
+
+<p>O módulo <code class="docutils">calendar</code> exporta os seguintes atributos de dados:</p>
+<dl>
+<dt class="sig" id="calendar.day_name">
+calendar.day_name</dt>
+<dd><p>Uma sequência que representa os dias da semana no local atual, onde Monday é o dia número 0.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> calendar
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(calendar.day_name)
+['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.day_abbr">
+calendar.day_abbr</dt>
+<dd><p>Uma sequência que representa os dias abreviados da semana no local atual, onde Mon é o dia número 0.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> calendar
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(calendar.day_abbr)
+['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.MONDAY">
+calendar.MONDAY</dt>
+<dt class="sig" id="calendar.TUESDAY">
+calendar.TUESDAY</dt>
+<dt class="sig" id="calendar.WEDNESDAY">
+calendar.WEDNESDAY</dt>
+<dt class="sig" id="calendar.THURSDAY">
+calendar.THURSDAY</dt>
+<dt class="sig" id="calendar.FRIDAY">
+calendar.FRIDAY</dt>
+<dt class="sig" id="calendar.SATURDAY">
+calendar.SATURDAY</dt>
+<dt class="sig" id="calendar.SUNDAY">
+calendar.SUNDAY</dt>
+<dd><p>Apelidos para os dias da semana, onde <code class="docutils">MONDAY</code> é <code class="docutils">0</code> e <code class="docutils">SUNDAY</code> é <code class="docutils">6</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Day">
+<span class="k-chave">class</span> calendar.Day</dt>
+<dd><p>Enumeração que define os dias da semana como constantes inteiras. Os membros dessa enumeração são exportados para o escopo do módulo como <a href="#library/calendar#calendar.MONDAY"><code class="docutils">MONDAY</code></a> até <a href="#library/calendar#calendar.SUNDAY"><code class="docutils">SUNDAY</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.month_name">
+calendar.month_name</dt>
+<dd><p>Uma sequência que representa os meses do ano na localidade atual. Isso segue a convenção normal de janeiro sendo o mês número 1, então tem um comprimento de 13 e <code class="docutils">month_name[0]</code> é a string vazia.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> calendar
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(calendar.month_name)
+['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.month_abbr">
+calendar.month_abbr</dt>
+<dd><p>A sequence that represents the abbreviated months of the year in the current
+locale.  This follows normal convention of January being month number 1, so it
+has a length of 13 and <code class="docutils">month_abbr[0]</code> is the empty string.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> calendar
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(calendar.month_abbr)
+['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.JANUARY">
+calendar.JANUARY</dt>
+<dt class="sig" id="calendar.FEBRUARY">
+calendar.FEBRUARY</dt>
+<dt class="sig" id="calendar.MARCH">
+calendar.MARCH</dt>
+<dt class="sig" id="calendar.APRIL">
+calendar.APRIL</dt>
+<dt class="sig" id="calendar.MAY">
+calendar.MAY</dt>
+<dt class="sig" id="calendar.JUNE">
+calendar.JUNE</dt>
+<dt class="sig" id="calendar.JULY">
+calendar.JULY</dt>
+<dt class="sig" id="calendar.AUGUST">
+calendar.AUGUST</dt>
+<dt class="sig" id="calendar.SEPTEMBER">
+calendar.SEPTEMBER</dt>
+<dt class="sig" id="calendar.OCTOBER">
+calendar.OCTOBER</dt>
+<dt class="sig" id="calendar.NOVEMBER">
+calendar.NOVEMBER</dt>
+<dt class="sig" id="calendar.DECEMBER">
+calendar.DECEMBER</dt>
+<dd><p>Apelidos para os meses do ano, onde <code class="docutils">JANUARY</code> é <code class="docutils">1</code> e <code class="docutils">DECEMBER</code> é <code class="docutils">12</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.Month">
+<span class="k-chave">class</span> calendar.Month</dt>
+<dd><p>Enumeração que define os meses do ano como constantes inteiras. Os membros dessa enumeração são exportados para o escopo do módulo como <a href="#library/calendar#calendar.JANUARY"><code class="docutils">JANUARY</code></a> até <a href="#library/calendar#calendar.DECEMBER"><code class="docutils">DECEMBER</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<p>O módulo <code class="docutils">calendar</code> define as seguintes exceções:</p>
+<dl>
+<dt class="sig" id="calendar.IllegalMonthError">
+<span class="k-chave">exception</span> calendar.IllegalMonthError(<em>month</em>)</dt>
+<dd><p>Uma subclasse de <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> e <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>, levantada quando o número do mês fornecido está fora do intervalo de 1 a 12 (inclusive).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: <code class="docutils">IllegalMonthError</code> is now also a subclass of
+<a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>. New code should avoid catching
+<code class="docutils">IndexError</code>.</p>
+</div>
+<dl>
+<dt class="sig" id="calendar.IllegalMonthError.month">
+month</dt>
+<dd><p>O número de meses inválidos.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="calendar.IllegalWeekdayError">
+<span class="k-chave">exception</span> calendar.IllegalWeekdayError(<em>weekday</em>)</dt>
+<dd><p>Uma subclasse de <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>, levantada quando o número do dia da semana fornecido está fora do intervalo de 0 a 6 (inclusive).</p>
+<dl>
+<dt class="sig" id="calendar.IllegalWeekdayError.weekday">
+weekday</dt>
+<dd><p>O número de dias da semana inválidos.</p>
+</dd></dl>
+
+</dd></dl>
+
+<section id="command-line-usage">
+<span id="calendar-cli"></span><h2>Uso na linha de comando</h2>
+<p>O módulo <code class="docutils">calendar</code> pode ser executado como um script na linha de comando para exibir um calendário interativamente.</p>
+<div><div><pre>python -m calendar [-h] [-L LOCALE] [-e ENCODING] [-t {text,html}]                   [-w WIDTH] [-l LINES] [-s SPACING] [-m MONTHS] [-c CSS]                   [-f FIRST_WEEKDAY] [year] [month]
+</pre></div>
+</div>
+<p>Por exemplo, para exibir um calendário para o ano 2000:</p>
+<div><div><pre><span class="k-pr">$ </span>python -m calendar 2000                                  2000      January                   February                   MarchMo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su                1  2          1  2  3  4  5  6             1  2  3  4  5 3  4  5  6  7  8  9       7  8  9 10 11 12 13       6  7  8  9 10 11 1210 11 12 13 14 15 16      14 15 16 17 18 19 20      13 14 15 16 17 18 1917 18 19 20 21 22 23      21 22 23 24 25 26 27      20 21 22 23 24 25 2624 25 26 27 28 29 30      28 29                     27 28 29 30 3131       April                      May                       JuneMo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su                1  2       1  2  3  4  5  6  7                1  2  3  4 3  4  5  6  7  8  9       8  9 10 11 12 13 14       5  6  7  8  9 10 1110 11 12 13 14 15 16      15 16 17 18 19 20 21      12 13 14 15 16 17 1817 18 19 20 21 22 23      22 23 24 25 26 27 28      19 20 21 22 23 24 2524 25 26 27 28 29 30      29 30 31                  26 27 28 29 30        July                     August                  SeptemberMo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su                1  2          1  2  3  4  5  6                   1  2  3 3  4  5  6  7  8  9       7  8  9 10 11 12 13       4  5  6  7  8  9 1010 11 12 13 14 15 16      14 15 16 17 18 19 20      11 12 13 14 15 16 1717 18 19 20 21 22 23      21 22 23 24 25 26 27      18 19 20 21 22 23 2424 25 26 27 28 29 30      28 29 30 31               25 26 27 28 29 3031      October                   November                  DecemberMo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su      Mo Tu We Th Fr Sa Su                   1             1  2  3  4  5                   1  2  3 2  3  4  5  6  7  8       6  7  8  9 10 11 12       4  5  6  7  8  9 10 9 10 11 12 13 14 15      13 14 15 16 17 18 19      11 12 13 14 15 16 1716 17 18 19 20 21 22      20 21 22 23 24 25 26      18 19 20 21 22 23 2423 24 25 26 27 28 29      27 28 29 30               25 26 27 28 29 30 3130 31
+</pre></div>
+</div>
+<p>As seguintes opções são aceitas:</p>
+<dl>
+<dt class="sig" id="cmdoption-calendar-help">
+<span id="cmdoption-calendar-h"></span>--help, -h</dt>
+<dd><p>Mostra a mensagem de ajuda e sai.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-locale">
+<span id="cmdoption-calendar-L"></span>--locale LOCALE, -L LOCALE</dt>
+<dd><p>A localidade a ser usada para nomes de meses e dias da semana. O padrão é inglês.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-encoding">
+<span id="cmdoption-calendar-e"></span>--encoding ENCODING, -e ENCODING</dt>
+<dd><p>A codificação a ser usada na saída. <a href="#library/calendar#cmdoption-calendar-encoding"><code class="docutils">--encoding</code></a> é necessário se <a href="#library/calendar#cmdoption-calendar-locale"><code class="docutils">--locale</code></a> estiver definido.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-type">
+<span id="cmdoption-calendar-t"></span>--type {text,html}, -t {text,html}</dt>
+<dd><p>Exibe o calendário no terminal como texto ou como um documento HTML.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-first-weekday">
+<span id="cmdoption-calendar-f"></span>--first-weekday FIRST_WEEKDAY, -f FIRST_WEEKDAY</dt>
+<dd><p>O dia da semana para começar cada semana. Deve ser um número entre 0 (segunda-feira) e 6 (domingo). O padrão é 0.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-arg-year">
+year</dt>
+<dd><p>O ano para exibir o calendário. O padrão é o ano atual.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-arg-month">
+month</dt>
+<dd><p>O mês do <a href="#library/calendar#cmdoption-calendar-arg-year"><code class="docutils">year</code></a> especificado para exibir o calendário. Deve ser um número entre 1 e 12 e pode ser usado somente no modo texto. O padrão é exibir um calendário para todo o ano.</p>
+</dd></dl>
+
+<p><em>Opções de modo texto:</em></p>
+<dl>
+<dt class="sig" id="cmdoption-calendar-width">
+<span id="cmdoption-calendar-w"></span>--width WIDTH, -w WIDTH</dt>
+<dd><p>A largura da coluna de data no terminal. A data é exibida centralizada na coluna. Qualquer valor inferior a 2 é ignorado. O padrão é 2.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-lines">
+<span id="cmdoption-calendar-l"></span>--lines LINES, -l LINES</dt>
+<dd><p>O número de linhas por semana no terminal. A data é exibida alinhada no topo. Qualquer valor inferior a 1 é ignorado. O padrão é 1.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-spacing">
+<span id="cmdoption-calendar-s"></span>--spacing SPACING, -s SPACING</dt>
+<dd><p>O espaço entre os meses nas colunas. Qualquer valor inferior a 2 é ignorado. O padrão é 6.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-calendar-months">
+<span id="cmdoption-calendar-m"></span>--months MONTHS, -m MONTHS</dt>
+<dd><p>O número de meses exibidos por linha. O padrão é 3.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Por padrão, dia de hoje é destacada em cor e pode ser controlada usando variáveis de ambiente.</p>
+</div>
+<p><em>Opções do modo HTML:</em></p>
+<dl>
+<dt class="sig" id="cmdoption-calendar-css">
+<span id="cmdoption-calendar-c"></span>--css CSS, -c CSS</dt>
+<dd><p>O caminho de uma folha de estilo CSS a ser usada no calendário. Isso deve ser relativo ao HTML gerado ou a um HTTP absoluto ou a uma URL <code class="docutils">file:///</code>.</p>
+</dd></dl>
+
+</section>
+</section>
+
+            <div></div>

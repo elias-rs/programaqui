@@ -1,0 +1,304 @@
+<section id="sorting-techniques">
+<span id="sortinghowto"></span><h1>Técnicas de ordenação</h1>
+<dl>
+<dt>Autor:</dt>
+<dd><p>Andrew Dalke e Raymond Hettinger</p>
+</dd>
+</dl>
+<p>As listas em Python possuem um método embutido <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a> que modifica a lista em si. Há também a função embutida <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> que constrói uma nova lista ordenada à partir de um iterável.</p>
+<p>Neste documento, exploramos várias técnicas para ordenar dados utilizando Python.</p>
+<section id="sorting-basics">
+<h2>Básico de ordenação</h2>
+<p>Uma ordenação ascendente simples é muito fácil: apenas chame a função <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a>. Você terá como retorno uma nova lista ordenada:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>([<span class="k-num">5</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">1</span>, <span class="k-num">4</span>])
+[1, 2, 3, 4, 5]
+</pre></div>
+</div>
+<p>Você também pode utilizar o método <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a>. Ele modificará a lista localmente (e retornará <code class="docutils">None</code> para evitar confusão). Usualmente este método é menos conveniente que a função <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> - mas, se a lista original não for posteriormente útil, esta maneira será levemente mais eficiente.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = [<span class="k-num">5</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">1</span>, <span class="k-num">4</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>a.sort()
+<span class="k-pr">&gt;&gt;&gt; </span>a
+[1, 2, 3, 4, 5]
+</pre></div>
+</div>
+<p>Outra diferença é que o método <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a> é aplicável apenas às listas. Em contrapartida, a função <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> aceita qualquer iterável.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>({<span class="k-num">1</span>: <span class="k-txt">'D'</span>, <span class="k-num">2</span>: <span class="k-txt">'B'</span>, <span class="k-num">3</span>: <span class="k-txt">'B'</span>, <span class="k-num">4</span>: <span class="k-txt">'E'</span>, <span class="k-num">5</span>: <span class="k-txt">'A'</span>})
+[1, 2, 3, 4, 5]
+</pre></div>
+</div>
+</section>
+<section id="key-functions">
+<h2>Funções chave</h2>
+<p>Tanto o método <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a> quando as funções <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a>, <a href="#builtins/functions#min"><code class="docutils">min()</code></a>, <a href="#builtins/functions#max"><code class="docutils">max()</code></a>, <a href="#library/heapq#heapq.nsmallest"><code class="docutils">heapq.nsmallest()</code></a> e <a href="#library/heapq#heapq.nlargest"><code class="docutils">heapq.nlargest()</code></a> possuem o parâmetro <em>key</em>, que especifica uma função (ou outro chamável) a ser invocado para cada elemento da lista antes de ser realizada a comparação.</p>
+<p>Por exemplo, temos abaixo uma comparação de strings, sem distinção entre caractéres maiúsculos e minúsculos, utilizando <a href="#builtins/stdtypes#str.casefold"><code class="docutils">str.casefold()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(<span class="k-txt">"Essa é uma string de teste do Andrew"</span>.split(), key=<span class="k-func">str</span>.casefold)
+['Andrew', 'de', 'do', 'Essa', 'string', 'teste', 'uma', 'é']
+</pre></div>
+</div>
+<p>O valor do parâmetro <em>key</em> deve ser uma função (ou outro chamável) que recebe um único argumento e retorna uma chave à ser utilizada na ordenação. Como a função chave é chamada exatamente uma vez para cada elemento, esta técnica é rápida.</p>
+<p>Um padrão comum é ordenar objetos complexos utilizando um dos índices do objeto como chave. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>tuplas_alunos = [
+<span class="k-pr">... </span>    (<span class="k-txt">'joão'</span>, <span class="k-txt">'A'</span>, <span class="k-num">15</span>),
+<span class="k-pr">... </span>    (<span class="k-txt">'joana'</span>, <span class="k-txt">'B'</span>, <span class="k-num">12</span>),
+<span class="k-pr">... </span>    (<span class="k-txt">'davi'</span>, <span class="k-txt">'B'</span>, <span class="k-num">10</span>),
+<span class="k-pr">... </span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(tuplas_alunos, key=<span class="k-chave">lambda</span> aluno: aluno[<span class="k-num">2</span>])   <span class="k-coment"># ordena por idade</span>
+[('davi', 'B', 10), ('joana', 'B', 12), ('joão', 'A', 15)]
+</pre></div>
+</div>
+<p>A mesma técnica funciona com objetos que possuem atributos nomeados. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> Aluno:
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, nome, nota, idade):
+<span class="k-pr">... </span>        <span class="k-func">self</span>.nome = nome
+<span class="k-pr">... </span>        <span class="k-func">self</span>.nota = nota
+<span class="k-pr">... </span>        <span class="k-func">self</span>.idade = idade
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__repr__</span>(<span class="k-func">self</span>):
+<span class="k-pr">... </span>        <span class="k-chave">return</span> <span class="k-func">repr</span>((<span class="k-func">self</span>.nome, <span class="k-func">self</span>.nota, <span class="k-func">self</span>.idade))
+
+<span class="k-pr">&gt;&gt;&gt; </span>objetos_alunos = [
+<span class="k-pr">... </span>    Aluno(<span class="k-txt">'john'</span>, <span class="k-txt">'A'</span>, <span class="k-num">15</span>),
+<span class="k-pr">... </span>    Aluno(<span class="k-txt">'jane'</span>, <span class="k-txt">'B'</span>, <span class="k-num">12</span>),
+<span class="k-pr">... </span>    Aluno(<span class="k-txt">'dave'</span>, <span class="k-txt">'B'</span>, <span class="k-num">10</span>),
+<span class="k-pr">... </span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(objetos_alunos, key=<span class="k-chave">lambda</span> aluno: aluno.idade)   <span class="k-coment"># ordena por idade</span>
+[('davi', 'B', 10), ('joana', 'B', 12), ('joão', 'A', 15)]
+</pre></div>
+</div>
+<p>Objetos com atríbutos nomeados podem ser criados como uma classe padrão, igual ao exemplo acima, podem ser instâncias de <code class="docutils">dataclass</code> ou mesmo uma <a href="#glossary#term-named-tuple">named tuple</a>.</p>
+</section>
+<section id="operator-module-functions-and-partial-function-evaluation">
+<h2>Operator Module Functions and Partial Function Evaluation</h2>
+<p>O padrão de <a href="#glossary#term-key-function">função chave</a> mostrado acima é muito comum, por isso, Python provê funções convenientes para tornar as funções de acesso mais fáceis e rápidas. O módulo <a href="#library/operator#module-operator"><code class="docutils">operator</code></a> tem as funções <a href="#library/operator#operator.itemgetter"><code class="docutils">itemgetter()</code></a>, <a href="#library/operator#operator.attrgetter"><code class="docutils">attrgetter()</code></a> e <a href="#library/operator#operator.methodcaller"><code class="docutils">methodcaller()</code></a></p>
+<p>Usando estas funções, os exemplos acima se tornam mais simples e mais rápidos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> operator <span class="k-chave">import</span> itemgetter, attrgetter
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(student_tuples, key=itemgetter(<span class="k-num">2</span>))
+[('dave', 'B', 10), ('jane', 'B', 12), ('john', 'A', 15)]
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(student_objects, key=attrgetter(<span class="k-txt">'age'</span>))
+[('dave', 'B', 10), ('jane', 'B', 12), ('john', 'A', 15)]
+</pre></div>
+</div>
+<p>As funções do módulo operator permite múltiplos níveis de ordenação. Por exemplo, ordenar por <em>grade</em> e então por <em>age</em>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(student_tuples, key=itemgetter(<span class="k-num">1</span>,<span class="k-num">2</span>))
+[('john', 'A', 15), ('dave', 'B', 10), ('jane', 'B', 12)]
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(student_objects, key=attrgetter(<span class="k-txt">'grade'</span>, <span class="k-txt">'age'</span>))
+[('john', 'A', 15), ('dave', 'B', 10), ('jane', 'B', 12)]
+</pre></div>
+</div>
+<p>The <code class="docutils">functools</code> module provides another helpful tool for making
+key-functions.  The <code class="docutils">partial()</code> function can reduce the
+arity of a multi-argument
+function making it suitable for use as a key-function.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> functools <span class="k-chave">import</span> partial
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> unicodedata <span class="k-chave">import</span> normalize
+
+<span class="k-pr">&gt;&gt;&gt; </span>names = <span class="k-txt">'Zoë Åbjørn Núñez Élana Zeke Abe Nubia Eloise'</span>.split()
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(names, key=partial(normalize, <span class="k-txt">'NFD'</span>))
+['Abe', 'Åbjørn', 'Eloise', 'Élana', 'Nubia', 'Núñez', 'Zeke', 'Zoë']
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(names, key=partial(normalize, <span class="k-txt">'NFC'</span>))
+['Abe', 'Eloise', 'Nubia', 'Núñez', 'Zeke', 'Zoë', 'Åbjørn', 'Élana']
+</pre></div>
+</div>
+</section>
+<section id="ascending-and-descending">
+<h2>Ascendente e descendente</h2>
+<p>Tanto o método <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a> quanto a função <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> aceitam um valor booleano para o parâmetro <em>reverse</em>. Essa flag é utilizada para ordenações descendentes. Por exemplo, para retornar os dados de estudantes pela ordem inversa de <em>age</em>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(student_tuples, key=itemgetter(<span class="k-num">2</span>), reverse=<span class="k-chave">True</span>)
+[('john', 'A', 15), ('jane', 'B', 12), ('dave', 'B', 10)]
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(student_objects, key=attrgetter(<span class="k-txt">'age'</span>), reverse=<span class="k-chave">True</span>)
+[('john', 'A', 15), ('jane', 'B', 12), ('dave', 'B', 10)]
+</pre></div>
+</div>
+</section>
+<section id="sort-stability-and-complex-sorts">
+<h2>Estabilidade de Ordenação e Ordenações Complexas</h2>
+<p>Ordenações são garantidas de serem estáveis. Isso significa que quando múltiplos registros possuem a mesma chave, eles terão sua ordem original preservada.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [(<span class="k-txt">'red'</span>, <span class="k-num">1</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">1</span>), (<span class="k-txt">'red'</span>, <span class="k-num">2</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">2</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(data, key=itemgetter(<span class="k-num">0</span>))
+[('blue', 1), ('blue', 2), ('red', 1), ('red', 2)]
+</pre></div>
+</div>
+<p>Observe como os dois registros de <em>blue</em> permanecem em sua ordem original de forma que <code class="docutils">('blue',1)</code> é garantido de preceder <code class="docutils">('blue',2)</code>.</p>
+<p>Esta maravilhosa propriedade permite que você construa ordenações complexas em uma série de passos de ordenação. Por exemplo, para ordenar os registros de estudante por ordem descendente de <em>grade</em> e então ascendente de <em>age</em>, primeiro ordene <em>age</em> e depois ordene novamente utilizando <em>grade</em>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-func">sorted</span>(student_objects, key=attrgetter(<span class="k-txt">'age'</span>))     <span class="k-coment"># sort on secondary key</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(s, key=attrgetter(<span class="k-txt">'grade'</span>), reverse=<span class="k-chave">True</span>)       <span class="k-coment"># now sort on primary key, descending</span>
+[('dave', 'B', 10), ('jane', 'B', 12), ('john', 'A', 15)]
+</pre></div>
+</div>
+<p>Isso pode ser abstrato no caso das funções invólucros que podem receber uma lista e uma tupla com o campos e então ordená-los em múltiplos passos.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">multisort</span>(xs, specs):
+<span class="k-pr">... </span>    <span class="k-chave">for</span> key, reverse <span class="k-chave">in</span> <span class="k-func">reversed</span>(specs):
+<span class="k-pr">... </span>        xs.sort(key=attrgetter(key), reverse=reverse)
+<span class="k-pr">... </span>    <span class="k-chave">return</span> xs
+
+<span class="k-pr">&gt;&gt;&gt; </span>multisort(<span class="k-func">list</span>(student_objects), ((<span class="k-txt">'grade'</span>, <span class="k-chave">True</span>), (<span class="k-txt">'age'</span>, <span class="k-chave">False</span>)))
+[('dave', 'B', 10), ('jane', 'B', 12), ('john', 'A', 15)]
+</pre></div>
+</div>
+<p>O algoritmo Timsort utilizado no Python realiza múltiplas ordenações de maneira eficiente, pois se aproveita de qualquer ordenação já presente no conjunto de dados.</p>
+</section>
+<section id="decorate-sort-undecorate">
+<h2>Decorate-Sort-Undecorate</h2>
+<p>Esse item idiomático, chamado de Decorate-Sort-Undecorate, é realizado em três passos:</p>
+<ul>
+<li><p>Primeiro, a lista inicial é decorada com novos valores que controlarão a ordem em que ocorrerá a ordenação</p></li>
+<li><p>Segundo, a lista decorada é ordenada.</p></li>
+<li><p>Finalmente, os valores decorados são removidos, criando uma lista que contém apenas os valores iniciais na nova ordenação.</p></li>
+</ul>
+<p>Por exemplo, para ordenar os dados dos estudantes por <em>grade</em> usando a abordagem DSU:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>decorated = [(student.grade, i, student) <span class="k-chave">for</span> i, student <span class="k-chave">in</span> <span class="k-func">enumerate</span>(student_objects)]
+<span class="k-pr">&gt;&gt;&gt; </span>decorated.sort()
+<span class="k-pr">&gt;&gt;&gt; </span>[student <span class="k-chave">for</span> grade, i, student <span class="k-chave">in</span> decorated]               <span class="k-coment"># undecorate</span>
+[('john', 'A', 15), ('jane', 'B', 12), ('dave', 'B', 10)]
+</pre></div>
+</div>
+<p>Esse padrão idiomático funciona porque tuplas são comparadas lexicograficamente; os primeiros itens são comparados; se eles são semelhantes, então os segundos itens são comparados e assim sucessivamente.</p>
+<p>Não é estritamente necessário incluir o índice <em>i</em> em todos os casos de listas decoradas, mas fazer assim traz dois benefícios:</p>
+<ul>
+<li><p>A ordenação é estável - se dois itens tem a mesma chave, suas ordens serão preservadas na lista ordenada</p></li>
+<li><p>Os itens originais não precisarão ser comparados porque a ordenação de tuplas decoradas será determinada por no máximo os primeiros dois itens. Então, por exemplo, a lista original poderia conter números complexos que não poderão ser ordenados diretamente.</p></li>
+</ul>
+<p>Outro nome para este padrão idiomático é Schwartzian transform de Randal L. Schwartz, que popularizou isto entre os programadores Perl.</p>
+<p>Agora que a ordenação do Python prevê funções-chave, essa técnica não se faz mais necessária.</p>
+</section>
+<section id="comparison-functions">
+<h2>Funções de comparação</h2>
+<p>Unlike key functions that return an absolute value for sorting, a comparison
+function computes the relative ordering for two inputs.</p>
+<p>For example, a balance scale
+compares two samples giving a relative ordering: lighter, equal, or heavier.
+Likewise, a comparison function such as <code class="docutils">cmp(a, b)</code> will return a negative
+value for less-than, zero if the inputs are equal, or a positive value for
+greater-than.</p>
+<p>It is common to encounter comparison functions when translating algorithms from
+other languages.  Also, some libraries provide comparison functions as part of
+their API.  For example, <code class="docutils">locale.strcoll()</code> is a comparison function.</p>
+<p>To accommodate those situations, Python provides
+<code class="docutils">functools.cmp_to_key</code> to wrap the comparison function
+to make it usable as a key function:</p>
+<div class="py"><div><pre><span class="k-func">sorted</span>(words, key=cmp_to_key(strcoll))  <span class="k-coment"># locale-aware sort order</span>
+</pre></div>
+</div>
+</section>
+<section id="strategies-for-unorderable-types-and-values">
+<h2>Strategies For Unorderable Types and Values</h2>
+<p>A number of type and value issues can arise when sorting.
+Here are some strategies that can help:</p>
+<ul>
+<li><p>Convert non-comparable input types to strings prior to sorting:</p></li>
+</ul>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-txt">'twelve'</span>, <span class="k-txt">'11'</span>, <span class="k-num">10</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(<span class="k-func">map</span>(<span class="k-func">str</span>, data))
+['10', '11', 'twelve']
+</pre></div>
+</div>
+<p>This is needed because most cross-type comparisons raise a
+<a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>.</p>
+<ul>
+<li><p>Remove special values prior to sorting:</p></li>
+</ul>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> math <span class="k-chave">import</span> isnan
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> itertools <span class="k-chave">import</span> filterfalse
+<span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-num">3.3</span>, <span class="k-func">float</span>(<span class="k-txt">'nan'</span>), <span class="k-num">1.1</span>, <span class="k-num">2.2</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(filterfalse(isnan, data))
+[1.1, 2.2, 3.3]
+</pre></div>
+</div>
+<p>This is needed because the IEEE-754 standard specifies that, “Every NaN
+shall compare unordered with everything, including itself.”</p>
+<p>Likewise, <code class="docutils">None</code> can be stripped from datasets as well:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-num">3.3</span>, <span class="k-chave">None</span>, <span class="k-num">1.1</span>, <span class="k-num">2.2</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(x <span class="k-chave">for</span> x <span class="k-chave">in</span> data <span class="k-chave">if</span> x <span class="k-chave">is</span> <span class="k-chave">not</span> <span class="k-chave">None</span>)
+[1.1, 2.2, 3.3]
+</pre></div>
+</div>
+<p>This is needed because <code class="docutils">None</code> is not comparable to other types.</p>
+<ul>
+<li><p>Convert mapping types into sorted item lists before sorting:</p></li>
+</ul>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [{<span class="k-txt">'a'</span>: <span class="k-num">1</span>}, {<span class="k-txt">'b'</span>: <span class="k-num">2</span>}]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(data, key=<span class="k-chave">lambda</span> d: <span class="k-func">sorted</span>(d.items()))
+[{'a': 1}, {'b': 2}]
+</pre></div>
+</div>
+<p>This is needed because dict-to-dict comparisons raise a
+<a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>.</p>
+<ul>
+<li><p>Convert set types into sorted lists before sorting:</p></li>
+</ul>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [{<span class="k-txt">'a'</span>, <span class="k-txt">'b'</span>, <span class="k-txt">'c'</span>}, {<span class="k-txt">'b'</span>, <span class="k-txt">'c'</span>, <span class="k-txt">'d'</span>}]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(<span class="k-func">map</span>(<span class="k-func">sorted</span>, data))
+[['a', 'b', 'c'], ['b', 'c', 'd']]
+</pre></div>
+</div>
+<p>This is needed because the elements contained in set types do not have a
+deterministic order.  For example, <code class="docutils">list({'a', 'b'})</code> may produce
+either <code class="docutils">['a', 'b']</code> or <code class="docutils">['b', 'a']</code>.</p>
+</section>
+<section id="odds-and-ends">
+<h2>Curiosidades e conclusões</h2>
+<ul>
+<li><p>For locale aware sorting, use <code class="docutils">locale.strxfrm()</code> for a key function or
+<code class="docutils">locale.strcoll()</code> for a comparison function.  This is necessary
+because “alphabetical” sort orderings can vary across cultures even
+if the underlying alphabet is the same.</p></li>
+<li><p>O parâmetro <em>reverse</em> ainda mantém a estabilidade da ordenação (para que os registros com chaves iguais mantenham a ordem original). Curiosamente, esse efeito pode ser simulado sem o parâmetro usando a função embutida <a href="#builtins/functions#reversed"><code class="docutils">reversed()</code></a> duas vezes:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [(<span class="k-txt">'red'</span>, <span class="k-num">1</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">1</span>), (<span class="k-txt">'red'</span>, <span class="k-num">2</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">2</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span>standard_way = <span class="k-func">sorted</span>(data, key=itemgetter(<span class="k-num">0</span>), reverse=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>double_reversed = <span class="k-func">list</span>(<span class="k-func">reversed</span>(<span class="k-func">sorted</span>(<span class="k-func">reversed</span>(data), key=itemgetter(<span class="k-num">0</span>))))
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">assert</span> standard_way == double_reversed
+<span class="k-pr">&gt;&gt;&gt; </span>standard_way
+[('red', 1), ('red', 2), ('blue', 1), ('blue', 2)]
+</pre></div>
+</div>
+</li>
+<li><p>As rotinas de classificação usam <code class="docutils">&lt;</code> ao fazer comparações entre dois objetos. Portanto, é fácil adicionar uma ordem de classificação padrão a uma classe definindo um método <code class="docutils">__lt__()</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Student.<span class="k-func">__lt__</span> = <span class="k-chave">lambda</span> <span class="k-func">self</span>, other: <span class="k-func">self</span>.age &lt; other.age
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(student_objects)
+[('dave', 'B', 10), ('jane', 'B', 12), ('john', 'A', 15)]
+</pre></div>
+</div>
+<p>However, note that <code class="docutils">&lt;</code> can fall back to using <code class="docutils">__gt__()</code> if
+<code class="docutils">__lt__()</code> is not implemented (see <code class="docutils">object.__lt__()</code>
+for details on the mechanics).  To avoid surprises, <span id="index-0"></span><strong>PEP 8</strong>
+recommends that all six comparison methods be implemented.
+The <code class="docutils">@total_ordering</code> decorator is provided to make that
+task easier.</p>
+</li>
+<li><p>As funções principais não precisam depender diretamente dos objetos que estão sendo ordenados. Uma função chave também pode acessar recursos externos. Por exemplo, se as notas dos alunos estiverem armazenadas em um dicionário, elas poderão ser usadas para ordenar uma lista separada de nomes de alunos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>students = [<span class="k-txt">'dave'</span>, <span class="k-txt">'john'</span>, <span class="k-txt">'jane'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>newgrades = {<span class="k-txt">'john'</span>: <span class="k-txt">'F'</span>, <span class="k-txt">'jane'</span>:<span class="k-txt">'A'</span>, <span class="k-txt">'dave'</span>: <span class="k-txt">'C'</span>}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(students, key=newgrades.<span class="k-func">__getitem__</span>)
+['jane', 'dave', 'john']
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="partial-sorts">
+<h2>Ordenações parciais</h2>
+<p>Some applications require only some of the data to be ordered.  The standard
+library provides several tools that do less work than a full sort:</p>
+<ul>
+<li><p><a href="#builtins/functions#min"><code class="docutils">min()</code></a> and <a href="#builtins/functions#max"><code class="docutils">max()</code></a> return the smallest and largest values,
+respectively.  These functions make a single pass over the input data and
+require almost no auxiliary memory.</p></li>
+<li><p><a href="#library/heapq#heapq.nsmallest"><code class="docutils">heapq.nsmallest()</code></a> and <a href="#library/heapq#heapq.nlargest"><code class="docutils">heapq.nlargest()</code></a> return
+the <em>n</em> smallest and largest values, respectively.  These functions
+make a single pass over the data keeping only <em>n</em> elements in memory
+at a time.  For values of <em>n</em> that are small relative to the number of
+inputs, these functions make far fewer comparisons than a full sort.</p></li>
+<li><p><a href="#library/heapq#heapq.heappush"><code class="docutils">heapq.heappush()</code></a> and <a href="#library/heapq#heapq.heappop"><code class="docutils">heapq.heappop()</code></a> create and maintain a
+partially sorted arrangement of data that keeps the smallest element
+at position <code class="docutils">0</code>.  These functions are suitable for implementing
+priority queues which are commonly used for task scheduling.</p></li>
+</ul>
+</section>
+</section>
+
+            <div></div>

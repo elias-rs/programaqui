@@ -1,0 +1,38 @@
+<h1>Atalhos para classes</h1>
+<p>Ferramentas que já vêm com o Python e deixam as classes mais curtas.</p>
+<h2 id="dataclass">dataclass</h2>
+<p>Quando a classe só guarda dados, o <code>dataclass</code> escreve o <code>__init__</code>, o <code>__repr__</code> e a comparação.</p>
+<div class="py"><pre><span class="k-chave">from</span> dataclasses <span class="k-chave">import</span> dataclass, field
+@dataclass
+<span class="k-chave">class</span> <span class="k-func">Pedido</span>:
+    cliente: <span class="k-func">str</span>
+    pago: <span class="k-func">bool</span> = <span class="k-chave">False</span>
+    itens: <span class="k-func">list</span> = field(default_factory=<span class="k-func">list</span>)
+p = Pedido(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>)
+p.itens.append(<span class="k-txt">"</span><span class="k-txt">suco</span><span class="k-txt">"</span>)
+<span class="k-func">print</span>(p)
+</pre></div>
+<ul><li>Os campos sem valor padrão vêm primeiro.</li><li>Para listas e dicionários, use <code>field(default_factory=list)</code>: cada objeto ganha o seu.</li><li>Com <code>@dataclass(frozen=True)</code>, os dados não podem ser mudados.</li><li>Com <code>@dataclass(order=True)</code>, os objetos podem ser ordenados.</li></ul>
+<h2 id="enum">Enum</h2>
+<p>Para uma lista fixa de opções:</p>
+<div class="py"><pre><span class="k-chave">from</span> enum <span class="k-chave">import</span> Enum
+<span class="k-chave">class</span> <span class="k-func">Cor</span>(Enum):
+    VERDE = <span class="k-num">1</span>
+    AMARELO = <span class="k-num">2</span>
+<span class="k-func">print</span>(Cor.VERDE.name, Cor.VERDE.value)
+<span class="k-func">print</span>(Cor(<span class="k-num">2</span>))
+<span class="k-chave">for</span> c <span class="k-chave">in</span> Cor:
+    <span class="k-func">print</span>(c.name)
+</pre></div>
+<p>Compare com <code>is</code>: <code>if cor is Cor.VERDE:</code>. Com <code>auto()</code>, os valores são numerados sozinhos.</p>
+<h2 id="cache">cache</h2>
+<p>O <code>cache</code>, do módulo <code>functools</code>, guarda as respostas de uma função. Quando ela é chamada de novo com o mesmo valor, a resposta sai na hora.</p>
+<div class="py"><pre><span class="k-chave">from</span> functools <span class="k-chave">import</span> cache
+@cache
+<span class="k-chave">def</span> <span class="k-func">fib</span>(n):
+    <span class="k-chave">return</span> n <span class="k-chave">if</span> n &lt; <span class="k-num">2</span> <span class="k-chave">else</span> fib(n - <span class="k-num">1</span>) + fib(n - <span class="k-num">2</span>)
+<span class="k-func">print</span>(fib(<span class="k-num">80</span>))
+</pre></div>
+<p>Use só em funções que devolvem sempre o mesmo resultado para o mesmo valor. Os valores recebidos precisam ser de tipos que não mudam, como número, texto e tupla.</p>
+<h2 id="functools">Outros do functools</h2>
+<table><thead><tr><th>Nome</th><th>O que faz</th></tr></thead><tbody><tr><td><code>lru_cache(maxsize=100)</code></td><td>Guarda só as respostas mais recentes</td></tr><tr><td><code>partial(f, 2)</code></td><td>Cria uma função com o primeiro valor já preenchido</td></tr><tr><td><code>reduce(f, lista)</code></td><td>Junta a lista em um valor só, de dois em dois</td></tr><tr><td><code>wraps(f)</code></td><td>Mantém o nome da função dentro de um decorador</td></tr></tbody></table>

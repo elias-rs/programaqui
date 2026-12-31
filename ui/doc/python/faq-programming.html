@@ -191,7 +191,7 @@ config.x = <span class="k-num">1</span>
 <p>Faça a importação de módulos na parte superior do arquivo. Isso deixa claro quais outros módulos nosso código necessita e evita dúvidas sobre, por exemplo, se o nome do módulo está no escopo. Usar uma importação por linha facilita a adição e exclusão de importações de módulos, porém, usar várias importações num única linha, ocupa menos espaço da tela.</p>
 <p>É uma boa prática importar os módulos na seguinte ordem:</p>
 <ol>
-<li><p>standard library modules – such as <code class="docutils">sys</code>, <code class="docutils">os</code>, <code class="docutils">argparse</code>, <code class="docutils">re</code></p></li>
+<li><p>standard library modules – such as <a href="#library/sys#module-sys"><code class="docutils">sys</code></a>, <a href="#library/os#module-os"><code class="docutils">os</code></a>, <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a>, <a href="#library/re#module-re"><code class="docutils">re</code></a></p></li>
 <li><p>third-party library modules (anything installed in Python’s site-packages
 directory) – such as dateutil, requests, tzdata</p></li>
 <li><p>módulos desenvolvidos localmente</p></li>
@@ -202,7 +202,7 @@ directory) – such as dateutil, requests, tzdata</p></li>
 </div></blockquote>
 <p>Nesse caso, se o segundo módulo for usado apenas numa função, a importação pode ser facilmente movida para dentro do escopo dessa função. No momento em que a importação for chamada, o primeiro módulo terá finalizado a inicialização e o segundo módulo poderá ser importado sem maiores complicações.</p>
 <p>Também poderá ser necessário mover as importações para fora do nível superior do código se alguns dos módulos forem específicos de uma determinada plataforma (SO). Nesse caso, talvez nem seja possível importar todos os módulos na parte superior do arquivo. Nessas situações devemos importar os módulos que são específicos de cada plataforma antes de necessitar utilizar os mesmos.</p>
-<p>Apenas mova as importações para um escopo local, como dentro da definição de função, se for necessário resolver algum tipo de problema, como, por exemplo, evitar importações circulares ou tentar reduzir o tempo de inicialização do módulo. Esta técnica é especialmente útil se muitas das importações forem desnecessárias, dependendo de como o programa é executado. Também podemos desejar mover as importações para uma função se os módulos forem usados somente nessa função. Note que carregar um módulo pela primeira vez pode ser demorado devido ao tempo de inicialização de cada módulo, no entanto, carregar um módulo várias vezes é praticamente imperceptível, tendo somente o custo de processamento de pesquisas no dicionário de nomes. Mesmo que o nome do módulo tenha saído do escopo, o módulo provavelmente estará disponível em <code class="docutils">sys.modules</code>.</p>
+<p>Apenas mova as importações para um escopo local, como dentro da definição de função, se for necessário resolver algum tipo de problema, como, por exemplo, evitar importações circulares ou tentar reduzir o tempo de inicialização do módulo. Esta técnica é especialmente útil se muitas das importações forem desnecessárias, dependendo de como o programa é executado. Também podemos desejar mover as importações para uma função se os módulos forem usados somente nessa função. Note que carregar um módulo pela primeira vez pode ser demorado devido ao tempo de inicialização de cada módulo, no entanto, carregar um módulo várias vezes é praticamente imperceptível, tendo somente o custo de processamento de pesquisas no dicionário de nomes. Mesmo que o nome do módulo tenha saído do escopo, o módulo provavelmente estará disponível em <a href="#library/sys#sys.modules"><code class="docutils">sys.modules</code></a>.</p>
 </section>
 <section id="why-are-default-values-shared-between-objects">
 <h3>Por que os valores padrão são compartilhados entre objetos?</h3>
@@ -428,7 +428,7 @@ inc, dec, reset = count.up, count.down, count.set
 </section>
 <section id="how-do-i-copy-an-object-in-python">
 <h3>Como faço para copiar um objeto no Python?</h3>
-<p>Basicamente, tente utilizar a função <code class="docutils">copy.copy()</code> ou a função <code class="docutils">copy.deepcopy()</code> para casos gerais. Nem todos os objetos podem ser copiados, mas a maioria poderá.</p>
+<p>Basicamente, tente utilizar a função <a href="#library/copy#copy.copy"><code class="docutils">copy.copy()</code></a> ou a função <a href="#library/copy#copy.deepcopy"><code class="docutils">copy.deepcopy()</code></a> para casos gerais. Nem todos os objetos podem ser copiados, mas a maioria poderá.</p>
 <p>Alguns objetos podem ser copiados com mais facilidade. Os dicionários têm um método <a href="#builtins/stdtypes#dict.copy"><code class="docutils">copy()</code></a>:</p>
 <div class="py"><div><pre>novodict = antigodict.copy()
 </pre></div>
@@ -610,7 +610,7 @@ leading ‘0’ in a decimal number (except ‘0’).</p>
 <p>For example, to convert the number <code class="docutils">144</code> to the string <code class="docutils">'144'</code>, use the built-in type
 constructor <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a>.  If you want a hexadecimal or octal representation, use
 the built-in functions <a href="#builtins/functions#hex"><code class="docutils">hex()</code></a> or <a href="#builtins/functions#oct"><code class="docutils">oct()</code></a>.  For fancy formatting, see
-the f-strings and Sintaxe das strings de formato sections.
+the f-strings and <a href="#library/string#formatstrings">Sintaxe das strings de formato</a> sections.
 For example, <code class="docutils">"{:04d}".format(144)</code> yields
 <code class="docutils">'0144'</code> and <code class="docutils">"{:.3f}".format(1.0/3.0)</code> yields <code class="docutils">'0.333'</code>.</p>
 </section>
@@ -736,7 +736,7 @@ f()
 'C:\\isso\\vai\\funcionar\\'
 </pre></div>
 </div>
-<p>Também é possível usar <code class="docutils">os.path.join()</code> para acrescentar uma contrabarra no Windows:</p>
+<p>Também é possível usar <a href="#library/os.path#os.path.join"><code class="docutils">os.path.join()</code></a> para acrescentar uma contrabarra no Windows:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>os.path.join(<span class="k-txt">r</span><span class="k-txt">'C:\isso\vai\funcionar'</span>, <span class="k-txt">''</span>)
 'C:\\isso\\vai\\funcionar\\'
 </pre></div>
@@ -759,14 +759,14 @@ remember before diving further:</p>
 <li><p>As características da desempenho podem variar conforme a implementação do Python. Esse FAQ se concentra no <a href="#glossary#term-CPython">CPython</a>.</p></li>
 <li><p>O comportamento pode variar em cada sistemas operacionais, especialmente quando estivermos tratando de E/S ou multi-threading.</p></li>
 <li><p>Sempre devemos encontrar os hot spots em nosso programa <em>antes de</em> tentar otimizar qualquer código (veja o módulo <code class="docutils">profile</code>).</p></li>
-<li><p>Escrever scripts de benchmark permitirá iterar rapidamente buscando melhorias (veja o módulo <code class="docutils">timeit</code>).</p></li>
+<li><p>Escrever scripts de benchmark permitirá iterar rapidamente buscando melhorias (veja o módulo <a href="#library/timeit#module-timeit"><code class="docutils">timeit</code></a>).</p></li>
 <li><p>É altamente recomendável ter boa cobertura de código (através de testes de unidade ou qualquer outra técnica) antes de potencialmente apresentar regressões escondidas em otimizações sofisticadas.</p></li>
 </ul>
 <p>Dito isto, existem muitos truques para acelerar nossos códigos Python. Aqui estão alguns dos principais tópicos e que geralmente ajudam a atingir níveis de desempenho aceitáveis:</p>
 <ul>
 <li><p>Fazer seus algoritmos rápidos (ou mudando para mais rápidos) podem produzir benefícios maiores que tentar encaixar várias micro-otimizações no seu código.</p></li>
 <li><p>Usar as estruturas de dados corretas. Estude a documentação para <a href="#builtins/stdtypes#bltin-types">Tipos embutidos</a> e o módulo <a href="#library/collections#module-collections"><code class="docutils">collections</code></a>.</p></li>
-<li><p>Quando a biblioteca padrão fornecer um tipo primitivo para fazer algo, é provável (embora não garantido) que isso seja mais rápido do que qualquer alternativa que possa surgir. Isso geralmente é verdade para os tipos primitivos escritos em C, como os embutidos e alguns tipos de extensão. Por exemplo, certifique-se de usar o método embutido <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a> ou a função relacionada <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> para fazer a ordenação (e veja Sorting techniques para exemplos de uso moderadamente avançado).</p></li>
+<li><p>Quando a biblioteca padrão fornecer um tipo primitivo para fazer algo, é provável (embora não garantido) que isso seja mais rápido do que qualquer alternativa que possa surgir. Isso geralmente é verdade para os tipos primitivos escritos em C, como os embutidos e alguns tipos de extensão. Por exemplo, certifique-se de usar o método embutido <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a> ou a função relacionada <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> para fazer a ordenação (e veja <a href="#howto/sorting#sortinghowto">Sorting techniques</a> para exemplos de uso moderadamente avançado).</p></li>
 <li><p>As abstrações tendem a criar indireções e forçar o interpretador a trabalhar mais. Se os níveis de indireção superarem a quantidade de trabalho útil feito, seu programa ficará mais lento. Você deve evitar a abstração excessiva, especialmente sob a forma de pequenas funções ou métodos (que também são muitas vezes prejudiciais à legibilidade).</p></li>
 </ul>
 <p>Se você atingiu o limite do que Python puro pode permitir, existem ferramentas para levá-lo mais longe. Por exemplo, o Cython pode compilar uma versão ligeiramente modificada do código Python numa extensão C e pode ser usado em muitas plataformas diferentes. O Cython pode tirar proveito da compilação (e anotações tipo opcional) para tornar o seu código significativamente mais rápido do que quando interpretado. Se você está confiante em suas habilidades de programação C, também pode escrever um módulo de extensão de C.</p>
@@ -1260,7 +1260,7 @@ collection, but there <em>are</em> pathological cases where objects will never b
 collected.</p>
 <p>Apesar do coletor de ciclos, ainda é uma boa ideia definir um método <code class="docutils">close()</code> explícito nos objetos a ser chamado sempre que você terminar de usá-los.  O método <code class="docutils">close()</code> pode então remover o atributo que se refere a subobjetos.  Não chame <code class="docutils">__del__()</code> diretamente - <code class="docutils">__del__()</code> deve chamar <code class="docutils">close()</code> e <code class="docutils">close()</code> deve garantir que ele possa ser chamado mais de uma vez para o mesmo objeto.</p>
 <p>Outra forma de evitar referências cíclicas é usar o módulo <code class="docutils">weakref</code>, que permite apontar para objetos sem incrementar o contagem de referências. As estruturas de dados em árvore, por exemplo, devem usar o referência fraca para referenciar seus pais e irmãos (se precisarem deles!).</p>
-<p>Por fim, se seu método <code class="docutils">__del__()</code> levanta uma exceção, uma mensagem de alerta será enviada para <code class="docutils">sys.stderr</code>.</p>
+<p>Por fim, se seu método <code class="docutils">__del__()</code> levanta uma exceção, uma mensagem de alerta será enviada para <a href="#library/sys#sys.stderr"><code class="docutils">sys.stderr</code></a>.</p>
 </section>
 <section id="how-do-i-get-a-list-of-all-instances-of-a-given-class">
 <h3>Como eu consigo pegar uma lista de todas as instâncias de uma dada classe?</h3>

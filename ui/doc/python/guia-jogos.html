@@ -1,0 +1,52 @@
+<h1>Jogos com Canvas</h1>
+<p>O <code>Canvas</code> é a área de desenho do <code>tkinter</code>. O ponto <code>0, 0</code> fica no canto de cima, à esquerda. O <code>x</code> cresce para a direita, e o <code>y</code>, para baixo.</p>
+<h2 id="desenhar">Desenhar</h2>
+<table><thead><tr><th>Função</th><th>O que recebe</th></tr></thead><tbody><tr><td><code>create_rectangle</code></td><td>Canto de cima e canto de baixo</td></tr><tr><td><code>create_oval</code></td><td>Os dois cantos do quadro em volta</td></tr><tr><td><code>create_line</code></td><td>Dois ou mais pontos</td></tr><tr><td><code>create_polygon</code></td><td>Três ou mais pontos</td></tr><tr><td><code>create_text</code></td><td>O centro, e <code>text=</code></td></tr><tr><td><code>create_image</code></td><td>O centro, e <code>image=</code></td></tr></tbody></table>
+<p>Todas aceitam <code>fill</code>, <code>outline</code>, <code>width</code> e <code>tags</code>, e devolvem um número que identifica o item.</p>
+<h2 id="mexer">Mexer no que já existe</h2>
+<table><thead><tr><th>Função</th><th>O que faz</th></tr></thead><tbody><tr><td><code>tela.move(item, dx, dy)</code></td><td>Anda a partir de onde está</td></tr><tr><td><code>tela.coords(item)</code></td><td>Diz onde está</td></tr><tr><td><code>tela.coords(item, x1, y1, x2, y2)</code></td><td>Põe em um lugar exato</td></tr><tr><td><code>tela.itemconfig(item, fill="red")</code></td><td>Muda a aparência</td></tr><tr><td><code>tela.delete(item)</code></td><td>Apaga. Com <code>"all"</code>, apaga tudo</td></tr></tbody></table>
+<h2 id="laco">O laço do jogo</h2>
+<div class="py"><pre><span class="k-chave">import</span> tkinter <span class="k-chave">as</span> tk
+janela = tk.Tk()
+tela = tk.Canvas(janela, width=<span class="k-num">300</span>, height=<span class="k-num">160</span>, bg=<span class="k-txt">"</span><span class="k-txt">#10243a</span><span class="k-txt">"</span>)
+tela.pack()
+bola = tela.create_oval(<span class="k-num">10</span>, <span class="k-num">70</span>, <span class="k-num">30</span>, <span class="k-num">90</span>, fill=<span class="k-txt">"</span><span class="k-txt">gold</span><span class="k-txt">"</span>)
+vx = <span class="k-num">4</span>
+<span class="k-chave">def</span> <span class="k-func">quadro</span>():
+    <span class="k-chave">global</span> vx
+    tela.move(bola, vx, <span class="k-num">0</span>)
+    x1, _, x2, _ = tela.coords(bola)
+    <span class="k-chave">if</span> x1 &lt;= <span class="k-num">0</span> <span class="k-chave">or</span> x2 &gt;= <span class="k-num">300</span>:
+        vx = -vx
+    janela.after(<span class="k-num">30</span>, quadro)
+quadro()
+janela.mainloop()
+</pre></div>
+<h2 id="colisao">Colisão</h2>
+<div class="py"><pre><span class="k-chave">def</span> <span class="k-func">toca</span>(a, b):
+    <span class="k-chave">return</span> a[<span class="k-num">0</span>] &lt; b[<span class="k-num">2</span>] <span class="k-chave">and</span> a[<span class="k-num">2</span>] &gt; b[<span class="k-num">0</span>] <span class="k-chave">and</span> a[<span class="k-num">1</span>] &lt; b[<span class="k-num">3</span>] <span class="k-chave">and</span> a[<span class="k-num">3</span>] &gt; b[<span class="k-num">1</span>]
+<span class="k-func">print</span>(toca((<span class="k-num">0</span>, <span class="k-num">0</span>, <span class="k-num">10</span>, <span class="k-num">10</span>), (<span class="k-num">5</span>, <span class="k-num">5</span>, <span class="k-num">20</span>, <span class="k-num">20</span>)))
+</pre></div>
+<p>Cada caixa é <code>(esquerda, cima, direita, baixo)</code>, como o <code>coords</code> devolve. Entre círculos, compare a distância dos centros com a soma dos raios, usando <code>math.dist</code>.</p>
+<h2 id="pulo">Pulo</h2>
+<p>Guarde a velocidade vertical. No pulo, ela começa negativa, para cima. A cada quadro, some a gravidade. Ao chegar no chão, zere.</p>
+<h2 id="som">Som</h2>
+<p><code>janela.bell()</code> toca o aviso do sistema. Para criar um som, escreva um arquivo <code>.wav</code> com o módulo <code>wave</code>:</p>
+<div class="py"><pre><span class="k-chave">import</span> math, struct, wave
+dados = <span class="k-txt">b</span><span class="k-txt">"</span><span class="k-txt">"</span>
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">1600</span>):
+    valor = <span class="k-func">int</span>(<span class="k-num">9000</span> * math.sin(<span class="k-num">2</span> * math.pi * <span class="k-num">880</span> * i / <span class="k-num">8000</span>))
+    dados += struct.pack(<span class="k-txt">"</span><span class="k-txt">&lt;h</span><span class="k-txt">"</span>, valor)
+<span class="k-chave">with</span> wave.open(<span class="k-txt">"</span><span class="k-txt">moeda.wav</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">wb</span><span class="k-txt">"</span>) <span class="k-chave">as</span> arq:
+    arq.setnchannels(<span class="k-num">1</span>)
+    arq.setsampwidth(<span class="k-num">2</span>)
+    arq.setframerate(<span class="k-num">8000</span>)
+    arq.writeframes(dados)
+</pre></div>
+<table><thead><tr><th>Função</th><th>O que define</th></tr></thead><tbody><tr><td><code>setnchannels(1)</code></td><td>Um canal: mono</td></tr><tr><td><code>setsampwidth(2)</code></td><td>Dois bytes por amostra</td></tr><tr><td><code>setframerate(8000)</code></td><td>Oito mil amostras por segundo</td></tr><tr><td><code>writeframes(dados)</code></td><td>Grava o som</td></tr></tbody></table>
+<p>Aqui no programa, aperte <strong>Ouvir</strong> ao lado do arquivo criado. No Windows, o módulo <code>winsound</code> toca arquivos <code>.wav</code>: <code>winsound.PlaySound("moeda.wav", winsound.SND_ASYNC)</code>.</p>
+<h2 id="entregar">Entregar o jogo</h2>
+<p>O PyInstaller junta o programa e o Python em um arquivo só:</p>
+<pre>pip install pyinstaller
+pyinstaller --onefile --windowed --add-data dados:dados jogo.py</pre>
+<p>O resultado fica na pasta <code>dist</code>. Gere no Windows a versão de Windows, e no Linux, a de Linux.</p>

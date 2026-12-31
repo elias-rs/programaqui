@@ -228,10 +228,10 @@ bin(<em>integer</em>, <em><abbr>/</abbr></em>)</dt>
 <dl>
 <dt class="sig" id="breakpoint">
 breakpoint(<em>*args</em>, <em>**kws</em>)</dt>
-<dd><p>Esta função coloca você no depurador no local da chamada. Especificamente, ela chama <code class="docutils">sys.breakpointhook()</code>, passando <code class="docutils">args</code> e <code class="docutils">kws</code> diretamente. Por padrão, <code class="docutils">sys.breakpointhook()</code> chama <code class="docutils">pdb.set_trace()</code> não esperando nenhum argumento. Neste caso, isso é puramente uma função de conveniência para você não precisar importar <code class="docutils">pdb</code> explicitamente ou digitar mais código para entrar no depurador. Contudo, <code class="docutils">sys.breakpointhook()</code> pode ser configurado para alguma outra função e <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a> irá automaticamente chamá-la, permitindo você ir para o depurador de sua escolha. Se <code class="docutils">sys.breakpointhook()</code> não estiver acessível, esta função vai levantar <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>.</p>
-<p>Por padrão, o comportamento de <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a> pode ser alterado com a variável de ambiente <span id="index-27"></span><code class="docutils">PYTHONBREAKPOINT</code>. Veja <code class="docutils">sys.breakpointhook()</code> para detalhes de uso.</p>
-<p>Observe que isso não é garantido se <code class="docutils">sys.breakpointhook()</code> tiver sido substituído.</p>
-<p>Levanta um evento de auditoria <code class="docutils">builtins.breakpoint</code> com o argumento <code class="docutils">breakpointhook</code>.</p>
+<dd><p>Esta função coloca você no depurador no local da chamada. Especificamente, ela chama <a href="#library/sys#sys.breakpointhook"><code class="docutils">sys.breakpointhook()</code></a>, passando <code class="docutils">args</code> e <code class="docutils">kws</code> diretamente. Por padrão, <code class="docutils">sys.breakpointhook()</code> chama <code class="docutils">pdb.set_trace()</code> não esperando nenhum argumento. Neste caso, isso é puramente uma função de conveniência para você não precisar importar <code class="docutils">pdb</code> explicitamente ou digitar mais código para entrar no depurador. Contudo, <code class="docutils">sys.breakpointhook()</code> pode ser configurado para alguma outra função e <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a> irá automaticamente chamá-la, permitindo você ir para o depurador de sua escolha. Se <code class="docutils">sys.breakpointhook()</code> não estiver acessível, esta função vai levantar <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>.</p>
+<p>Por padrão, o comportamento de <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a> pode ser alterado com a variável de ambiente <span id="index-27"></span><code class="docutils">PYTHONBREAKPOINT</code>. Veja <a href="#library/sys#sys.breakpointhook"><code class="docutils">sys.breakpointhook()</code></a> para detalhes de uso.</p>
+<p>Observe que isso não é garantido se <a href="#library/sys#sys.breakpointhook"><code class="docutils">sys.breakpointhook()</code></a> tiver sido substituído.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">builtins.breakpoint</code> com o argumento <code class="docutils">breakpointhook</code>.</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.7.</p>
 </div>
@@ -316,7 +316,7 @@ compile(<em>source</em>, <em>filename</em>, <em>mode</em>, <em>flags=0</em>, <em
 <p>O argumento <em>optimize</em> especifica o nível de otimização do compilador; o valor padrão de <code class="docutils">-1</code> seleciona o nível de otimização do interpretador dado pela opção <code class="docutils">-O</code>. Níveis explícitos são <code class="docutils">0</code> (nenhuma otimização; <code class="docutils">__debug__</code> é verdadeiro), <code class="docutils">1</code> (instruções <code class="docutils">assert</code> são removidas, <code class="docutils">__debug__</code> é falso) ou <code class="docutils">2</code> (strings de documentação também são removidas).</p>
 <p>Esta função levanta <a href="#builtins/exceptions#SyntaxError"><code class="docutils">SyntaxError</code></a> se o código-fonte compilado for inválido, incluindo um <em>source</em> que contenha um caractere nulo ou que não possa ser decodificado; <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se o <em>mode</em> ou <em>flags</em> forem inválidos, ou se uma string <em>source</em> contiver caracteres substitutos; <a href="#builtins/exceptions#MemoryError"><code class="docutils">MemoryError</code></a> ou <a href="#builtins/exceptions#RecursionError"><code class="docutils">RecursionError</code></a> se <em>source</em> for complexo demais para analisar ou compilar, por exemplo, uma expressão com muitos milhares de operadores alinhados e <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a> se <em>source</em> for muito grande.</p>
 <p>Se você quer analisar código Python em sua representação AST, veja <code class="docutils">ast.parse()</code>.</p>
-<p>Levanta um evento de auditoria <code class="docutils">compile</code> com os argumentos <code class="docutils">source</code>, <code class="docutils">filename</code>. Esse evento pode também ser levantando por uma compilação implícita.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">compile</code> com os argumentos <code class="docutils">source</code>, <code class="docutils">filename</code>. Esse evento pode também ser levantando por uma compilação implícita.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
 <p>Quando compilando uma string com código multi-linhas em modo <code class="docutils">'single'</code> ou <code class="docutils">'eval'</code>, entrada deve ser terminada por ao menos um caractere de nova linhas. Isso é para facilitar a detecção de instruções completas e incompletas no módulo <code class="docutils">code</code>.</p>
@@ -510,7 +510,7 @@ eval(<em>source</em>, <em><abbr>/</abbr></em>, <em>globals=None</em>, <em>locals
 <p>Dicas: a execução dinâmica de instruções é implementada pela função <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a>. As funções <a href="#builtins/functions#globals"><code class="docutils">globals()</code></a> e <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a> retornam os dicionários global e local atuais, respectivamente, o que pode ser útil para serem usados por <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a> ou <code class="docutils">exec()</code>.</p>
 <p>Se a fonte fornecida for uma string, os espaços e tabulações à esquerda ou à direita serão removidos.</p>
 <p>Veja <code class="docutils">ast.literal_eval()</code> para uma função para avaliar strings com expressões que contêm apenas literais.</p>
-<p>Levanta um evento de auditoria <code class="docutils">exec</code> com o código objeto como argumento. Eventos de compilação de código também podem ser levantados.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">exec</code> com o código objeto como argumento. Eventos de compilação de código também podem ser levantados.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.13: Os argumentos <em>globals</em> e <em>locals</em> podem agora ser passados como argumentos nomeados.</p>
 </div>
@@ -534,7 +534,7 @@ exec(<em>source</em>, <em><abbr>/</abbr></em>, <em>globals=None</em>, <em>locals
 </div>
 <p>Se o dicionário <em>globals</em> não contiver um valor para a chave <code class="docutils">__builtins__</code>, a referência ao dicionário do módulo embutido <code class="docutils">builtins</code> é inserida com essa chave. A sobrescrita de <code class="docutils">__builtins__</code> pode ser usada para controlar ou alterar os nomes disponíveis, mas isso <strong>não</strong> é um mecanismo de segurança: o código executado ainda pode acessar todos os embutidos.</p>
 <p>O argumento <em>closure</em> especifica uma clausura – uma tupla de cellvars. Só é válido quando o <em>source</em> é um objeto código contendo <a href="#glossary#term-closure-variable">variáveis livres (de clausura)</a>. O comprimento da tupla deve corresponder exatamente ao comprimento do atributo <code class="docutils">co_freevars</code> do objeto código.</p>
-<p>Levanta um evento de auditoria <code class="docutils">exec</code> com o código objeto como argumento. Eventos de compilação de código também podem ser levantados.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">exec</code> com o código objeto como argumento. Eventos de compilação de código também podem ser levantados.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
 <p>As funções embutidas <a href="#builtins/functions#globals"><code class="docutils">globals()</code></a> e <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a> devolvem os espaços de nomes global e local, respectivamente, o que pode ser útil para passar adiante e usá-los como segundo ou terceiro argumento para <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a>.</p>
@@ -614,7 +614,7 @@ filter(<em>function</em>, <em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
 <dl id="index-4">
 <dt class="sig" id="format">
 format(<em>value</em>, <em>format_spec=''</em>, <em><abbr>/</abbr></em>)</dt>
-<dd><p>Converte um valor <em>value</em> em uma representação “formatada”, controlado por <em>format_spec</em>. A interpretação de <em>format_spec</em> dependerá do tipo do argumento <em>value</em>; no entanto há uma sintaxe de formatação padrão usada pela maioria dos tipos embutidos: Minilinguagem de especificação de formato.</p>
+<dd><p>Converte um valor <em>value</em> em uma representação “formatada”, controlado por <em>format_spec</em>. A interpretação de <em>format_spec</em> dependerá do tipo do argumento <em>value</em>; no entanto há uma sintaxe de formatação padrão usada pela maioria dos tipos embutidos: <a href="#library/string#formatspec">Minilinguagem de especificação de formato</a>.</p>
 <p>O <em>format_spec</em> padrão é uma string vazia que geralmente produz o mesmo efeito que chamar <a href="#builtins/stdtypes#str"><code class="docutils">str(value)</code></a>.</p>
 <p>Uma chamada de <code class="docutils">format(value, format_spec)</code> é convertida em <code class="docutils">type(value).__format__(value, format_spec)</code>, que ignora o dicionário da instância ao pesquisar o método <code class="docutils">__format__()</code> de <code class="docutils">value</code>. Uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> é levantada se a pesquisa do método atingir <a href="#builtins/functions#object"><code class="docutils">object</code></a> e o <em>format_spec</em> não estiver vazio, ou se o <em>format_spec</em> ou o valor de retorno não forem strings.</p>
 <div class="versionchanged">
@@ -710,7 +710,7 @@ id(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
 <div>
 <p>Este é o endereço do objeto na memória.</p>
 </div>
-<p>Levanta um evento de auditoria <code class="docutils">builtins.id</code> com o argumento <code class="docutils">id</code>.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">builtins.id</code> com o argumento <code class="docutils">id</code>.</p>
 </dd></dl>
 
 <dl>
@@ -726,8 +726,8 @@ input(<em>prompt</em>, <em><abbr>/</abbr></em>)</dt>
 </pre></div>
 </div>
 <p>Se o módulo <code class="docutils">readline</code> foi carregado, então <a href="#builtins/functions#input"><code class="docutils">input()</code></a> usará ele para prover edição de linhas elaboradas e funcionalidades de histórico.</p>
-<p>Levanta um evento de auditoria <code class="docutils">builtins.input</code> com argumento <code class="docutils">prompt</code> antes de ler a entrada.</p>
-<p>Levanta um evento de auditoria <code class="docutils">builtins.input/result</code> com o resultado depois de ler a entrada com sucesso.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">builtins.input</code> com argumento <code class="docutils">prompt</code> antes de ler a entrada.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">builtins.input/result</code> com o resultado depois de ler a entrada com sucesso.</p>
 </dd></dl>
 
 <dl>
@@ -814,7 +814,7 @@ iter(<em>callable</em>, <em>sentinel</em>, <em><abbr>/</abbr></em>)</dt>
 len(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
 <dd><p>Devolve o comprimento (o número de itens) de um objeto. O argumento pode ser uma sequência (tal como uma string, bytes, tupla, lista, ou um intervalo) ou uma coleção (tal como um dicionário, conjunto, ou conjunto imutável).</p>
 <div>
-<p><code class="docutils">len</code> levanta <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a> em tamanhos maiores que <code class="docutils">sys.maxsize</code>, tal como <a href="#builtins/stdtypes#range"><code class="docutils">range(2 ** 100)</code></a>.</p>
+<p><code class="docutils">len</code> levanta <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a> em tamanhos maiores que <a href="#library/sys#sys.maxsize"><code class="docutils">sys.maxsize</code></a>, tal como <a href="#builtins/stdtypes#range"><code class="docutils">range(2 ** 100)</code></a>.</p>
 </div>
 </dd></dl>
 
@@ -997,12 +997,12 @@ open(<em>file</em>, <em>mode='r'</em>, <em>buffering=-1</em>, <em>encoding=None<
 <p id="open-newline-parameter"><span id="index-9"></span><em>newline</em> determina como analisar caracteres de nova linha do fluxo. Ele pode ser <code class="docutils">None</code>, <code class="docutils">''</code>, <code class="docutils">'\n'</code>, <code class="docutils">'\r'</code> e <code class="docutils">'\r\n'</code>. Ele funciona da seguinte forma:</p>
 <ul>
 <li><p>Ao ler a entrada do fluxo, se <em>newline</em> for <code class="docutils">None</code>, o modo universal de novas linhas será ativado. As linhas na entrada podem terminar em <code class="docutils">'\n'</code>, <code class="docutils">'\r'</code> ou <code class="docutils">'\r\n'</code>, e são traduzidas para <code class="docutils">'\n'</code> antes de retornar ao chamador. Se for <code class="docutils">''</code>, o modo de novas linhas universais será ativado, mas as terminações de linha serão retornadas ao chamador sem tradução. Se houver algum dos outros valores legais, as linhas de entrada são finalizadas apenas pela string especificada e a finalização da linha é retornada ao chamador sem tradução.</p></li>
-<li><p>Ao gravar a saída no fluxo, se <em>newline</em> for <code class="docutils">None</code>, quaisquer caracteres <code class="docutils">'\n'</code> gravados serão traduzidos para o separador de linhas padrão do sistema, <code class="docutils">os.linesep</code>. Se <em>newline</em> for <code class="docutils">''</code> ou <code class="docutils">'\n'</code>, nenhuma tradução ocorrerá. Se <em>newline</em> for um dos outros valores legais, qualquer caractere <code class="docutils">'\n'</code> escrito será traduzido para a string especificada.</p></li>
+<li><p>Ao gravar a saída no fluxo, se <em>newline</em> for <code class="docutils">None</code>, quaisquer caracteres <code class="docutils">'\n'</code> gravados serão traduzidos para o separador de linhas padrão do sistema, <a href="#library/os#os.linesep"><code class="docutils">os.linesep</code></a>. Se <em>newline</em> for <code class="docutils">''</code> ou <code class="docutils">'\n'</code>, nenhuma tradução ocorrerá. Se <em>newline</em> for um dos outros valores legais, qualquer caractere <code class="docutils">'\n'</code> escrito será traduzido para a string especificada.</p></li>
 </ul>
 <p>Se <em>closefd</em> for <code class="docutils">False</code> e um descritor de arquivo em vez de um nome de arquivo for fornecido, o descritor de arquivo subjacente será mantido aberto quando o arquivo for fechado. Se um nome de arquivo for fornecido <em>closefd</em> deve ser <code class="docutils">True</code> (o padrão), caso contrário, um erro será levantado.</p>
-<p>Um abridor personalizado pode ser usado passando um chamável como <em>opener</em>. O descritor de arquivo subjacente para o objeto arquivo é obtido chamando <em>opener</em> com (<em>file</em>, <em>flags</em>). <em>opener</em> deve retornar um descritor de arquivo aberto (passando <code class="docutils">os.open</code> como <em>opener</em> resulta em funcionalidade semelhante à passagem de <code class="docutils">None</code>).</p>
-<p>O arquivo recém-criado é non-inheritable.</p>
-<p>O exemplo a seguir usa o parâmetro dir_fd da função <code class="docutils">os.open()</code> para abrir um arquivo relativo a um determinado diretório:</p>
+<p>Um abridor personalizado pode ser usado passando um chamável como <em>opener</em>. O descritor de arquivo subjacente para o objeto arquivo é obtido chamando <em>opener</em> com (<em>file</em>, <em>flags</em>). <em>opener</em> deve retornar um descritor de arquivo aberto (passando <a href="#library/os#os.open"><code class="docutils">os.open</code></a> como <em>opener</em> resulta em funcionalidade semelhante à passagem de <code class="docutils">None</code>).</p>
+<p>O arquivo recém-criado é <a href="#library/os#fd-inheritance">non-inheritable</a>.</p>
+<p>O exemplo a seguir usa o parâmetro <a href="#library/os#dir-fd">dir_fd</a> da função <a href="#library/os#os.open"><code class="docutils">os.open()</code></a> para abrir um arquivo relativo a um determinado diretório:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> os
 <span class="k-pr">&gt;&gt;&gt; </span>dir_fd = os.open(<span class="k-txt">'algum_dir'</span>, os.O_RDONLY)
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">opener</span>(path, flags):
@@ -1015,8 +1015,8 @@ open(<em>file</em>, <em>mode='r'</em>, <em>buffering=-1</em>, <em>encoding=None<
 </pre></div>
 </div>
 <p>O tipo de <a href="#glossary#term-file-object">objeto arquivo</a> retornado pela função <a href="#builtins/functions#open"><code class="docutils">open()</code></a> depende do modo. Quando <code class="docutils">open()</code> é usado para abrir um arquivo no modo texto (<code class="docutils">'w'</code>, <code class="docutils">'r'</code>, <code class="docutils">'wt'</code>, <code class="docutils">'rt'</code>, etc.), retorna uma subclasse de <code class="docutils">io.TextIOBase</code> (especificamente <code class="docutils">io.TextIOWrapper</code>). Quando usada para abrir um arquivo em modo binário com buffer, a classe retornada é uma subclasse de <code class="docutils">io.BufferedIOBase</code>. A classe exata varia: no modo binário de leitura, ele retorna uma <code class="docutils">io.BufferedReader</code>; nos modos binário de gravação e binário anexado, ele retorna um <code class="docutils">io.BufferedWriter</code> e, no modo leitura/gravação, retorna um <code class="docutils">io.BufferedRandom</code>. Quando o buffer está desativado, o fluxo bruto, uma subclasse de <code class="docutils">io.RawIOBase</code>, <code class="docutils">io.FileIO</code>, é retornado.</p>
-<p id="index-10">Veja também os módulos de para lidar com arquivos, tais como <code class="docutils">fileinput</code>, <code class="docutils">io</code> (onde <a href="#builtins/functions#open"><code class="docutils">open()</code></a> é declarado), <code class="docutils">os</code>, <code class="docutils">os.path</code>, <code class="docutils">tempfile</code> e <code class="docutils">shutil</code>.</p>
-<p>Levanta um evento de auditoria <code class="docutils">open</code> com os argumentos <code class="docutils">path</code>, <code class="docutils">mode</code>, <code class="docutils">flags</code>.</p>
+<p id="index-10">Veja também os módulos de para lidar com arquivos, tais como <code class="docutils">fileinput</code>, <code class="docutils">io</code> (onde <a href="#builtins/functions#open"><code class="docutils">open()</code></a> é declarado), <a href="#library/os#module-os"><code class="docutils">os</code></a>, <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a>, <code class="docutils">tempfile</code> e <a href="#library/shutil#module-shutil"><code class="docutils">shutil</code></a>.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">open</code> com os argumentos <code class="docutils">path</code>, <code class="docutils">mode</code>, <code class="docutils">flags</code>.</p>
 <p>Os argumentos <code class="docutils">mode</code> e <code class="docutils">flags</code> podem ter sido modificados ou inferidos a partir da chamada original.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.3: </p>
@@ -1043,7 +1043,7 @@ open(<em>file</em>, <em>mode='r'</em>, <em>buffering=-1</em>, <em>encoding=None<
 <div class="versionchanged">
 <p>Alterado na versão 3.6: </p>
 <ul>
-<li><p>Suporte adicionado para aceitar objetos implementados <code class="docutils">os.PathLike</code>.</p></li>
+<li><p>Suporte adicionado para aceitar objetos implementados <a href="#library/os#os.PathLike"><code class="docutils">os.PathLike</code></a>.</p></li>
 <li><p>No Windows, a abertura de um buffer do console pode retornar uma subclasse de <code class="docutils">io.RawIOBase</code> que não seja <code class="docutils">io.FileIO</code>.</p></li>
 </ul>
 </div>
@@ -1086,7 +1086,7 @@ True
 print(<em>*objects</em>, <em>sep=' '</em>, <em>end='\n'</em>, <em>file=None</em>, <em>flush=False</em>)</dt>
 <dd><p>Exibe <em>objects</em> no fluxo de texto <em>arquivo</em>, separado por <em>sep</em> e seguido por <em>end</em>. <em>sep</em>, <em>end</em>, <em>file</em> e <em>flush</em>, se houver, devem ser fornecidos como argumentos nomeados.</p>
 <p>Todos os argumentos que não são nomeados são convertidos em strings como <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> faz e gravados no fluxo, separados por <em>sep</em> e seguidos por <em>end</em>. <em>sep</em> e <em>end</em> devem ser strings; eles também podem ser <code class="docutils">None</code>, o que significa usar os valores padrão. Se nenhum <em>object</em> for fornecido, <a href="#builtins/functions#print"><code class="docutils">print()</code></a> escreverá apenas <em>end</em>.</p>
-<p>O argumento <em>file</em> deve ser um objeto com um método <code class="docutils">write(string)</code>; se ele não estiver presente ou <code class="docutils">None</code>, então <code class="docutils">sys.stdout</code> será usado. Como argumentos exibidos no console são convertidos para strings de texto, <a href="#builtins/functions#print"><code class="docutils">print()</code></a> não pode ser usado com objetos arquivo em modo binário. Para esses casos, use <code class="docutils">file.write(...)</code> ao invés.</p>
+<p>O argumento <em>file</em> deve ser um objeto com um método <code class="docutils">write(string)</code>; se ele não estiver presente ou <code class="docutils">None</code>, então <a href="#library/sys#sys.stdout"><code class="docutils">sys.stdout</code></a> será usado. Como argumentos exibidos no console são convertidos para strings de texto, <a href="#builtins/functions#print"><code class="docutils">print()</code></a> não pode ser usado com objetos arquivo em modo binário. Para esses casos, use <code class="docutils">file.write(...)</code> ao invés.</p>
 <p>O buffer de saída geralmente é determinado por <em>arquivo</em>. No entanto, se <em>flush</em> for verdadeiro, o fluxo será descarregado à força.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.3: Adicionado o argumento nomeado <em>flush</em>.</p>
@@ -1265,7 +1265,7 @@ sorted(<em>iterable</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>
 <p>Usa <code class="docutils">functools.cmp_to_key()</code> para converter a função das antigas <em>cmp</em> para uma função <em>key</em>.</p>
 <p>A função embutida <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> é garantida como estável. Uma ordenação é estável se garantir não alterar a ordem relativa dos elementos que se comparam da mesma forma — isso é útil para ordenar em várias passagens (por exemplo, ordenar por departamento e depois por nível de salário).</p>
 <p>O algoritmo de classificação usa apenas comparações <code class="docutils">&lt;</code> entre itens. Embora definir um método <code class="docutils">__lt__()</code> seja suficiente para ordenação, <span id="index-31"></span><strong>PEP 8</strong> recomenda que todas as seis comparações ricas sejam implementadas. Isso ajudará a evitar erros ao usar os mesmos dados com outras ferramentas de ordenação, como <a href="#builtins/functions#max"><code class="docutils">max()</code></a>, que dependem de um método subjacente diferente. Implementar todas as seis comparações também ajuda a evitar confusão para comparações de tipo misto que podem chamar o método espelhado <code class="docutils">__gt__()</code>.</p>
-<p>Para exemplos de classificação e um breve tutorial de classificação, veja Sorting techniques.</p>
+<p>Para exemplos de classificação e um breve tutorial de classificação, veja <a href="#howto/sorting#sortinghowto">Sorting techniques</a>.</p>
 </dd></dl>
 
 <dl>
@@ -1349,7 +1349,7 @@ sum(<em>iterable</em>, <em><abbr>/</abbr></em>, <em>start=0</em>)</dt>
 <p>Observe também que, além da forma de argumento zero, <a href="#builtins/functions#super"><code class="docutils">super()</code></a> não se limita ao uso de métodos internos. O formulário de dois argumentos especifica exatamente os argumentos e faz as referências apropriadas. O formulário de argumento zero funciona apenas dentro de uma definição de classe, pois o compilador preenche os detalhes necessários para recuperar corretamente a classe que está sendo definida, além de acessar a instância atual para métodos comuns.</p>
 <p>Para sugestões práticas sobre como projetar classes cooperativas usando <a href="#builtins/functions#super"><code class="docutils">super()</code></a>, consulte o guia para uso de super().</p>
 <div class="versionchanged">
-<p>Alterado na versão 3.14: Os objetos <a href="#builtins/functions#super"><code class="docutils">super</code></a> agora são <code class="docutils">serializáveis</code> e <code class="docutils">copiáveis</code>.</p>
+<p>Alterado na versão 3.14: Os objetos <a href="#builtins/functions#super"><code class="docutils">super</code></a> agora são <code class="docutils">serializáveis</code> e <a href="#library/copy#module-copy"><code class="docutils">copiáveis</code></a>.</p>
 </div>
 </dd></dl>
 

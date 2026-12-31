@@ -379,7 +379,7 @@ Counter({'b': 4})
 <p>Deques são uma generalização de pilhas e filas (o nome é pronunciado “deck” e é abreviação de “double-ended queue”, conhecida em português como “fila duplamente terminada”). Deques oferecem suporte para inclusões e remoções seguras para thread e eficientes em uso de memória de ambos os lados do deque com aproximadamente o mesmo desempenho <em>O</em>(1) em qualquer direção.</p>
 <p>Embora os objetos <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> ofereçam suporte a operações semelhantes, eles são otimizados para operações rápidas de comprimento fixo e sujeitam a custos de movimentação de memória <em>O</em>(<em>n</em>) para as operações <code class="docutils">pop(0)</code> e <code class="docutils">insert(0, v)</code> que alteram o tamanho e a posição da representação de dados subjacente.</p>
 <p>Se <em>maxlen</em> não for especificado ou for <code class="docutils">None</code>, deques podem crescer para um comprimento arbitrário. Caso contrário, o deque é limitado ao comprimento máximo especificado. Quando um deque de comprimento limitado está cheio, quando novos itens são adicionados, um número correspondente de itens é descartado da extremidade oposta. Deques de comprimento limitado fornecem funcionalidade semelhante ao filtro <code class="docutils">tail</code> no Unix. Eles também são úteis para rastrear transações e outras pools de dados onde apenas a atividade mais recente é de interesse.</p>
-<p>Deques are generic over the type of their contents.</p>
+<p>Deques are <a href="#library/typing#generics">generic</a> over the type of their contents.</p>
 <p>Os objetos deque oferecem suporte aos seguintes métodos:</p>
 <dl>
 <dt class="sig" id="collections.deque.append">
@@ -612,7 +612,7 @@ the <a href="#library/collections#collections.deque.rotate"><code class="docutil
 <span class="k-chave">class</span> collections.defaultdict(<em>default_factory</em>, <em>iterable</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
 <dd><p>Retorna um novo objeto dicionário ou similar. <a href="#library/collections#collections.defaultdict"><code class="docutils">defaultdict</code></a> é uma subclasse da classe embutida <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>. Ele substitui um método e adiciona uma variável de instância gravável. A funcionalidade restante é a mesma da classe <code class="docutils">dict</code> e não está documentada aqui.</p>
 <p>O primeiro argumento fornece o valor inicial para o atributo <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a>; o padrão é <code class="docutils">None</code>. Todos os argumentos restantes são tratados da mesma forma como se fossem passados para o construtor <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>, incluindo argumentos nomeados.</p>
-<p><code class="docutils">defaultdict</code>s are generic over two types,
+<p><code class="docutils">defaultdict</code>s are <a href="#library/typing#generics">generic</a> over two types,
 signifying (respectively) the types of the dictionary’s keys and values.</p>
 <p>Os objetos <a href="#library/collections#collections.defaultdict"><code class="docutils">defaultdict</code></a> oferecem suporta ao seguinte método além das operações padrão <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>:</p>
 <dl>
@@ -794,7 +794,7 @@ Point(x=33, y=22)
 <span class="k-pr">... </span>    inventory[partnum] = record._replace(price=newprices[partnum], timestamp=time.now())
 </pre></div>
 </div>
-<p>Tuplas nomeadas também são suportados pela função genérica <code class="docutils">copy.replace()</code>.</p>
+<p>Tuplas nomeadas também são suportados pela função genérica <a href="#library/copy#copy.replace"><code class="docutils">copy.replace()</code></a>.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.13: Levanta <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> em vez de <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> para argumentos nomeados inválidos.</p>
 </div>
@@ -873,7 +873,7 @@ Point: x=14.000  y= 0.714  hypot=14.018
 <div class="admonition">
 <p class="admonition-title">Ver também</p>
 <ul>
-<li><p>Veja <code class="docutils">typing.NamedTuple</code> para uma maneira de adicionar dicas de tipo para tuplas nomeadas. Ele também fornece uma notação elegante usando a palavra reservada <code class="docutils">class</code>:</p>
+<li><p>Veja <a href="#library/typing#typing.NamedTuple"><code class="docutils">typing.NamedTuple</code></a> para uma maneira de adicionar dicas de tipo para tuplas nomeadas. Ele também fornece uma notação elegante usando a palavra reservada <code class="docutils">class</code>:</p>
 <div class="py"><div><pre><span class="k-chave">class</span> Component(NamedTuple):
     part_number: <span class="k-func">int</span>
     weight: <span class="k-func">float</span>

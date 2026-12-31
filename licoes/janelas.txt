@@ -1,0 +1,1393 @@
+=== A primeira janela | guia/janelas
+# Uma janela vazia | Abrir a primeira janela | janela.py
+K: guia/janelas
+A: O tkinter já vem com o Python e cria janelas. Tk cria a janela, e mainloop a mantém aberta, esperando o que você fizer.
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Olá")
+janela.geometry("260x120")
+janela.mainloop()
+A: O title muda o nome no alto. O geometry define a largura e a altura, com um xis no meio.
+largura, altura = 260, 120
+print(f"{largura}x{altura}")
+P: Crie uma janela; Dê o título Meu programa; Deixe com 300 de largura e 150 de altura; Termine com mainloop
+D: O geometry recebe um texto: "300x150".
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Meu programa")
+janela.geometry("300x150")
+janela.mainloop()
+U: "300x150", mainloop
+# Textos na janela | Mostrar palavras com Label | textos.py
+K: guia/janelas#pecas
+A: O Label mostra um texto. Primeiro você cria, dizendo em que janela ele fica. Depois o pack coloca na tela.
+import tkinter as tk
+janela = tk.Tk()
+aviso = tk.Label(janela, text="Bom dia!")
+aviso.pack()
+janela.mainloop()
+A: Sem o pack, o texto existe, mas não aparece. O pady deixa um respiro em cima e embaixo.
+import tkinter as tk
+janela = tk.Tk()
+tk.Label(janela, text="Um").pack(pady=10)
+tk.Label(janela, text="Dois").pack()
+janela.mainloop()
+P: Crie uma janela com o título Cartão; Mostre o texto Ana Souza; Embaixo, mostre Professora de Matemática
+D: Um Label para cada texto, cada um com o seu pack.
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Cartão")
+tk.Label(janela, text="Ana Souza").pack(pady=8)
+tk.Label(janela, text="Professora de Matemática").pack()
+janela.mainloop()
+U: Label, pack
+# Botões | Colocar botões na tela | botoes.py
+K: guia/janelas#pecas
+A: O Button é um texto que se pode clicar. Sem uma ação ligada, ele afunda, mas não faz nada.
+import tkinter as tk
+janela = tk.Tk()
+tk.Button(janela, text="Salvar").pack(pady=6)
+tk.Button(janela, text="Sair").pack()
+janela.mainloop()
+A: Com state igual a disabled, o botão aparece apagado e não aceita clique.
+import tkinter as tk
+janela = tk.Tk()
+tk.Button(janela, text="Enviar", state="disabled").pack()
+janela.mainloop()
+P: Crie uma janela com o título Jogo; Mostre o texto Escolha uma opção; Embaixo, os botões Começar, Continuar e Sair; Continuar fica desligado
+D: state="disabled"
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Jogo")
+tk.Label(janela, text="Escolha uma opção").pack(pady=6)
+tk.Button(janela, text="Começar").pack(pady=2)
+tk.Button(janela, text="Continuar", state="disabled").pack(pady=2)
+tk.Button(janela, text="Sair").pack(pady=2)
+janela.mainloop()
+U: Button
+# Reagir ao clique | Ligar um botão a uma função | clique.py
+A: O command diz qual função roda no clique. Escreva só o nome da função, sem parênteses.
+import tkinter as tk
+def ola():
+    aviso.config(text="Você clicou!")
+janela = tk.Tk()
+aviso = tk.Label(janela, text="Esperando")
+aviso.pack()
+tk.Button(janela, text="Clique", command=ola).pack()
+janela.mainloop()
+A: O config muda algo que já está na tela, como o texto de um Label.
+import tkinter as tk
+janela = tk.Tk()
+t = tk.Label(janela, text="Antes")
+t.pack()
+t.config(text="Depois")
+janela.mainloop()
+P: Crie uma janela com o título Contador; Mostre um texto que começa em 0; O botão Somar aumenta 1; O botão Zerar volta para 0
+D: Dentro da função, use global n, mude n e chame numero.config(text=n).
+M:
+import tkinter as tk
+n = 0
+
+def soma():
+    global n
+    n += 1
+    numero.config(text=n)
+
+def zera():
+    global n
+    n = 0
+    numero.config(text=n)
+
+janela = tk.Tk()
+janela.title("Contador")
+numero = tk.Label(janela, text=0, font=("Arial", 28))
+numero.pack(pady=8)
+tk.Button(janela, text="Somar", command=soma).pack()
+tk.Button(janela, text="Zerar", command=zera).pack()
+janela.mainloop()
+T: clica Somar;clica Somar;clica Zerar;clica Somar
+U: command, config
+# Caixa de texto | Deixar a pessoa escrever | caixa.py
+K: guia/janelas#caixas
+A: O Entry é uma caixa de uma linha. O insert escreve nela, e a posição zero é o começo.
+import tkinter as tk
+janela = tk.Tk()
+tk.Label(janela, text="Nome").pack()
+caixa = tk.Entry(janela)
+caixa.pack()
+caixa.insert(0, "Ana")
+janela.mainloop()
+A: Para senhas, o show troca cada letra por um sinal. O focus set deixa o cursor já na caixa.
+import tkinter as tk
+janela = tk.Tk()
+tk.Label(janela, text="Senha").pack()
+senha = tk.Entry(janela, show="*")
+senha.pack()
+senha.insert(0, "abc")
+senha.focus_set()
+janela.mainloop()
+P: Crie uma janela com o título Entrar; Mostre Usuário e uma caixa; Mostre Senha e uma caixa que esconde as letras; Ponha o botão Entrar; Deixe a caixa do usuário já com o texto aluno
+D: A ordem na tela é a ordem dos pack.
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Entrar")
+tk.Label(janela, text="Usuário").pack()
+usuario = tk.Entry(janela)
+usuario.pack()
+usuario.insert(0, "aluno")
+tk.Label(janela, text="Senha").pack()
+senha = tk.Entry(janela, show="*")
+senha.pack()
+tk.Button(janela, text="Entrar").pack(pady=6)
+janela.mainloop()
+U: Entry, show, insert
+# Ler o que foi digitado | Usar o get | le_caixa.py
+K: guia/janelas#caixas
+A: O get devolve o que está na caixa, sempre como texto. O melhor momento para ler é no clique do botão.
+import tkinter as tk
+def mostra():
+    r.config(text="Oi, " + caixa.get())
+janela = tk.Tk()
+caixa = tk.Entry(janela)
+caixa.pack()
+tk.Button(janela, text="OK", command=mostra).pack()
+r = tk.Label(janela)
+r.pack()
+caixa.insert(0, "Ana")
+mostra()
+janela.mainloop()
+P: Crie uma janela com o título Dobro; Ponha uma caixa, o botão Calcular e um texto vazio, nessa ordem; No clique, mostre no texto o dobro do número digitado; Se não for um número inteiro, mostre Digite um número
+D: int(caixa.get()) dentro de um try.
+M:
+import tkinter as tk
+
+def calcula():
+    try:
+        r.config(text=int(caixa.get()) * 2)
+    except ValueError:
+        r.config(text="Digite um número")
+
+janela = tk.Tk()
+janela.title("Dobro")
+caixa = tk.Entry(janela)
+caixa.pack(pady=6)
+tk.Button(janela, text="Calcular", command=calcula).pack()
+r = tk.Label(janela, text="")
+r.pack(pady=6)
+janela.mainloop()
+T: digita 1 21;clica Calcular;digita 1 abc;clica Calcular
+U: get, try
+# Organizar em linhas | Usar pack e Frame | linhas.py
+K: guia/janelas#pack
+A: O pack empilha de cima para baixo. Com side, ele põe lado a lado.
+import tkinter as tk
+janela = tk.Tk()
+tk.Button(janela, text="Sim").pack(side="left", padx=4)
+tk.Button(janela, text="Não").pack(side="left", padx=4)
+janela.mainloop()
+A: O Frame é uma caixa invisível que junta peças. Um frame para cada linha, e as peças lado a lado dentro dele.
+import tkinter as tk
+janela = tk.Tk()
+tk.Label(janela, text="Apagar tudo?").pack(pady=6)
+linha = tk.Frame(janela)
+linha.pack()
+tk.Button(linha, text="Sim").pack(side="left")
+tk.Button(linha, text="Não").pack(side="left")
+janela.mainloop()
+P: Crie uma janela com o título Busca; Na primeira linha, um Frame com o texto Procurar, uma caixa e o botão Ir, lado a lado; Embaixo dele, o texto Nenhum resultado
+D: As três peças têm o Frame como dono, e não a janela.
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Busca")
+linha = tk.Frame(janela)
+linha.pack(padx=8, pady=8)
+tk.Label(linha, text="Procurar").pack(side="left")
+tk.Entry(linha).pack(side="left", padx=4)
+tk.Button(linha, text="Ir").pack(side="left")
+tk.Label(janela, text="Nenhum resultado").pack(pady=6)
+janela.mainloop()
+U: Frame, side="left"
+# Organizar em grade | Usar grid | grade.py
+K: guia/janelas#grid
+A: O grid coloca cada peça em uma linha e uma coluna, como em uma planilha. É ótimo para formulários.
+import tkinter as tk
+janela = tk.Tk()
+tk.Label(janela, text="Nome").grid(row=0, column=0)
+tk.Entry(janela).grid(row=0, column=1)
+tk.Label(janela, text="Idade").grid(row=1, column=0)
+tk.Entry(janela).grid(row=1, column=1)
+janela.mainloop()
+A: O columnspan ocupa mais de uma coluna, e o sticky estica até a borda. Não misture pack e grid no mesmo dono.
+import tkinter as tk
+janela = tk.Tk()
+for i in range(3):
+    b = tk.Button(janela, text=i + 1, width=4)
+    b.grid(row=0, column=i)
+larga = tk.Button(janela, text="Apagar")
+larga.grid(row=1, column=0, columnspan=3, sticky="ew")
+janela.mainloop()
+P: Crie uma janela com o título Teclado; Com dois for, faça os botões de 1 a 9 em três linhas e três colunas; Na linha de baixo, o botão 0 ocupa as três colunas
+D: O número é linha * 3 + coluna + 1.
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Teclado")
+for l in range(3):
+    for c in range(3):
+        tk.Button(janela, text=l * 3 + c + 1, width=4).grid(row=l, column=c)
+tk.Button(janela, text=0).grid(row=3, column=0, columnspan=3, sticky="ew")
+janela.mainloop()
+U: grid, columnspan=3
+# Cores e letras | Dar aparência à janela | cores_letras.py
+K: library/tkinter.font
+A: O bg é a cor de fundo, e o fg, a cor do texto. Use nomes em inglês ou códigos que começam com sustenido.
+import tkinter as tk
+janela = tk.Tk()
+janela.config(bg="#1f3a5f")
+t = tk.Label(janela, text="Noite", bg="#1f3a5f", fg="white")
+t.pack(padx=30, pady=20)
+janela.mainloop()
+A: O font recebe a letra, o tamanho e o estilo. Escolha uma letra e poucos tamanhos.
+import tkinter as tk
+janela = tk.Tk()
+tk.Label(janela, text="Título",
+         font=("Arial", 24, "bold")).pack()
+tk.Label(janela, text="Texto comum",
+         font=("Arial", 12)).pack()
+janela.mainloop()
+P: Crie uma janela com o título Clima e fundo #12324a; Mostre 28° em letra Arial de tamanho 40, em negrito; Embaixo, Ensolarado em Arial de tamanho 14; Os dois textos têm o mesmo fundo e letras brancas
+D: font=("Arial", 40, "bold"), bg="#12324a" e fg="white"
+M:
+import tkinter as tk
+FUNDO = "#12324a"
+janela = tk.Tk()
+janela.title("Clima")
+janela.config(bg=FUNDO)
+tk.Label(janela, text="28°", font=("Arial", 40, "bold"), bg=FUNDO, fg="white").pack(padx=40)
+tk.Label(janela, text="Ensolarado", font=("Arial", 14), bg=FUNDO, fg="white").pack(pady=10)
+janela.mainloop()
+U: #12324a, white, bold
+# Desafio: conversor de moedas | Juntar caixa, botões e texto | conversor.py
+A: Cada botão pode chamar a mesma função com um valor diferente. O lambda ajuda a passar esse valor.
+import tkinter as tk
+def diz(x):
+    t.config(text=x)
+janela = tk.Tk()
+t = tk.Label(janela, text="?")
+t.pack()
+for n in ["A", "B"]:
+    tk.Button(janela, text=n,
+              command=lambda n=n: diz(n)).pack()
+janela.mainloop()
+P: Crie uma janela com o título Conversor; Ponha o texto Reais, uma caixa, os botões Dólar e Euro e um texto que começa com ---; Considere o dólar a 5 reais e o euro a 6; No clique, mostre US$ 20.00 ou € 20.00, com duas casas; Se a caixa não tiver número, mostre Valor inválido
+D: float(caixa.get().replace(",", ".")) aceita vírgula também.
+M:
+import tkinter as tk
+
+def converte(simbolo, taxa):
+    try:
+        v = float(caixa.get().replace(",", "."))
+    except ValueError:
+        r.config(text="Valor inválido")
+        return
+    r.config(text=f"{simbolo} {v / taxa:.2f}")
+
+janela = tk.Tk()
+janela.title("Conversor")
+tk.Label(janela, text="Reais").pack()
+caixa = tk.Entry(janela)
+caixa.pack(padx=10)
+tk.Button(janela, text="Dólar", command=lambda: converte("US$", 5)).pack(pady=2)
+tk.Button(janela, text="Euro", command=lambda: converte("€", 6)).pack(pady=2)
+r = tk.Label(janela, text="---", font=("Arial", 18))
+r.pack(pady=8)
+janela.mainloop()
+T: digita 1 100;clica Dólar;clica Euro;digita 1 12,50;clica Dólar;digita 1 oi;clica Euro
+U: command
+=== Mais controles | guia/janelas
+# Caixas de marcar | Usar Checkbutton | marcar.py
+K: guia/janelas#variaveis
+A: A caixa de marcar liga a uma variável especial. O BooleanVar guarda verdadeiro ou falso e avisa a tela quando muda.
+import tkinter as tk
+janela = tk.Tk()
+queijo = tk.BooleanVar(value=True)
+tk.Checkbutton(janela, text="Queijo",
+               variable=queijo).pack()
+t = tk.Label(janela, text=queijo.get())
+t.pack()
+janela.mainloop()
+P: Crie uma janela com o título Lanche; Ponha as caixas Queijo e Ovo, desmarcadas; O texto embaixo começa com R$ 10; Queijo soma 3 e ovo soma 2; Ao marcar ou desmarcar, o preço muda na hora
+D: O Checkbutton também tem command. Uma função só pode cuidar das duas caixas.
+M:
+import tkinter as tk
+
+def atualiza():
+    total = 10
+    if queijo.get():
+        total += 3
+    if ovo.get():
+        total += 2
+    preco.config(text=f"R$ {total}")
+
+janela = tk.Tk()
+janela.title("Lanche")
+queijo = tk.BooleanVar()
+ovo = tk.BooleanVar()
+tk.Checkbutton(janela, text="Queijo", variable=queijo, command=atualiza).pack()
+tk.Checkbutton(janela, text="Ovo", variable=ovo, command=atualiza).pack()
+preco = tk.Label(janela, text="R$ 10")
+preco.pack()
+janela.mainloop()
+T: marca Queijo;marca Ovo;marca Queijo
+U: Checkbutton, BooleanVar
+# Opções | Escolher uma só com Radiobutton | opcoes.py
+K: guia/janelas#variaveis
+A: Os botões de opção dividem a mesma variável. Ao escolher um, o outro se apaga.
+import tkinter as tk
+janela = tk.Tk()
+tam = tk.StringVar(value="M")
+for t in ["P", "M", "G"]:
+    tk.Radiobutton(janela, text=t, value=t,
+                   variable=tam).pack(side="left")
+janela.mainloop()
+A: O Label também pode seguir uma variável, com textvariable. Mudou a variável, mudou o texto.
+import tkinter as tk
+janela = tk.Tk()
+v = tk.StringVar(value="oi")
+tk.Label(janela, textvariable=v).pack()
+v.set("tchau")
+janela.mainloop()
+P: Crie uma janela com o título Quiz; Mostre a pergunta Quanto é 7 x 8?; Ponha as opções 54, 56 e 58, sem nenhuma marcada; O botão Responder mostra Certo! ou Tente de novo em um texto que começa vazio
+D: resposta = tk.StringVar(value="") deixa todas desmarcadas.
+M:
+import tkinter as tk
+
+def responde():
+    r.config(text="Certo!" if resposta.get() == "56" else "Tente de novo")
+
+janela = tk.Tk()
+janela.title("Quiz")
+tk.Label(janela, text="Quanto é 7 x 8?").pack()
+resposta = tk.StringVar(value="")
+for n in ["54", "56", "58"]:
+    tk.Radiobutton(janela, text=n, value=n, variable=resposta).pack()
+tk.Button(janela, text="Responder", command=responde).pack()
+r = tk.Label(janela, text="")
+r.pack()
+janela.mainloop()
+T: marca 54;clica Responder;marca 56;clica Responder
+U: Radiobutton, StringVar
+# Listas na tela | Usar Listbox | lista_tela.py
+A: O Listbox mostra vários itens. O insert com end põe no fim, e o curselection diz qual está escolhido.
+import tkinter as tk
+janela = tk.Tk()
+l = tk.Listbox(janela, height=4)
+l.pack()
+for f in ["uva", "caju", "manga"]:
+    l.insert("end", f)
+l.selection_set(1)
+print(l.get(l.curselection()[0]))
+janela.mainloop()
+P: Crie uma janela com o título Compras; Ponha uma caixa, o botão Pôr, uma lista vazia e o botão Tirar, nessa ordem; Pôr coloca o texto no fim da lista e limpa a caixa; Se a caixa estiver vazia, não faz nada; Tirar apaga o item escolhido
+D: caixa.delete(0, "end") limpa. lista.delete(i) tira.
+M:
+import tkinter as tk
+
+def poe():
+    if caixa.get():
+        lista.insert("end", caixa.get())
+        caixa.delete(0, "end")
+
+def tira():
+    for i in lista.curselection():
+        lista.delete(i)
+
+janela = tk.Tk()
+janela.title("Compras")
+caixa = tk.Entry(janela)
+caixa.pack(pady=4)
+tk.Button(janela, text="Pôr", command=poe).pack()
+lista = tk.Listbox(janela, height=6)
+lista.pack(pady=4)
+tk.Button(janela, text="Tirar", command=tira).pack()
+janela.mainloop()
+T: digita 1 pão;clica Pôr;digita 1 café;clica Pôr;clica Pôr;escolhe 1 0;clica Tirar;clica Tirar
+U: Listbox, curselection, delete
+# Controle deslizante | Escolher um valor com Scale | deslizante.py
+A: O Scale escolhe um número arrastando. O from tem um traço baixo no fim, porque from já é uma palavra do Python.
+import tkinter as tk
+janela = tk.Tk()
+s = tk.Scale(janela, from_=0, to=10, orient="horizontal")
+s.pack()
+s.set(4)
+print(s.get())
+janela.mainloop()
+A: O command do Scale recebe o valor novo, como texto, a cada movimento.
+import tkinter as tk
+def muda(v):
+    t.config(text="Volume " + v)
+janela = tk.Tk()
+t = tk.Label(janela, text="Volume 0")
+t.pack()
+tk.Scale(janela, to=100, orient="horizontal",
+         command=muda).pack()
+janela.mainloop()
+P: Crie uma janela com o título Letra; Mostre o texto Tamanho 12 na letra Arial de tamanho 12; Embaixo, um Scale na horizontal, de 8 a 40, começando em 12; Ao mover, o texto diz Tamanho 20 e fica desse tamanho
+D: texto.config(text=..., font=("Arial", int(v)))
+M:
+import tkinter as tk
+
+def muda(v):
+    texto.config(text=f"Tamanho {v}", font=("Arial", int(v)))
+
+janela = tk.Tk()
+janela.title("Letra")
+texto = tk.Label(janela, text="Tamanho 12", font=("Arial", 12))
+texto.pack()
+s = tk.Scale(janela, from_=8, to=40, orient="horizontal", command=muda)
+s.set(12)
+s.pack()
+janela.mainloop()
+T: escala 1 20;escala 1 40
+U: Scale, font
+# Menus | Criar a barra de menus | menus.py
+A: A barra é um Menu ligado à janela. Cada item da barra é outro Menu, colocado com add cascade.
+import tkinter as tk
+janela = tk.Tk()
+janela.geometry("260x140")
+barra = tk.Menu(janela)
+janela.config(menu=barra)
+arq = tk.Menu(barra, tearoff=0)
+arq.add_command(label="Novo")
+arq.add_separator()
+arq.add_command(label="Sair", command=janela.destroy)
+barra.add_cascade(label="Arquivo", menu=arq)
+janela.mainloop()
+P: Crie uma janela com o título Pintura; Mostre o texto Cor: nenhuma; Na barra, o menu Cor tem Azul e Verde; O menu Ajuda tem Sobre; Azul e Verde mudam o texto para Cor: azul e Cor: verde; Sobre muda para Pintura 1.0
+D: command=lambda: texto.config(text="Cor: azul")
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Pintura")
+janela.geometry("260x140")
+texto = tk.Label(janela, text="Cor: nenhuma")
+texto.pack(pady=20)
+barra = tk.Menu(janela)
+janela.config(menu=barra)
+cor = tk.Menu(barra, tearoff=0)
+cor.add_command(label="Azul", command=lambda: texto.config(text="Cor: azul"))
+cor.add_command(label="Verde", command=lambda: texto.config(text="Cor: verde"))
+barra.add_cascade(label="Cor", menu=cor)
+ajuda = tk.Menu(barra, tearoff=0)
+ajuda.add_command(label="Sobre", command=lambda: texto.config(text="Pintura 1.0"))
+barra.add_cascade(label="Ajuda", menu=ajuda)
+janela.mainloop()
+T: clica Azul;clica Verde;clica Sobre
+U: Menu, add_cascade
+# Janelas de aviso | Avisar e perguntar | avisos.py
+K: library/tkinter.messagebox
+A: O messagebox abre uma janelinha com uma mensagem. Há uma para informar, uma para alertar e uma para erro.
+import tkinter as tk
+from tkinter import messagebox
+def avisa():
+    messagebox.showinfo("Pronto", "Arquivo salvo.")
+janela = tk.Tk()
+tk.Button(janela, text="Salvar", command=avisa).pack()
+janela.mainloop()
+A: O askyesno faz uma pergunta e devolve verdadeiro para sim. Use antes de apagar algo.
+perguntas = ["Apagar a lista?", "Sair sem salvar?"]
+for p in perguntas:
+    print(p)
+P: Crie uma janela com o título Lista e o texto 3 itens; O botão Apagar pergunta, com askyesno, título Apagar e mensagem Apagar os 3 itens?; Se a resposta for sim, mude o texto para 0 itens e avise com showinfo, título Pronto e mensagem Lista vazia.; Se for não, nada muda
+D: if messagebox.askyesno("Apagar", "Apagar os 3 itens?"):
+M:
+import tkinter as tk
+from tkinter import messagebox
+
+def apaga():
+    if messagebox.askyesno("Apagar", "Apagar os 3 itens?"):
+        t.config(text="0 itens")
+        messagebox.showinfo("Pronto", "Lista vazia.")
+
+janela = tk.Tk()
+janela.title("Lista")
+t = tk.Label(janela, text="3 itens")
+t.pack(pady=10)
+tk.Button(janela, text="Apagar", command=apaga).pack()
+janela.mainloop()
+T: responde não;responde sim;clica Apagar;clica Apagar
+U: askyesno, showinfo
+# Escolher um arquivo | Abrir com filedialog | escolhe_arquivo.py
+K: guia/janelas#arquivos
+A: O filedialog abre a janela de escolher arquivo e devolve o caminho. Se a pessoa cancelar, devolve um texto vazio.
+caminho = ""
+if caminho:
+    print("abrir", caminho)
+else:
+    print("cancelou")
+A: O Text é uma caixa de várias linhas. A posição um ponto zero é a primeira linha, primeira letra.
+import tkinter as tk
+janela = tk.Tk()
+t = tk.Text(janela, width=24, height=4)
+t.pack()
+t.insert("1.0", "Linha um\nLinha dois")
+print(t.get("1.0", "1.end"))
+janela.mainloop()
+P: Crie uma janela com o título Leitor; Ponha o botão Abrir e, embaixo, uma área de texto; Abrir chama askopenfilename; Se veio um nome, limpe a área e mostre o texto do arquivo; Se foi cancelado, não faça nada
+D: area.delete("1.0", "end") e area.insert("1.0", texto). Nesta lição, a pasta tem o arquivo poema.txt.
+F: poema.txt
+Um barco no rio
+leva a manhã
+M:
+import tkinter as tk
+from tkinter import filedialog
+
+def abre():
+    nome = filedialog.askopenfilename()
+    if nome:
+        with open(nome, encoding="utf-8") as arq:
+            texto = arq.read()
+        area.delete("1.0", "end")
+        area.insert("1.0", texto)
+
+janela = tk.Tk()
+janela.title("Leitor")
+tk.Button(janela, text="Abrir", command=abre).pack(pady=4)
+area = tk.Text(janela, width=30, height=8)
+area.pack()
+janela.mainloop()
+T: responde poema.txt;clica Abrir
+U: askopenfilename, Text
+# Teclas de atalho | Ligar teclas com bind | atalhos.py
+K: guia/janelas#eventos
+A: O bind liga uma tecla a uma função. A função recebe um evento, que diz qual tecla foi.
+import tkinter as tk
+def tecla(ev):
+    t.config(text="Tecla: " + ev.keysym)
+janela = tk.Tk()
+t = tk.Label(janela, text="Aperte algo")
+t.pack(padx=30, pady=20)
+janela.bind("<Key>", tecla)
+janela.mainloop()
+A: Os nomes vão entre sinais de menor e maior: Return é o Enter, Escape é o Esc, e Control traço s é Ctrl mais S.
+nomes = {"Enter": "<Return>", "Esc": "<Escape>",
+         "Ctrl+S": "<Control-s>"}
+for a, b in nomes.items():
+    print(a, b)
+P: Crie uma janela com o título Atalhos e o texto 0; A seta para cima, Up, soma 1; A seta para baixo, Down, tira 1; Esc volta para 0
+D: A função do bind precisa aceitar o evento: def sobe(ev):
+M:
+import tkinter as tk
+n = 0
+
+def muda(novo):
+    global n
+    n = novo
+    t.config(text=n)
+
+janela = tk.Tk()
+janela.title("Atalhos")
+t = tk.Label(janela, text=0, font=("Arial", 30))
+t.pack(padx=40, pady=20)
+janela.bind("<Up>", lambda ev: muda(n + 1))
+janela.bind("<Down>", lambda ev: muda(n - 1))
+janela.bind("<Escape>", lambda ev: muda(0))
+janela.mainloop()
+T: tecla Up;tecla Up;tecla Down;tecla Up;tecla Escape;tecla Down
+U: bind
+# Imagens | Mostrar uma figura | imagens.py
+A: O PhotoImage guarda uma imagem, e o Label mostra. Você pode abrir um arquivo ou pintar ponto a ponto com put.
+import tkinter as tk
+janela = tk.Tk()
+img = tk.PhotoImage(width=60, height=40)
+img.put("#2a9d8f", to=(0, 0, 60, 40))
+img.put("#e9c46a", to=(20, 10, 40, 30))
+tk.Label(janela, image=img).pack(padx=20, pady=20)
+janela.mainloop()
+A: Guarde a imagem em uma variável que continue existindo. Se ela sumir, a figura some da tela.
+import tkinter as tk
+janela = tk.Tk()
+img = tk.PhotoImage(width=8, height=8)
+img.put("red", to=(2, 2, 6, 6))
+grande = img.zoom(8)
+print(grande.width(), grande.height())
+tk.Label(janela, image=grande).pack()
+janela.mainloop()
+P: Crie uma janela com o título Bandeira; Crie uma imagem de 90 por 60; Pinte tudo de green; Pinte um retângulo yellow, de 15, 10 até 75, 50; Mostre em um Label; Embaixo, mostre o texto 90 x 60, usando width e height da imagem
+D: f"{img.width()} x {img.height()}"
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Bandeira")
+img = tk.PhotoImage(width=90, height=60)
+img.put("green", to=(0, 0, 90, 60))
+img.put("yellow", to=(15, 10, 75, 50))
+tk.Label(janela, image=img).pack(padx=20, pady=10)
+tk.Label(janela, text=f"{img.width()} x {img.height()}").pack()
+janela.mainloop()
+U: PhotoImage, put, yellow
+# Desafio: bloco de notas | Abrir, escrever e salvar | bloco.py
+K: guia/janelas#arquivos
+A: Para salvar, leia a área inteira. O end traço 1c tira a quebra que o tkinter põe no fim.
+import tkinter as tk
+janela = tk.Tk()
+t = tk.Text(janela, width=20, height=3)
+t.pack()
+t.insert("1.0", "oi")
+print(repr(t.get("1.0", "end-1c")))
+janela.mainloop()
+P: Crie uma janela com o título Bloco de notas; Ponha uma área de texto e, embaixo, um texto que começa com 0 letras; O menu Arquivo tem Novo, Salvar e Contar; Contar mostra 5 letras, com a quantidade certa; Salvar pede o nome com asksaveasfilename e grava o arquivo, mostrando Salvo; Novo pergunta com askyesno, título Novo e mensagem Apagar o texto?, e limpa a área
+D: Se o nome vier vazio, não grave.
+M:
+import tkinter as tk
+from tkinter import filedialog, messagebox
+
+def texto():
+    return area.get("1.0", "end-1c")
+
+def conta():
+    rodape.config(text=f"{len(texto())} letras")
+
+def salva():
+    nome = filedialog.asksaveasfilename()
+    if nome:
+        with open(nome, "w", encoding="utf-8") as arq:
+            arq.write(texto())
+        rodape.config(text="Salvo")
+
+def novo():
+    if messagebox.askyesno("Novo", "Apagar o texto?"):
+        area.delete("1.0", "end")
+
+janela = tk.Tk()
+janela.title("Bloco de notas")
+barra = tk.Menu(janela)
+janela.config(menu=barra)
+m = tk.Menu(barra, tearoff=0)
+m.add_command(label="Novo", command=novo)
+m.add_command(label="Salvar", command=salva)
+m.add_command(label="Contar", command=conta)
+barra.add_cascade(label="Arquivo", menu=m)
+area = tk.Text(janela, width=36, height=10)
+area.pack()
+rodape = tk.Label(janela, text="0 letras")
+rodape.pack()
+janela.mainloop()
+T: responde nota.txt;responde sim;digita 1 Comprar pão;clica Contar;clica Salvar;clica Novo;clica Contar
+U: Text, asksaveasfilename
+=== Boa de usar | guia/janelas
+# Desenhar antes de programar | Fazer um esboço no papel
+A: Antes de escrever código, desenhe a tela no papel. É rápido, e apagar um rabisco custa menos que refazer um programa.
+tela = ["+--------------+",
+        "| Nome [_____] |",
+        "|     [Salvar] |",
+        "+--------------+"]
+for l in tela:
+    print(l)
+A: Pergunte qual é a ação principal da tela. Ela merece o maior destaque e o caminho mais curto.
+acoes = {"salvar": 90, "imprimir": 8, "exportar": 2}
+print("principal:", max(acoes, key=acoes.get))
+Q: Por que desenhar no papel primeiro? | É rápido testar e jogar fora ideias | O programa fica menor | O tkinter exige | No papel, mudar tudo de lugar leva segundos.
+Q: Uma tela tem 14 botões iguais. O que fazer? | Destacar o principal e agrupar os outros | Aumentar a janela | Pôr uma cor em cada botão | Com tudo igual, a pessoa não sabe por onde começar.
+O: Coloque o trabalho em ordem. | Listar o que a pessoa precisa fazer | Desenhar no papel | Mostrar para alguém | Ajustar o desenho | Programar a tela
+# Tamanho e contraste | Fazer uma tela que todos leem | contraste.py
+K: library/tkinter.font
+A: Letra pequena e cinza sobre cinza cansa e exclui pessoas. Use texto de tamanho confortável e bastante contraste com o fundo.
+import tkinter as tk
+janela = tk.Tk()
+tk.Label(janela, text="Difícil de ler", fg="#b0b0b0",
+         bg="#d8d8d8", font=("Arial", 8)).pack(fill="x")
+tk.Label(janela, text="Fácil de ler", fg="#1a1a1a",
+         bg="white", font=("Arial", 14)).pack(fill="x")
+janela.mainloop()
+A: Não use só a cor para dizer algo. Junte uma palavra ou um símbolo, porque nem todos enxergam as mesmas cores.
+for estado in ["✓ Salvo", "! Falta o nome"]:
+    print(estado)
+P: Conserte a tela: o título fica com letra 20 e o aviso com letra 14; Texto #1a1a1a sobre fundo white nos dois; O aviso diz ! Preencha o nome, em vez de só ficar vermelho; O botão Salvar fica com letra 14
+D: Mude font, fg e bg de cada peça.
+I:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Cadastro")
+tk.Label(janela, text="Cadastro", font=("Arial", 9), fg="#aaaaaa", bg="#dddddd").pack()
+tk.Label(janela, text="Nome", font=("Arial", 7), fg="red", bg="#dddddd").pack()
+tk.Button(janela, text="Salvar", font=("Arial", 7)).pack()
+janela.mainloop()
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Cadastro")
+tk.Label(janela, text="Cadastro", font=("Arial", 20), fg="#1a1a1a", bg="white").pack()
+aviso = tk.Label(janela, text="! Preencha o nome", font=("Arial", 14))
+aviso.config(fg="#1a1a1a", bg="white")
+aviso.pack()
+tk.Button(janela, text="Salvar", font=("Arial", 14)).pack()
+janela.mainloop()
+U: #1a1a1a, white, 20, 14
+# Mensagens claras | Dizer o que aconteceu e o que fazer | mensagens.py
+A: Mostre a mensagem perto de onde está o problema, na hora em que ele acontece, com palavras simples.
+import tkinter as tk
+janela = tk.Tk()
+tk.Label(janela, text="Idade").pack()
+c = tk.Entry(janela)
+c.insert(0, "doze")
+c.pack()
+tk.Label(janela, text="Use só números, como 12",
+         fg="#a02020").pack()
+janela.mainloop()
+P: Crie uma janela com o título Cadastro; Ponha o texto E-mail, uma caixa, um texto vazio para o aviso e o botão Enviar; Ao enviar: caixa vazia mostra Escreva o seu e-mail; sem arroba, mostra Falta o @ no e-mail; se estiver certo, mostra Enviado para e o e-mail
+D: Três casos: if, elif e else.
+M:
+import tkinter as tk
+
+def envia():
+    e = caixa.get().strip()
+    if not e:
+        aviso.config(text="Escreva o seu e-mail")
+    elif "@" not in e:
+        aviso.config(text="Falta o @ no e-mail")
+    else:
+        aviso.config(text=f"Enviado para {e}")
+
+janela = tk.Tk()
+janela.title("Cadastro")
+tk.Label(janela, text="E-mail").pack()
+caixa = tk.Entry(janela, width=28)
+caixa.pack(padx=12)
+aviso = tk.Label(janela, text="")
+aviso.pack()
+tk.Button(janela, text="Enviar", command=envia).pack(pady=6)
+janela.mainloop()
+T: clica Enviar;digita 1 ana.com;clica Enviar;digita 1 ana@escola.br;clica Enviar
+U: config
+# Usar só o teclado | Funcionar sem o mouse | so_teclado.py
+K: guia/janelas#eventos
+A: Muita gente usa só o teclado. O Tab passa de peça em peça, na ordem em que foram criadas. O Enter deve fazer a ação principal.
+import tkinter as tk
+janela = tk.Tk()
+c = tk.Entry(janela)
+c.pack()
+t = tk.Label(janela, text="")
+t.pack()
+c.bind("<Return>", lambda ev: t.config(text=c.get()))
+c.insert(0, "Aperte Enter")
+c.focus_set()
+janela.mainloop()
+P: Crie uma janela com o título Soma; Ponha duas caixas e um texto que começa vazio; O foco começa na primeira caixa; O Enter, em qualquer caixa, mostra a soma; Esc limpa as duas caixas e o texto, e volta o foco para a primeira; Se não for número, mostre Só números
+D: Ligue Return e Escape na janela com bind: vale para todas as peças.
+M:
+import tkinter as tk
+
+def soma(ev):
+    try:
+        t.config(text=int(a.get()) + int(b.get()))
+    except ValueError:
+        t.config(text="Só números")
+
+def limpa(ev):
+    a.delete(0, "end")
+    b.delete(0, "end")
+    t.config(text="")
+    a.focus_set()
+
+janela = tk.Tk()
+janela.title("Soma")
+a = tk.Entry(janela)
+a.pack()
+b = tk.Entry(janela)
+b.pack()
+t = tk.Label(janela, text="")
+t.pack()
+janela.bind("<Return>", soma)
+janela.bind("<Escape>", limpa)
+a.focus_set()
+janela.mainloop()
+T: digita 1 4;digita 2 6;tecla Return;digita 1 x;tecla Return;tecla Escape
+U: focus_set, <Return>, <Escape>
+# Janela que muda de tamanho | Esticar o que precisa | estica.py
+K: guia/janelas#grid
+A: Com fill e expand, o pack deixa a peça crescer junto com a janela. A área de texto deve crescer; os botões, não.
+import tkinter as tk
+janela = tk.Tk()
+janela.geometry("280x160")
+tk.Button(janela, text="Salvar").pack(side="bottom")
+t = tk.Text(janela, width=10, height=2)
+t.pack(fill="both", expand=True)
+janela.mainloop()
+A: No grid, diga quais linhas e colunas esticam, dando peso a elas com columnconfigure.
+import tkinter as tk
+janela = tk.Tk()
+janela.geometry("280x80")
+janela.columnconfigure(1, weight=1)
+tk.Label(janela, text="Nome").grid(row=0, column=0)
+tk.Entry(janela).grid(row=0, column=1, sticky="ew")
+janela.mainloop()
+P: Crie uma janela com o título Recado, com 320x200 e tamanho mínimo de 240x160; Na linha 0, o texto Para e uma caixa que estica na largura; Na linha 1, uma área de texto que ocupa as duas colunas e estica para todo lado; Na linha 2, o botão Enviar na coluna 1
+D: rowconfigure(1, weight=1), columnconfigure(1, weight=1) e sticky="nsew"
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Recado")
+janela.geometry("320x200")
+janela.minsize(240, 160)
+janela.columnconfigure(1, weight=1)
+janela.rowconfigure(1, weight=1)
+tk.Label(janela, text="Para").grid(row=0, column=0)
+tk.Entry(janela).grid(row=0, column=1, sticky="ew")
+tk.Text(janela, width=10, height=3).grid(row=1, column=0, columnspan=2, sticky="nsew")
+tk.Button(janela, text="Enviar").grid(row=2, column=1, sticky="e")
+janela.mainloop()
+U: minsize, rowconfigure, columnconfigure, nsew
+# Separar tela e lógica | Fazer contas fora da janela | separa.py
+K: tutorial/modules
+A: Funções que calculam não devem saber que existe uma janela. Assim, dá para testar sem clicar em nada.
+def imc(peso, altura):
+    return round(peso / altura ** 2, 1)
+print(imc(70, 1.75))
+assert imc(80, 2) == 20.0
+P: A lógica está na aba pontos.py; Importe a classe Placar; Crie uma janela com o título Placar e o texto Azul 0 x 0 Verde; Os botões Gol do Azul e Gol do Verde chamam placar.gol("azul") ou placar.gol("verde") e atualizam o texto com placar.texto(); O botão Zerar cria um Placar novo
+D: Uma função mostra() só atualiza o Label.
+F: pontos.py
+class Placar:
+    def __init__(self):
+        self.gols = {"azul": 0, "verde": 0}
+
+    def gol(self, time):
+        self.gols[time] += 1
+
+    def texto(self):
+        return f"Azul {self.gols['azul']} x {self.gols['verde']} Verde"
+M:
+import tkinter as tk
+from pontos import Placar
+
+placar = Placar()
+
+def mostra():
+    t.config(text=placar.texto())
+
+def gol(time):
+    placar.gol(time)
+    mostra()
+
+def zera():
+    global placar
+    placar = Placar()
+    mostra()
+
+janela = tk.Tk()
+janela.title("Placar")
+t = tk.Label(janela, text=placar.texto(), font=("Arial", 18))
+t.pack(padx=20, pady=10)
+tk.Button(janela, text="Gol do Azul", command=lambda: gol("azul")).pack()
+tk.Button(janela, text="Gol do Verde", command=lambda: gol("verde")).pack()
+tk.Button(janela, text="Zerar", command=zera).pack()
+janela.mainloop()
+T: clica Gol do Azul;clica Gol do Verde;clica Gol do Azul;clica Zerar;clica Gol do Verde
+U: import Placar
+# Não travar a tela | Usar after em vez de esperar | after_.py
+K: guia/janelas#tempo
+A: Se uma função demora, a janela congela. O after agenda uma função para daqui a alguns milissegundos e deixa a tela livre.
+import tkinter as tk
+def fim():
+    t.config(text="Pronto!")
+janela = tk.Tk()
+t = tk.Label(janela, text="Fazendo o chá...")
+t.pack(padx=30, pady=20)
+janela.after(1500, fim)
+janela.mainloop()
+A: Para repetir, a função agenda ela mesma de novo. Mil milissegundos são um segundo.
+import tkinter as tk
+def passa(n):
+    t.config(text=n)
+    if n > 0:
+        janela.after(1000, passa, n - 1)
+janela = tk.Tk()
+t = tk.Label(janela, font=("Arial", 40))
+t.pack(padx=50, pady=10)
+passa(5)
+janela.mainloop()
+P: Crie uma janela com o título Cronômetro e o texto 0; O botão Começar conta 1 a cada segundo; O botão Parar para a contagem; Clicar em Começar de novo continua de onde parou, sem contar em dobro
+D: Guarde se está contando em uma variável ligado. Em Começar, só agende se ligado for False.
+M:
+import tkinter as tk
+n = 0
+ligado = False
+marca = None
+
+def passa():
+    global n, marca
+    n += 1
+    t.config(text=n)
+    marca = janela.after(1000, passa)
+
+def comeca():
+    global ligado, marca
+    if not ligado:
+        ligado = True
+        marca = janela.after(1000, passa)
+
+def para():
+    global ligado
+    if ligado:
+        ligado = False
+        janela.after_cancel(marca)
+
+janela = tk.Tk()
+janela.title("Cronômetro")
+t = tk.Label(janela, text=0, font=("Arial", 36))
+t.pack(padx=40)
+tk.Button(janela, text="Começar", command=comeca).pack()
+tk.Button(janela, text="Parar", command=para).pack()
+janela.mainloop()
+T: clica Começar;clica Começar;passa 3000;clica Parar;passa 2000;clica Começar;passa 1000
+U: after
+# Temas claro e escuro | Trocar as cores de uma vez | temas.py
+A: Guarde as cores de cada tema em um dicionário. Uma função só aplica o tema em todas as peças.
+import tkinter as tk
+TEMAS = {"claro": ("white", "#1a1a1a"),
+         "escuro": ("#1e1e2e", "#f0f0f0")}
+janela = tk.Tk()
+t = tk.Label(janela, text="Bom dia", font=("Arial", 20))
+t.pack(padx=30, pady=20)
+fundo, letra = TEMAS["escuro"]
+janela.config(bg=fundo)
+t.config(bg=fundo, fg=letra)
+janela.mainloop()
+P: Crie uma janela com o título Tema; Mostre o texto Tema claro e o botão Trocar; O dicionário TEMAS tem claro, com white e #1a1a1a, e escuro, com #1e1e2e e #f0f0f0; Trocar muda para o outro tema: muda o texto para Tema escuro, o fundo da janela e as cores do texto
+D: atual = "escuro" if atual == "claro" else "claro"
+M:
+import tkinter as tk
+TEMAS = {"claro": ("white", "#1a1a1a"), "escuro": ("#1e1e2e", "#f0f0f0")}
+atual = "claro"
+
+def aplica():
+    fundo, letra = TEMAS[atual]
+    janela.config(bg=fundo)
+    t.config(text=f"Tema {atual}", bg=fundo, fg=letra)
+
+def troca():
+    global atual
+    atual = "escuro" if atual == "claro" else "claro"
+    aplica()
+
+janela = tk.Tk()
+janela.title("Tema")
+t = tk.Label(janela, font=("Arial", 18))
+t.pack(padx=30, pady=16)
+tk.Button(janela, text="Trocar", command=troca).pack(pady=8)
+aplica()
+janela.mainloop()
+T: clica Trocar;clica Trocar
+U: TEMAS, #1e1e2e, bg, fg
+# Guardar as preferências | Lembrar o que a pessoa escolheu | preferencias.py
+K: library/json
+A: Ao mudar uma opção, grave em um arquivo JSON. Ao abrir, leia de volta. Se o arquivo não existir, use o padrão.
+import json
+def le():
+    try:
+        with open("pref.json") as arq:
+            return json.load(arq)
+    except FileNotFoundError:
+        return {"som": True}
+print(le())
+with open("pref.json", "w") as arq:
+    json.dump({"som": False}, arq)
+print(le())
+P: O arquivo pref.json guarda nome e som; Crie uma janela com o título Preferências; Mostre uma caixa já com o nome guardado e a caixa de marcar Som, como estava guardada; O botão Salvar grava os dois no mesmo arquivo e mostra Salvo em um texto que começa vazio
+D: json.dump({"nome": nome.get(), "som": som.get()}, arq)
+F: pref.json
+{"nome": "Bia", "som": true}
+M:
+import json
+import tkinter as tk
+
+def salva():
+    with open("pref.json", "w", encoding="utf-8") as arq:
+        json.dump({"nome": nome.get(), "som": som.get()}, arq)
+    aviso.config(text="Salvo")
+
+with open("pref.json", encoding="utf-8") as arq:
+    pref = json.load(arq)
+janela = tk.Tk()
+janela.title("Preferências")
+nome = tk.Entry(janela)
+nome.insert(0, pref["nome"])
+nome.pack(pady=6)
+som = tk.BooleanVar(value=pref["som"])
+tk.Checkbutton(janela, text="Som", variable=som).pack()
+tk.Button(janela, text="Salvar", command=salva).pack(pady=6)
+aviso = tk.Label(janela, text="")
+aviso.pack()
+janela.mainloop()
+T: marca Som;digita 1 Leo;clica Salvar
+U: json.load, json.dump
+# Desafio: lista de tarefas | Um aplicativo pequeno e completo | tarefas.py
+K: library/json
+A: Junte as ideias: lógica separada, Enter para pôr, aviso claro e dados guardados no arquivo.
+tarefas = [["Estudar", False], ["Ler", True]]
+for texto, feita in tarefas:
+    print("✓" if feita else "○", texto)
+P: Crie uma janela com o título Tarefas; Ponha uma caixa, uma lista, o botão Feita e um texto, nessa ordem; Leia tarefas.json, que guarda pares de texto e feita; Na lista, mostre ○ ou ✓ antes de cada texto; Enter na caixa põe uma tarefa nova e limpa a caixa; Feita troca a marca da escolhida; O texto mostra 1 de 3 feitas; Grave o arquivo a cada mudança
+D: Uma função mostra() limpa a lista, põe tudo de novo, atualiza o texto e grava.
+F: tarefas.json
+[["Estudar", false], ["Ler", true]]
+M:
+import json
+import tkinter as tk
+
+with open("tarefas.json", encoding="utf-8") as arq:
+    tarefas = json.load(arq)
+
+def mostra():
+    lista.delete(0, "end")
+    for texto, feita in tarefas:
+        lista.insert("end", ("✓ " if feita else "○ ") + texto)
+    n = sum(f for _, f in tarefas)
+    rodape.config(text=f"{n} de {len(tarefas)} feitas")
+    with open("tarefas.json", "w", encoding="utf-8") as arq:
+        json.dump(tarefas, arq, ensure_ascii=False)
+
+def poe(ev):
+    if caixa.get().strip():
+        tarefas.append([caixa.get().strip(), False])
+        caixa.delete(0, "end")
+        mostra()
+
+def troca():
+    for i in lista.curselection():
+        tarefas[i][1] = not tarefas[i][1]
+        mostra()
+
+janela = tk.Tk()
+janela.title("Tarefas")
+caixa = tk.Entry(janela, width=30)
+caixa.pack(padx=8, pady=8)
+caixa.bind("<Return>", poe)
+lista = tk.Listbox(janela, width=30, height=8)
+lista.pack(padx=8)
+tk.Button(janela, text="Feita", command=troca).pack(pady=4)
+rodape = tk.Label(janela)
+rodape.pack()
+mostra()
+caixa.focus_set()
+janela.mainloop()
+T: digita 1 Correr;tecla Return;escolhe 1 0;clica Feita;escolhe 1 1;clica Feita;tecla Return
+U: Listbox, <Return>, json.dump
+=== O primeiro aplicativo | guia/janelas
+# Escolher a ideia | Um problema pequeno e verdadeiro
+A: Bons aplicativos resolvem um problema de alguém que você conhece. Comece com um que caiba em uma frase.
+ideia = "Anotar a água que bebi hoje"
+print(ideia, "-", len(ideia.split()), "palavras")
+A: Neste módulo, vamos fazer o Copo Cheio: a pessoa clica a cada copo de água e vê quanto falta para a meta.
+meta, copos = 8, 5
+print("🟦" * copos + "⬜" * (meta - copos))
+print("Faltam", meta - copos)
+Q: Qual ideia é melhor para o primeiro aplicativo? | Contar os copos de água do dia | Uma rede social completa | Um sistema para um hospital | É pequena, útil e dá para terminar.
+Q: Quem deve dizer se a ideia é útil? | Quem vai usar | Só quem programa | Ninguém | Converse com uma pessoa que tem esse problema.
+O: Coloque em ordem. | Achar um problema real | Escrever a ideia em uma frase | Escolher só o essencial | Desenhar as telas | Programar
+# Esboço das telas | Planejar o caminho da pessoa
+A: O Copo Cheio terá duas telas: a principal, com o botão de beber, e a de ajustes, para mudar a meta.
+print("""
+ COPO CHEIO         AJUSTES
+ 5 de 8 copos       Meta: [8]
+ [Bebi um copo]     [Guardar]
+ [Ajustes]          [Voltar]
+""")
+A: Conte os cliques: a ação principal deve estar a um clique de distância.
+caminho = {"beber": 1, "mudar a meta": 3}
+for acao, cliques in caminho.items():
+    print(acao, cliques)
+Q: No Copo Cheio, qual botão deve ter mais destaque? | Bebi um copo | Ajustes | Voltar | É a ação que a pessoa faz várias vezes por dia.
+Q: Onde deve ficar a mudança de meta? | Em outra tela, de ajustes | No meio da tela principal | Escondida no código | Ela é usada poucas vezes, então não precisa ocupar a tela principal.
+O: Siga o caminho de quem quer mudar a meta para 10. | Abrir o aplicativo | Clicar em Ajustes | Escrever 10 | Clicar em Guardar
+# Estrutura do projeto | Separar os arquivos | principal_copo.py
+K: tutorial/modules
+A: Divida em três arquivos: a lógica, as telas e o principal, que só junta tudo e abre a janela.
+arquivos = {"agua.py": "as regras",
+            "telas.py": "as janelas",
+            "principal.py": "junta tudo"}
+for nome, papel in arquivos.items():
+    print(nome, "-", papel)
+P: Escreva a lógica do aplicativo; A classe Agua recebe a meta e começa com copos igual a 0; bebe() soma um copo; falta() devolve quantos faltam, sem passar de zero para baixo; texto() devolve 1 de 8 copos ou Meta cumprida!; Com meta 2, mostre texto(), beba 1 e mostre texto() e falta(), beba mais 2 e mostre os dois de novo
+D: max(0, self.meta - self.copos) nunca fica negativo.
+M:
+class Agua:
+    def __init__(self, meta):
+        self.meta = meta
+        self.copos = 0
+
+    def bebe(self):
+        self.copos += 1
+
+    def falta(self):
+        return max(0, self.meta - self.copos)
+
+    def texto(self):
+        if self.falta() == 0:
+            return "Meta cumprida!"
+        return f"{self.copos} de {self.meta} copos"
+
+a = Agua(2)
+print(a.texto())
+a.bebe()
+print(a.texto())
+print(a.falta())
+a.bebe()
+a.bebe()
+print(a.texto())
+print(a.falta())
+U: class Agua, def falta
+# Primeira tela | Construir a tela principal | tela1.py
+A: A tela lê a lógica e mostra. O clique muda a lógica e pede para mostrar de novo.
+import tkinter as tk
+copos = 0
+def bebe():
+    global copos
+    copos += 1
+    t.config(text=f"{copos} de 8 copos")
+janela = tk.Tk()
+t = tk.Label(janela, text="0 de 8 copos")
+t.pack(pady=10)
+tk.Button(janela, text="Bebi um copo",
+          command=bebe).pack()
+janela.mainloop()
+P: Importe a classe Agua do arquivo agua.py; Crie a janela Copo Cheio com meta 3; Mostre o texto da lógica e o botão Bebi um copo; Entre os dois, um Canvas de 300 por 70 com um retângulo por copo da meta, cheio nos que já foram bebidos; Cada retângulo vai de x = 10 + i * 45 até mais 35, e de y = 10 até 60
+D: Uma função mostra() apaga o Canvas com delete("all") e desenha de novo.
+F: agua.py
+class Agua:
+    def __init__(self, meta):
+        self.meta = meta
+        self.copos = 0
+
+    def bebe(self):
+        self.copos += 1
+
+    def texto(self):
+        if self.copos >= self.meta:
+            return "Meta cumprida!"
+        return f"{self.copos} de {self.meta} copos"
+M:
+import tkinter as tk
+from agua import Agua
+
+agua = Agua(3)
+
+def mostra():
+    t.config(text=agua.texto())
+    c.delete("all")
+    for i in range(agua.meta):
+        x = 10 + i * 45
+        cor = "#3b8ed0" if i < agua.copos else "white"
+        c.create_rectangle(x, 10, x + 35, 60, fill=cor)
+
+def bebe():
+    agua.bebe()
+    mostra()
+
+janela = tk.Tk()
+janela.title("Copo Cheio")
+t = tk.Label(janela, font=("Arial", 18))
+t.pack(pady=8)
+c = tk.Canvas(janela, width=300, height=70)
+c.pack()
+tk.Button(janela, text="Bebi um copo", command=bebe, font=("Arial", 14)).pack(pady=8)
+mostra()
+janela.mainloop()
+T: clica Bebi um copo;clica Bebi um copo;clica Bebi um copo
+U: import Agua, create_rectangle, fill
+# Segunda tela | Trocar de tela na mesma janela | tela2.py
+A: Uma tela pode ser um Frame. Para trocar, esconda um com pack forget e mostre o outro com pack.
+import tkinter as tk
+def vai(tela):
+    for f in (um, dois):
+        f.pack_forget()
+    tela.pack()
+janela = tk.Tk()
+um, dois = tk.Frame(janela), tk.Frame(janela)
+tk.Label(um, text="Tela um").pack()
+tk.Button(um, text="Ir", command=lambda: vai(dois)).pack()
+tk.Label(dois, text="Tela dois").pack()
+tk.Button(dois, text="Voltar",
+          command=lambda: vai(um)).pack()
+vai(um)
+janela.mainloop()
+P: Crie a janela Copo Cheio; A tela principal tem o texto Meta: 8 e o botão Ajustes; A tela de ajustes tem uma caixa com a meta atual e o botão Guardar; Ajustes mostra a segunda tela com a meta na caixa; Guardar muda a meta e volta; Se não for número maior que zero, continue na tela de ajustes
+D: caixa.get().isdigit() e int(caixa.get()) > 0
+M:
+import tkinter as tk
+meta = 8
+
+def vai(tela):
+    principal.pack_forget()
+    ajustes.pack_forget()
+    tela.pack(padx=30, pady=20)
+
+def abre():
+    caixa.delete(0, "end")
+    caixa.insert(0, meta)
+    vai(ajustes)
+
+def guarda():
+    global meta
+    if caixa.get().isdigit() and int(caixa.get()) > 0:
+        meta = int(caixa.get())
+        t.config(text=f"Meta: {meta}")
+        vai(principal)
+
+janela = tk.Tk()
+janela.title("Copo Cheio")
+principal = tk.Frame(janela)
+t = tk.Label(principal, text=f"Meta: {meta}")
+t.pack()
+tk.Button(principal, text="Ajustes", command=abre).pack()
+ajustes = tk.Frame(janela)
+caixa = tk.Entry(ajustes)
+caixa.pack()
+tk.Button(ajustes, text="Guardar", command=guarda).pack()
+vai(principal)
+janela.mainloop()
+T: clica Ajustes;digita 1 dez;clica Guardar;digita 1 10;clica Guardar;clica Ajustes
+U: Frame, pack_forget
+# Salvar os dados | Lembrar do dia | salva_copo.py
+K: library/json
+A: Guarde os copos junto com a data. Se a data mudou, é um dia novo, e a conta recomeça do zero.
+from datetime import date
+guardado = {"dia": "2027-01-01", "copos": 5}
+hoje = date(2027, 1, 2).isoformat()
+copos = guardado["copos"] if guardado["dia"] == hoje else 0
+print(hoje, copos)
+P: Crie carrega(hoje), que lê copo.json e devolve os copos se o dia for o mesmo, ou 0 se for outro dia ou se o arquivo não existir; Crie salva(hoje, copos); Mostre carrega("2027-01-01"); Mostre carrega("2027-01-02"); Salve 3 no dia 2027-01-02 e mostre de novo
+D: O arquivo tem as chaves dia e copos.
+F: copo.json
+{"dia": "2027-01-01", "copos": 5}
+M:
+import json
+
+def carrega(hoje):
+    try:
+        with open("copo.json", encoding="utf-8") as arq:
+            d = json.load(arq)
+    except FileNotFoundError:
+        return 0
+    return d["copos"] if d["dia"] == hoje else 0
+
+def salva(hoje, copos):
+    with open("copo.json", "w", encoding="utf-8") as arq:
+        json.dump({"dia": hoje, "copos": copos}, arq)
+
+print(carrega("2027-01-01"))
+print(carrega("2027-01-02"))
+salva("2027-01-02", 3)
+print(carrega("2027-01-02"))
+U: def carrega, def salva
+# Testar com alguém | Observar sem ajudar
+A: Peça para alguém usar o seu aplicativo e fique em silêncio. Onde a pessoa para ou se confunde, a tela precisa melhorar.
+notas = ["procurou o botão 4 s", "não viu a meta"]
+for n in notas:
+    print("-", n)
+A: Dê uma tarefa, não uma instrução. Diga: anote que bebeu água. Não diga: clique no botão azul.
+print("Tarefa: anote que você bebeu um copo")
+Q: A pessoa clicou no lugar errado. O que você faz? | Anota e deixa ela tentar | Pega o mouse e mostra | Diz que ela errou | O erro mostra onde a tela confunde. Se você ajudar, não descobre.
+Q: Quantas pessoas já ajudam a achar os maiores problemas? | Umas cinco | Nenhuma, só quem programou | Pelo menos mil | Com poucas pessoas, os problemas principais já aparecem.
+O: Organize o teste. | Preparar uma tarefa curta | Convidar alguém | Observar em silêncio | Anotar onde ela parou | Melhorar a tela e testar de novo
+# Criar o executável | Entregar para quem não tem Python
+K: guia/jogos#entregar
+A: Para o aplicativo abrir em um computador sem Python, junte tudo em um executável. Uma ferramenta conhecida é o PyInstaller.
+print("pip install pyinstaller")
+print("pyinstaller --onefile --windowed principal.py")
+A: O executável serve só para o sistema em que foi criado: o do Windows se cria no Windows, e o do Linux, no Linux.
+sistemas = {"Windows": "principal.exe", "Linux": "principal"}
+for s, arq in sistemas.items():
+    print(s, "->", "dist/" + arq)
+Q: O que faz a opção --windowed? | Abre só a janela, sem o terminal | Deixa a janela maior | Funciona só no Windows | Sem ela, aparece também uma janela preta de terminal.
+Q: Em que pasta fica o programa pronto? | dist | build | python | A build guarda arquivos do meio do caminho. A dist guarda o resultado.
+O: Coloque em ordem. | Testar o programa | Ativar o ambiente virtual | Instalar o PyInstaller | Gerar o executável | Testar em outro computador
+# Projeto: seu aplicativo | Fazer o Copo Cheio do começo ao fim | copo_cheio.py
+K: library/json
+A: Você já fez todas as partes. Agora junte: lógica, tela principal, ajustes e arquivo.
+partes = ["Agua", "principal", "ajustes", "copo.json"]
+print(" + ".join(partes))
+A: Este projeto é livre. Mude o nome, as cores e as ideias. O programa só confere se ele abre e usa as peças principais.
+print("Faça do seu jeito!")
+P: Crie uma janela com título; Use uma classe para as regras; Mostre a contagem e um botão para somar; Deixe mudar a meta; Guarde os dados em um arquivo JSON; Capriche nas cores e nos textos
+D: Está livre: pode copiar o que fez nas lições anteriores e ir juntando.
+W: aberto
+M:
+import json
+import tkinter as tk
+
+class Agua:
+    def __init__(self):
+        try:
+            with open("copo.json", encoding="utf-8") as arq:
+                d = json.load(arq)
+        except FileNotFoundError:
+            d = {"meta": 8, "copos": 0}
+        self.meta, self.copos = d["meta"], d["copos"]
+
+    def salva(self):
+        with open("copo.json", "w", encoding="utf-8") as arq:
+            json.dump({"meta": self.meta, "copos": self.copos}, arq)
+
+    def texto(self):
+        if self.copos >= self.meta:
+            return "Meta cumprida!"
+        return f"{self.copos} de {self.meta} copos"
+
+agua = Agua()
+
+def mostra():
+    t.config(text=agua.texto())
+    c.delete("all")
+    for i in range(agua.meta):
+        x, y = 12 + i % 6 * 46, 10 + i // 6 * 60
+        cor = "#3b8ed0" if i < agua.copos else "#dcebf7"
+        c.create_rectangle(x, y, x + 34, y + 48, fill=cor, outline="#1d5f99")
+    agua.salva()
+
+def bebe():
+    agua.copos += 1
+    mostra()
+
+def muda():
+    if caixa.get().isdigit() and 0 < int(caixa.get()) <= 12:
+        agua.meta = int(caixa.get())
+        agua.copos = 0
+        mostra()
+
+janela = tk.Tk()
+janela.title("Copo Cheio")
+janela.config(bg="white")
+t = tk.Label(janela, font=("Arial", 20, "bold"), bg="white", fg="#1d3b57")
+t.pack(pady=10)
+c = tk.Canvas(janela, width=290, height=130, bg="white", highlightthickness=0)
+c.pack()
+tk.Button(janela, text="Bebi um copo", command=bebe, font=("Arial", 14)).pack(pady=8)
+linha = tk.Frame(janela, bg="white")
+linha.pack(pady=8)
+tk.Label(linha, text="Meta", bg="white").pack(side="left")
+caixa = tk.Entry(linha, width=4)
+caixa.pack(side="left", padx=4)
+caixa.insert(0, agua.meta)
+tk.Button(linha, text="Mudar", command=muda).pack(side="left")
+mostra()
+janela.mainloop()
+U: class, Button, json
+# Mostrar para o mundo | Publicar e receber opiniões
+K: guia/janelas
+A: Para compartilhar, prepare três coisas: um nome claro, uma imagem da tela e um texto curto dizendo o que o aplicativo faz.
+print("Copo Cheio")
+print("Conta os copos de água do seu dia.")
+print("Windows e Linux, gratuito.")
+A: No GitHub, crie uma versão e anexe o executável. A jornada de Git e GitHub ensina esse caminho passo a passo.
+versao = "1.0.0"
+print("Copo-Cheio-" + versao + "-Windows.zip")
+Q: O que a primeira frase da página deve dizer? | O que o aplicativo faz | A linguagem usada | Quantas linhas ele tem | Quem chega quer saber se aquilo serve para ela.
+Q: Alguém avisou de um erro. Qual é a melhor resposta? | Agradecer e pedir os passos para repetir | Apagar o comentário | Dizer que funciona no seu computador | Com os passos, você consegue repetir o erro e consertar.
+O: Coloque o lançamento em ordem. | Testar em outro computador | Escrever a página com imagem | Publicar a versão | Avisar as pessoas | Ler as opiniões e planejar a próxima

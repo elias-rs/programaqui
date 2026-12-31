@@ -1,0 +1,719 @@
+<section id="module-operator">
+<span id="operator-standard-operators-as-functions"></span><h1><code class="docutils">operator</code> — Operadores padrões como funções</h1>
+<p><strong>Código-fonte:</strong> Lib/operator.py</p>
+<hr class="docutils">
+<p>The <code class="docutils">operator</code> module exports a set of efficient functions corresponding to
+the intrinsic operators of Python.  For example, <code class="docutils">operator.add(x, y)</code> is
+equivalent to the expression <code class="docutils">x+y</code>. Many function names are those used for
+special methods, without the double underscores.  For backward compatibility,
+many of these have a variant with the double underscores kept. The variants
+without the double underscores are preferred for clarity.</p>
+<p>As funções se enquadram em categorias que realizam comparações de objetos, operações lógicas, operações matemáticas e operações de sequência.</p>
+<p>As funções de comparação de objetos são úteis para todos os objetos e são nomeadas conforme os operadores de comparação que os mesmos suportam:</p>
+<dl>
+<dt class="sig" id="operator.lt">
+operator.lt(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.le">
+operator.le(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.eq">
+operator.eq(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.ne">
+operator.ne(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.ge">
+operator.ge(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.gt">
+operator.gt(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__lt__">
+operator.__lt__(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__le__">
+operator.__le__(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__eq__">
+operator.__eq__(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__ne__">
+operator.__ne__(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__ge__">
+operator.__ge__(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__gt__">
+operator.__gt__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Executam “comparações ricas” entre <em>a</em> e <em>b</em>. Especialmente, <code class="docutils">lt(a, b)</code> é equivalente a <code class="docutils">a &lt; b</code>, <code class="docutils">le(a, b)</code> é equivalente a <code class="docutils">a &lt;= b</code>, <code class="docutils">eq(a, b)</code> é equivalente a <code class="docutils">a == b</code>, <code class="docutils">ne(a, b)</code> é equivalente a <code class="docutils">a != b</code>, <code class="docutils">gt(a, b)</code> é equivalente a <code class="docutils">a &gt; b</code> e <code class="docutils">ge(a, b)</code> é equivalente a <code class="docutils">a &gt;= b</code>. Observe que essas funções podem retornar qualquer valor, que pode ou não ser interpretável como um valor booleano. Consulte Comparações para obter mais informações sobre comparações ricas.</p>
+</dd></dl>
+
+<p>As operações lógicas também são geralmente aplicáveis a todos os objetos e tem suporte para testes de verdade, testes de identidade e operações booleanas:</p>
+<dl>
+<dt class="sig" id="operator.not_">
+operator.not_(<em>obj</em>)</dt>
+<dt class="sig" id="operator.__not__">
+operator.__not__(<em>obj</em>)</dt>
+<dd><p>Retorna o resultado de <code class="docutils">not</code> <em>obj</em>. (Veja que não existe nenhum método <code class="docutils">__not__()</code> para instâncias de objetos; apenas o núcleo do interpretador definirá esta operação. O resultado será afetado pelos métodos <code class="docutils">__bool__()</code> e <code class="docutils">__len__()</code>.)</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.truth">
+operator.truth(<em>obj</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o <em>obj</em> for verdadeiro, e <code class="docutils">False</code> caso contrário. Isso é equivalente a utilizar a construção <a href="#builtins/functions#bool"><code class="docutils">bool</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.is_">
+operator.is_(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a is b</code>. Testa a identidade do objeto.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.is_not">
+operator.is_not(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a is not b</code>. Testa a identidade do objeto.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.is_none">
+operator.is_none(<em>a</em>)</dt>
+<dd><p>Retorna <code class="docutils">a is None</code>. Testa a identidade do objeto.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.is_not_none">
+operator.is_not_none(<em>a</em>)</dt>
+<dd><p>Retorna <code class="docutils">a is not None</code>. Testa a identidade do objeto.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</dd></dl>
+
+<p>As operações matemáticas bit a bit são as mais numerosas:</p>
+<dl>
+<dt class="sig" id="operator.abs">
+operator.abs(<em>obj</em>)</dt>
+<dt class="sig" id="operator.__abs__">
+operator.__abs__(<em>obj</em>)</dt>
+<dd><p>Retorna o valor absoluto de <em>obj</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.add">
+operator.add(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__add__">
+operator.__add__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a + b</code>, onde <em>a</em> e <em>b</em> são números.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.and_">
+operator.and_(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__and__">
+operator.__and__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Return <code class="docutils">a &amp; b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.floordiv">
+operator.floordiv(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__floordiv__">
+operator.__floordiv__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a // b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.index">
+operator.index(<em>a</em>)</dt>
+<dt class="sig" id="operator.__index__">
+operator.__index__(<em>a</em>)</dt>
+<dd><p>Retorna <em>a</em> convertendo para um inteiro. Equivalente a <code class="docutils">a.__index__()</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: O resultado sempre tem o tipo exato <a href="#builtins/functions#int"><code class="docutils">int</code></a>. Anteriormente, o resultado poderia ter sido uma instância de uma subclasse de <code class="docutils">int</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.inv">
+operator.inv(<em>obj</em>)</dt>
+<dt class="sig" id="operator.invert">
+operator.invert(<em>obj</em>)</dt>
+<dt class="sig" id="operator.__inv__">
+operator.__inv__(<em>obj</em>)</dt>
+<dt class="sig" id="operator.__invert__">
+operator.__invert__(<em>obj</em>)</dt>
+<dd><p>Return <code class="docutils">~obj</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.lshift">
+operator.lshift(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__lshift__">
+operator.__lshift__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Return <code class="docutils">a &lt;&lt; b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.mod">
+operator.mod(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__mod__">
+operator.__mod__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a % b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.mul">
+operator.mul(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__mul__">
+operator.__mul__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Return <code class="docutils">a * b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.matmul">
+operator.matmul(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__matmul__">
+operator.__matmul__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a @ b</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.neg">
+operator.neg(<em>obj</em>)</dt>
+<dt class="sig" id="operator.__neg__">
+operator.__neg__(<em>obj</em>)</dt>
+<dd><p>Retorna <em>obj</em> negado (<code class="docutils">-obj</code>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.or_">
+operator.or_(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__or__">
+operator.__or__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Return <code class="docutils">a | b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.pos">
+operator.pos(<em>obj</em>)</dt>
+<dt class="sig" id="operator.__pos__">
+operator.__pos__(<em>obj</em>)</dt>
+<dd><p>Return <code class="docutils">+obj</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.pow">
+operator.pow(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__pow__">
+operator.__pow__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Return <code class="docutils">a ** b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.rshift">
+operator.rshift(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__rshift__">
+operator.__rshift__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Return <code class="docutils">a &gt;&gt; b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.sub">
+operator.sub(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__sub__">
+operator.__sub__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a - b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.truediv">
+operator.truediv(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__truediv__">
+operator.__truediv__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a / b</code> onde 2/3 é .66 em vez de 0. Isso também é conhecido como divisão “verdadeira”.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.xor">
+operator.xor(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__xor__">
+operator.__xor__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Return <code class="docutils">a ^ b</code>.</p>
+</dd></dl>
+
+<p>Operações que funcionam com sequências (algumas delas com mapas também) incluem:</p>
+<dl>
+<dt class="sig" id="operator.concat">
+operator.concat(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__concat__">
+operator.__concat__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna <code class="docutils">a + b</code> para as sequências <em>a</em> e <em>b</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.contains">
+operator.contains(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__contains__">
+operator.__contains__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna o resultado do teste <code class="docutils">b in a</code>. Observe os operandos invertidos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.countOf">
+operator.countOf(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna o número de ocorrências de <em>b</em> em <em>a</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.delitem">
+operator.delitem(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__delitem__">
+operator.__delitem__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Remove de <em>a</em> o valor no índice <em>b</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.getitem">
+operator.getitem(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__getitem__">
+operator.__getitem__(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna de <em>a</em> o valor no índice <em>b</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.indexOf">
+operator.indexOf(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna o índice da primeira ocorrência de <em>b</em> em <em>a</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.setitem">
+operator.setitem(<em>a</em>, <em>b</em>, <em>c</em>)</dt>
+<dt class="sig" id="operator.__setitem__">
+operator.__setitem__(<em>a</em>, <em>b</em>, <em>c</em>)</dt>
+<dd><p>Define em <em>a</em> o valor no índice <em>b</em> para <em>c</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.length_hint">
+operator.length_hint(<em>obj</em>, <em>default=0</em>)</dt>
+<dd><p>Retorna um comprimento estimado para o objeto <em>obj</em>. Primeiro tenta retornar o seu comprimento real, em seguida, uma estimativa utilizando <code class="docutils">object.__length_hint__()</code>, e finalmente retorna o valor padrão.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<p>Os operadores seguintes funcionam com chamáveis:</p>
+<dl>
+<dt class="sig" id="operator.call">
+operator.call(<em>obj</em>, <em><abbr>/</abbr></em>, <em>*args</em>, <em>**kwargs</em>)</dt>
+<dt class="sig" id="operator.__call__">
+operator.__call__(<em>obj</em>, <em><abbr>/</abbr></em>, <em>*args</em>, <em>**kwargs</em>)</dt>
+<dd><p>Retorna <code class="docutils">obj(*args, **kwargs)</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<p>The <code class="docutils">operator</code> module also defines tools for generalized attribute and item
+lookups.  These are useful for making fast field extractors as arguments for
+<a href="#builtins/functions#map"><code class="docutils">map()</code></a>, <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a>, <a href="#library/itertools#itertools.groupby"><code class="docutils">itertools.groupby()</code></a>, or other functions that
+expect a function argument.</p>
+<dl>
+<dt class="sig" id="operator.attrgetter">
+operator.attrgetter(<em>attr</em>)</dt>
+<dt class="sig">
+operator.attrgetter(<em>*attrs</em>)</dt>
+<dd><p>Retorna um objeto chamável que pode buscar o <em>attr</em> do seu operando. Caso seja solicitado mais de um atributo, retorna uma tupla de atributos. Os nomes dos atributos também podem conter pontos. Por exemplo:</p>
+<ul>
+<li><p>Depois de <code class="docutils">f = attrgetter('name')</code>, a chamada a <code class="docutils">f(b)</code> retorna <code class="docutils">b.name</code>.</p></li>
+<li><p>Depois de <code class="docutils">f = attrgetter('name', 'date')</code>, a chamada a <code class="docutils">f(b)</code> retorna <code class="docutils">(b.name, b.date)</code>.</p></li>
+<li><p>Depois de <code class="docutils">f = attrgetter('name.first', 'name.last')</code>, a chamada a <code class="docutils">f(b)</code> retorna <code class="docutils">(b.name.first, b.name.last)</code>.</p></li>
+</ul>
+<p>Equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">attrgetter</span>(*items):
+    <span class="k-chave">if</span> <span class="k-func">any</span>(<span class="k-chave">not</span> <span class="k-func">isinstance</span>(item, <span class="k-func">str</span>) <span class="k-chave">for</span> item <span class="k-chave">in</span> items):
+        <span class="k-chave">raise</span> <span class="k-func">TypeError</span>(<span class="k-txt">'attribute name must be a string'</span>)
+    <span class="k-chave">if</span> <span class="k-func">len</span>(items) == <span class="k-num">1</span>:
+        attr = items[<span class="k-num">0</span>]
+        <span class="k-chave">def</span> <span class="k-func">g</span>(obj):
+            <span class="k-chave">return</span> resolve_attr(obj, attr)
+    <span class="k-chave">else</span>:
+        <span class="k-chave">def</span> <span class="k-func">g</span>(obj):
+            <span class="k-chave">return</span> <span class="k-func">tuple</span>(resolve_attr(obj, attr) <span class="k-chave">for</span> attr <span class="k-chave">in</span> items)
+    <span class="k-chave">return</span> g
+
+<span class="k-chave">def</span> <span class="k-func">resolve_attr</span>(obj, attr):
+    <span class="k-chave">for</span> name <span class="k-chave">in</span> attr.split(<span class="k-txt">"."</span>):
+        obj = <span class="k-func">getattr</span>(obj, name)
+    <span class="k-chave">return</span> obj
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.itemgetter">
+operator.itemgetter(<em>item</em>)</dt>
+<dt class="sig">
+operator.itemgetter(<em>*items</em>)</dt>
+<dd><p>Retorna um objeto chamável que busca <em>item</em> de seu operando usando o método <code class="docutils">__getitem__()</code> do operando.  Se vários itens forem especificados, retorna um tupla de valores de pesquisa. Por exemplo:</p>
+<ul>
+<li><p>Depois de <code class="docutils">f = itemgetter(2)</code>, a chamada a <code class="docutils">f(r)</code> retorna <code class="docutils">r[2]</code>.</p></li>
+<li><p>Depois de <code class="docutils">g = itemgetter(2, 5, 3)</code>, a chamada a <code class="docutils">g(r)</code> retorna <code class="docutils">(r[2], r[5], r[3])</code>.</p></li>
+</ul>
+<p>Equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">itemgetter</span>(*items):
+    <span class="k-chave">if</span> <span class="k-func">len</span>(items) == <span class="k-num">1</span>:
+        item = items[<span class="k-num">0</span>]
+        <span class="k-chave">def</span> <span class="k-func">g</span>(obj):
+            <span class="k-chave">return</span> obj[item]
+    <span class="k-chave">else</span>:
+        <span class="k-chave">def</span> <span class="k-func">g</span>(obj):
+            <span class="k-chave">return</span> <span class="k-func">tuple</span>(obj[item] <span class="k-chave">for</span> item <span class="k-chave">in</span> items)
+    <span class="k-chave">return</span> g
+</pre></div>
+</div>
+<p>Os itens podem ser de qualquer tipo aceito pelo método <code class="docutils">__getitem__()</code> do operando.  Dicionários aceitam qualquer valor <a href="#glossary#term-hashable">hasheável</a> . Listas, tuplas e strings aceitam um índice ou um fatiamento:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>itemgetter(<span class="k-num">1</span>)(<span class="k-txt">'ABCDEFG'</span>)
+'B'
+<span class="k-pr">&gt;&gt;&gt; </span>itemgetter(<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>)(<span class="k-txt">'ABCDEFG'</span>)
+('B', 'D', 'F')
+<span class="k-pr">&gt;&gt;&gt; </span>itemgetter(<span class="k-func">slice</span>(<span class="k-num">2</span>, <span class="k-chave">None</span>))(<span class="k-txt">'ABCDEFG'</span>)
+'CDEFG'
+<span class="k-pr">&gt;&gt;&gt; </span>soldier = <span class="k-func">dict</span>(rank=<span class="k-txt">'captain'</span>, name=<span class="k-txt">'dotterbart'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>itemgetter(<span class="k-txt">'rank'</span>)(soldier)
+'captain'
+</pre></div>
+</div>
+<p>Exemplo de uso <a href="#library/operator#operator.itemgetter"><code class="docutils">itemgetter()</code></a> para recuperar campos específicos de um registro de tupla:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>inventory = [(<span class="k-txt">'apple'</span>, <span class="k-num">3</span>), (<span class="k-txt">'banana'</span>, <span class="k-num">2</span>), (<span class="k-txt">'pear'</span>, <span class="k-num">5</span>), (<span class="k-txt">'orange'</span>, <span class="k-num">1</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span>getcount = itemgetter(<span class="k-num">1</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">map</span>(getcount, inventory))
+[3, 2, 5, 1]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(inventory, key=getcount)
+[('orange', 1), ('banana', 2), ('apple', 3), ('pear', 5)]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.methodcaller">
+operator.methodcaller(<em>name</em>, <em><abbr>/</abbr></em>, <em>*args</em>, <em>**kwargs</em>)</dt>
+<dd><p>Retorna um objeto chamável que invoca o método <em>name</em> em seu operando. Se argumentos adicionais e/ou argumentos nomeados forem fornecidos, os mesmos serão passados para o método. Por exemplo:</p>
+<ul>
+<li><p>Depois de <code class="docutils">f = methodcaller('name')</code>, a chamada a <code class="docutils">f(b)</code> retorna <code class="docutils">b.name()</code>.</p></li>
+<li><p>Depois de <code class="docutils">f = methodcaller('name', 'foo', bar=1)</code>, a chamada <code class="docutils">f(b)</code> retorna <code class="docutils">b.name('foo', bar=1)</code>.</p></li>
+</ul>
+<p>Equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">methodcaller</span>(name, /, *args, **kwargs):
+    <span class="k-chave">def</span> <span class="k-func">caller</span>(obj):
+        <span class="k-chave">return</span> <span class="k-func">getattr</span>(obj, name)(*args, **kwargs)
+    <span class="k-chave">return</span> caller
+</pre></div>
+</div>
+</dd></dl>
+
+<section id="mapping-operators-to-functions">
+<span id="operator-map"></span><h2>Mapeando os operadores para suas respectivas funções</h2>
+<p>This table shows how abstract operations correspond to operator symbols in the
+Python syntax and the functions in the <code class="docutils">operator</code> module.</p>
+<table class="docutils">
+<thead>
+<tr><th><p>Operação</p></th>
+<th><p>Sintaxe</p></th>
+<th><p>Função</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p>Adição</p></td>
+<td><p><code class="docutils">a + b</code></p></td>
+<td><p><code class="docutils">add(a, b)</code></p></td>
+</tr>
+<tr><td><p>Concatenação</p></td>
+<td><p><code class="docutils">seq1 + seq2</code></p></td>
+<td><p><code class="docutils">concat(seq1, seq2)</code></p></td>
+</tr>
+<tr><td><p>Teste de pertinência</p></td>
+<td><p><code class="docutils">obj in seq</code></p></td>
+<td><p><code class="docutils">contains(seq, obj)</code></p></td>
+</tr>
+<tr><td><p>Divisão</p></td>
+<td><p><code class="docutils">a / b</code></p></td>
+<td><p><code class="docutils">truediv(a, b)</code></p></td>
+</tr>
+<tr><td><p>Divisão</p></td>
+<td><p><code class="docutils">a // b</code></p></td>
+<td><p><code class="docutils">floordiv(a, b)</code></p></td>
+</tr>
+<tr><td><p>Bitwise And, or
+Intersection</p></td>
+<td><p><code class="docutils">a &amp; b</code></p></td>
+<td><p><code class="docutils">and_(a, b)</code></p></td>
+</tr>
+<tr><td><p>Bitwise Exclusive Or,
+or Symmetric
+Difference</p></td>
+<td><p><code class="docutils">a ^ b</code></p></td>
+<td><p><code class="docutils">xor(a, b)</code></p></td>
+</tr>
+<tr><td><p>Bitwise Inversion, or
+Complement</p></td>
+<td><p><code class="docutils">~ a</code></p></td>
+<td><p><code class="docutils">invert(a)</code></p></td>
+</tr>
+<tr><td><p>Bitwise Or, or
+Union</p></td>
+<td><p><code class="docutils">a | b</code></p></td>
+<td><p><code class="docutils">or_(a, b)</code></p></td>
+</tr>
+<tr><td><p>Exponenciação</p></td>
+<td><p><code class="docutils">a ** b</code></p></td>
+<td><p><code class="docutils">pow(a, b)</code></p></td>
+</tr>
+<tr><td><p>Identidade</p></td>
+<td><p><code class="docutils">a is b</code></p></td>
+<td><p><code class="docutils">is_(a, b)</code></p></td>
+</tr>
+<tr><td><p>Identidade</p></td>
+<td><p><code class="docutils">a is not b</code></p></td>
+<td><p><code class="docutils">is_not(a, b)</code></p></td>
+</tr>
+<tr><td><p>Identidade</p></td>
+<td><p><code class="docutils">a is None</code></p></td>
+<td><p><code class="docutils">is_none(a)</code></p></td>
+</tr>
+<tr><td><p>Identidade</p></td>
+<td><p><code class="docutils">a is not None</code></p></td>
+<td><p><code class="docutils">is_not_none(a)</code></p></td>
+</tr>
+<tr><td><p>Atribuição Indexada</p></td>
+<td><p><code class="docutils">obj[k] = v</code></p></td>
+<td><p><code class="docutils">setitem(obj, k, v)</code></p></td>
+</tr>
+<tr><td><p>Eliminação indexada</p></td>
+<td><p><code class="docutils">del obj[k]</code></p></td>
+<td><p><code class="docutils">delitem(obj, k)</code></p></td>
+</tr>
+<tr><td><p>Indexação</p></td>
+<td><p><code class="docutils">obj[k]</code></p></td>
+<td><p><code class="docutils">getitem(obj, k)</code></p></td>
+</tr>
+<tr><td><p>Deslocamento à esquerda</p></td>
+<td><p><code class="docutils">a &lt;&lt; b</code></p></td>
+<td><p><code class="docutils">lshift(a, b)</code></p></td>
+</tr>
+<tr><td><p>Módulo</p></td>
+<td><p><code class="docutils">a % b</code></p></td>
+<td><p><code class="docutils">mod(a, b)</code></p></td>
+</tr>
+<tr><td><p>Multiplicação</p></td>
+<td><p><code class="docutils">a * b</code></p></td>
+<td><p><code class="docutils">mul(a, b)</code></p></td>
+</tr>
+<tr><td><p>Multiplicação de matrizes</p></td>
+<td><p><code class="docutils">a @ b</code></p></td>
+<td><p><code class="docutils">matmul(a, b)</code></p></td>
+</tr>
+<tr><td><p>Negação (aritmética)</p></td>
+<td><p><code class="docutils">- a</code></p></td>
+<td><p><code class="docutils">neg(a)</code></p></td>
+</tr>
+<tr><td><p>Negação (lógica)</p></td>
+<td><p><code class="docutils">not a</code></p></td>
+<td><p><code class="docutils">not_(a)</code></p></td>
+</tr>
+<tr><td><p>Positivo</p></td>
+<td><p><code class="docutils">+ a</code></p></td>
+<td><p><code class="docutils">pos(a)</code></p></td>
+</tr>
+<tr><td><p>Deslocamento à direita</p></td>
+<td><p><code class="docutils">a &gt;&gt; b</code></p></td>
+<td><p><code class="docutils">rshift(a, b)</code></p></td>
+</tr>
+<tr><td><p>Atribuição de fatia</p></td>
+<td><p><code class="docutils">seq[i:j] = values</code></p></td>
+<td><p><code class="docutils">setitem(seq, slice(i, j), values)</code></p></td>
+</tr>
+<tr><td><p>Remoção de fatia</p></td>
+<td><p><code class="docutils">del seq[i:j]</code></p></td>
+<td><p><code class="docutils">delitem(seq, slice(i, j))</code></p></td>
+</tr>
+<tr><td><p>Fatiamento</p></td>
+<td><p><code class="docutils">seq[i:j]</code></p></td>
+<td><p><code class="docutils">getitem(seq, slice(i, j))</code></p></td>
+</tr>
+<tr><td><p>Formatação de strings</p></td>
+<td><p><code class="docutils">s % obj</code></p></td>
+<td><p><code class="docutils">mod(s, obj)</code></p></td>
+</tr>
+<tr><td><p>Subtração</p></td>
+<td><p><code class="docutils">a - b</code></p></td>
+<td><p><code class="docutils">sub(a, b)</code></p></td>
+</tr>
+<tr><td><p>Teste verdadeiro</p></td>
+<td><p><code class="docutils">obj</code></p></td>
+<td><p><code class="docutils">truth(obj)</code></p></td>
+</tr>
+<tr><td><p>Ordenação</p></td>
+<td><p><code class="docutils">a &lt; b</code></p></td>
+<td><p><code class="docutils">lt(a, b)</code></p></td>
+</tr>
+<tr><td><p>Ordenação</p></td>
+<td><p><code class="docutils">a &lt;= b</code></p></td>
+<td><p><code class="docutils">le(a, b)</code></p></td>
+</tr>
+<tr><td><p>Igualdade</p></td>
+<td><p><code class="docutils">a == b</code></p></td>
+<td><p><code class="docutils">eq(a, b)</code></p></td>
+</tr>
+<tr><td><p>Diferença</p></td>
+<td><p><code class="docutils">a != b</code></p></td>
+<td><p><code class="docutils">ne(a, b)</code></p></td>
+</tr>
+<tr><td><p>Ordenação</p></td>
+<td><p><code class="docutils">a &gt;= b</code></p></td>
+<td><p><code class="docutils">ge(a, b)</code></p></td>
+</tr>
+<tr><td><p>Ordenação</p></td>
+<td><p><code class="docutils">a &gt; b</code></p></td>
+<td><p><code class="docutils">gt(a, b)</code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="in-place-operators">
+<h2>Operadores in-place</h2>
+<p>Muitas operações possuem uma versão “in-place”. Listadas abaixo, as funções fornecem um acesso mais primitivo aos operadores locais do que a sintaxe usual; por exemplo, a <a href="#glossary#term-statement">instrução</a> <code class="docutils">x += y</code> é equivalente a <code class="docutils">x = operator.iadd(x, y)</code>. Outra maneira de colocá-lo é dizendo que <code class="docutils">z = operator.iadd(x, y)</code> é equivalente à instrução composta <code class="docutils">z = x; z += y</code>.</p>
+<p>Nesses exemplos, note que, quando um método in-place é invocado, a computação e a atribuição são realizadas em duas etapas separadas. As funções in-place listadas abaixo apenas fazem o primeiro passo, invocando o método in-place. O segundo passo, a atribuição, não é tratado.</p>
+<p>Para os casos imutáveis, como as strings, números e tuplas, o valor atualizado será calculado, mas não será atribuído de volta à variável de entrada:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = <span class="k-txt">'hello'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>iadd(a, <span class="k-txt">' world'</span>)
+'hello world'
+<span class="k-pr">&gt;&gt;&gt; </span>a
+'hello'
+</pre></div>
+</div>
+<p>Para alvos mutáveis tal como listas e dicionários, o método in-place vai realizar a atualização, então nenhuma atribuição subsequente é necessária:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = [<span class="k-txt">'h'</span>, <span class="k-txt">'e'</span>, <span class="k-txt">'l'</span>, <span class="k-txt">'l'</span>, <span class="k-txt">'o'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>iadd(s, [<span class="k-txt">' '</span>, <span class="k-txt">'w'</span>, <span class="k-txt">'o'</span>, <span class="k-txt">'r'</span>, <span class="k-txt">'l'</span>, <span class="k-txt">'d'</span>])
+['h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd']
+<span class="k-pr">&gt;&gt;&gt; </span>s
+['h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd']
+</pre></div>
+</div>
+<dl>
+<dt class="sig" id="operator.iadd">
+operator.iadd(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__iadd__">
+operator.__iadd__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = iadd(a, b)</code> é equivalente a <code class="docutils">a += b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.iand">
+operator.iand(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__iand__">
+operator.__iand__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = iand(a, b)</code> é equivalente a <code class="docutils">a &amp;= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.iconcat">
+operator.iconcat(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__iconcat__">
+operator.__iconcat__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = iconcat(a, b)</code> é equivalente a <code class="docutils">a += b</code> onde <em>a</em> e <em>b</em> são sequências.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.ifloordiv">
+operator.ifloordiv(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__ifloordiv__">
+operator.__ifloordiv__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = ifloordiv(a, b)</code> é equivalente a <code class="docutils">a //= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.ilshift">
+operator.ilshift(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__ilshift__">
+operator.__ilshift__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = ilshift(a, b)</code> é equivalente a <code class="docutils">a &lt;&lt;= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.imod">
+operator.imod(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__imod__">
+operator.__imod__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = imod(a, b)</code> é equivalente a <code class="docutils">a %= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.imul">
+operator.imul(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__imul__">
+operator.__imul__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = imul(a, b)</code> é equivalente a <code class="docutils">a *= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.imatmul">
+operator.imatmul(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__imatmul__">
+operator.__imatmul__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = imatmul(a, b)</code> é equivalente a <code class="docutils">a @= b</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.ior">
+operator.ior(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__ior__">
+operator.__ior__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = ior(a, b)</code> é equivalente a <code class="docutils">a |= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.ipow">
+operator.ipow(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__ipow__">
+operator.__ipow__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = ipow(a, b)</code> é equivalente a <code class="docutils">a **= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.irshift">
+operator.irshift(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__irshift__">
+operator.__irshift__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = irshift(a, b)</code> é equivalente a <code class="docutils">a &gt;&gt;= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.isub">
+operator.isub(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__isub__">
+operator.__isub__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = isub(a, b)</code> é equivalente a <code class="docutils">a -= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.itruediv">
+operator.itruediv(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__itruediv__">
+operator.__itruediv__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = itruediv(a, b)</code> é equivalente a <code class="docutils">a /= b</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="operator.ixor">
+operator.ixor(<em>a</em>, <em>b</em>)</dt>
+<dt class="sig" id="operator.__ixor__">
+operator.__ixor__(<em>a</em>, <em>b</em>)</dt>
+<dd><p><code class="docutils">a = ixor(a, b)</code> é equivalente a <code class="docutils">a ^= b</code>.</p>
+</dd></dl>
+
+</section>
+</section>
+
+            <div></div>

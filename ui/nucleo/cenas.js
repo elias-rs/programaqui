@@ -2,6 +2,10 @@
 import { h, desenho, ic, troca } from './h.js';
 import { tabuleiro, simula } from './robo.js';
 import { pinta } from './cores.js';
+import { janela } from './janela.js';
+import { roda } from './python.js';
+import { prepara } from './git.js';
+import { historia, github } from './grafo.js';
 
 const passos = (L, ruim) => {
   const el = h('ol.c-passos', {}, L.map((t, i) => h('li', { cls: i === ruim ? 'ruim' : '' }, h('span.bola', {}, i + 1), t)));
@@ -119,5 +123,51 @@ const robo = (mapa, prog) => {
   return { el: h('div.c-robo', {}, t.el, prog && h('code', {}, escreve(prog))), n: P.length, vai: i => (i === 0 && t.zera(), t.poe(P[i])) };
 };
 export const escreve = p => p.replace(/[decb]/g, m => ({ d: '→', e: '←', c: '↑', b: '↓' })[m] + ' ').replace(/(\d+)\(/g, 'repita $1: ').replace(/\)/g, '').trim();
-const TIPOS = { passos, maquina, luz, codigo, fluxo, robo };
+// O código e a janela dele. O desenho aparece na hora e, quando o Python fica pronto, a janela passa a funcionar
+const comJanela = (L, P, jan) => {
+  const c = codigo(L, P),
+    lugar = h('div.c-jan'),
+    foto = janela({ manda: async () => null, responde: async () => null, quieta: true });
+  let viva = null,
+    fora = false;
+  foto.mostra({ jan: { ...jan, espera: null, avisos: [] } }, true);
+  foto.para();
+  foto.el.inert = true;
+  lugar.append(foto.el);
+  const el = h('div.c-comjan', {}, c.el, lugar);
+  roda({ cod: L.join('\n') }).then(
+    r => {
+      if (fora || !r.jan || !r.jan.j.length) return;
+      viva = janela({ manda: evs => roda({ faz: 'janela', evs }), responde: x => roda({ faz: 'responde', r: x }), quieta: false });
+      troca(lugar, viva.el);
+      viva.mostra(r, true);
+    },
+    () => {}
+  );
+  return { el, n: c.n, vai: c.vai, sai: () => ((fora = true), viva && viva.para()) };
+};
+// Comandos no terminal, com a história crescendo ao lado
+const terminal = (prep, C) => {
+  const t = prepara(prep),
+    F = C.map(c => {
+      const cam = `${t.nome}${t.ramo() ? ` (${t.ramo()})` : ''} $ `,
+        s = t.faz(c),
+        rep = t.p.repo && Object.keys(t.p.repo.ramos).length;
+      return { cam, c, s, g: rep ? [historia(t), Object.keys(t.hub).length > 0 && t.p.repo && Object.keys(t.p.repo.remotos).length > 0 && [h('b.rot', {}, 'No GitHub'), github(t)]] : null };
+    }),
+    tela = h('div.terminal'),
+    lado = h('div.historia'),
+    tem = F.some(f => f.g);
+  const el = h('div.c-term', {}, tela, tem && lado);
+  return {
+    el,
+    n: F.length,
+    vai(i) {
+      troca(tela, F.slice(0, i + 1).map((f, j) => [h('div', { cls: j === i ? 'agora' : '' }, h('span.pr', {}, f.cam), h('b', {}, f.c)), f.s.map(([k, x]) => h('div', { cls: k ? 'g-' + k : '' }, x || '\u200b'))]));
+      tela.scrollTop = tela.scrollHeight;
+      if (tem) troca(lado, F[i].g || h('p.fraco', {}, 'Ainda sem commits.'));
+    }
+  };
+};
+const TIPOS = { passos, maquina, luz, codigo, janela: comJanela, terminal, fluxo, robo };
 export const cena = ([k, ...a]) => TIPOS[k](...a);

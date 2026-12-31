@@ -22,6 +22,26 @@ export function toca(n) {
     T[n].forEach(([f, t]) => nota(f, c.currentTime + t, n === 'passo' ? 0.07 : 0.2, n === 'passo' ? 0.04 : 0.09));
   } catch (e) {}
 }
+// O bell() das janelas feitas em Python
+export function bipe() {
+  if (!ap().som) return;
+  try {
+    c = c || new AudioContext();
+    if (c.state === 'suspended') c.resume();
+    nota(784, c.currentTime, 0.18, 0.08);
+  } catch (e) {}
+}
+// Um .wav criado por um programa da pessoa, em base64
+export async function tocaDados(b64) {
+  try {
+    c = c || new AudioContext();
+    await c.resume();
+    const f = c.createBufferSource();
+    f.buffer = await c.decodeAudioData(Uint8Array.from(atob(b64), x => x.charCodeAt(0)).buffer);
+    f.connect(c.destination);
+    f.start();
+  } catch (e) {}
+}
 let tempos = null,
   atual = null,
   vez = 0;

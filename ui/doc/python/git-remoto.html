@@ -1,0 +1,22 @@
+<h1>Git: enviar e receber</h1>
+<p>O remoto é a cópia do projeto em outro lugar, quase sempre no GitHub. O nome de costume é <code>origin</code>.</p>
+<h2 id="clonar">Clonar</h2>
+<pre>git clone https://github.com/usuario/projeto.git
+cd projeto</pre>
+<p>O clone traz todos os commits e já deixa o <code>origin</code> ligado.</p>
+<h2 id="ligar">Ligar uma pasta que já existe</h2>
+<p>Crie um repositório vazio no site e copie o endereço:</p>
+<pre>git remote add origin https://github.com/usuario/projeto.git
+git remote -v</pre>
+<h2 id="enviar">Enviar</h2>
+<p>Na primeira vez, use <code>-u</code> para o Git lembrar o destino. Depois, basta <code>git push</code>.</p>
+<pre>git push -u origin main
+git push</pre>
+<h2 id="receber">Receber</h2>
+<pre>git pull</pre>
+<p>O <code>pull</code> traz os commits novos e junta com os seus. Já o <code>git fetch</code> só traz, sem juntar.</p>
+<h2 id="recusado">O envio foi recusado</h2>
+<p>A mensagem <code>rejected</code> ou <code>rejeitado</code> quer dizer que há commits no GitHub que você ainda não tem. Traga e envie de novo:</p>
+<pre>git pull
+git push</pre>
+<div class="note"><p>Evite <code>git push --force</code>. Ele pode apagar o trabalho dos outros.</p></div>

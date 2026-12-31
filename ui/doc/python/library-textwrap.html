@@ -1,0 +1,225 @@
+<section id="module-textwrap">
+<span id="textwrap-text-wrapping-and-filling"></span><h1><code class="docutils">textwrap</code> — Quebra automática e preenchimento de texto</h1>
+<p><strong>Código-fonte:</strong> Lib/textwrap.py</p>
+<hr class="docutils">
+<p>O módulo <code class="docutils">textwrap</code> fornece algumas funções úteis, assim como a classe <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a>, que faz todo o trabalho. Se você estiver apenas preenchendo ou quebrando uma ou duas strings, as funções de conveniência deverão ser suficientes; caso contrário, você deve usar uma instância de <code class="docutils">TextWrapper</code> para maior eficiência.</p>
+<dl>
+<dt class="sig" id="textwrap.wrap">
+textwrap.wrap(<em>text</em>, <em>width=70</em>, <em><abbr>*</abbr></em>, <em>initial_indent=''</em>, <em>subsequent_indent=''</em>, <em>expand_tabs=True</em>, <em>replace_whitespace=True</em>, <em>fix_sentence_endings=False</em>, <em>break_long_words=True</em>, <em>drop_whitespace=True</em>, <em>break_on_hyphens=True</em>, <em>tabsize=8</em>, <em>max_lines=None</em>, <em>placeholder=' [...]'</em>)</dt>
+<dd><p>Quebra do parágrafo único em <em>text</em> (uma string) para que cada linha tenha, no máximo, <em>width</em> caracteres. Retorna uma lista de linhas de saída, sem novas linhas ao final.</p>
+<p>Argumentos nomeados opcionais correspondem aos atributos de instância de <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a>, documentados abaixo.</p>
+<p>Veja o método <a href="#library/textwrap#textwrap.TextWrapper.wrap"><code class="docutils">TextWrapper.wrap()</code></a> para detalhes adicionais sobre como <a href="#library/textwrap#textwrap.wrap"><code class="docutils">wrap()</code></a> se comporta.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.fill">
+textwrap.fill(<em>text</em>, <em>width=70</em>, <em><abbr>*</abbr></em>, <em>initial_indent=''</em>, <em>subsequent_indent=''</em>, <em>expand_tabs=True</em>, <em>replace_whitespace=True</em>, <em>fix_sentence_endings=False</em>, <em>break_long_words=True</em>, <em>drop_whitespace=True</em>, <em>break_on_hyphens=True</em>, <em>tabsize=8</em>, <em>max_lines=None</em>, <em>placeholder=' [...]'</em>)</dt>
+<dd><p>Quebra o parágrafo único em <em>text</em> e retorna uma única string contendo o parágrafo quebrado. <a href="#library/textwrap#textwrap.fill"><code class="docutils">fill()</code></a> é uma abreviação de</p>
+<div class="py"><div><pre><span class="k-txt">"</span><span class="k-txt">\n</span><span class="k-txt">"</span>.join(wrap(text, ...))
+</pre></div>
+</div>
+<p>Em particular, <a href="#library/textwrap#textwrap.fill"><code class="docutils">fill()</code></a> aceita exatamente os mesmos argumentos nomeados que <a href="#library/textwrap#textwrap.wrap"><code class="docutils">wrap()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.shorten">
+textwrap.shorten(<em>text</em>, <em>width</em>, <em><abbr>*</abbr></em>, <em>fix_sentence_endings=False</em>, <em>break_long_words=True</em>, <em>break_on_hyphens=True</em>, <em>placeholder=' [...]'</em>)</dt>
+<dd><p>Reduz e trunca o texto <em>text</em> para que ele caiba na largura <em>width</em> fornecida.</p>
+<p>Primeiro, o espaço em branco em <em>text</em> é reduzido (todos os espaços em branco são substituídos por espaços simples). Se o resultado couber em <em>width</em>, ele será retornado. Caso contrário, palavras suficientes serão eliminadas do final para que as palavras restantes mais o <em>placeholder</em> caibam em <em>largura</em>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>textwrap.shorten(<span class="k-txt">"Olá  mundo!"</span>, width=<span class="k-num">12</span>)
+'Olá mundo!'
+<span class="k-pr">&gt;&gt;&gt; </span>textwrap.shorten(<span class="k-txt">"Olá  mundo!"</span>, width=<span class="k-num">11</span>)
+'Olá [...]'
+<span class="k-pr">&gt;&gt;&gt; </span>textwrap.shorten(<span class="k-txt">"Olá mundo"</span>, width=<span class="k-num">10</span>, placeholder=<span class="k-txt">"..."</span>)
+'Olá...'
+</pre></div>
+</div>
+<p>Argumentos nomeados opcionais correspondem aos atributos de instância de <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a>, documentados abaixo. Observe que o espaço em branco é reduzido antes do texto ser passado para a função <code class="docutils">TextWrapper</code> <a href="#library/textwrap#textwrap.fill"><code class="docutils">fill()</code></a>, alterando assim o valor de <a href="#library/textwrap#textwrap.TextWrapper.tabsize"><code class="docutils">tabsize</code></a>, <a href="#library/textwrap#textwrap.TextWrapper.expand_tabs"><code class="docutils">expand_tabs</code></a>, <a href="#library/textwrap#textwrap.TextWrapper.drop_whitespace"><code class="docutils">drop_whitespace</code></a> e <a href="#library/textwrap#textwrap.TextWrapper.replace_whitespace"><code class="docutils">replace_whitespace</code></a> não terão efeito.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.dedent">
+textwrap.dedent(<em>text</em>)</dt>
+<dd><p>Remove qualquer espaço em branco inicial em comum de todas as linhas do <em>text</em>.</p>
+<p>Isso pode ser usado para alinhar strings entre aspas triplas à borda esquerda da tela, enquanto ainda as apresenta no código-fonte com indentação.</p>
+<p>Observe que tabulações e espaços são tratados como espaços em branco, mas não são iguais: as linhas <code class="docutils">"  hello"</code> e <code class="docutils">"\thello"</code> são consideradas como não tendo espaços em branco iniciais comuns.</p>
+<p>Linhas contendo apenas espaços em branco são ignoradas na entrada e normalizadas para uma nova linha de um único caractere na saída.</p>
+<p>Por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">test</span>():
+    <span class="k-coment"># fim da primeira linha com \ para evitar uma linha vazia!</span>
+    s = <span class="k-txt">'''</span><span class="k-txt">\</span>
+<span class="k-txt">    olá</span>
+<span class="k-txt">      mundo</span>
+<span class="k-txt">    '''</span>
+    <span class="k-func">print</span>(<span class="k-func">repr</span>(s))          <span class="k-coment"># exibe '    olá\n      mundo\n    '</span>
+    <span class="k-func">print</span>(<span class="k-func">repr</span>(dedent(s)))  <span class="k-coment"># exibe 'olá\n  mundo\n'</span>
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: A função <code class="docutils">dedent()</code> agora normaliza corretamente linhas em branco que contenham apenas caracteres de espaço em branco. Anteriormente, a implementação apenas normalizava linhas em branco que contivessem tabulações e espaços.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.indent">
+textwrap.indent(<em>text</em>, <em>prefix</em>, <em>predicate=None</em>)</dt>
+<dd><p>Adiciona <em>prefix</em> ao início das linhas selecionadas em <em>text</em>.</p>
+<p>As linhas são separadas chamando <code class="docutils">text.splitlines(True)</code>.</p>
+<p>Por padrão, <em>prefix</em> é adicionado a todas as linhas que não consistem apenas em espaços em branco (incluindo quaisquer finais de linha).</p>
+<p>Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">'olá</span><span class="k-txt">\n\n</span><span class="k-txt"> </span><span class="k-txt">\n</span><span class="k-txt">mundo'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>indent(s, <span class="k-txt">'  '</span>)
+'  olá\n\n \n  mundo'
+</pre></div>
+</div>
+<p>O argumento opcional <em>predicate</em> pode ser usado para controlar quais linhas têm indentação. Por exemplo, é fácil adicionar <em>prefix</em> até mesmo em linhas vazias e apenas com espaços em branco:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(indent(s, <span class="k-txt">'+ '</span>, <span class="k-chave">lambda</span> line: <span class="k-chave">True</span>))
++ olá
++
++
++ mundo
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<p><a href="#library/textwrap#textwrap.wrap"><code class="docutils">wrap()</code></a>, <a href="#library/textwrap#textwrap.fill"><code class="docutils">fill()</code></a> e <a href="#library/textwrap#textwrap.shorten"><code class="docutils">shorten()</code></a> funcionam criando uma instância <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a> e chamando um único método nela. Essa instância não é reutilizada, então para aplicações que processam muitas strings de texto usando <code class="docutils">wrap()</code> e/ou <code class="docutils">fill()</code>, pode ser mais eficiente criar seu próprio objeto <code class="docutils">TextWrapper</code>.</p>
+<p>O texto é preferencialmente colocado em espaços em branco e logo após os hífens nas palavras hifenizadas; somente então palavras longas serão quebradas se necessário, a menos que <a href="#library/textwrap#textwrap.TextWrapper.break_long_words"><code class="docutils">TextWrapper.break_long_words</code></a> seja definido como falso.</p>
+<dl>
+<dt class="sig" id="textwrap.TextWrapper">
+<span class="k-chave">class</span> textwrap.TextWrapper(<em>**kwargs</em>)</dt>
+<dd><p>O construtor <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a> aceita vários argumentos nomeados opcionais. Cada argumento nomeado corresponde a um atributo de instância, por exemplo:</p>
+<div class="py"><div><pre>wrapper = TextWrapper(initial_indent=<span class="k-txt">"* "</span>)
+</pre></div>
+</div>
+<p>é o mesmo que</p>
+<div class="py"><div><pre>wrapper = TextWrapper()
+wrapper.initial_indent = <span class="k-txt">"* "</span>
+</pre></div>
+</div>
+<p>Você pode reutilizar o mesmo objeto <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a> muitas vezes e pode alterar qualquer uma de suas opções através de atribuição direta a atributos de instância entre os usos.</p>
+<p>Os atributos de instância <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a> (e argumentos nomeados para o construtor) são os seguintes:</p>
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.width">
+width</dt>
+<dd><p>(padrão: <code class="docutils">70</code>) O comprimento máximo das linhas quebradas. Contanto que não existam palavras individuais no texto de entrada maiores que <a href="#library/textwrap#textwrap.TextWrapper.width"><code class="docutils">width</code></a>, <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a> garante que nenhuma linha de saída será maior que <code class="docutils">width</code> caracteres.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.expand_tabs">
+expand_tabs</dt>
+<dd><p>(padrão: <code class="docutils">True</code>) Se verdadeiro, então todos os caracteres de tabulação em <em>text</em> serão expandidos para espaços usando o método <a href="#builtins/stdtypes#str.expandtabs"><code class="docutils">expandtabs()</code></a> de <em>text</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.tabsize">
+tabsize</dt>
+<dd><p>(padrão: <code class="docutils">8</code>) Se <a href="#library/textwrap#textwrap.TextWrapper.expand_tabs"><code class="docutils">expand_tabs</code></a> for verdadeiro, então todos os caracteres de tabulação em <em>text</em> serão expandidos para zero ou mais espaços, dependendo da coluna atual e do tamanho da tabulação fornecido.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.replace_whitespace">
+replace_whitespace</dt>
+<dd><p>(padrão: <code class="docutils">True</code>) Se verdadeiro, após a expansão da tabulação, mas antes da quebra, o método <a href="#library/textwrap#textwrap.wrap"><code class="docutils">wrap()</code></a> substituirá cada caractere de espaço em branco por um único espaço. Os caracteres de espaço em branco substituídos são os seguintes: tabulação, nova linha, tabulação vertical, feed de formulário e retorno de carro (<code class="docutils">'\t\n\v\f\r'</code>).</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Se <a href="#library/textwrap#textwrap.TextWrapper.expand_tabs"><code class="docutils">expand_tabs</code></a> for falso e <a href="#library/textwrap#textwrap.TextWrapper.replace_whitespace"><code class="docutils">replace_whitespace</code></a> for verdadeiro, cada caractere de tabulação será substituído por um único espaço, que <em>não</em> é o mesmo que expansão de tabulação.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Se <a href="#library/textwrap#textwrap.TextWrapper.replace_whitespace"><code class="docutils">replace_whitespace</code></a> for falso, novas linhas podem aparecer no meio de uma linha e causar uma saída estranha. Por esta razão, o texto deve ser dividido em parágrafos (usando <a href="#builtins/stdtypes#str.splitlines"><code class="docutils">str.splitlines()</code></a> ou similar) que são agrupados separadamente.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.drop_whitespace">
+drop_whitespace</dt>
+<dd><p>(padrão: <code class="docutils">True</code>) Se verdadeiro, os espaços em branco no início e no final de cada linha (após quebra automática, mas antes do recuo) são eliminados. O espaço em branco no início do parágrafo, entretanto, não será eliminado se não houver espaço em branco após ele. Se o espaço em branco eliminado ocupar uma linha inteira, a linha inteira será eliminada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.initial_indent">
+initial_indent</dt>
+<dd><p>(padrão: <code class="docutils">''</code>) String que será anexada à primeira linha da saída com quebra de linha. Conta para o comprimento da primeira linha. A string vazia não recebe indentação.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.subsequent_indent">
+subsequent_indent</dt>
+<dd><p>(padrão: <code class="docutils">''</code>) String que será anexada a todas as linhas da saída com quebra de linha, exceto a primeira. Conta para o comprimento de cada linha, exceto a primeira.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.fix_sentence_endings">
+fix_sentence_endings</dt>
+<dd><p>(padrão: <code class="docutils">False</code>) Se verdadeiro, <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a> tenta detectar finais de sentenças e garantir que as sentenças sejam sempre separadas por exatamente dois espaços. Isso geralmente é desejado para texto em fonte monoespaçada. No entanto, o algoritmo de detecção de frase é imperfeito: ele presume que o final de uma frase consiste em uma letra minúscula seguida por uma de <code class="docutils">'.'</code>, <code class="docutils">'!'</code> ou <code class="docutils">'?'</code>, possivelmente seguido por um de <code class="docutils">'"'</code> ou <code class="docutils">"'"</code>, seguido por um espaço. Um problema com este algoritmo é que ele é incapaz de detectar a diferença entre “Dr.” em</p>
+<div class="py"><div><pre>[...] Dr. Frankenstein<span class="k-txt">'s monster [...]</span>
+</pre></div>
+</div>
+<p>e “Spot.” em</p>
+<div class="py"><div><pre>[...] See Spot. See Spot run [...]
+</pre></div>
+</div>
+<p><a href="#library/textwrap#textwrap.TextWrapper.fix_sentence_endings"><code class="docutils">fix_sentence_endings</code></a> é falso por padrão</p>
+<p>Since the sentence detection algorithm defines “lowercase letter” using
+the characters in <code class="docutils">string.ascii_lowercase</code>, and relies on a convention
+of using two spaces after a period to separate sentences on the same line,
+it is specific to English-language texts.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.break_long_words">
+break_long_words</dt>
+<dd><p>(padrão: <code class="docutils">True</code>) Se verdadeiro, palavras maiores que <a href="#library/textwrap#textwrap.TextWrapper.width"><code class="docutils">width</code></a> serão quebradas para garantir que nenhuma linha seja maior que <code class="docutils">width</code>. Se for falso, palavras longas não serão quebradas e algumas linhas poderão ser maiores que <code class="docutils">width</code>. (Palavras longas serão colocadas sozinhas em uma linha, a fim de minimizar o valor pelo qual <code class="docutils">width</code> é excedido.)</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.break_on_hyphens">
+break_on_hyphens</dt>
+<dd><p>(padrão: <code class="docutils">True</code>) Se verdadeiro, a quebra ocorrerá preferencialmente em espaços em branco e logo após hífens em palavras compostas, como é habitual em inglês. Se for falso, apenas os espaços em branco serão considerados locais potencialmente bons para quebras de linha, mas você precisa definir <a href="#library/textwrap#textwrap.TextWrapper.break_long_words"><code class="docutils">break_long_words</code></a> como falso se quiser palavras verdadeiramente inseparáveis. O comportamento padrão nas versões anteriores era sempre permitir a quebra de palavras hifenizadas.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.max_lines">
+max_lines</dt>
+<dd><p>(padrão: <code class="docutils">None</code>) Se não for <code class="docutils">None</code>, então a saída conterá no máximo <em>max_lines</em> linhas, com <em>placeholder</em> aparecendo no final da saída.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl id="index-0">
+<dt class="sig" id="textwrap.TextWrapper.placeholder">
+placeholder</dt>
+<dd><p>(padrão: <code class="docutils">' [...]'</code>) String que aparecerá no final do texto de saída se ele tiver sido truncado.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<p><a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a> também fornece alguns métodos públicos, análogos às funções de conveniência em nível de módulo:</p>
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.wrap">
+wrap(<em>text</em>)</dt>
+<dd><p>Quebra o parágrafo único em <em>text</em> (uma string) para que cada linha tenha no máximo <a href="#library/textwrap#textwrap.TextWrapper.width"><code class="docutils">width</code></a> caracteres. Todas as opções de quebra de linha são obtidas dos atributos da instância <a href="#library/textwrap#textwrap.TextWrapper"><code class="docutils">TextWrapper</code></a>. Retorna uma lista de linhas de saída, sem novas linhas finais. Se a saída agrupada não tiver conteúdo, a lista retornada estará vazia.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="textwrap.TextWrapper.fill">
+fill(<em>text</em>)</dt>
+<dd><p>Quebra o parágrafo único em <em>text</em> e retorna uma única string contendo o parágrafo quebrado.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+            <div></div>

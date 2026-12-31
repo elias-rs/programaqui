@@ -1,0 +1,196 @@
+<section id="module-bisect">
+<span id="bisect-array-bisection-algorithm"></span><h1><code class="docutils">bisect</code> — Algoritmo de bisseção de vetor</h1>
+<p><strong>Código-fonte:</strong> Lib/bisect.py</p>
+<hr class="docutils">
+<p>Este módulo fornece suporte para manter uma lista em ordem de classificação sem ter que classificar a lista após cada inserção. Para longas listas de itens com operações de comparação caras, isso pode ser uma melhoria em relação a pesquisas lineares ou recorrência frequente.</p>
+<p>The module is called <code class="docutils">bisect</code> because it uses a basic bisection
+algorithm to do its work.  Unlike other bisection tools that search for a
+specific value, the functions in this module are designed to locate an
+insertion point. Accordingly, the functions never call an <code class="docutils">__eq__()</code>
+method to determine whether a value has been found.  Instead, the
+functions only call the <code class="docutils">__lt__()</code> method and will return an insertion
+point between values in an array.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>The functions in this module are not thread-safe. If multiple threads
+concurrently use <code class="docutils">bisect</code> functions on the same sequence, this
+may result in undefined behaviour. Likewise, if the provided sequence
+is mutated by a different thread while a <code class="docutils">bisect</code> function
+is operating on it, the result is undefined. For example, using
+<a href="#library/bisect#bisect.insort_left"><code class="docutils">insort_left()</code></a> on the same list from multiple threads
+may result in the list becoming unsorted.</p>
+</div>
+<p id="bisect-functions">As seguintes funções são fornecidas:</p>
+<dl>
+<dt class="sig" id="bisect.bisect_left">
+bisect.bisect_left(<em>a</em>, <em>x</em>, <em>lo=0</em>, <em>hi=len(a)</em>, <em><abbr>*</abbr></em>, <em>key=None</em>)</dt>
+<dd><p>Localiza o ponto de inserção de <em>x</em> em <em>a</em> para manter a ordem de classificação. Os parâmetros <em>lo</em> e <em>hi</em> podem ser usados para especificar um subconjunto da lista que deve ser considerado; por padrão, toda a lista é usada. Se <em>x</em> já estiver presente em <em>a</em>, o ponto de inserção estará antes (à esquerda) de qualquer entrada existente. O valor de retorno é adequado para uso como o primeiro parâmetro para <code class="docutils">list.insert()</code> supondo que <em>a</em> já esteja ordenado.</p>
+<p>O ponto de inserção retornado <em>ip</em> particiona o vetor <em>a</em> em duas fatias de forma que <code class="docutils">all(elem &lt; x for elem in a[lo : ip])</code> seja verdadeiro para a fatia esquerda e <code class="docutils">all(elem &gt;= x for elem in a[ip : hi])</code> é verdadeiro para a fatia certa.</p>
+<p><em>key</em> especifica uma <a href="#glossary#term-key-function">função chave</a> de um argumento que é usado para extrair uma chave de comparação de cada elemento no vetor. Para oferecer suporte à pesquisa de registros complexos, a função chave não é aplicada ao valor <em>x</em>.</p>
+<p>Se <em>key</em> for <code class="docutils">None</code>, os elementos serão comparados diretamente e nenhuma função chave será chamada.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado o  parâmetro <em>key</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="bisect.bisect_right">
+bisect.bisect_right(<em>a</em>, <em>x</em>, <em>lo=0</em>, <em>hi=len(a)</em>, <em><abbr>*</abbr></em>, <em>key=None</em>)</dt>
+<dt class="sig" id="bisect.bisect">
+bisect.bisect(<em>a</em>, <em>x</em>, <em>lo=0</em>, <em>hi=len(a)</em>, <em><abbr>*</abbr></em>, <em>key=None</em>)</dt>
+<dd><p>Semelhante a <a href="#library/bisect#bisect.bisect_left"><code class="docutils">bisect_left()</code></a>, mas retorna um ponto de inserção que vem depois (à direita de) qualquer entrada existente de <em>x</em> em <em>a</em>.</p>
+<p>O ponto de inserção retornado <em>ip</em> particiona o vetor <em>a</em> em duas fatias de forma que <code class="docutils">all(elem &lt;= x for elem in a[lo : ip])</code> seja verdadeiro para a fatia esquerda e <code class="docutils">all(elem &gt; x for elem in a[ip : hi])</code> é verdadeiro para a fatia certa.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado o  parâmetro <em>key</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="bisect.insort_left">
+bisect.insort_left(<em>a</em>, <em>x</em>, <em>lo=0</em>, <em>hi=len(a)</em>, <em><abbr>*</abbr></em>, <em>key=None</em>)</dt>
+<dd><p>Insere <em>x</em> em <em>a</em> na ordem de classificação.</p>
+<p>Esta função primeiro executa <a href="#library/bisect#bisect.bisect_left"><code class="docutils">bisect_left()</code></a> para localizar um ponto de inserção. Em seguida, executa o método <a href="#builtins/stdtypes#sequence.insert"><code class="docutils">insert()</code></a> em <em>a</em> para inserir <em>x</em> na posição apropriada para manter a ordem de classificação.</p>
+<p>Para oferecer suporte à inserção de registros em uma tabela, a função <em>key</em> (se houver) é aplicada a <em>x</em> para a etapa de pesquisa, mas não para a etapa de inserção.</p>
+<p>Tenha em mente que a busca <em>O</em>(log <em>n</em>) é dominada pelo etapa de inserção lenta O(n).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado o  parâmetro <em>key</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="bisect.insort_right">
+bisect.insort_right(<em>a</em>, <em>x</em>, <em>lo=0</em>, <em>hi=len(a)</em>, <em><abbr>*</abbr></em>, <em>key=None</em>)</dt>
+<dt class="sig" id="bisect.insort">
+bisect.insort(<em>a</em>, <em>x</em>, <em>lo=0</em>, <em>hi=len(a)</em>, <em><abbr>*</abbr></em>, <em>key=None</em>)</dt>
+<dd><p>Semelhante a <a href="#library/bisect#bisect.insort_left"><code class="docutils">insort_left()</code></a>, mas inserindo <em>x</em> em <em>a</em> após qualquer entrada existente de <em>x</em>.</p>
+<p>Esta função primeiro executa <a href="#library/bisect#bisect.bisect_right"><code class="docutils">bisect_right()</code></a> para localizar um ponto de inserção. Em seguida, executa o método <a href="#builtins/stdtypes#sequence.insert"><code class="docutils">insert()</code></a> em <em>a</em> para inserir <em>x</em> na posição apropriada para manter a ordem de classificação.</p>
+<p>Para oferecer suporte à inserção de registros em uma tabela, a função <em>key</em> (se houver) é aplicada a <em>x</em> para a etapa de pesquisa, mas não para a etapa de inserção.</p>
+<p>Tenha em mente que a busca <em>O</em>(log <em>n</em>) é dominada pelo etapa de inserção lenta O(n).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado o  parâmetro <em>key</em>.</p>
+</div>
+</dd></dl>
+
+<section id="performance-notes">
+<h2>Observações sobre desempenho</h2>
+<p>Ao escrever um código sensível ao tempo usando <em>bisect()</em> e <em>insort()</em>, lembre-se do seguinte:</p>
+<ul>
+<li><p>A bisseção é eficaz para pesquisar intervalos de valores. Para localizar valores específicos, os dicionários são mais eficientes.</p></li>
+<li><p>As funções <em>insort()</em> são <em>O</em>(<em>n</em>) porque a etapa de busca logarítmica é dominada pela etapa de inserção de tempo linear.</p></li>
+<li><p>The search functions are stateless and discard key function results after
+they are used.  Consequently, if the search functions are used in a loop,
+the key function may be called again and again on the same array elements.
+If the key function isn’t fast, consider wrapping it with
+<code class="docutils">@functools.cache</code> to avoid duplicate computations.  Alternatively,
+consider searching an array of precomputed keys to locate the insertion
+point (as shown in the examples section below).</p></li>
+</ul>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<ul>
+<li><p>Sorted Collections é um módulo de alto desempenho que usa bisseção para gerenciar coleções de dados classificadas.</p></li>
+<li><p>A receita de SortedCollection usa bisseção para construir uma classe de coleção completa com métodos de busca diretos e suporte para uma função chave. As chaves são pré-calculadas para economizar em chamadas desnecessárias para a função chave durante as buscas.</p></li>
+</ul>
+</div>
+</section>
+<section id="searching-sorted-lists">
+<h2>Buscando em listas ordenadas</h2>
+<p>As <a href="#library/bisect#bisect-functions">funções de bisseção</a> acima são úteis para encontrar pontos de inserção, mas podem ser complicadas ou difíceis de usar para tarefas comuns de busca. As cinco funções a seguir mostram como transformá-las nas buscas padrão para listas ordenadas:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">index</span>(a, x):
+    <span class="k-txt">'Encontra o valor mais à esquerda exatamente igual a x'</span>
+    i = bisect_left(a, x)
+    <span class="k-chave">if</span> i != <span class="k-func">len</span>(a) <span class="k-chave">and</span> a[i] == x:
+        <span class="k-chave">return</span> i
+    <span class="k-chave">raise</span> <span class="k-func">ValueError</span>
+
+<span class="k-chave">def</span> <span class="k-func">find_lt</span>(a, x):
+    <span class="k-txt">'Encontra o valor mais à direita menor que x'</span>
+    i = bisect_left(a, x)
+    <span class="k-chave">if</span> i:
+        <span class="k-chave">return</span> a[i-<span class="k-num">1</span>]
+    <span class="k-chave">raise</span> <span class="k-func">ValueError</span>
+
+<span class="k-chave">def</span> <span class="k-func">find_le</span>(a, x):
+    <span class="k-txt">'Encontra o valor mais à direita menor ou igual a x'</span>
+    i = bisect_right(a, x)
+    <span class="k-chave">if</span> i:
+        <span class="k-chave">return</span> a[i-<span class="k-num">1</span>]
+    <span class="k-chave">raise</span> <span class="k-func">ValueError</span>
+
+<span class="k-chave">def</span> <span class="k-func">find_gt</span>(a, x):
+    <span class="k-txt">'Encontra o valor mais à esquerda maior que x'</span>
+    i = bisect_right(a, x)
+    <span class="k-chave">if</span> i != <span class="k-func">len</span>(a):
+        <span class="k-chave">return</span> a[i]
+    <span class="k-chave">raise</span> <span class="k-func">ValueError</span>
+
+<span class="k-chave">def</span> <span class="k-func">find_ge</span>(a, x):
+    <span class="k-txt">'Encontra o item mais à esquerda maior ou igual a x'</span>
+    i = bisect_left(a, x)
+    <span class="k-chave">if</span> i != <span class="k-func">len</span>(a):
+        <span class="k-chave">return</span> a[i]
+    <span class="k-chave">raise</span> <span class="k-func">ValueError</span>
+</pre></div>
+</div>
+</section>
+<section id="examples">
+<h2>Exemplos</h2>
+<p id="bisect-example">A função <a href="#library/bisect#bisect.bisect"><code class="docutils">bisect()</code></a> pode ser útil para buscas em tabelas numéricas. Este exemplo usa <code class="docutils">bisect()</code> para buscar uma nota em letra para uma pontuação de exame (digamos) com base em um conjunto de pontos de interrupção numéricos ordenados: 90 e acima é um “A”, 80 a 89 é um “B” e por aí vai:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">grade</span>(score):
+<span class="k-pr">... </span>    i = bisect([<span class="k-num">60</span>, <span class="k-num">70</span>, <span class="k-num">80</span>, <span class="k-num">90</span>], score)
+<span class="k-pr">... </span>    <span class="k-chave">return</span> <span class="k-txt">"FDCBA"</span>[i]
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>[grade(score) <span class="k-chave">for</span> score <span class="k-chave">in</span> [<span class="k-num">33</span>, <span class="k-num">99</span>, <span class="k-num">77</span>, <span class="k-num">70</span>, <span class="k-num">89</span>, <span class="k-num">90</span>, <span class="k-num">100</span>]]
+['F', 'A', 'C', 'C', 'B', 'A', 'A']
+</pre></div>
+</div>
+<p>As funções <a href="#library/bisect#bisect.bisect"><code class="docutils">bisect()</code></a> e <a href="#library/bisect#bisect.insort"><code class="docutils">insort()</code></a> também funcionam com listas de tuplas. O argumento <em>key</em> pode servir para extrair o campo usado para ordenar registros em uma tabela:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> collections <span class="k-chave">import</span> namedtuple
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> operator <span class="k-chave">import</span> attrgetter
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> bisect <span class="k-chave">import</span> bisect, insort
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> pprint <span class="k-chave">import</span> pprint
+
+<span class="k-pr">&gt;&gt;&gt; </span>Movie = namedtuple(<span class="k-txt">'Movie'</span>, (<span class="k-txt">'name'</span>, <span class="k-txt">'released'</span>, <span class="k-txt">'director'</span>))
+
+<span class="k-pr">&gt;&gt;&gt; </span>movies = [
+<span class="k-pr">... </span>    Movie(<span class="k-txt">'Jaws'</span>, <span class="k-num">1975</span>, <span class="k-txt">'Spielberg'</span>),
+<span class="k-pr">... </span>    Movie(<span class="k-txt">'Titanic'</span>, <span class="k-num">1997</span>, <span class="k-txt">'Cameron'</span>),
+<span class="k-pr">... </span>    Movie(<span class="k-txt">'The Birds'</span>, <span class="k-num">1963</span>, <span class="k-txt">'Hitchcock'</span>),
+<span class="k-pr">... </span>    Movie(<span class="k-txt">'Aliens'</span>, <span class="k-num">1986</span>, <span class="k-txt">'Cameron'</span>)
+<span class="k-pr">... </span>]
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Encontra o primeiro filme lançado após 1960</span>
+<span class="k-pr">&gt;&gt;&gt; </span>by_year = attrgetter(<span class="k-txt">'released'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>movies.sort(key=by_year)
+<span class="k-pr">&gt;&gt;&gt; </span>movies[bisect(movies, <span class="k-num">1960</span>, key=by_year)]
+Movie(name='The Birds', released=1963, director='Hitchcock')
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Insere um filme enquanto mantém a ordem de classificação</span>
+<span class="k-pr">&gt;&gt;&gt; </span>romance = Movie(<span class="k-txt">'Love Story'</span>, <span class="k-num">1970</span>, <span class="k-txt">'Hiller'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>insort(movies, romance, key=by_year)
+<span class="k-pr">&gt;&gt;&gt; </span>pprint(movies)
+[Movie(name='The Birds', released=1963, director='Hitchcock'),
+ Movie(name='Love Story', released=1970, director='Hiller'),
+ Movie(name='Jaws', released=1975, director='Spielberg'),
+ Movie(name='Aliens', released=1986, director='Cameron'),
+ Movie(name='Titanic', released=1997, director='Cameron')]
+</pre></div>
+</div>
+<p>Se a função chave for custosa, é possível evitar chamadas de função repetidas buscando uma lista de chaves pré-calculadas para encontrar o índice de um registro:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [(<span class="k-txt">'red'</span>, <span class="k-num">5</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">1</span>), (<span class="k-txt">'yellow'</span>, <span class="k-num">8</span>), (<span class="k-txt">'black'</span>, <span class="k-num">0</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span>data.sort(key=<span class="k-chave">lambda</span> r: r[<span class="k-num">1</span>])       <span class="k-coment"># Ou use operator.itemgetter(1).</span>
+<span class="k-pr">&gt;&gt;&gt; </span>keys = [r[<span class="k-num">1</span>] <span class="k-chave">for</span> r <span class="k-chave">in</span> data]         <span class="k-coment"># Pré-calcula uma lista de chaves.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>data[bisect_left(keys, <span class="k-num">0</span>)]
+('black', 0)
+<span class="k-pr">&gt;&gt;&gt; </span>data[bisect_left(keys, <span class="k-num">1</span>)]
+('blue', 1)
+<span class="k-pr">&gt;&gt;&gt; </span>data[bisect_left(keys, <span class="k-num">5</span>)]
+('red', 5)
+<span class="k-pr">&gt;&gt;&gt; </span>data[bisect_left(keys, <span class="k-num">8</span>)]
+('yellow', 8)
+</pre></div>
+</div>
+</section>
+</section>
+
+            <div></div>

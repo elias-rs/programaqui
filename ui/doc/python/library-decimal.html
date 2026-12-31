@@ -1,0 +1,1946 @@
+<section id="module-decimal">
+<span id="decimal-decimal-fixed-point-and-floating-point-arithmetic"></span><h1><code class="docutils">decimal</code> — Aritmética de ponto fixo decimal e ponto flutuante</h1>
+<p><strong>Código-fonte:</strong> Lib/decimal.py</p>
+<hr class="docutils">
+<p>O módulo <code class="docutils">decimal</code> fornece suporte à aritmética rápida de ponto flutuante decimal, com arredondamento correto. Oferece várias vantagens sobre o tipo de dados <a href="#builtins/functions#float"><code class="docutils">float</code></a>:</p>
+<ul>
+<li><p>Decimal “é baseado em um modelo de ponto flutuante que foi projetado com as pessoas em mente e necessariamente tem um princípio orientador primordial – os computadores devem fornecer uma aritmética que funcione da mesma maneira que a aritmética que as pessoas aprendem na escola”. – Trecho da especificação aritmética decimal.</p></li>
+<li><p>Os números decimais podem ser representados exatamente. Por outro lado, números como <code class="docutils">1.1</code> e <code class="docutils">2.2</code> não têm representações exatas em ponto flutuante binário. Os usuários finais normalmente não esperam que <code class="docutils">1.1 + 2.2</code> sejam exibidos como <code class="docutils">3.3000000000000003</code>, como ocorre com o ponto flutuante binário.</p></li>
+<li><p>A exatidão transita para a aritmética. No ponto flutuante decimal, <code class="docutils">0.1 + 0.1 + 0.1 - 0.3</code> é exatamente igual a zero. No ponto flutuante binário, o resultado é <code class="docutils">5.5511151231257827e-017</code>. Embora próximas de zero, as diferenças impedem o teste de igualdade confiável, e podem se acumular. Por esse motivo, o decimal é preferido em aplicações de contabilidade que envolvem invariáveis estritos de igualdade.</p></li>
+<li><p>O módulo decimal incorpora uma noção de casas significativas para que <code class="docutils">1.30 + 1.20</code> seja <code class="docutils">2.50</code>. O zero à direita é mantido para indicar significância. Esta é a apresentação habitual para aplicações monetárias. Para multiplicação, a abordagem “livro escolar” usa todas as figuras nos multiplicandos. Por exemplo, <code class="docutils">1.3 * 1.2</code> é igual a <code class="docutils">1.56</code> enquanto <code class="docutils">1.30 * 1.20</code> é igual a <code class="docutils">1.5600</code>.</p></li>
+<li><p>Diferentemente do ponto flutuante binário baseado em hardware, o módulo decimal possui uma precisão alterável pelo usuário (padrão de 28 casas), que pode ser tão grande quanto necessário para um determinado problema:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> *
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">6</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">7</span>)
+Decimal('0.142857')
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">28</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">7</span>)
+Decimal('0.1428571428571428571428571429')
+</pre></div>
+</div>
+</li>
+<li><p>O ponto flutuante binário e decimal é implementado em termos de padrões publicados. Enquanto o tipo ponto flutuante embutido expõe apenas uma parte modesta de seus recursos, o módulo decimal expõe todas as partes necessárias do padrão. Quando necessário, o programador tem controle total sobre o arredondamento e o manuseio do sinal. Isso inclui uma opção para impor aritmética exata usando exceções para bloquear quaisquer operações inexatas.</p></li>
+<li><p>O módulo decimal foi projetado para dar suporte, “sem prejuízo, à aritmética decimal não arredondada exata (às vezes chamada de aritmética de ponto fixo) e à aritmética arredondada de ponto flutuante”. – Trecho da especificação aritmética decimal.</p></li>
+</ul>
+<p>O design do módulo é centrado em torno de três conceitos: o número decimal, o contexto da aritmética e os sinais.</p>
+<p>Um número decimal é imutável. Possui um sinal, dígitos de coeficiente e um expoente. Para preservar a significância, os dígitos do coeficiente não truncam zeros à direita. Os decimais também incluem valores especiais, tais como <code class="docutils">Infinity</code>, <code class="docutils">-Infinity</code> e <code class="docutils">NaN</code>. O padrão também diferencia <code class="docutils">-0</code> de <code class="docutils">+0</code>.</p>
+<p>O contexto da aritmética é um ambiente que especifica precisão, regras de arredondamento, limites de expoentes, sinalizadores indicando os resultados das operações e ativadores de interceptação que determinam se os sinais são tratados como exceções. As opções de arredondamento incluem <a href="#library/decimal#decimal.ROUND_CEILING"><code class="docutils">ROUND_CEILING</code></a>, <a href="#library/decimal#decimal.ROUND_DOWN"><code class="docutils">ROUND_DOWN</code></a>, <a href="#library/decimal#decimal.ROUND_FLOOR"><code class="docutils">ROUND_FLOOR</code></a>, <a href="#library/decimal#decimal.ROUND_HALF_DOWN"><code class="docutils">ROUND_HALF_DOWN</code></a>, <a href="#library/decimal#decimal.ROUND_HALF_EVEN"><code class="docutils">ROUND_HALF_EVEN</code></a>, <a href="#library/decimal#decimal.ROUND_HALF_UP"><code class="docutils">ROUND_HALF_UP</code></a>, <a href="#library/decimal#decimal.ROUND_UP"><code class="docutils">ROUND_UP</code></a> e <a href="#library/decimal#decimal.ROUND_05UP"><code class="docutils">ROUND_05UP</code></a>.</p>
+<p>Sinais são grupos de condições excepcionais que surgem durante o curso da computação. Dependendo das necessidades da aplicação, os sinais podem ser ignorados, considerados informativos ou tratados como exceções. Os sinais no módulo decimal são: <a href="#library/decimal#decimal.Clamped"><code class="docutils">Clamped</code></a>, <a href="#library/decimal#decimal.InvalidOperation"><code class="docutils">InvalidOperation</code></a>, <a href="#library/decimal#decimal.DivisionByZero"><code class="docutils">DivisionByZero</code></a>, <a href="#library/decimal#decimal.Inexact"><code class="docutils">Inexact</code></a>, <a href="#library/decimal#decimal.Rounded"><code class="docutils">Rounded</code></a>, <a href="#library/decimal#decimal.Subnormal"><code class="docutils">Subnormal</code></a>, <a href="#library/decimal#decimal.Overflow"><code class="docutils">Overflow</code></a>, <a href="#library/decimal#decimal.Underflow"><code class="docutils">Underflow</code></a> e <a href="#library/decimal#decimal.FloatOperation"><code class="docutils">FloatOperation</code></a>.</p>
+<p>Para cada sinal, há um sinalizador e um ativador de interceptação. Quando um sinal é encontrado, seu sinalizador é definido como um e, se o ativador de interceptação estiver definido como um, uma exceção será gerada. Os sinalizadores são fixos; portanto, o usuário precisa redefini-los antes de monitorar um cálculo.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<ul>
+<li><p>A especificação geral aritmética decimal da IBM, The General Decimal Arithmetic Specification.</p></li>
+</ul>
+</div>
+<section id="quick-start-tutorial">
+<span id="decimal-tutorial"></span><h2>Tutorial de início rápido</h2>
+<p>O início usual do uso de decimais é importar o módulo, exibir o contexto atual com <a href="#library/decimal#decimal.getcontext"><code class="docutils">getcontext()</code></a> e, se necessário, definir novos valores para precisão, arredondamento ou armadilhas ativadas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> *
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext()
+Context(prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+        capitals=1, clamp=0, flags=[], traps=[Overflow, DivisionByZero,
+        InvalidOperation])
+
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">7</span>       <span class="k-coment"># Define uma nova precisão</span>
+</pre></div>
+</div>
+<p>Instâncias decimais podem ser construídas a partir de números inteiros, strings, valores ponto flutuante ou tuplas. A construção a partir de um número inteiro ou de um ponto flutuante realiza uma conversão exata do valor desse número inteiro ou ponto flutuante. Os números decimais incluem valores especiais como <code class="docutils">NaN</code>, que significa “Não é um número”, <code class="docutils">Infinity</code> positivo e negativo e <code class="docutils">-0</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">28</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">10</span>)
+Decimal('10')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.14'</span>)
+Decimal('3.14')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">3.14</span>)
+Decimal('3.140000000000000124344978758017532527446746826171875')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal((<span class="k-num">0</span>, (<span class="k-num">3</span>, <span class="k-num">1</span>, <span class="k-num">4</span>), -<span class="k-num">2</span>))
+Decimal('3.14')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-func">str</span>(<span class="k-num">2.0</span> ** <span class="k-num">0.5</span>))
+Decimal('1.4142135623730951')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">2</span>) ** Decimal(<span class="k-txt">'0.5'</span>)
+Decimal('1.414213562373095048801688724')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'NaN'</span>)
+Decimal('NaN')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'-Infinity'</span>)
+Decimal('-Infinity')
+</pre></div>
+</div>
+<p>Se o sinal <a href="#library/decimal#decimal.FloatOperation"><code class="docutils">FloatOperation</code></a> está ativado, a mistura acidental de decimais e pontos flutuantes em construtores ou comparações de ordenação levanta uma exceção:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = getcontext()
+<span class="k-pr">&gt;&gt;&gt; </span>c.traps[FloatOperation] = <span class="k-chave">True</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">3.14</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">decimal.FloatOperation</span>: [&lt;class 'decimal.FloatOperation'&gt;]
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.5'</span>) &lt; <span class="k-num">3.7</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">decimal.FloatOperation</span>: [&lt;class 'decimal.FloatOperation'&gt;]
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.5'</span>) == <span class="k-num">3.5</span>
+True
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+<p>A significância de um novo Decimal é determinada unicamente pelo número de dígitos introduzidos. A precisão e o arredondamento do contexto só entram em jogo nas operações aritméticas.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">6</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.0'</span>)
+Decimal('3.0')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.1415926535'</span>)
+Decimal('3.1415926535')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.1415926535'</span>) + Decimal(<span class="k-txt">'2.7182818285'</span>)
+Decimal('5.85987')
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext().rounding = ROUND_UP
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.1415926535'</span>) + Decimal(<span class="k-txt">'2.7182818285'</span>)
+Decimal('5.85988')
+</pre></div>
+</div>
+<p>Se os limites internos da versão C forem excedidos, a construção de um decimal levanta <a href="#library/decimal#decimal.InvalidOperation"><code class="docutils">InvalidOperation</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">"1e9999999999999999999"</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">decimal.InvalidOperation</span>: [&lt;class 'decimal.InvalidOperation'&gt;]
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.3.</p>
+</div>
+<p>Os decimais interagem bem com grande parte do resto do Python. Aqui está um pequeno circo voador de ponto flutuante decimal:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = <span class="k-func">list</span>(<span class="k-func">map</span>(Decimal, <span class="k-txt">'1.34 1.87 3.45 2.35 1.00 0.03 9.25'</span>.split()))
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">max</span>(data)
+Decimal('9.25')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">min</span>(data)
+Decimal('0.03')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(data)
+[Decimal('0.03'), Decimal('1.00'), Decimal('1.34'), Decimal('1.87'),
+ Decimal('2.35'), Decimal('3.45'), Decimal('9.25')]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>(data)
+Decimal('19.29')
+<span class="k-pr">&gt;&gt;&gt; </span>a,b,c = data[:<span class="k-num">3</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">str</span>(a)
+'1.34'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">float</span>(a)
+1.34
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(a, <span class="k-num">1</span>)
+Decimal('1.3')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">int</span>(a)
+1
+<span class="k-pr">&gt;&gt;&gt; </span>a * <span class="k-num">5</span>
+Decimal('6.70')
+<span class="k-pr">&gt;&gt;&gt; </span>a * b
+Decimal('2.5058')
+<span class="k-pr">&gt;&gt;&gt; </span>c % a
+Decimal('0.77')
+</pre></div>
+</div>
+<p>Decimais podem ser formatados (com <a href="#builtins/functions#format"><code class="docutils">format()</code></a>  ou f-strings) em notação de ponto fixo ou científica, usando a mesma sintaxe para formatação (consulte <a href="#library/string#formatspec">Minilinguagem de especificação de formato</a> ) do tipo embutido <a href="#builtins/functions#float"><code class="docutils">float</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Decimal(<span class="k-txt">'2.675'</span>), <span class="k-txt">"f"</span>)
+'2.675'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Decimal(<span class="k-txt">'2.675'</span>), <span class="k-txt">".2f"</span>)
+'2.68'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>Decimal(<span class="k-txt">'2.675'</span>)<span class="k-txt">:</span><span class="k-txt">.2f</span><span class="k-txt">}</span><span class="k-txt">"</span>
+'2.68'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Decimal(<span class="k-txt">'2.675'</span>), <span class="k-txt">".2e"</span>)
+'2.68e+0'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">with</span> localcontext() <span class="k-chave">as</span> ctx:
+<span class="k-pr">... </span>    ctx.rounding = ROUND_DOWN
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-func">format</span>(Decimal(<span class="k-txt">'2.675'</span>), <span class="k-txt">".2f"</span>))
+<span class="k-pr">...</span>
+2.67
+</pre></div>
+</div>
+<p>E algumas funções matemáticas também estão disponíveis para Decimal:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">28</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">2</span>).sqrt()
+Decimal('1.414213562373095048801688724')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>).exp()
+Decimal('2.718281828459045235360287471')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'10'</span>).ln()
+Decimal('2.302585092994045684017991455')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'10'</span>).log10()
+Decimal('1')
+</pre></div>
+</div>
+<p>O método <a href="#library/decimal#decimal.Decimal.quantize"><code class="docutils">quantize()</code></a> arredonda um número para um expoente fixo. Esse método é útil para aplicações monetárias que geralmente arredondam os resultados para um número fixo de casas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'7.325'</span>).quantize(Decimal(<span class="k-txt">'.01'</span>), rounding=ROUND_DOWN)
+Decimal('7.32')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'7.325'</span>).quantize(Decimal(<span class="k-txt">'1.'</span>), rounding=ROUND_UP)
+Decimal('8')
+</pre></div>
+</div>
+<p>Como mostrado acima, a função <a href="#library/decimal#decimal.getcontext"><code class="docutils">getcontext()</code></a> acessa o contexto atual e permite alterar as configurações. Essa abordagem atende às necessidades da maioria das aplicações.</p>
+<p>Para trabalhos mais avançados, pode ser útil criar contextos alternativos usando o construtor <a href="#library/decimal#decimal.Context"><code class="docutils">Context()</code></a>. Para ativar uma alternativa, use a função <a href="#library/decimal#decimal.setcontext"><code class="docutils">setcontext()</code></a>.</p>
+<p>De acordo com o padrão, o módulo <code class="docutils">decimal</code> fornece dois contextos padrão prontos para uso, <a href="#library/decimal#decimal.BasicContext"><code class="docutils">BasicContext</code></a> e <a href="#library/decimal#decimal.ExtendedContext"><code class="docutils">ExtendedContext</code></a>. O primeiro é especialmente útil para depuração porque muitas das armadilhas estão ativadas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>myothercontext = Context(prec=<span class="k-num">60</span>, rounding=ROUND_HALF_DOWN)
+<span class="k-pr">&gt;&gt;&gt; </span>setcontext(myothercontext)
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">7</span>)
+Decimal('0.142857142857142857142857142857142857142857142857142857142857')
+
+<span class="k-pr">&gt;&gt;&gt; </span>ExtendedContext
+Context(prec=9, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+        capitals=1, clamp=0, flags=[], traps=[])
+<span class="k-pr">&gt;&gt;&gt; </span>setcontext(ExtendedContext)
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">7</span>)
+Decimal('0.142857143')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">42</span>) / Decimal(<span class="k-num">0</span>)
+Decimal('Infinity')
+
+<span class="k-pr">&gt;&gt;&gt; </span>setcontext(BasicContext)
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">42</span>) / Decimal(<span class="k-num">0</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;pyshell#143&gt;"</span>, line 1, in -toplevel-
+    Decimal(<span class="k-num">42</span>) / Decimal(<span class="k-num">0</span>)
+<span class="k-erro">DivisionByZero</span>: x / 0
+</pre></div>
+</div>
+<p>Os contextos também contêm sinalizadores para monitorar condições excepcionais identificadas durante os cálculos. Os sinalizadores permanecem definidos até que sejam explicitamente limpos, portanto, é melhor limpar os sinalizadores antes de cada conjunto de cálculos monitorados usando o método <a href="#library/decimal#decimal.Context.clear_flags"><code class="docutils">clear_flags()</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>setcontext(ExtendedContext)
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext().clear_flags()
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">355</span>) / Decimal(<span class="k-num">113</span>)
+Decimal('3.14159292')
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext()
+Context(prec=9, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+        capitals=1, clamp=0, flags=[Inexact, Rounded], traps=[])
+</pre></div>
+</div>
+<p>A entrada <em>flags</em> indica que a aproximação racional de pi foi arredondada (os dígitos além da precisão do contexto foram descartados) e que o resultado é inexato (alguns desses dígitos descartados eram diferentes de zero).</p>
+<p>Armadilhas individuais são definidas usando o dicionário no atributo <a href="#library/decimal#decimal.Context.traps"><code class="docutils">traps</code></a> de um contexto:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>setcontext(ExtendedContext)
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">0</span>)
+Decimal('Infinity')
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext().traps[DivisionByZero] = <span class="k-num">1</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">0</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;pyshell#112&gt;"</span>, line 1, in -toplevel-
+    Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">0</span>)
+<span class="k-erro">DivisionByZero</span>: x / 0
+</pre></div>
+</div>
+<p>A maioria dos programas ajusta o contexto atual apenas uma vez, no início. E, em muitas aplicações, os dados são convertidos para <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> em uma única conversão dentro de um loop. Com o conjunto de contextos e decimais criados, a maior parte do programa manipula os dados de maneira diferente da que se faz com outros tipos numéricos do Python.</p>
+</section>
+<section id="decimal-objects">
+<span id="decimal-decimal"></span><h2>Objetos de Decimal</h2>
+<dl>
+<dt class="sig" id="decimal.Decimal">
+<span class="k-chave">class</span> decimal.Decimal(<em>value='0'</em>, <em>context=None</em>)</dt>
+<dd><p>Constrói um novo objeto de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> a partir de <em>value</em>.</p>
+<p><em>value</em> pode ser um inteiro, uma string, uma tupla, um <a href="#builtins/functions#float"><code class="docutils">float</code></a> ou outro objeto <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>. Se nenhum <em>value</em> for fornecido, retornará <code class="docutils">Decimal('0')</code>. Se <em>value</em> for uma string, ele deverá estar em conformidade com a sintaxe da string numérica decimal após caracteres de espaço em branco à esquerda e à direita, bem como sublinhados serem removidos:</p>
+<div class="py"><div><pre>sign           ::=  <span class="k-txt">'+'</span> | <span class="k-txt">'-'</span>
+digit          ::=  <span class="k-txt">'0'</span> | <span class="k-txt">'1'</span> | <span class="k-txt">'2'</span> | <span class="k-txt">'3'</span> | <span class="k-txt">'4'</span> | <span class="k-txt">'5'</span> | <span class="k-txt">'6'</span> | <span class="k-txt">'7'</span> | <span class="k-txt">'8'</span> | <span class="k-txt">'9'</span>
+indicator      ::=  <span class="k-txt">'e'</span> | <span class="k-txt">'E'</span>
+digits         ::=  digit [digit]...
+decimal-part   ::=  digits <span class="k-txt">'.'</span> [digits] | [<span class="k-txt">'.'</span>] digits
+exponent-part  ::=  indicator [sign] digits
+infinity       ::=  <span class="k-txt">'Infinity'</span> | <span class="k-txt">'Inf'</span>
+nan            ::=  <span class="k-txt">'NaN'</span> [digits] | <span class="k-txt">'sNaN'</span> [digits]
+numeric-value  ::=  decimal-part [exponent-part] | infinity
+numeric-string ::=  [sign] numeric-value | [sign] nan
+</pre></div>
+</div>
+<p>Outros dígitos decimais Unicode também são permitidos onde <code class="docutils">digit</code> aparece acima. Isso inclui dígitos decimais de vários outros alfabetos (por exemplo, dígitos em árabes-índicos e devanágaris), além dos dígitos de largura total <code class="docutils">'\uff10'</code> a <code class="docutils">'\uff19'</code>. A capitalização não é significativa, então, por exemplo, <code class="docutils">inf</code>, <code class="docutils">Inf</code>, <code class="docutils">INFINITY</code> e <code class="docutils">iNfINity</code> são todas grafias aceitáveis para infinito positivo.</p>
+<p>Se <em>value</em> for uma <a href="#builtins/stdtypes#tuple"><code class="docutils">tupla</code></a>, ela deverá ter três componentes: um sinal (<code class="docutils">0</code> para positivo ou <code class="docutils">1</code> para negativo), uma <code class="docutils">tupla</code> de dígitos e um expoente inteiro. Por exemplo, <code class="docutils">Decimal((0, (1, 4, 1, 4), -3))</code> retorna <code class="docutils">Decimal('1.414')</code>.</p>
+<p>Se <em>value</em> é um <a href="#builtins/functions#float"><code class="docutils">float</code></a>, o valor do ponto flutuante binário é convertido sem perdas para o seu equivalente decimal exato. Essa conversão geralmente requer 53 ou mais dígitos de precisão. Por exemplo, <code class="docutils">Decimal(float('1.1'))</code> converte para <code class="docutils">Decimal('1.100000000000000088817841970012523233890533447265625')</code>.</p>
+<p>A precisão <em>context</em> não afeta o número de dígitos armazenados. Isso é determinado exclusivamente pelo número de dígitos de <em>value</em>. Por exemplo, <code class="docutils">Decimal('3.00000')</code> registra todos os cinco zeros, mesmo que a precisão do contexto seja de apenas três.</p>
+<p>O objetivo do argumento <em>context</em> é determinar o que fazer se <em>value</em> for uma string malformada. Se o contexto capturar <a href="#library/decimal#decimal.InvalidOperation"><code class="docutils">InvalidOperation</code></a>, uma exceção será levantada; caso contrário, o construtor retornará um novo decimal com o valor <code class="docutils">NaN</code>.</p>
+<p>Uma vez construídos, objetos <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> são imutáveis.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: O argumento para o construtor agora pode ser uma instância de <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Os argumentos de <a href="#builtins/functions#float"><code class="docutils">float</code></a> levantam uma exceção se a armadilha <a href="#library/decimal#decimal.FloatOperation"><code class="docutils">FloatOperation</code></a> estiver definida. Por padrão, a armadilha está desativada.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Sublinhados são permitidos para agrupamento, como nos literais de ponto flutuante e inteiros no código.</p>
+</div>
+<p>Objetos decimais de ponto flutuante compartilham muitas propriedades com outros tipos numéricos embutidos, como <a href="#builtins/functions#float"><code class="docutils">float</code></a> e <a href="#builtins/functions#int"><code class="docutils">int</code></a>. Todas as operações matemáticas usuais e métodos especiais se aplicam. Da mesma forma, objetos decimais podem ser copiados, separados, impressos, usados como chaves de dicionário, usados como elementos de conjunto, comparados, classificados e convertidos para outro tipo (como <code class="docutils">float</code> ou <code class="docutils">int</code>).</p>
+<p>Existem algumas pequenas diferenças entre a aritmética de objetos decimais e a de números inteiros e flutuantes. Quando o operador de resto <code class="docutils">%</code> é aplicado a objetos decimais, o sinal do resultado é o sinal do <em>dividendo</em> em vez do sinal do divisor:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>(-<span class="k-num">7</span>) % <span class="k-num">4</span>
+1
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(-<span class="k-num">7</span>) % Decimal(<span class="k-num">4</span>)
+Decimal('-3')
+</pre></div>
+</div>
+<p>O operador de divisão inteira <code class="docutils">//</code> se comporta de maneira análoga, retornando a parte inteira do quociente verdadeiro (truncando em direção a zero) em vez de seu resto, de modo a preservar a identidade usual <code class="docutils">x == (x // y) * y + x % y</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>-<span class="k-num">7</span> // <span class="k-num">4</span>
+-2
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(-<span class="k-num">7</span>) // Decimal(<span class="k-num">4</span>)
+Decimal('-1')
+</pre></div>
+</div>
+<p>Os operadores <code class="docutils">%</code> e <code class="docutils">//</code> implementam as operações de <code class="docutils">remainder</code> e <code class="docutils">divide-integer</code> (respectivamente), conforme descrito na especificação.</p>
+<p>Objetos decimais geralmente não podem ser combinados com pontos flutuantes ou instâncias de <a href="#library/fractions#fractions.Fraction"><code class="docutils">fractions.Fraction</code></a> em operações aritméticas: uma tentativa de adicionar um <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> a um <a href="#builtins/functions#float"><code class="docutils">float</code></a>, por exemplo, vai levantar um <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>. No entanto, é possível usar os operadores de comparação do Python para comparar uma instância de <code class="docutils">Decimal</code> <code class="docutils">x</code> com outro número <code class="docutils">y</code>. Isso evita resultados confusos ao comparar números de tipos diferentes.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: As comparações de tipos mistos entre instâncias de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> e outros tipos numéricos agora estão totalmente implementadas.</p>
+</div>
+<p>Além das propriedades numéricas padrões, os objetos de ponto flutuante decimal também possuem vários métodos especializados:</p>
+<dl>
+<dt class="sig" id="decimal.Decimal.adjusted">
+adjusted()</dt>
+<dd><p>Retorna o expoente ajustado depois de deslocar os dígitos mais à direita do coeficiente até restar apenas o dígito principal: <code class="docutils">Decimal('321e+5').adjusted()</code> retorna sete. Usado para determinar a posição do dígito mais significativo em relação ao ponto decimal.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.as_integer_ratio">
+as_integer_ratio()</dt>
+<dd><p>Retorna um par <code class="docutils">(n, d)</code> de números inteiros que representam a instância dada <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> como uma fração, nos termos mais baixos e com um denominador positivo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'-3.14'</span>).as_integer_ratio()
+(-157, 50)
+</pre></div>
+</div>
+<p>A conversão é exata. Levanta OverflowError em infinitos e ValueError em NaNs.</p>
+</dd></dl>
+
+<div class="versionadded">
+<p>Adicionado na versão 3.6.</p>
+</div>
+<dl>
+<dt class="sig" id="decimal.Decimal.as_tuple">
+as_tuple()</dt>
+<dd><p>Retorna uma representação de <a href="#glossary#term-named-tuple">tupla nomeada</a> do número: <code class="docutils">DecimalTuple(sign, digits, exponent)</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.canonical">
+canonical()</dt>
+<dd><p>Retorna a codificação canônica do argumento. Atualmente, a codificação de uma instância de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> é sempre canônica, portanto, esta operação retorna seu argumento inalterado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.compare">
+compare(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Compara os valores de duas instâncias decimais. <a href="#library/decimal#decimal.Decimal.compare"><code class="docutils">compare()</code></a> retorna uma instância decimal, e se qualquer operando for um NaN, o resultado será um NaN:</p>
+<div class="py"><div><pre>a <span class="k-chave">or</span> b <span class="k-chave">is</span> a NaN  ==&gt; Decimal(<span class="k-txt">'NaN'</span>)
+a &lt; b            ==&gt; Decimal(<span class="k-txt">'-1'</span>)
+a == b           ==&gt; Decimal(<span class="k-txt">'0'</span>)
+a &gt; b            ==&gt; Decimal(<span class="k-txt">'1'</span>)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.compare_signal">
+compare_signal(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Esta operação é idêntica ao método <a href="#library/decimal#decimal.Decimal.compare"><code class="docutils">compare()</code></a>, exceto que todos os NaNs sinalizam. Ou seja, se nenhum operando for um NaN sinalizador, qualquer operando NaN silencioso será tratado como se fosse um NaN sinalizador.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.compare_total">
+compare_total(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Compara dois operandos usando sua representação abstrata em vez de seu valor numérico. Semelhante ao método <a href="#library/decimal#decimal.Decimal.compare"><code class="docutils">compare()</code></a>, mas o resultado fornece uma ordem total nas instâncias de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>. Duas instâncias de <code class="docutils">Decimal</code> com o mesmo valor numérico, mas diferentes representações, se comparam desiguais nesta ordem:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'12.0'</span>).compare_total(Decimal(<span class="k-txt">'12'</span>))
+Decimal('-1')
+</pre></div>
+</div>
+<p>Os NaNs silenciosos e sinalizadores também estão incluídos no pedido total. O resultado dessa função é <code class="docutils">Decimal('0')</code> se os dois operandos tiverem a mesma representação, <code class="docutils">Decimal('-1')</code> se o primeiro operando for menor na ordem total que o segundo e <code class="docutils">Decimal('1')</code> se o primeiro operando for maior na ordem total que o segundo operando. Veja a especificação para detalhes da ordem total.</p>
+<p>Esta operação não é afetada pelo contexto e é silenciosa: nenhum sinalizador é alterado e nenhum arredondamento é executado. Como uma exceção, a versão C pode levantar InvalidOperation se o segundo operando não puder ser convertido exatamente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.compare_total_mag">
+compare_total_mag(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Compara dois operandos usando sua representação abstrata em vez de seu valor, como em <a href="#library/decimal#decimal.Decimal.compare_total"><code class="docutils">compare_total()</code></a>, mas ignorando o sinal de cada operando. <code class="docutils">x.compare_total_mag(y)</code> é equivalente a <code class="docutils">x.copy_abs().compare_total(y.copy_abs())</code>.</p>
+<p>Esta operação não é afetada pelo contexto e é silenciosa: nenhum sinalizador é alterado e nenhum arredondamento é executado. Como uma exceção, a versão C pode levantar InvalidOperation se o segundo operando não puder ser convertido exatamente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.conjugate">
+conjugate()</dt>
+<dd><p>Apenas retorna a si próprio, sendo esse método apenas para atender à Especificação de Decimal.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.copy_abs">
+copy_abs()</dt>
+<dd><p>Retorna o valor absoluto do argumento. Esta operação não é afetada pelo contexto e é silenciosa: nenhum sinalizador é alterado e nenhum arredondamento é executado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.copy_negate">
+copy_negate()</dt>
+<dd><p>Retorna a negação do argumento. Esta operação não é afetada pelo contexto e é silenciosa: nenhum sinalizador é alterado e nenhum arredondamento é executado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.copy_sign">
+copy_sign(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Retorna uma cópia do primeiro operando com o sinal definido para ser o mesmo que o sinal do segundo operando. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'2.3'</span>).copy_sign(Decimal(<span class="k-txt">'-1.5'</span>))
+Decimal('-2.3')
+</pre></div>
+</div>
+<p>Esta operação não é afetada pelo contexto e é silenciosa: nenhum sinalizador é alterado e nenhum arredondamento é executado. Como uma exceção, a versão C pode levantar InvalidOperation se o segundo operando não puder ser convertido exatamente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.exp">
+exp(<em>context=None</em>)</dt>
+<dd><p>Retorna o valor da função exponencial (natural) <code class="docutils">e**x</code> no número especificado. O resultado é arredondado corretamente usando o modo de arredondamento <a href="#library/decimal#decimal.ROUND_HALF_EVEN"><code class="docutils">ROUND_HALF_EVEN</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>).exp()
+Decimal('2.718281828459045235360287471')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">321</span>).exp()
+Decimal('2.561702493119680037517373933E+139')
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.from_float">
+<span class="k-chave">classmethod</span> from_float(<em>f</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Construtor alternativo que aceita apenas instâncias de <a href="#builtins/functions#float"><code class="docutils">float</code></a> ou <a href="#builtins/functions#int"><code class="docutils">int</code></a>.</p>
+<p>Observe que <code class="docutils">Decimal.from_float(0.1)</code> não é o mesmo que <code class="docutils">Decimal('0.1')</code>. Como 0.1 não é exatamente representável no ponto flutuante binário, o valor é armazenado como o valor representável mais próximo que é <code class="docutils">0x1.999999999999ap-4</code>.; Esse valor equivalente em decimal é <code class="docutils">0.1000000000000000055511151231257827021181583404541015625</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>A partir do Python 3.2 em diante, uma instância de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> também pode ser construída diretamente a partir de um <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal.from_float(<span class="k-num">0.1</span>)
+Decimal('0.1000000000000000055511151231257827021181583404541015625')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal.from_float(<span class="k-func">float</span>(<span class="k-txt">'nan'</span>))
+Decimal('NaN')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal.from_float(<span class="k-func">float</span>(<span class="k-txt">'inf'</span>))
+Decimal('Infinity')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal.from_float(<span class="k-func">float</span>(<span class="k-txt">'-inf'</span>))
+Decimal('-Infinity')
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.from_number">
+<span class="k-chave">classmethod</span> from_number(<em>number</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Construtor alternativo que aceita apenas instâncias de <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <a href="#builtins/functions#int"><code class="docutils">int</code></a> ou <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>, mas não de strings ou tuplas.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal.from_number(<span class="k-num">314</span>)
+Decimal('314')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal.from_number(<span class="k-num">0.1</span>)
+Decimal('0.1000000000000000055511151231257827021181583404541015625')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal.from_number(Decimal(<span class="k-txt">'3.14'</span>))
+Decimal('3.14')
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.fma">
+fma(<em>other</em>, <em>third</em>, <em>context=None</em>)</dt>
+<dd><p>Multiplicação e adição fundidas. Retorna self*other+third sem arredondamento do produto intermediário self*other.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">2</span>).fma(<span class="k-num">3</span>, <span class="k-num">5</span>)
+Decimal('11')
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_canonical">
+is_canonical()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for canônico e <code class="docutils">False</code> caso contrário. Atualmente, uma instância de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> é sempre canônica, portanto, esta operação sempre retorna <code class="docutils">True</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_finite">
+is_finite()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for um número finito e <code class="docutils">False</code> se o argumento for um infinito ou um NaN.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_infinite">
+is_infinite()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for infinito positivo ou negativo e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_nan">
+is_nan()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for NaN (silencioso ou sinalizado) e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_normal">
+is_normal(<em>context=None</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for um número finito <em>normal</em>. Retorna <code class="docutils">False</code> se o argumento for zero, subnormal, infinito ou NaN.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_qnan">
+is_qnan()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for um NaN silencioso e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_signed">
+is_signed()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento tiver um sinal negativo e <code class="docutils">False</code> caso contrário. Observe que zeros e NaNs podem carregar sinais.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_snan">
+is_snan()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for um sinal NaN e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_subnormal">
+is_subnormal(<em>context=None</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for subnormal e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.is_zero">
+is_zero()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento for um zero (positivo ou negativo) e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.ln">
+ln(<em>context=None</em>)</dt>
+<dd><p>Retorna o logaritmo (base e) natural do operando. O resultado é arredondado corretamente usando o modo de arredondamento <a href="#library/decimal#decimal.ROUND_HALF_EVEN"><code class="docutils">ROUND_HALF_EVEN</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.log10">
+log10(<em>context=None</em>)</dt>
+<dd><p>Retorna o logaritmo da base dez do operando. O resultado é arredondado corretamente usando o modo de arredondamento <a href="#library/decimal#decimal.ROUND_HALF_EVEN"><code class="docutils">ROUND_HALF_EVEN</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.logb">
+logb(<em>context=None</em>)</dt>
+<dd><p>Para um número diferente de zero, retorna o expoente ajustado de seu operando como uma instância de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>. Se o operando é zero, <code class="docutils">Decimal('-Infinity')</code> é retornado e o sinalizador <a href="#library/decimal#decimal.DivisionByZero"><code class="docutils">DivisionByZero</code></a> é levantado. Se o operando for um infinito, <code class="docutils">Decimal('Infinity')</code> será retornado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.logical_and">
+logical_and(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p><a href="#library/decimal#decimal.Decimal.logical_and"><code class="docutils">logical_and()</code></a> é uma operação lógica que leva dois <em>operandos lógicos</em> (consulte <a href="#library/decimal#logical-operands-label">Operandos lógicos</a>). O resultado é o <code class="docutils">and</code> dígito a dígito dos dois operandos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.logical_invert">
+logical_invert(<em>context=None</em>)</dt>
+<dd><p><a href="#library/decimal#decimal.Decimal.logical_invert"><code class="docutils">logical_invert()</code></a> é uma operação lógica. O resultado é a inversão dígito a dígito do operando.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.logical_or">
+logical_or(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p><a href="#library/decimal#decimal.Decimal.logical_or"><code class="docutils">logical_or()</code></a> é uma operação lógica que leva dois <em>operandos lógicos</em> (consulte <a href="#library/decimal#logical-operands-label">Operandos lógicos</a>). O resultado é o <code class="docutils">or</code> dígito a dígito dos dois operandos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.logical_xor">
+logical_xor(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p><a href="#library/decimal#decimal.Decimal.logical_xor"><code class="docutils">logical_xor()</code></a> é uma operação lógica que leva dois <em>operandos lógicos</em> (consulte <a href="#library/decimal#logical-operands-label">Operandos lógicos</a>). O resultado é o “ou exclusivo” dígito a dígito ou dos dois operandos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.max">
+max(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Como <code class="docutils">max(self, other)</code>, exceto que a regra de arredondamento de contexto é aplicada antes de retornar e que os valores <code class="docutils">NaN</code> são sinalizados ou ignorados (dependendo do contexto e se estão sinalizando ou silenciosos).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.max_mag">
+max_mag(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Semelhante ao método <a href="#library/decimal#decimal.Decimal.max"><code class="docutils">max()</code></a>, mas a comparação é feita usando os valores absolutos dos operandos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.min">
+min(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Como <code class="docutils">min(self, other)</code>, exceto que a regra de arredondamento de contexto é aplicada antes de retornar e que os valores <code class="docutils">NaN</code> são sinalizados ou ignorados (dependendo do contexto e se estão sinalizando ou silenciosos).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.min_mag">
+min_mag(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Semelhante ao método <a href="#library/decimal#decimal.Decimal.min"><code class="docutils">min()</code></a>, mas a comparação é feita usando os valores absolutos dos operandos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.next_minus">
+next_minus(<em>context=None</em>)</dt>
+<dd><p>Retorna o maior número representável no contexto fornecido (ou no contexto atual da thread, se nenhum contexto for fornecido) que seja menor que o operando especificado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.next_plus">
+next_plus(<em>context=None</em>)</dt>
+<dd><p>Retorna o menor número representável no contexto fornecido (ou no contexto atual da thread, se nenhum contexto for fornecido) que seja maior que o operando fornecido.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.next_toward">
+next_toward(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Se os dois operandos forem desiguais, retorna o número mais próximo ao primeiro operando na direção do segundo operando. Se os dois operandos forem numericamente iguais, retorna uma cópia do primeiro operando com o sinal configurado para ser o mesmo que o sinal do segundo operando.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.normalize">
+normalize(<em>context=None</em>)</dt>
+<dd><p>Usado para produzir valores canônicos de uma classe de equivalência no contexto atual ou no contexto especificado.</p>
+<p>Esta tem a mesma semântica que a operação unária mais, exceto que se o resultado final for finito, ele será reduzido à sua forma mais simples, com todos os zeros à direita removidos e seu sinal preservado. Ou seja, enquanto o coeficiente for diferente de zero e múltiplo de dez, o coeficiente é dividido por dez e o expoente é incrementado em 1. Caso contrário (o coeficiente é zero), o expoente é definido como 0. Em todos os casos, o sinal permanece inalterado. .</p>
+<p>Por exemplo, <code class="docutils">Decimal('32.100')</code> e <code class="docutils">Decimal('0.321000e+2')</code> ambos normalizam para o valor equivalente <code class="docutils">Decimal('32.1')</code>.</p>
+<p>Observe que o arredondamento é aplicado <em>antes</em> de reduzir para a forma mais simples.</p>
+<p>Nas versões mais recentes da especificação, esta operação também é conhecida como <code class="docutils">reduce</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.number_class">
+number_class(<em>context=None</em>)</dt>
+<dd><p>Retorna uma string descrevendo a <em>classe</em> do operando. O valor retornado é uma das dez sequências a seguir.</p>
+<ul>
+<li><p><code class="docutils">"-Infinity"</code>, indicando que o operando é infinito negativo.</p></li>
+<li><p><code class="docutils">"-Normal"</code>, indicando que o operando é um número normal negativo.</p></li>
+<li><p><code class="docutils">"-Subnormal"</code>, indicando que o operando é negativo e subnormal.</p></li>
+<li><p><code class="docutils">"-Zero"</code>, indicando que o operando é um zero negativo.</p></li>
+<li><p><code class="docutils">"+Zero"</code>, indicando que o operando é um zero positivo.</p></li>
+<li><p><code class="docutils">"+Subnormal"</code>, indicando que o operando é positivo e subnormal.</p></li>
+<li><p><code class="docutils">"+Normal"</code>, indicando que o operando é um número normal positivo.</p></li>
+<li><p><code class="docutils">"+Infinity"</code>, indicando que o operando é infinito positivo.</p></li>
+<li><p><code class="docutils">"NaN"</code>, indicando que o operando é um NaN (“Not a Number”) silencioso.</p></li>
+<li><p><code class="docutils">"sNaN"</code>, indicando que o operando é um NaN sinalizador.</p></li>
+</ul>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.quantize">
+quantize(<em>exp</em>, <em>rounding=None</em>, <em>context=None</em>)</dt>
+<dd><p>Retorna um valor igual ao primeiro operando após o arredondamento e com o expoente do segundo operando.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'1.41421356'</span>).quantize(Decimal(<span class="k-txt">'1.000'</span>))
+Decimal('1.414')
+</pre></div>
+</div>
+<p>Diferentemente de outras operações, se o comprimento do coeficiente após a operação de quantização for maior que a precisão, então <a href="#library/decimal#decimal.InvalidOperation"><code class="docutils">InvalidOperation</code></a> é sinalizado. Isso garante que, a menos que haja uma condição de erro, o expoente quantizado é sempre igual ao do operando do lado direito.</p>
+<p>Também, diferentemente de outras operações, a quantização nunca sinaliza Underflow, mesmo que o resultado seja subnormal e inexato.</p>
+<p>Se o expoente do segundo operando for maior que o do primeiro, o arredondamento poderá ser necessário. Nesse caso, o modo de arredondamento é determinado pelo argumento <code class="docutils">rounding</code>, se fornecido, ou pelo argumento <code class="docutils">context</code> fornecido; se nenhum argumento for fornecido, o modo de arredondamento do contexto da thread atual será usado.</p>
+<p>Um erro é retornado sempre que o expoente resultante for maior que <a href="#library/decimal#decimal.Context.Emax"><code class="docutils">Emax</code></a> ou menor que <a href="#library/decimal#decimal.Context.Etiny"><code class="docutils">Etiny()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.radix">
+radix()</dt>
+<dd><p>Retorna <code class="docutils">Decimal(10)</code>, a raiz (base) na qual a classe <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> faz toda a sua aritmética. Incluído para compatibilidade com a especificação.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.remainder_near">
+remainder_near(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Retorna o resto da divisão de <em>self</em> por <em>other</em>. Isso é diferente de <code class="docutils">self % other</code>, pois o sinal do resto é escolhido para minimizar seu valor absoluto. Mais precisamente, o valor de retorno é <code class="docutils">self - n * other</code>, onde <code class="docutils">n</code> é o número inteiro mais próximo do valor exato de <code class="docutils">self / other</code>, e se dois números inteiros estiverem igualmente próximos, o par será é escolhido.</p>
+<p>Se o resultado for zero, seu sinal será o sinal de <em>self</em>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">18</span>).remainder_near(Decimal(<span class="k-num">10</span>))
+Decimal('-2')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">25</span>).remainder_near(Decimal(<span class="k-num">10</span>))
+Decimal('5')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">35</span>).remainder_near(Decimal(<span class="k-num">10</span>))
+Decimal('-5')
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.rotate">
+rotate(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Retorna o resultado da rotação dos dígitos do primeiro operando em uma quantidade especificada pelo segundo operando. O segundo operando deve ser um número inteiro no intervalo - precisão através da precisão. O valor absoluto do segundo operando fornece o número de locais a serem rotacionados. Se o segundo operando for positivo, a rotação será para a esquerda; caso contrário, a rotação será para a direita. O coeficiente do primeiro operando é preenchido à esquerda com zeros na precisão do comprimento, se necessário. O sinal e o expoente do primeiro operando não são alterados.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.same_quantum">
+same_quantum(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Testa se “self” e “other” têm o mesmo expoente ou se ambos são <code class="docutils">NaN</code>.</p>
+<p>Esta operação não é afetada pelo contexto e é silenciosa: nenhum sinalizador é alterado e nenhum arredondamento é executado. Como uma exceção, a versão C pode levantar InvalidOperation se o segundo operando não puder ser convertido exatamente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.scaleb">
+scaleb(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Retorna o primeiro operando com o expoente ajustado pelo segundo. Da mesma forma, retorna o primeiro operando multiplicado por <code class="docutils">10**other</code>. O segundo operando deve ser um número inteiro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.shift">
+shift(<em>other</em>, <em>context=None</em>)</dt>
+<dd><p>Retorna o resultado da troca dos dígitos do primeiro operando em uma quantidade especificada pelo segundo operando. O segundo operando deve ser um número inteiro no intervalo - precisão através da precisão. O valor absoluto do segundo operando fornece o número de locais a serem deslocados. Se o segundo operando for positivo, o deslocamento será para a esquerda; caso contrário, a mudança é para a direita. Os dígitos deslocados para o coeficiente são zeros. O sinal e o expoente do primeiro operando não são alterados.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.sqrt">
+sqrt(<em>context=None</em>)</dt>
+<dd><p>Retorna a raiz quadrada do argumento para a precisão total.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.to_eng_string">
+to_eng_string(<em>context=None</em>)</dt>
+<dd><p>Converte em uma string, usando notação de engenharia, se for necessário um expoente.</p>
+<p>A notação de engenharia possui um expoente que é múltiplo de 3. Isso pode deixar até 3 dígitos à esquerda da casa decimal e pode exigir a adição de um ou dois zeros à direita.</p>
+<p>Por exemplo, isso converte <code class="docutils">Decimal('123E+1')</code> para <code class="docutils">Decimal('1.23E+3')</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.to_integral">
+to_integral(<em>rounding=None</em>, <em>context=None</em>)</dt>
+<dd><p>Idêntico ao método <a href="#library/decimal#decimal.Decimal.to_integral_value"><code class="docutils">to_integral_value()</code></a>. O nome <code class="docutils">to_integral</code> foi mantido para compatibilidade com versões mais antigas.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.to_integral_exact">
+to_integral_exact(<em>rounding=None</em>, <em>context=None</em>)</dt>
+<dd><p>Arredonda para o número inteiro mais próximo, sinalizando <a href="#library/decimal#decimal.Inexact"><code class="docutils">Inexact</code></a> ou <a href="#library/decimal#decimal.Rounded"><code class="docutils">Rounded</code></a>, conforme apropriado, se o arredondamento ocorrer. O modo de arredondamento é determinado pelo parâmetro <code class="docutils">rounding</code>, se fornecido, ou pelo <code class="docutils">context</code> especificado. Se nenhum parâmetro for fornecido, o modo de arredondamento do contexto atual será usado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Decimal.to_integral_value">
+to_integral_value(<em>rounding=None</em>, <em>context=None</em>)</dt>
+<dd><p>Arredonda para o número inteiro mais próximo sem sinalizar <a href="#library/decimal#decimal.Inexact"><code class="docutils">Inexact</code></a> ou <a href="#library/decimal#decimal.Rounded"><code class="docutils">Rounded</code></a>. Se fornecido, aplica <em>rounding</em>; caso contrário, usa o método de arredondamento no <em>context</em> especificado ou no contexto atual.</p>
+</dd></dl>
+
+<p>Os números decimais podem ser arredondados usando a função <a href="#builtins/functions#round"><code class="docutils">round()</code></a>:</p>
+<dl>
+<dt class="sig">
+round(number)</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig">
+round(number, ndigits)</dt>
+<dd><p>Se <em>ndigits</em> não for fornecido ou <code class="docutils">None</code>, retorna o <a href="#builtins/functions#int"><code class="docutils">int</code></a> de <em>number</em> mais próximo, arredondando até chegar em par, e ignorando o modo de arredondamento do contexto <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>. Levanta <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a> se <em>number</em> for um infinito ou <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se for um NaN (silencioso ou de sinalização).</p>
+<p>Se <em>ndigits</em> for um <a href="#builtins/functions#int"><code class="docutils">int</code></a>, o modo de arredondamento do contexto é respeitado e um <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> representando <em>número</em> arredondado para o múltiplo mais próximo de <code class="docutils">Decimal('1E-ndigits')</code> é retornado; neste caso, <code class="docutils">round(number, ndigits)</code> é equivalente a <code class="docutils">self.quantize(Decimal('1E-ndigits'))</code>. Retorna <code class="docutils">Decimal('NaN')</code> se <em>number</em> for um NaN silencioso. Levanta <a href="#library/decimal#decimal.InvalidOperation"><code class="docutils">InvalidOperation</code></a> se <em>number</em> for um infinito, uma sinalização NaN, ou se o comprimento do coeficiente após a operação de quantização for maior que a precisão do contexto atual. Em outras palavras, para os situações comuns:</p>
+<ul>
+<li><p>se <em>ndigits</em> for positivo, retorna <em>number</em> arredondado para <em>ndigits</em> casas decimais;</p></li>
+<li><p>se <em>ndigits</em> for zero, retorna <em>number</em> arredondado para o número inteiro mais próximo;</p></li>
+<li><p>se <em>ndigits</em> for negativo, retorna <em>number</em> arredondado para o múltiplo mais próximo de <code class="docutils">10**abs(ndigits)</code>.</p></li>
+</ul>
+<p>Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> Decimal, getcontext, ROUND_DOWN
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext().rounding = ROUND_DOWN
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(Decimal(<span class="k-txt">'3.75'</span>))     <span class="k-coment"># arredondamento de contexto ignorado</span>
+4
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(Decimal(<span class="k-txt">'3.5'</span>))      <span class="k-coment"># arredondamento para par mais próximo</span>
+4
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(Decimal(<span class="k-txt">'3.75'</span>), <span class="k-num">0</span>)  <span class="k-coment"># usa o arredondamento de contexto</span>
+Decimal('3')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(Decimal(<span class="k-txt">'3.75'</span>), <span class="k-num">1</span>)
+Decimal('3.7')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(Decimal(<span class="k-txt">'3.75'</span>), -<span class="k-num">1</span>)
+Decimal('0E+1')
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<section id="logical-operands">
+<span id="logical-operands-label"></span><h3>Operandos lógicos</h3>
+<p>Os métodos <a href="#library/decimal#decimal.Decimal.logical_and"><code class="docutils">logical_and()</code></a>, <a href="#library/decimal#decimal.Decimal.logical_invert"><code class="docutils">logical_invert()</code></a>, <a href="#library/decimal#decimal.Decimal.logical_or"><code class="docutils">logical_or()</code></a> e <a href="#library/decimal#decimal.Decimal.logical_xor"><code class="docutils">logical_xor()</code></a> esperam que seus argumentos sejam <em>operandos lógicos</em>. Um <em>operando lógico</em> é uma instância de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> cujo expoente e sinal são zero e cujos dígitos são todos <code class="docutils">0</code> ou <code class="docutils">1</code>.</p>
+</section>
+</section>
+<section id="context-objects">
+<span id="decimal-context"></span><h2>Objetos de contexto</h2>
+<p>Contextos são ambientes para operações aritméticas. Eles governam a precisão, estabelecem regras para arredondamento, determinam quais sinais são tratados como exceções e limitam o intervalo dos expoentes.</p>
+<p>Cada thread possui seu próprio contexto atual que é acessado ou alterado usando as funções <a href="#library/decimal#decimal.getcontext"><code class="docutils">getcontext()</code></a> e <a href="#library/decimal#decimal.setcontext"><code class="docutils">setcontext()</code></a>:</p>
+<dl>
+<dt class="sig" id="decimal.getcontext">
+decimal.getcontext()</dt>
+<dd><p>Retorna o contexto atual para a thread ativa.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.setcontext">
+decimal.setcontext(<em>c</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Define o contexto atual para a thread ativa como <em>C</em>.</p>
+</dd></dl>
+
+<p>Você também pode usar a instrução <code class="docutils">with</code> e a função <a href="#library/decimal#decimal.localcontext"><code class="docutils">localcontext()</code></a> para alterar temporariamente o contexto ativo.</p>
+<dl>
+<dt class="sig" id="decimal.localcontext">
+decimal.localcontext(<em>ctx=None</em>, <em>**kwargs</em>)</dt>
+<dd><p>Retorna um gerenciador de contexto que vai definir o contexto atual da thread ativa para uma cópia de <em>ctx</em> na entrada da instrução “with” e restaurar o contexto anterior ao sair da instrução “with”. Se nenhum contexto for especificado, uma cópia do contexto atual será usada. O argumento <em>kwargs</em> é usado para definir os atributos do novo contexto.</p>
+<p>Por exemplo, o código a seguir define a precisão decimal atual para 42 casas, executa um cálculo e restaura automaticamente o contexto anterior:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> decimal <span class="k-chave">import</span> localcontext
+
+<span class="k-chave">with</span> localcontext() <span class="k-chave">as</span> ctx:
+    ctx.prec = <span class="k-num">42</span>   <span class="k-coment"># Efetua um cálculo de alta precisão</span>
+    s = calculate_something()
+s = +s  <span class="k-coment"># Arredonda o resultado final de volta para a precisão padrão</span>
+</pre></div>
+</div>
+<p>Usando argumentos nomeados, o código seria o seguinte:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> decimal <span class="k-chave">import</span> localcontext
+
+<span class="k-chave">with</span> localcontext(prec=<span class="k-num">42</span>) <span class="k-chave">as</span> ctx:
+    s = calculate_something()
+s = +s
+</pre></div>
+</div>
+<p>Levanta <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> se <em>kwargs</em> fornecer um atributo que <a href="#library/decimal#decimal.Context"><code class="docutils">Context</code></a> não oferecer suporte. Levanta <code class="docutils">TypeError</code> ou <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se <em>kwargs</em> fornecer um valor inválido para um atributo.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: <a href="#library/decimal#decimal.localcontext"><code class="docutils">localcontext()</code></a> agora tem suporte à configuração de atributos de contexto através do uso de argumentos nomeados.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.IEEEContext">
+decimal.IEEEContext(<em>bits</em>)</dt>
+<dd><p>Retorna um objeto de contexto inicializado com os valores apropriados para um dos formatos de intercâmbio IEEE. O argumento deve ser um múltiplo de 32 e menor que <a href="#library/decimal#decimal.IEEE_CONTEXT_MAX_BITS"><code class="docutils">IEEE_CONTEXT_MAX_BITS</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</dd></dl>
+
+<p>Novos contextos também podem ser criados usando o construtor <a href="#library/decimal#decimal.Context"><code class="docutils">Context</code></a> descrito abaixo. Além disso, o módulo fornece três contextos pré-criados:</p>
+<dl>
+<dt class="sig" id="decimal.BasicContext">
+decimal.BasicContext</dt>
+<dd><p>Este é um contexto padrão definido pela Especificação Aritmética Decimal Geral. A precisão está definida como nove. O arredondamento está definido como <a href="#library/decimal#decimal.ROUND_HALF_UP"><code class="docutils">ROUND_HALF_UP</code></a>. Todos os sinalizadores estão limpos. Todos as armadilhas estão ativadas (tratadas como exceções), exceto por <a href="#library/decimal#decimal.Inexact"><code class="docutils">Inexact</code></a>, <a href="#library/decimal#decimal.Rounded"><code class="docutils">Rounded</code></a> e <a href="#library/decimal#decimal.Subnormal"><code class="docutils">Subnormal</code></a>.</p>
+<p>Como muitas das armadilhas estão ativadas, esse contexto é útil para depuração.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.ExtendedContext">
+decimal.ExtendedContext</dt>
+<dd><p>Este é um contexto padrão definido pela Especificação Aritmética Decimal Geral. A precisão está definida como nove. O arredondamento está definido como <a href="#library/decimal#decimal.ROUND_HALF_EVEN"><code class="docutils">ROUND_HALF_EVEN</code></a>. Todos os sinalizadores estão limpos. Nenhuma armadilha está ativada (de forma que exceções não são levantadas durante os cálculos).</p>
+<p>Como as armadilhas estão desativadas, esse contexto é útil para aplicativos que preferem ter o valor de resultado de <code class="docutils">NaN</code> ou <code class="docutils">Infinity</code> em vez de levantar exceções. Isso permite que uma aplicação conclua uma execução na presença de condições que interromperiam o programa.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.DefaultContext">
+decimal.DefaultContext</dt>
+<dd><p>Este contexto é usado pelo construtor <a href="#library/decimal#decimal.Context"><code class="docutils">Context</code></a> como um protótipo para novos contextos. Alterar um campo (tal como precisão) tem o efeito de alterar o padrão para novos contextos criados pelo construtor <code class="docutils">Context</code>.</p>
+<p>Esse contexto é mais útil em ambientes multithread. A alteração de um dos campos antes do início das threads tem o efeito de definir os padrões para todo o sistema. Não é recomendável alterar os campos após o início das threads, pois exigiria sincronização de threads para evitar condições de corrida.</p>
+<p>Em ambientes de thread única, é preferível não usar esse contexto. Em vez disso, basta criar contextos explicitamente, conforme descrito abaixo.</p>
+<p>Os valores padrão são <a href="#library/decimal#decimal.Context.prec"><code class="docutils">Context.prec</code></a>=<code class="docutils">28</code>, <a href="#library/decimal#decimal.Context.rounding"><code class="docutils">Context.rounding</code></a>=<a href="#library/decimal#decimal.ROUND_HALF_EVEN"><code class="docutils">ROUND_HALF_EVEN</code></a> e armadilhas ativadas para <a href="#library/decimal#decimal.Overflow"><code class="docutils">Overflow</code></a>, <a href="#library/decimal#decimal.InvalidOperation"><code class="docutils">InvalidOperation</code></a> e <a href="#library/decimal#decimal.DivisionByZero"><code class="docutils">DivisionByZero</code></a>.</p>
+</dd></dl>
+
+<p>Além dos três contextos fornecidos, novos contextos podem ser criados com o construtor <a href="#library/decimal#decimal.Context"><code class="docutils">Context</code></a>.</p>
+<dl>
+<dt class="sig" id="decimal.Context">
+<span class="k-chave">class</span> decimal.Context(<em>prec=None</em>, <em>rounding=None</em>, <em>Emin=None</em>, <em>Emax=None</em>, <em>capitals=None</em>, <em>clamp=None</em>, <em>flags=None</em>, <em>traps=None</em>)</dt>
+<dd><p>Cria um novo contexto. Se um campo não for especificado ou for <code class="docutils">None</code>, os valores padrão serão copiados de <a href="#library/decimal#decimal.DefaultContext"><code class="docutils">DefaultContext</code></a>. Se o campo <em>flags</em> não for especificado ou for <code class="docutils">None</code>, todos os sinalizadores serão limpados.</p>
+<dl>
+<dt class="sig" id="decimal.Context.prec">
+prec</dt>
+<dd><p>Um inteiro no intervalo [<code class="docutils">1</code>, <a href="#library/decimal#decimal.MAX_PREC"><code class="docutils">MAX_PREC</code></a>] que define a precisão para operações aritméticas no contexto.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.rounding">
+rounding</dt>
+<dd><p>Uma das constantes listadas na seção <a href="#library/decimal#rounding-modes">Modos de arredondamento</a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.traps">
+traps</dt>
+<dt class="sig" id="decimal.Context.flags">
+flags</dt>
+<dd><p>Listas de todos os sinais a serem configurados. Geralmente, novos contextos devem apenas definir armadilhas e deixar os sinalizadores limpos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.Emin">
+Emin</dt>
+<dt class="sig" id="decimal.Context.Emax">
+Emax</dt>
+<dd><p>Números inteiros que especificam os limites externos permitidos para expoentes. <em>Emin</em> deve estar no intervalo [<a href="#library/decimal#decimal.MIN_EMIN"><code class="docutils">MIN_EMIN</code></a>, <code class="docutils">0</code>], <em>Emax</em> no intervalo [<code class="docutils">0</code>, <a href="#library/decimal#decimal.MAX_EMAX"><code class="docutils">MAX_EMAX</code></a>].</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.capitals">
+capitals</dt>
+<dd><p>Assume <code class="docutils">0</code> ou <code class="docutils">1</code> (o padrão). Se definido como <code class="docutils">1</code>, os expoentes serão impressos com um <code class="docutils">E</code> maiúsculo; caso contrário, um <code class="docutils">e</code> minúsculo é usado: <code class="docutils">Decimal('6.02e+23')</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.clamp">
+clamp</dt>
+<dd><p>Assume <code class="docutils">0</code> (o padrão) ou <code class="docutils">1</code>. Se definido como <code class="docutils">1</code>, o expoente <code class="docutils">e</code> de uma instância de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> representável nesse contexto é estritamente limitado ao intervalo <code class="docutils">Emin - prec + 1 &lt;= e &lt;= Emax - prec + 1</code>. Se <em>clamp</em> for <code class="docutils">0</code>, uma condição mais fraca será mantida: o expoente ajustado da instância de <code class="docutils">Decimal</code> é no máximo <a href="#library/decimal#decimal.Context.Emax"><code class="docutils">Emax</code></a>. Quando <em>clamp</em> é <code class="docutils">1</code>, um grande número normal terá, sempre que possível, seu expoente reduzido e um número correspondente de zeros adicionado ao seu coeficiente, para ajustar as restrições do expoente; isso preserva o valor do número, mas perde informações sobre zeros à direita significativos. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Context(prec=<span class="k-num">6</span>, Emax=<span class="k-num">999</span>, clamp=<span class="k-num">1</span>).create_decimal(<span class="k-txt">'1.23e999'</span>)
+Decimal('1.23000E+999')
+</pre></div>
+</div>
+<p>Um valor de <em>clamp</em> de <code class="docutils">1</code> permite compatibilidade com os formatos de intercâmbio decimal de largura fixa especificados na IEEE 754.</p>
+</dd></dl>
+
+<p>A classe <a href="#library/decimal#decimal.Context"><code class="docutils">Context</code></a> define vários métodos de uso geral, bem como um grande número de métodos para fazer aritmética diretamente em um determinado contexto. Além disso, para cada um dos métodos de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> descritos acima (com exceção dos métodos <a href="#library/decimal#decimal.Decimal.adjusted"><code class="docutils">adjusted()</code></a> e <a href="#library/decimal#decimal.Decimal.as_tuple"><code class="docutils">as_tuple()</code></a>) existe um método correspondente em <code class="docutils">Context</code>. Por exemplo, para uma instância <code class="docutils">C</code> de <code class="docutils">Context</code> e uma instância <code class="docutils">x</code> de <code class="docutils">Decimal</code>, <code class="docutils">C.exp(x)</code> é equivalente a <code class="docutils">x.exp(context=C)</code>. Cada método de <code class="docutils">Context</code> aceita um número inteiro do Python (uma instância de <a href="#builtins/functions#int"><code class="docutils">int</code></a>) em qualquer lugar em que uma instância de Decimal seja aceita.</p>
+<dl>
+<dt class="sig" id="decimal.Context.clear_flags">
+clear_flags()</dt>
+<dd><p>Redefine todos os sinalizadores para <code class="docutils">0</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.clear_traps">
+clear_traps()</dt>
+<dd><p>Redefine todas as armadilhas para <code class="docutils">0</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.copy">
+copy()</dt>
+<dd><p>Retorna uma duplicata do contexto.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.copy_decimal">
+copy_decimal(<em>num</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna uma cópia da instância de Decimal <em>num</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.create_decimal">
+create_decimal(<em>num='0'</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Cria uma nova instância decimal a partir de <em>num</em>, mas usando <em>self</em> como contexto. Diferentemente do construtor de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>, a precisão do contexto, o método de arredondamento, os sinalizadores e as armadilhas são aplicadas à conversão.</p>
+<p>Isso é útil porque as constantes geralmente são fornecidas com uma precisão maior do que a necessária pela aplicação. Outro benefício é que o arredondamento elimina imediatamente os efeitos indesejados dos dígitos além da precisão atual. No exemplo a seguir, o uso de entradas não arredondadas significa que adicionar zero a uma soma pode alterar o resultado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">3</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.4445'</span>) + Decimal(<span class="k-txt">'1.0023'</span>)
+Decimal('4.45')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.4445'</span>) + Decimal(<span class="k-num">0</span>) + Decimal(<span class="k-txt">'1.0023'</span>)
+Decimal('4.44')
+</pre></div>
+</div>
+<p>Este método implementa a operação “to-number” da especificação IBM. Se o argumento for uma string, nenhum espaço em branco à esquerda ou à direita ou sublinhado serão permitidos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.create_decimal_from_float">
+create_decimal_from_float(<em>f</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Cria uma nova instância de Decimal a partir de um ponto flutuante <em>f</em>, mas arredondando usando <em>self</em> como contexto. Diferentemente do método da classe <a href="#library/decimal#decimal.Decimal.from_float"><code class="docutils">Decimal.from_float()</code></a>, a precisão do contexto, o método de arredondamento, os sinalizadores e as armadilhas são aplicados à conversão.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>context = Context(prec=<span class="k-num">5</span>, rounding=ROUND_DOWN)
+<span class="k-pr">&gt;&gt;&gt; </span>context.create_decimal_from_float(math.pi)
+Decimal('3.1415')
+<span class="k-pr">&gt;&gt;&gt; </span>context = Context(prec=<span class="k-num">5</span>, traps=[Inexact])
+<span class="k-pr">&gt;&gt;&gt; </span>context.create_decimal_from_float(math.pi)
+<span class="k-erro">Traceback (most recent call last):</span>
+    ...
+<span class="k-erro">decimal.Inexact</span>: None
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.Etiny">
+Etiny()</dt>
+<dd><p>Retorna um valor igual a <code class="docutils">Emin - prec + 1</code>, que é o valor mínimo do expoente para resultados subnormais. Quando ocorre o estouro negativo, o expoente é definido como <a href="#library/decimal#decimal.Context.Etiny"><code class="docutils">Etiny</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.Etop">
+Etop()</dt>
+<dd><p>Retorna um valor igual a <code class="docutils">Emax - prec + 1</code>.</p>
+</dd></dl>
+
+<p>A abordagem usual para trabalhar com decimais é criar instâncias de <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> e depois aplicar operações aritméticas que ocorrem no contexto atual da thread ativa. Uma abordagem alternativa é usar métodos de contexto para calcular dentro de um contexto específico. Os métodos são semelhantes aos da classe <code class="docutils">Decimal</code> e são contados apenas brevemente aqui.</p>
+<dl>
+<dt class="sig" id="decimal.Context.abs">
+abs(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o valor absoluto de <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.add">
+add(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna a soma de <em>x</em> e <em>y</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.canonical">
+canonical(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o mesmo objeto de Decimal <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.compare">
+compare(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Compara <em>x</em> e <em>y</em> numericamente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.compare_signal">
+compare_signal(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Compara os valores dos dois operandos numericamente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.compare_total">
+compare_total(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Compara dois operandos usando sua representação abstrata.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.compare_total_mag">
+compare_total_mag(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Compara dois operandos usando sua representação abstrata, ignorando o sinal.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.copy_abs">
+copy_abs(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna uma cópia de <em>x</em> com o sinal definido para 0.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.copy_negate">
+copy_negate(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna uma cópia de <em>x</em> com o sinal invertido.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.copy_sign">
+copy_sign(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Copia o sinal de <em>y</em> para <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.divide">
+divide(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <em>x</em> dividido por <em>y</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.divide_int">
+divide_int(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <em>x</em> dividido por <em>y</em>, truncado para um inteiro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.divmod">
+divmod(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Divide dois números e retorna a parte inteira do resultado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.exp">
+exp(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">e ** x</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.fma">
+fma(<em>x</em>, <em>y</em>, <em>z</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <em>x</em> multiplicado por <em>y</em>, mais <em>z</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_canonical">
+is_canonical(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for canonical; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_finite">
+is_finite(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for finito; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_infinite">
+is_infinite(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for infinito; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_nan">
+is_nan(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for qNaN ou sNaN; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_normal">
+is_normal(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for um número normal; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_qnan">
+is_qnan(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for um NaN silencioso; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_signed">
+is_signed(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for negativo; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_snan">
+is_snan(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for um NaN sinalizador; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_subnormal">
+is_subnormal(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for subnormal; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.is_zero">
+is_zero(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>x</em> for zero; caso contrário, retorna <code class="docutils">False</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.ln">
+ln(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o logaritmo natural (base e) de <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.log10">
+log10(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o logaritmo de base 10 de <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.logb">
+logb(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o expoente da magnitude do MSD do operando.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.logical_and">
+logical_and(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Aplica a operação lógica <em>e</em> entre cada dígito do operando.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.logical_invert">
+logical_invert(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Inverte todos os dígitos em <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.logical_or">
+logical_or(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Aplica a operação lógica <em>ou</em> entre cada dígito do operando.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.logical_xor">
+logical_xor(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Aplica a operação lógica <em>ou exclusivo</em> entre cada dígito do operando.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.max">
+max(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Compara dois valores numericamente e retorna o máximo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.max_mag">
+max_mag(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Compara dois valores numericamente com seu sinal ignorado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.min">
+min(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Compara dois valores numericamente e retorna o mínimo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.min_mag">
+min_mag(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Compara dois valores numericamente com seu sinal ignorado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.minus">
+minus(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Minus corresponde ao operador de subtração de prefixo unário no Python.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.multiply">
+multiply(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o produto de <em>x</em> e <em>y</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.next_minus">
+next_minus(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o maior número representável menor que <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.next_plus">
+next_plus(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o menor número representável maior que <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.next_toward">
+next_toward(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o número mais próximo a <em>x</em>, em direção a <em>y</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.normalize">
+normalize(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Reduz <em>x</em> para sua forma mais simples.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.number_class">
+number_class(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna uma indicação da classe de <em>x</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.plus">
+plus(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Plus corresponde ao operador de soma de prefixo unário no Python. Esta operação aplica a precisão e o arredondamento do contexto, portanto <em>não</em> é uma operação de identidade.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.power">
+power(<em>x</em>, <em>y</em>, <em>modulo=None</em>)</dt>
+<dd><p>Retorna <code class="docutils">x</code> à potência de <code class="docutils">y</code>, com a redução de módulo <code class="docutils">modulo</code> se fornecido.</p>
+<p>Com dois argumentos, calcula <code class="docutils">x**y</code>. Se <code class="docutils">x</code> for negativo, <code class="docutils">y</code> deve ser inteiro. O resultado será inexato, a menos que <code class="docutils">y</code> seja inteiro e o resultado seja finito e possa ser expresso exatamente em “precisão” dígitos. O modo de arredondamento do contexto é usado. Os resultados são sempre arredondados corretamente na versão Python.</p>
+<p><code class="docutils">Decimal(0) ** Decimal(0)</code> resulta em <code class="docutils">InvalidOperation</code>, e se <code class="docutils">InvalidOperation</code> não for capturado, resulta em <code class="docutils">Decimal('NaN')</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: O módulo C calcula <a href="#library/decimal#decimal.Context.power"><code class="docutils">power()</code></a> em termos das funções corretamente arredondadas <a href="#library/decimal#decimal.Context.exp"><code class="docutils">exp()</code></a> e <a href="#library/decimal#decimal.Context.ln"><code class="docutils">ln()</code></a>. O resultado é bem definido, mas apenas “quase sempre corretamente arredondado”.</p>
+</div>
+<p>Com três argumentos, calcula <code class="docutils">(x**y) % modulo</code>. Para o formulário de três argumentos, as seguintes restrições nos argumentos são válidas:</p>
+<ul>
+<li><p>todos os três argumentos devem ser inteiros</p></li>
+<li><p><code class="docutils">y</code> não pode ser negativo</p></li>
+<li><p>pelo menos um de <code class="docutils">x</code> ou <code class="docutils">y</code> não pode ser negativo</p></li>
+<li><p><code class="docutils">modulo</code> não pode ser zero e deve ter pelo menos “precisão” dígitos</p></li>
+</ul>
+<p>O valor resultante de <code class="docutils">Context.power(x, y, modulo)</code> é igual ao valor que seria obtido ao computar <code class="docutils">(x**y) % modulo</code> com precisão ilimitada, mas é calculado com mais eficiência . O expoente do resultado é zero, independentemente dos expoentes de <code class="docutils">x</code>, <code class="docutils">y</code> e <code class="docutils">modulo</code>. O resultado é sempre exato.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.quantize">
+quantize(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um valor igual a <em>x</em> (arredondado), com o expoente de <em>y</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.radix">
+radix()</dt>
+<dd><p>Só retorna 10, já que isso é Decimal, :)</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.remainder">
+remainder(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o resto da divisão inteira.</p>
+<p>O sinal do resultado, se diferente de zero, é o mesmo que o do dividendo original.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.remainder_near">
+remainder_near(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">x - y * n</code>, onde <em>n</em> é o número inteiro mais próximo do valor exato de <code class="docutils">x / y</code> (se o resultado for 0, seu sinal será o sinal de <em>x</em>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.rotate">
+rotate(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna uma cópia re de <em>x</em>, <em>y</em> vezes.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.same_quantum">
+same_quantum(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se os dois operandos tiverem o mesmo expoente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.scaleb">
+scaleb(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o primeiro operando após adicionar o segundo valor seu exp.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.shift">
+shift(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna uma cópia deslocada de <em>x</em>, <em>y</em> vezes.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.sqrt">
+sqrt(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Raiz quadrada de um número não negativo para precisão do contexto.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.subtract">
+subtract(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna a diferença entre <em>x</em> e <em>y</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.to_eng_string">
+to_eng_string(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Converte em uma string, usando notação de engenharia, se for necessário um expoente.</p>
+<p>A notação de engenharia possui um expoente que é múltiplo de 3. Isso pode deixar até 3 dígitos à esquerda da casa decimal e pode exigir a adição de um ou dois zeros à direita.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.to_integral_exact">
+to_integral_exact(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Arredonda para um número inteiro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Context.to_sci_string">
+to_sci_string(<em>x</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Converte um número em uma string usando notação científica.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="constants">
+<span id="decimal-rounding-modes"></span><h2>Constantes</h2>
+<p>As constantes nesta seção são relevantes apenas para o módulo C. Eles também estão incluídos na versão pura do Python para compatibilidade.</p>
+<table class="docutils">
+<thead>
+<tr><th></th>
+<th><p>32 bits</p></th>
+<th><p>64 bits</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><dl>
+<dt class="sig" id="decimal.MAX_PREC">
+decimal.MAX_PREC</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">425000000</code></p></td>
+<td><p><code class="docutils">999999999999999999</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="decimal.MAX_EMAX">
+decimal.MAX_EMAX</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">425000000</code></p></td>
+<td><p><code class="docutils">999999999999999999</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="decimal.MIN_EMIN">
+decimal.MIN_EMIN</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-425000000</code></p></td>
+<td><p><code class="docutils">-999999999999999999</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="decimal.MIN_ETINY">
+decimal.MIN_ETINY</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-849999999</code></p></td>
+<td><p><code class="docutils">-1999999999999999997</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="decimal.IEEE_CONTEXT_MAX_BITS">
+decimal.IEEE_CONTEXT_MAX_BITS</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">256</code></p></td>
+<td><p><code class="docutils">512</code></p></td>
+</tr>
+</tbody>
+</table>
+<dl>
+<dt class="sig" id="decimal.HAVE_THREADS">
+decimal.HAVE_THREADS</dt>
+<dd><p>O valor é <code class="docutils">True</code>. Descontinuado porque o Python agora sempre tem threads.</p>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.9.</span></p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.HAVE_CONTEXTVAR">
+decimal.HAVE_CONTEXTVAR</dt>
+<dd><p>O valor padrão é <code class="docutils">True</code>. Se o Python for <code class="docutils">configurado usando a opção --without-decimal-contextvar</code>, a versão C usará um contexto local de thread em vez de local de corrotina e o valor será <code class="docutils">False</code>. Isso é um pouco mais rápido em alguns cenários de contexto aninhados.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.3.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="rounding-modes">
+<h2>Modos de arredondamento</h2>
+<dl>
+<dt class="sig" id="decimal.ROUND_CEILING">
+decimal.ROUND_CEILING</dt>
+<dd><p>Arredonda para <code class="docutils">Infinity</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.ROUND_DOWN">
+decimal.ROUND_DOWN</dt>
+<dd><p>Arredonda para zero.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.ROUND_FLOOR">
+decimal.ROUND_FLOOR</dt>
+<dd><p>Arredonda para <code class="docutils">-Infinity</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.ROUND_HALF_DOWN">
+decimal.ROUND_HALF_DOWN</dt>
+<dd><p>Arrendonda para o mais próximo com empates tendendo a zero.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.ROUND_HALF_EVEN">
+decimal.ROUND_HALF_EVEN</dt>
+<dd><p>Arredonda para o mais próximo com empates indo para o mais próximo inteiro par.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.ROUND_HALF_UP">
+decimal.ROUND_HALF_UP</dt>
+<dd><p>Arrendonda para o mais próximo com empates se afastando de zero.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.ROUND_UP">
+decimal.ROUND_UP</dt>
+<dd><p>Arredonda se afastando de zero.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.ROUND_05UP">
+decimal.ROUND_05UP</dt>
+<dd><p>Arredonda se afastando de zero se o último dígito após o arredondamento para zero fosse 0 ou 5; caso contrário, arredonda para zero.</p>
+</dd></dl>
+
+</section>
+<section id="signals">
+<span id="decimal-signals"></span><h2>Sinais</h2>
+<p>Sinais representam condições que surgem durante o cálculo. Cada um corresponde a um sinalizador de contexto e um ativador de armadilha de contexto.</p>
+<p>O sinalizador de contexto é definido sempre que a condição é encontrada. Após o cálculo, os sinalizadores podem ser verificados para fins informativos (por exemplo, para determinar se um cálculo era exato). Depois de verificar os sinalizadores, certifique-se de limpar todos os sinalizadores antes de iniciar o próximo cálculo.</p>
+<p>Se o ativador de armadilha de contexto estiver definido para o sinal, a condição fará com que uma exceção Python seja levantada. Por exemplo, se a armadilha <a href="#library/decimal#decimal.DivisionByZero"><code class="docutils">DivisionByZero</code></a> for configurada, uma exceção <a href="#library/decimal#decimal.DivisionByZero"><code class="docutils">DivisionByZero</code></a> será levantada ao encontrar a condição.</p>
+<dl>
+<dt class="sig" id="decimal.Clamped">
+<span class="k-chave">class</span> decimal.Clamped</dt>
+<dd><p>Altera um expoente para ajustar as restrições de representação.</p>
+<p>Normalmente, <em>clamping</em> ocorre quando um expoente fica fora dos limites do contexto <a href="#library/decimal#decimal.Context.Emin"><code class="docutils">Emin</code></a> e <a href="#library/decimal#decimal.Context.Emax"><code class="docutils">Emax</code></a>. Se possível, o expoente é reduzido para caber adicionando zeros ao coeficiente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.DecimalException">
+<span class="k-chave">class</span> decimal.DecimalException</dt>
+<dd><p>Classe base para outros sinais e uma subclasse de <a href="#builtins/exceptions#ArithmeticError"><code class="docutils">ArithmeticError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.DivisionByZero">
+<span class="k-chave">class</span> decimal.DivisionByZero</dt>
+<dd><p>Sinaliza a divisão de um número não infinito por zero.</p>
+<p>Pode ocorrer com divisão, divisão de módulo ou ao elevar um número a uma potência negativa. Se este sinal não for capturado, retornará <code class="docutils">Infinity</code> ou <code class="docutils">-Infinity</code> com o sinal determinado pelas entradas do cálculo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Inexact">
+<span class="k-chave">class</span> decimal.Inexact</dt>
+<dd><p>Indica que o arredondamento ocorreu e o resultado não é exato.</p>
+<p>Sinaliza quando dígitos diferentes de zero foram descartados durante o arredondamento. O resultado arredondado é retornado. O sinalizador ou armadilha de sinal é usado para detectar quando os resultados são inexatos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.InvalidOperation">
+<span class="k-chave">class</span> decimal.InvalidOperation</dt>
+<dd><p>Uma operação inválida foi realizada.</p>
+<p>Indica que uma operação que não faz sentido foi solicitada. Se não for capturado, retorna <code class="docutils">NaN</code>. As possíveis causas incluem:</p>
+<div class="py"><div><pre>Infinity - Infinity
+<span class="k-num">0</span> * Infinity
+Infinity / Infinity
+x % <span class="k-num">0</span>
+Infinity % x
+sqrt(-x) <span class="k-chave">and</span> x &gt; <span class="k-num">0</span>
+<span class="k-num">0</span> ** <span class="k-num">0</span>
+x ** (non-integer)
+x ** Infinity
+NaN &gt;= <span class="k-num">0</span>
+NaN &lt; <span class="k-num">0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Overflow">
+<span class="k-chave">class</span> decimal.Overflow</dt>
+<dd><p>Estouro numérico.</p>
+<p>Indica que o expoente é maior que <a href="#library/decimal#decimal.Context.Emax"><code class="docutils">Context.Emax</code></a> após o arredondamento ocorrer. Se não for capturado, o resultado depende do modo de arredondamento, puxando para dentro para o maior número finito representável ou arredondando para fora para <code class="docutils">Infinity</code>. Nos dois casos, <a href="#library/decimal#decimal.Inexact"><code class="docutils">Inexact</code></a> e <a href="#library/decimal#decimal.Rounded"><code class="docutils">Rounded</code></a> também são sinalizados.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Rounded">
+<span class="k-chave">class</span> decimal.Rounded</dt>
+<dd><p>O arredondamento ocorreu, embora possivelmente nenhuma informação tenha sido perdida.</p>
+<p>Sinalizado sempre que o arredondamento descarta dígitos; mesmo que esses dígitos sejam zero (como arredondamento <code class="docutils">5.00</code> a <code class="docutils">5.0</code>). Se não for capturado, retorna o resultado inalterado. Este sinal é usado para detectar a perda de dígitos significativos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Subnormal">
+<span class="k-chave">class</span> decimal.Subnormal</dt>
+<dd><p>O expoente foi menor que <a href="#library/decimal#decimal.Context.Emin"><code class="docutils">Emin</code></a> antes do arredondamento.</p>
+<p>Ocorre quando um resultado da operação é subnormal (o expoente é muito pequeno). Se não for capturado, retorna o resultado inalterado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.Underflow">
+<span class="k-chave">class</span> decimal.Underflow</dt>
+<dd><p>Estouro negativo numérico com resultado arredondado para zero.</p>
+<p>Ocorre quando um resultado subnormal é empurrado para zero por arredondamento. <a href="#library/decimal#decimal.Inexact"><code class="docutils">Inexact</code></a> e <a href="#library/decimal#decimal.Subnormal"><code class="docutils">Subnormal</code></a> também são sinalizados.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="decimal.FloatOperation">
+<span class="k-chave">class</span> decimal.FloatOperation</dt>
+<dd><p>Ativa semânticas mais rigorosas para misturar pontos flutuantes e Decimal’s.</p>
+<p>Se o sinal não for capturado (padrão), a mistura de tipos float e Decimal será permitida no construtor <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>, <a href="#library/decimal#decimal.Context.create_decimal"><code class="docutils">create_decimal()</code></a> e em todos os operadores de comparação. Tanto a conversão quanto as comparações são exatas. Qualquer ocorrência de uma operação mista é registrada silenciosamente pela configuração <a href="#library/decimal#decimal.FloatOperation"><code class="docutils">FloatOperation</code></a> nos sinalizadores de contexto. Conversões explícitas com <a href="#library/decimal#decimal.Decimal.from_float"><code class="docutils">from_float()</code></a> ou <a href="#library/decimal#decimal.Context.create_decimal_from_float"><code class="docutils">create_decimal_from_float()</code></a> não definem o sinalizador.</p>
+<p>Caso contrário (o sinal é capturado), apenas comparações de igualdade e conversões explícitas são silenciosas. Todas as outras operações mistas levantam <a href="#library/decimal#decimal.FloatOperation"><code class="docutils">FloatOperation</code></a>.</p>
+</dd></dl>
+
+<p>A tabela a seguir resume a hierarquia de sinais:</p>
+<div class="py"><div><pre>exceptions.ArithmeticError(exceptions.Exception)
+    DecimalException
+        Clamped
+        DivisionByZero(DecimalException, exceptions.ZeroDivisionError)
+        Inexact
+            Overflow(Inexact, Rounded)
+            Underflow(Inexact, Rounded, Subnormal)
+        InvalidOperation
+        Rounded
+        Subnormal
+        FloatOperation(DecimalException, exceptions.TypeError)
+</pre></div>
+</div>
+</section>
+<section id="floating-point-notes">
+<span id="decimal-notes"></span><h2>Observações sobre ponto flutuante</h2>
+<section id="mitigating-round-off-error-with-increased-precision">
+<h3>Atenuando o erro de arredondamento com  precisão maior</h3>
+<p>O uso do ponto flutuante decimal elimina o erro de representação decimal (possibilitando representar <code class="docutils">0.1</code> de forma exata); no entanto, algumas operações ainda podem sofrer erros de arredondamento quando dígitos diferentes de zero excederem a precisão fixa.</p>
+<p>Os efeitos do erro de arredondamento podem ser amplificados pela soma ou subtração de valores que se compensam quase por completo, o que resulta em perda de significância. Knuth fornece dois exemplos instrutivos em que a aritmética de ponto flutuante arredondado com precisão insuficiente causa a quebra das propriedades associativas e distributivas da adição:</p>
+<div class="py"><div><pre># Exemplos de Seminumerical Algorithms, Section 4.2.2.
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> Decimal, getcontext
+<span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">8</span>
+
+<span class="k-pr">&gt;&gt;&gt; </span>u, v, w = Decimal(<span class="k-num">11111113</span>), Decimal(-<span class="k-num">11111111</span>), Decimal(<span class="k-txt">'7.51111111'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>(u + v) + w
+Decimal('9.5111111')
+<span class="k-pr">&gt;&gt;&gt; </span>u + (v + w)
+Decimal('10')
+
+<span class="k-pr">&gt;&gt;&gt; </span>u, v, w = Decimal(<span class="k-num">20000</span>), Decimal(-<span class="k-num">6</span>), Decimal(<span class="k-txt">'6.0000003'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>(u*v) + (u*w)
+Decimal('0.01')
+<span class="k-pr">&gt;&gt;&gt; </span>u * (v+w)
+Decimal('0.0060000')
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">decimal</code> permite restaurar as identidades expandindo a precisão o suficiente para evitar perda de significância:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">20</span>
+<span class="k-pr">&gt;&gt;&gt; </span>u, v, w = Decimal(<span class="k-num">11111113</span>), Decimal(-<span class="k-num">11111111</span>), Decimal(<span class="k-txt">'7.51111111'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>(u + v) + w
+Decimal('9.51111111')
+<span class="k-pr">&gt;&gt;&gt; </span>u + (v + w)
+Decimal('9.51111111')
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span>u, v, w = Decimal(<span class="k-num">20000</span>), Decimal(-<span class="k-num">6</span>), Decimal(<span class="k-txt">'6.0000003'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>(u*v) + (u*w)
+Decimal('0.0060000')
+<span class="k-pr">&gt;&gt;&gt; </span>u * (v+w)
+Decimal('0.0060000')
+</pre></div>
+</div>
+</section>
+<section id="special-values">
+<span id="decimal-notes-specials"></span><h3>Valores especiais</h3>
+<p>O sistema numérico para o módulo <code class="docutils">decimal</code> fornece valores especiais, incluindo <code class="docutils">NaN</code>, <code class="docutils">sNaN</code>, <code class="docutils">-Infinity</code>, <code class="docutils">Infinity</code>, e dois zeros, <code class="docutils">+0</code> e <code class="docutils">-0</code>.</p>
+<p>Os infinitos podem ser construídos diretamente com: <code class="docutils">Decimal('Infinity')</code>. Além disso, eles podem resultar da divisão por zero quando o sinal <a href="#library/decimal#decimal.DivisionByZero"><code class="docutils">DivisionByZero</code></a> não é capturado. Da mesma forma, quando o sinal <a href="#library/decimal#decimal.Overflow"><code class="docutils">Overflow</code></a> não é capturado, o infinito pode resultar do arredondamento para além dos limites do maior número representável.</p>
+<p>Os infinitos contêm sinais (afins) e podem ser usados em operações aritméticas, nas quais são tratados como números muito grandes e indeterminados. Por exemplo, adicionar uma constante ao infinito resulta em outro infinito.</p>
+<p>Algumas operações são indeterminadas e retornam <code class="docutils">NaN</code> ou, se o sinal <a href="#library/decimal#decimal.InvalidOperation"><code class="docutils">InvalidOperation</code></a> for capturado, levantam uma exceção. Por exemplo, <code class="docutils">0/0</code> retorna <code class="docutils">NaN</code>, que significa “não é um número” em inglês. Esta variação de <code class="docutils">NaN</code> é silenciosa e, uma vez criada, fluirá para outros cálculos, sempre resultando em mais um <code class="docutils">NaN</code>. Esse comportamento pode ser útil para uma série de cálculos que, ocasionalmente, têm entradas ausentes — ele permite que o cálculo continue enquanto sinaliza resultados específicos como inválidos.</p>
+<p>Uma variante é <code class="docutils">sNaN</code>, que sinaliza, em vez de permanecer em silêncio, após cada operação. Esse é um valor de retorno útil quando um resultado inválido precisa interromper um cálculo para tratamento especial.</p>
+<p>O comportamento dos operadores de comparação do Python pode ser um pouco surpreendente quando há um <code class="docutils">NaN</code> envolvido. Um teste de igualdade em que um dos operandos é um <code class="docutils">NaN</code> silencioso ou sinalizador sempre retorna <code class="docutils">False</code> (mesmo ao fazer <code class="docutils">Decimal('NaN')==Decimal('NaN')</code>), enquanto um teste de desigualdade sempre retorna <code class="docutils">True</code>. Uma tentativa de comparar dois decimais usando qualquer um dos operadores <code class="docutils">&lt;</code>, <code class="docutils">&lt;=</code>, <code class="docutils">&gt;</code> ou <code class="docutils">&gt;=</code> levantará o sinal <a href="#library/decimal#decimal.InvalidOperation"><code class="docutils">InvalidOperation</code></a> se um dos operandos for um <code class="docutils">NaN</code> e retornará <code class="docutils">False</code> se esse sinal não for capturado. Observe que a especificação aritmética decimal geral não especifica o comportamento das comparações diretas; as regras para comparações envolvendo um <code class="docutils">NaN</code> foram retiradas do padrão IEEE 854 (consulte a Tabela 3 na seção 5.7). Para garantir uma conformidade rígida com os padrões, use os métodos <a href="#library/decimal#decimal.Decimal.compare"><code class="docutils">compare()</code></a> e <a href="#library/decimal#decimal.Decimal.compare_signal"><code class="docutils">compare_signal()</code></a>.</p>
+<p>Os zeros com sinais podem resultar de cálculos insuficientes. Eles mantêm o sinal que teria resultado se o cálculo tivesse sido realizado com maior precisão. Como sua magnitude é zero, os zeros positivos e negativos são tratados como iguais e seu sinal é informacional.</p>
+<p>Além dos dois zeros com sinais que são distintos e iguais, existem várias representações de zero com diferentes precisões e ainda com valor equivalente. Isso leva um pouco de tempo para se acostumar. Para um olho acostumado a representações de ponto flutuante normalizadas, não é imediatamente óbvio que o seguinte cálculo retorne um valor igual a zero:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">1</span> / Decimal(<span class="k-txt">'Infinity'</span>)
+Decimal('0E-1000026')
+</pre></div>
+</div>
+</section>
+</section>
+<section id="working-with-threads">
+<span id="decimal-threads"></span><h2>Trabalhando com threads</h2>
+<p>A função <a href="#library/decimal#decimal.getcontext"><code class="docutils">getcontext()</code></a> acessa um objeto <a href="#library/decimal#decimal.Context"><code class="docutils">Context</code></a> diferente para cada thread. Ter contextos de threads separadas significa que as threads podem fazer alterações (como <code class="docutils">getcontext().prec=10</code>) sem interferir em outras threads.</p>
+<p>Da mesma forma, a função <a href="#library/decimal#decimal.setcontext"><code class="docutils">setcontext()</code></a> atribui automaticamente seu alvo à thread atual.</p>
+<p>Se <a href="#library/decimal#decimal.setcontext"><code class="docutils">setcontext()</code></a> não tiver sido chamado antes de <a href="#library/decimal#decimal.getcontext"><code class="docutils">getcontext()</code></a>, então <code class="docutils">getcontext()</code> criará automaticamente um novo contexto para uso na thread atual. Novos objetos de contexto têm valores padrão definidos a partir do objeto <a href="#library/decimal#decimal.DefaultContext"><code class="docutils">decimal.DefaultContext</code></a>.</p>
+<p>O sinalizador <a href="#library/sys#sys.flags.thread_inherit_context"><code class="docutils">sys.flags.thread_inherit_context</code></a> afeta o contexto de novas threads. Se o sinalizador for falso, as novas threads começarão com um contexto vazio. Nesse caso, <a href="#library/decimal#decimal.getcontext"><code class="docutils">getcontext()</code></a> criará um novo objeto de contexto quando chamado e usará os valores padrão de <em>DefaultContext</em>. Se o sinalizador for verdadeiro, as novas threads começarão com uma cópia do contexto do chamador de <code class="docutils">threading.Thread.start()</code>.</p>
+<p>Para controlar os padrões para que cada thread, use os mesmos valores em toda a aplicação, modifique diretamente o objeto <em>DefaultContext</em>. Isso deve ser feito <em>antes</em> de qualquer thread ser iniciada, para que não haja uma condição de corrida entre as threads chamando <a href="#library/decimal#decimal.getcontext"><code class="docutils">getcontext()</code></a>. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-coment"># Define padrões para todo a aplicação para todas as threads prestes a serem iniciadas</span>
+DefaultContext.prec = <span class="k-num">12</span>
+DefaultContext.rounding = ROUND_DOWN
+DefaultContext.traps = ExtendedContext.traps.copy()
+DefaultContext.traps[InvalidOperation] = <span class="k-num">1</span>
+setcontext(DefaultContext)
+
+<span class="k-coment"># Depois, as threads podem ser iniciadas</span>
+t1.start()
+t2.start()
+t3.start()
+ . . .
+</pre></div>
+</div>
+</section>
+<section id="recipes">
+<span id="decimal-recipes"></span><h2>Receitas</h2>
+<p>Aqui estão algumas receitas que servem como funções utilitárias e que demonstram maneiras de trabalhar com a classe <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">moneyfmt</span>(value, places=<span class="k-num">2</span>, curr=<span class="k-txt">''</span>, sep=<span class="k-txt">','</span>, dp=<span class="k-txt">'.'</span>,
+             pos=<span class="k-txt">''</span>, neg=<span class="k-txt">'-'</span>, trailneg=<span class="k-txt">''</span>):
+    <span class="k-txt">"""Converte Decimal para uma string formatada de moeda.</span>
+
+<span class="k-txt">    places:  número obrigatório de casas após o ponto decimal</span>
+<span class="k-txt">    curr:    símbolo de moeda opcional antes do sinal (pode estar em branco)</span>
+<span class="k-txt">    sep:     separador de agrupamento opcional (vírgula, ponto, espaço ou espaço em branco)</span>
+<span class="k-txt">    dp:      indicador de ponto decimal (vírgula ou ponto)</span>
+<span class="k-txt">             especificar como espaço em branco somente quando places for zero</span>
+<span class="k-txt">    pos:     sinal opcional para números positivos: '+', espaço ou espaço em branco</span>
+<span class="k-txt">    neg:     sinal opcional para números negativos: '-', '(', espaço ou espaço em branco</span>
+<span class="k-txt">    trailneg:indicador de menos final opcional: '-', ')', espaço ou espaço em branco</span>
+
+<span class="k-txt">    &gt;&gt;&gt; d = Decimal('-1234567.8901')</span>
+<span class="k-txt">    &gt;&gt;&gt; moneyfmt(d, curr='$')</span>
+<span class="k-txt">    '-$1,234,567.89'</span>
+<span class="k-txt">    &gt;&gt;&gt; moneyfmt(d, places=0, sep='.', dp='', neg='', trailneg='-')</span>
+<span class="k-txt">    '1.234.568-'</span>
+<span class="k-txt">    &gt;&gt;&gt; moneyfmt(d, curr='$', neg='(', trailneg=')')</span>
+<span class="k-txt">    '($1,234,567.89)'</span>
+<span class="k-txt">    &gt;&gt;&gt; moneyfmt(Decimal(123456789), sep=' ')</span>
+<span class="k-txt">    '123 456 789.00'</span>
+<span class="k-txt">    &gt;&gt;&gt; moneyfmt(Decimal('-0.02'), neg='&lt;', trailneg='&gt;')</span>
+<span class="k-txt">    '&lt;0.02&gt;'</span>
+
+<span class="k-txt">    """</span>
+    q = Decimal(<span class="k-num">10</span>) ** -places      <span class="k-coment"># 2 casas --&gt; '0.01'</span>
+    sign, digits, exp = value.quantize(q).as_tuple()
+    result = []
+    digits = <span class="k-func">list</span>(<span class="k-func">map</span>(<span class="k-func">str</span>, digits))
+    build, <span class="k-func">next</span> = result.append, digits.pop
+    <span class="k-chave">if</span> sign:
+        build(trailneg)
+    <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(places):
+        build(<span class="k-func">next</span>() <span class="k-chave">if</span> digits <span class="k-chave">else</span> <span class="k-txt">'0'</span>)
+    <span class="k-chave">if</span> places:
+        build(dp)
+    <span class="k-chave">if</span> <span class="k-chave">not</span> digits:
+        build(<span class="k-txt">'0'</span>)
+    i = <span class="k-num">0</span>
+    <span class="k-chave">while</span> digits:
+        build(<span class="k-func">next</span>())
+        i += <span class="k-num">1</span>
+        <span class="k-chave">if</span> i == <span class="k-num">3</span> <span class="k-chave">and</span> digits:
+            i = <span class="k-num">0</span>
+            build(sep)
+    build(curr)
+    build(neg <span class="k-chave">if</span> sign <span class="k-chave">else</span> pos)
+    <span class="k-chave">return</span> <span class="k-txt">''</span>.join(<span class="k-func">reversed</span>(result))
+
+<span class="k-chave">def</span> <span class="k-func">pi</span>():
+    <span class="k-txt">"""Calcula Pi com a precisão atual.</span>
+
+<span class="k-txt">    &gt;&gt;&gt; print(pi())</span>
+<span class="k-txt">    3.141592653589793238462643383</span>
+
+<span class="k-txt">    """</span>
+    getcontext().prec += <span class="k-num">2</span>  <span class="k-coment"># dígitos extras para casas intermediárias</span>
+    three = Decimal(<span class="k-num">3</span>)      <span class="k-coment"># substitui "three=3.0" para pontos flutuantes regulares</span>
+    lasts, t, s, n, na, d, da = <span class="k-num">0</span>, three, <span class="k-num">3</span>, <span class="k-num">1</span>, <span class="k-num">0</span>, <span class="k-num">0</span>, <span class="k-num">24</span>
+    <span class="k-chave">while</span> s != lasts:
+        lasts = s
+        n, na = n+na, na+<span class="k-num">8</span>
+        d, da = d+da, da+<span class="k-num">32</span>
+        t = (t * n) / d
+        s += t
+    getcontext().prec -= <span class="k-num">2</span>
+    <span class="k-chave">return</span> +s               <span class="k-coment"># unário com mais aplica a nova precisão</span>
+
+<span class="k-chave">def</span> <span class="k-func">exp</span>(x):
+    <span class="k-txt">"""Retorna e elevado à potência de x. O tipo de resultado corresponde ao tipo de entrada.</span>
+
+<span class="k-txt">    &gt;&gt;&gt; print(exp(Decimal(1)))</span>
+<span class="k-txt">    2.718281828459045235360287471</span>
+<span class="k-txt">    &gt;&gt;&gt; print(exp(Decimal(2)))</span>
+<span class="k-txt">    7.389056098930650227230427461</span>
+<span class="k-txt">    &gt;&gt;&gt; print(exp(2.0))</span>
+<span class="k-txt">    7.38905609893</span>
+<span class="k-txt">    &gt;&gt;&gt; print(exp(2+0j))</span>
+<span class="k-txt">    (7.38905609893+0j)</span>
+
+<span class="k-txt">    """</span>
+    getcontext().prec += <span class="k-num">2</span>
+    i, lasts, s, fact, num = <span class="k-num">0</span>, <span class="k-num">0</span>, <span class="k-num">1</span>, <span class="k-num">1</span>, <span class="k-num">1</span>
+    <span class="k-chave">while</span> s != lasts:
+        lasts = s
+        i += <span class="k-num">1</span>
+        fact *= i
+        num *= x
+        s += num / fact
+    getcontext().prec -= <span class="k-num">2</span>
+    <span class="k-chave">return</span> +s
+
+<span class="k-chave">def</span> <span class="k-func">cos</span>(x):
+    <span class="k-txt">"""Retorna o cosseno de x medido em radianos.</span>
+
+<span class="k-txt">    A aproximação da série de Taylor funciona melhor para um valor pequeno de x.</span>
+<span class="k-txt">    Para valores maiores, primeiro calcule x = x % (2 * pi).</span>
+
+<span class="k-txt">    &gt;&gt;&gt; print(cos(Decimal('0.5')))</span>
+<span class="k-txt">    0.8775825618903727161162815826</span>
+<span class="k-txt">    &gt;&gt;&gt; print(cos(0.5))</span>
+<span class="k-txt">    0.87758256189</span>
+<span class="k-txt">    &gt;&gt;&gt; print(cos(0.5+0j))</span>
+<span class="k-txt">    (0.87758256189+0j)</span>
+
+<span class="k-txt">    """</span>
+    getcontext().prec += <span class="k-num">2</span>
+    i, lasts, s, fact, num, sign = <span class="k-num">0</span>, <span class="k-num">0</span>, <span class="k-num">1</span>, <span class="k-num">1</span>, <span class="k-num">1</span>, <span class="k-num">1</span>
+    <span class="k-chave">while</span> s != lasts:
+        lasts = s
+        i += <span class="k-num">2</span>
+        fact *= i * (i-<span class="k-num">1</span>)
+        num *= x * x
+        sign *= -<span class="k-num">1</span>
+        s += num / fact * sign
+    getcontext().prec -= <span class="k-num">2</span>
+    <span class="k-chave">return</span> +s
+
+<span class="k-chave">def</span> <span class="k-func">sin</span>(x):
+    <span class="k-txt">"""Retorna o seno de x medido em radianos.</span>
+
+<span class="k-txt">    A aproximação da série de Taylor funciona melhor para um valor pequeno de x.</span>
+<span class="k-txt">    Para valores maiores, primeiro calcule x = x % (2 * pi).</span>
+
+<span class="k-txt">    &gt;&gt;&gt; print(sin(Decimal('0.5')))</span>
+<span class="k-txt">    0.4794255386042030002732879352</span>
+<span class="k-txt">    &gt;&gt;&gt; print(sin(0.5))</span>
+<span class="k-txt">    0.479425538604</span>
+<span class="k-txt">    &gt;&gt;&gt; print(sin(0.5+0j))</span>
+<span class="k-txt">    (0.479425538604+0j)</span>
+
+<span class="k-txt">    """</span>
+    getcontext().prec += <span class="k-num">2</span>
+    i, lasts, s, fact, num, sign = <span class="k-num">1</span>, <span class="k-num">0</span>, x, <span class="k-num">1</span>, x, <span class="k-num">1</span>
+    <span class="k-chave">while</span> s != lasts:
+        lasts = s
+        i += <span class="k-num">2</span>
+        fact *= i * (i-<span class="k-num">1</span>)
+        num *= x * x
+        sign *= -<span class="k-num">1</span>
+        s += num / fact * sign
+    getcontext().prec -= <span class="k-num">2</span>
+    <span class="k-chave">return</span> +s
+</pre></div>
+</div>
+</section>
+<section id="decimal-faq">
+<span id="id1"></span><h2>FAQ sobre Decimal</h2>
+<p>P: É complicado digitar <code class="docutils">decimal.Decimal('1234.5')</code>. Existe uma maneira de minimizar a digitação ao usar o interpretador interativo?</p>
+<p>R: Alguns usuários abreviam o construtor para apenas uma única letra:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>D = decimal.Decimal
+<span class="k-pr">&gt;&gt;&gt; </span>D(<span class="k-txt">'1.23'</span>) + D(<span class="k-txt">'3.45'</span>)
+Decimal('4.68')
+</pre></div>
+</div>
+<p>P: Em uma aplicação de ponto fixo com duas casas decimais, algumas entradas têm muitas casas e precisam ser arredondadas. Outros não devem ter dígitos em excesso e precisam ser validados. Quais métodos devem ser usados?</p>
+<p>R: O método <a href="#library/decimal#decimal.Decimal.quantize"><code class="docutils">quantize()</code></a> arredonda para um número fixo de casas decimais. Se a armadilha <a href="#library/decimal#decimal.Inexact"><code class="docutils">Inexact</code></a> estiver configurada, também será útil para validação:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>TWOPLACES = Decimal(<span class="k-num">10</span>) ** -<span class="k-num">2</span>       <span class="k-coment"># same as Decimal('0.01')</span>
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Round to two places</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.214'</span>).quantize(TWOPLACES)
+Decimal('3.21')
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Validate that a number does not exceed two places</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.21'</span>).quantize(TWOPLACES, context=Context(traps=[Inexact]))
+Decimal('3.21')
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.214'</span>).quantize(TWOPLACES, context=Context(traps=[Inexact]))
+<span class="k-erro">Traceback (most recent call last):</span>
+   <span class="k-coment">...</span>
+<span class="k-erro">Inexact</span>: None
+</pre></div>
+</div>
+<p>P: Assim que eu tiver entradas de duas casas válidas, como mantenho essa invariante em uma aplicação?</p>
+<p>R: Algumas operações como adição, subtração e multiplicação por um número inteiro preservam automaticamente o ponto fixo. Outras operações, como divisão e multiplicação não inteira, alteram o número de casas decimais e precisam ser seguidas com uma etapa <a href="#library/decimal#decimal.Decimal.quantize"><code class="docutils">quantize()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = Decimal(<span class="k-txt">'102.72'</span>)           <span class="k-coment"># Initial fixed-point values</span>
+<span class="k-pr">&gt;&gt;&gt; </span>b = Decimal(<span class="k-txt">'3.17'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>a + b                           <span class="k-coment"># Addition preserves fixed-point</span>
+Decimal('105.89')
+<span class="k-pr">&gt;&gt;&gt; </span>a - b
+Decimal('99.55')
+<span class="k-pr">&gt;&gt;&gt; </span>a * <span class="k-num">42</span>                          <span class="k-coment"># So does integer multiplication</span>
+Decimal('4314.24')
+<span class="k-pr">&gt;&gt;&gt; </span>(a * b).quantize(TWOPLACES)     <span class="k-coment"># Must quantize non-integer multiplication</span>
+Decimal('325.62')
+<span class="k-pr">&gt;&gt;&gt; </span>(b / a).quantize(TWOPLACES)     <span class="k-coment"># And quantize division</span>
+Decimal('0.03')
+</pre></div>
+</div>
+<p>No desenvolvimento de aplicações de ponto fixo, é conveniente definir funções para manipular a etapa <a href="#library/decimal#decimal.Decimal.quantize"><code class="docutils">quantize()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">mul</span>(x, y, fp=TWOPLACES):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> (x * y).quantize(fp)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">div</span>(x, y, fp=TWOPLACES):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> (x / y).quantize(fp)
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>mul(a, b)                       <span class="k-coment"># Automatically preserve fixed-point</span>
+Decimal('325.62')
+<span class="k-pr">&gt;&gt;&gt; </span>div(b, a)
+Decimal('0.03')
+</pre></div>
+</div>
+<p>P: Existem várias maneiras de expressar o mesmo valor. Os números <code class="docutils">200</code>, <code class="docutils">200.000</code>, <code class="docutils">2E2</code> e <code class="docutils">.02E+4</code> têm todos o mesmo valor em várias precisões. Existe uma maneira de transformá-los em um único valor canônico reconhecível?</p>
+<p>R: O método <a href="#library/decimal#decimal.Decimal.normalize"><code class="docutils">normalize()</code></a> mapeia todos os valores equivalentes para um único representativo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>values = <span class="k-func">map</span>(Decimal, <span class="k-txt">'200 200.000 2E2 .02E+4'</span>.split())
+<span class="k-pr">&gt;&gt;&gt; </span>[v.normalize() <span class="k-chave">for</span> v <span class="k-chave">in</span> values]
+[Decimal('2E+2'), Decimal('2E+2'), Decimal('2E+2'), Decimal('2E+2')]
+</pre></div>
+</div>
+<p>P: Quando ocorre o arredondamento em um cálculo?</p>
+<p>R: Ocorre <em>após</em> o cálculo. A filosofia da especificação decimal é que os números são considerados exatos e criados independentemente do contexto atual. Eles podem até ter maior precisão do que o contexto atual. O processo de cálculo com essas entradas exatas e, em seguida, o arredondamento (ou outras operações de contexto) é aplicado ao <em>resultado</em> do cálculo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">5</span>
+<span class="k-pr">&gt;&gt;&gt; </span>pi = Decimal(<span class="k-txt">'3.1415926535'</span>)   <span class="k-coment"># Mais de 5 dígitos</span>
+<span class="k-pr">&gt;&gt;&gt; </span>pi                             <span class="k-coment"># Todos os dígitos são retidos</span>
+Decimal('3.1415926535')
+<span class="k-pr">&gt;&gt;&gt; </span>pi + <span class="k-num">0</span>                         <span class="k-coment"># Arredondado após uma adição</span>
+Decimal('3.1416')
+<span class="k-pr">&gt;&gt;&gt; </span>pi - Decimal(<span class="k-txt">'0.00005'</span>)        <span class="k-coment"># Subtrai números não arredondados e depois arredonda</span>
+Decimal('3.1415')
+<span class="k-pr">&gt;&gt;&gt; </span>pi + <span class="k-num">0</span> - Decimal(<span class="k-txt">'0.00005'</span>)    <span class="k-coment"># Os valores intermediários são arredondados</span>
+Decimal('3.1416')
+</pre></div>
+</div>
+<p>P: Alguns valores decimais sempre são exibidas com notação exponencial. Existe uma maneira de obter uma representação não exponencial?</p>
+<p>R: Para alguns valores, a notação exponencial é a única maneira de expressar o número de casas significativas no coeficiente. Por exemplo, expressar <code class="docutils">5.0E+3</code> como <code class="docutils">5000</code> mantém o valor constante, mas não pode mostrar a significância de duas casa do original.</p>
+<p>Se uma aplicação não se importa com o rastreamento da significância, é fácil remover o expoente e os zeros à direita, perdendo a significância, mas mantendo o valor inalterado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">remove_exponent</span>(d):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> d.quantize(Decimal(<span class="k-num">1</span>)) <span class="k-chave">if</span> d == d.to_integral() <span class="k-chave">else</span> d.normalize()
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>remove_exponent(Decimal(<span class="k-txt">'5E+3'</span>))
+Decimal('5000')
+</pre></div>
+</div>
+<p>P: Existe uma maneira de converter um float comum em um <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a>?</p>
+<p>R: Sim, qualquer número de ponto flutuante binário pode ser expresso exatamente como um Decimal, embora uma conversão exata possa exigir mais precisão do que a intuição sugere:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(math.pi)
+Decimal('3.141592653589793115997963468544185161590576171875')
+</pre></div>
+</div>
+<p>P: Em um cálculo complexo, como posso ter certeza de que não obtive um resultado falso devido à precisão insuficiente ou a anomalias de arredondamento.</p>
+<p>R: O módulo decimal facilita o teste de resultados. Uma boa prática é executar novamente os cálculos usando maior precisão e com vários modos de arredondamento. Resultados amplamente diferentes indicam precisão insuficiente, problemas no modo de arredondamento, entradas mal condicionadas ou um algoritmo numericamente instável.</p>
+<p>P: Notei que a precisão do contexto é aplicada aos resultados das operações, mas não às entradas. Há algo a observar ao misturar valores de diferentes precisões?</p>
+<p>R: Sim. O princípio é que todos os valores são considerados exatos, assim como a aritmética desses valores. Somente os resultados são arredondados. A vantagem das entradas é que “o que você vê é o que você obtém”. Uma desvantagem é que os resultados podem parecer estranhos se você esquecer que as entradas não foram arredondadas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">3</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.104'</span>) + Decimal(<span class="k-txt">'2.104'</span>)
+Decimal('5.21')
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'3.104'</span>) + Decimal(<span class="k-txt">'0.000'</span>) + Decimal(<span class="k-txt">'2.104'</span>)
+Decimal('5.20')
+</pre></div>
+</div>
+<p>A solução é aumentar a precisão ou forçar o arredondamento das entradas usando a operação unária de mais:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">3</span>
+<span class="k-pr">&gt;&gt;&gt; </span>+Decimal(<span class="k-txt">'1.23456789'</span>)      <span class="k-coment"># unary plus triggers rounding</span>
+Decimal('1.23')
+</pre></div>
+</div>
+<p>Como alternativa, as entradas podem ser arredondadas na criação usando o método <a href="#library/decimal#decimal.Context.create_decimal"><code class="docutils">Context.create_decimal()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Context(prec=<span class="k-num">5</span>, rounding=ROUND_DOWN).create_decimal(<span class="k-txt">'1.2345678'</span>)
+Decimal('1.2345')
+</pre></div>
+</div>
+<p>P: A implementação do CPython é rápida para números grandes?</p>
+<p>A: Sim. Nas implementações CPython e PyPy3, as versões C/CFFI do módulo decimal integram a biblioteca de alta velocidade libmpdec para precisão arbitrária de aritmética de ponto flutuante decimal corretamente arredondado <a href="#library/decimal#id4">[1]</a>. <code class="docutils">libmpdec</code> usa a multiplicação de Karatsuba para números com tamanho médio e a Transformada Numérica de Fourier para números muito grandes.</p>
+<p>O contexto deve ser adaptado para uma aritmética exata de precisão arbitrária. <a href="#library/decimal#decimal.Context.Emin"><code class="docutils">Emin</code></a> e <a href="#library/decimal#decimal.Context.Emax"><code class="docutils">Emax</code></a> devem sempre ser configurados com os valores máximos, <a href="#library/decimal#decimal.Context.clamp"><code class="docutils">clamp</code></a> deve sempre ser 0 (o padrão). A configuração de <a href="#library/decimal#decimal.Context.prec"><code class="docutils">prec</code></a> requer alguns cuidados.</p>
+<p>A abordagem mais fácil para testar a aritmética do bignum é usar o valor máximo para <a href="#library/decimal#decimal.Context.prec"><code class="docutils">prec</code></a> também <a href="#library/decimal#id5">[2]</a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>setcontext(Context(prec=MAX_PREC, Emax=MAX_EMAX, Emin=MIN_EMIN))
+<span class="k-pr">&gt;&gt;&gt; </span>x = Decimal(<span class="k-num">2</span>) ** <span class="k-num">256</span>
+<span class="k-pr">&gt;&gt;&gt; </span>x / <span class="k-num">128</span>
+Decimal('904625697166532776746648320380374280103671755200316906558262375061821325312')
+</pre></div>
+</div>
+<p>Para resultados inexatos, <a href="#library/decimal#decimal.MAX_PREC"><code class="docutils">MAX_PREC</code></a> é muito grande em plataformas de 64 bits e a memória disponível será insuficiente:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / <span class="k-num">3</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">MemoryError</span>
+</pre></div>
+</div>
+<p>Em sistemas com alocação excessiva (por exemplo, Linux), uma abordagem mais sofisticada é ajustar <a href="#library/decimal#decimal.Context.prec"><code class="docutils">prec</code></a> à quantidade de RAM disponível. Suponha que você tenha 8 GB de RAM e espere 10 operandos simultâneos usando no máximo 500 MB cada:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> sys
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Número máximo de dígitos para um único operando usando 500 MB</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># em palavras de 8 bytes com 19 dígitos por palavra (4 bytes e 9 dígitos</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># para a construção de 32 bits):</span>
+<span class="k-pr">&gt;&gt;&gt; </span>maxdigits = <span class="k-num">19</span> * ((<span class="k-num">500</span> * <span class="k-num">1024</span>**<span class="k-num">2</span>) // <span class="k-num">8</span>)
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Confere que isso funciona:</span>
+<span class="k-pr">&gt;&gt;&gt; </span>c = Context(prec=maxdigits, Emax=MAX_EMAX, Emin=MIN_EMIN)
+<span class="k-pr">&gt;&gt;&gt; </span>c.traps[Inexact] = <span class="k-chave">True</span>
+<span class="k-pr">&gt;&gt;&gt; </span>setcontext(c)
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Preenche a precisão disponível com noves:</span>
+<span class="k-pr">&gt;&gt;&gt; </span>x = Decimal(<span class="k-num">0</span>).logical_invert() * <span class="k-num">9</span>
+<span class="k-pr">&gt;&gt;&gt; </span>sys.getsizeof(x)
+524288112
+<span class="k-pr">&gt;&gt;&gt; </span>x + <span class="k-num">2</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">  decimal.Inexact</span>: [&lt;class 'decimal.Inexact'&gt;]
+</pre></div>
+</div>
+<p>Em geral (e especialmente em sistemas sem alocação excessiva), recomenda-se estimar limites ainda mais apertados e definir a armadilha <a href="#library/decimal#decimal.Inexact"><code class="docutils">Inexact</code></a> se for esperado que todos os cálculos sejam mais precisos.</p>
+<aside>
+<aside id="id4">
+[1]
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</aside>
+<aside id="id5">
+[2]
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Esta abordagem agora funciona para todos os resultados exatos, exceto para potências de números que não sejam inteiros.</p>
+</div>
+</aside>
+</aside>
+</section>
+</section>
+
+            <div></div>

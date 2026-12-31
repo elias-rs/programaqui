@@ -92,7 +92,7 @@
 </section>
 <section id="numeric-types-int-float-complex">
 <span id="typesnumeric"></span><h2>Tipos numéricos — <code class="docutils">int</code>, <code class="docutils">float</code>, <code class="docutils">complex</code></h2>
-<p id="index-11">Existem três tipos numéricos distintos: <em>inteiros</em>, <em>números de ponto flutuante</em> e <em>números complexos</em>. Além disso, os booleanos são um subtipo de números inteiros. Inteiros têm precisão ilimitada. Números de ponto flutuante são geralmente implementados usando <span class="k-coment sig"><span class="k-chave">double</span></span> em C; informações sobre a precisão e representação interna dos números de ponto flutuante para a máquina na qual seu programa está sendo executado estão disponíveis em <code class="docutils">sys.float_info</code>. Números complexos têm uma parte real e imaginária, cada um com um número de ponto flutuante. Para extrair essas partes de um número complexo <em>z</em>, use <code class="docutils">z.real</code> e <code class="docutils">z.imag</code>. (A biblioteca padrão inclui os tipos numéricos adicionais <code class="docutils">fractions.Fraction</code>, para racionais, e <code class="docutils">decimal.Decimal</code>, para números de ponto flutuante com precisão definida pelo usuário.)</p>
+<p id="index-11">Existem três tipos numéricos distintos: <em>inteiros</em>, <em>números de ponto flutuante</em> e <em>números complexos</em>. Além disso, os booleanos são um subtipo de números inteiros. Inteiros têm precisão ilimitada. Números de ponto flutuante são geralmente implementados usando <span class="k-coment sig"><span class="k-chave">double</span></span> em C; informações sobre a precisão e representação interna dos números de ponto flutuante para a máquina na qual seu programa está sendo executado estão disponíveis em <a href="#library/sys#sys.float_info"><code class="docutils">sys.float_info</code></a>. Números complexos têm uma parte real e imaginária, cada um com um número de ponto flutuante. Para extrair essas partes de um número complexo <em>z</em>, use <code class="docutils">z.real</code> e <code class="docutils">z.imag</code>. (A biblioteca padrão inclui os tipos numéricos adicionais <a href="#library/fractions#fractions.Fraction"><code class="docutils">fractions.Fraction</code></a>, para racionais, e <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a>, para números de ponto flutuante com precisão definida pelo usuário.)</p>
 <p id="index-12">Números são criados por literais numéricos ou como resultado de operadores e funções embutidas. Integrais literais planos (incluindo números hexadecimais, octais e binários) culminam em integrais. Literais numéricos contendo um ponto decimal ou um sinal exponencial resultam em números de ponto flutuante. Anexando <code class="docutils">'j'</code> ou <code class="docutils">'J'</code> para um literal numérico resulta em um número imaginário (um número complexo com uma parte real zero) com a qual você pode adicionar a um integral ou flutuante para receber um número complexo com partes reais e imaginárias.</p>
 <p>Os construtores <a href="#builtins/functions#int"><code class="docutils">int()</code></a>, <a href="#builtins/functions#float"><code class="docutils">float()</code></a>, e <a href="#builtins/functions#complex"><code class="docutils">complex()</code></a> podem ser usados para produzir números de um tipo específico.</p>
 <p id="stdtypes-mixed-arithmetic"><span id="index-13"></span>Python oferece suporte completo a aritmética mista: quando um operador de aritmética binária tem operandos de tipos numéricos embutidos diferentes, o operando com o tipo “mais estreito” é ampliado para o tipo do outro operando.</p>
@@ -393,7 +393,7 @@ b'A'
 </pre></div>
 </div>
 <p>O argumento <em>bytes</em> precisa ou ser um <a href="#glossary#term-bytes-like-object">objeto bytes ou similar</a> ou um iterador produzindo bytes.</p>
-<p>O argumento <em>byteorder</em> determina a ordem de bytes usada para representar um inteiro, e o padrão é <code class="docutils">"big"</code>. Se o <em>byteorder</em> é <code class="docutils">"big"</code>, o byte mais significativo está no início do vetor de byte. Se <em>byteorder</em> é <code class="docutils">"little"</code>, o byte mais significativo está no final do vetor de byte. Para requisitar a ordem nativa de byte do sistema hospedeiro, use <code class="docutils">sys.byteorder</code> como o valor da ordem de byte.</p>
+<p>O argumento <em>byteorder</em> determina a ordem de bytes usada para representar um inteiro, e o padrão é <code class="docutils">"big"</code>. Se o <em>byteorder</em> é <code class="docutils">"big"</code>, o byte mais significativo está no início do vetor de byte. Se <em>byteorder</em> é <code class="docutils">"little"</code>, o byte mais significativo está no final do vetor de byte. Para requisitar a ordem nativa de byte do sistema hospedeiro, use <a href="#library/sys#sys.byteorder"><code class="docutils">sys.byteorder</code></a> como o valor da ordem de byte.</p>
 <p>O argumento <em>signed</em> indica quando o complemento de dois é usado para representar o inteiro.</p>
 <p>Equivalente a:</p>
 <div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">from_bytes</span>(<span class="k-func">bytes</span>, byteorder=<span class="k-txt">'big'</span>, signed=<span class="k-chave">False</span>):
@@ -516,7 +516,7 @@ float.hex()</dt>
 </section>
 <section id="hashing-of-numeric-types">
 <span id="numeric-hash"></span><h3>Hashing de tipos numéricos</h3>
-<p>Para números <code class="docutils">x</code> e <code class="docutils">y</code>, possivelmente de diferentes tipos, é um requisito que <code class="docutils">hash(x) == hash(y)</code> sempre que <code class="docutils">x == y</code> (veja a documentação do método <code class="docutils">__hash__()</code> para mais detalhes). Para facilitar a implementação e eficiência através de uma variedade de tipos numéricos (incluindo <a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <code class="docutils">decimal.Decimal</code> e <code class="docutils">fractions.Fraction</code>), o hash do Python para tipos numéricos é baseado em uma única função matemática que é definida para qualquer número racional e, portanto, se aplica para todas as instâncias de <code class="docutils">int</code> e <code class="docutils">fractions.Fraction</code>, e todas as instâncias finitas das classes <code class="docutils">float</code> e <code class="docutils">decimal.Decimal</code>. Essencialmente, essa função é dada pelo módulo de redução <code class="docutils">P</code> para um primo fixado <code class="docutils">P</code>. O valor de <code class="docutils">P</code> é disponibilizado ao Python como um atributo <code class="docutils">modulus</code> do <code class="docutils">sys.hash_info</code>.</p>
+<p>Para números <code class="docutils">x</code> e <code class="docutils">y</code>, possivelmente de diferentes tipos, é um requisito que <code class="docutils">hash(x) == hash(y)</code> sempre que <code class="docutils">x == y</code> (veja a documentação do método <code class="docutils">__hash__()</code> para mais detalhes). Para facilitar a implementação e eficiência através de uma variedade de tipos numéricos (incluindo <a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a> e <a href="#library/fractions#fractions.Fraction"><code class="docutils">fractions.Fraction</code></a>), o hash do Python para tipos numéricos é baseado em uma única função matemática que é definida para qualquer número racional e, portanto, se aplica para todas as instâncias de <code class="docutils">int</code> e <code class="docutils">fractions.Fraction</code>, e todas as instâncias finitas das classes <code class="docutils">float</code> e <code class="docutils">decimal.Decimal</code>. Essencialmente, essa função é dada pelo módulo de redução <code class="docutils">P</code> para um primo fixado <code class="docutils">P</code>. O valor de <code class="docutils">P</code> é disponibilizado ao Python como um atributo <a href="#library/sys#sys.hash_info.modulus"><code class="docutils">modulus</code></a> do <a href="#library/sys#sys.hash_info"><code class="docutils">sys.hash_info</code></a>.</p>
 <div>
 <p>Atualmente, o primo usado é <code class="docutils">P = 2**31 - 1</code> em máquinas com longos de 32 bits do C e <code class="docutils">P = 2**61 - 1</code> em máquinas com longos de 64 bits do C.</p>
 </div>
@@ -836,7 +836,7 @@ sequence.copy()</dt>
 <p>Cria uma cópia rasa de <em>sequence</em>. Isso equivale a escrever <code class="docutils">sequence[:]</code>.</p>
 <div class="admonition">
 <p class="admonition-title">Dica</p>
-<p>O método <code class="docutils">copy()</code> não faz parte de <code class="docutils">MutableSequence</code> <code class="docutils">ABC</code>, mas a maioria dos tipos de sequências mutáveis concretas o fornecem.</p>
+<p>O método <code class="docutils">copy()</code> não faz parte de <code class="docutils">MutableSequence</code> <a href="#library/abc#abc.ABC"><code class="docutils">ABC</code></a>, mas a maioria dos tipos de sequências mutáveis concretas o fornecem.</p>
 </div>
 </dd></dl>
 
@@ -887,7 +887,7 @@ sequence.reverse()</dt>
 </ul>
 <p>O construtor produz uma lista cujos itens são iguais e na mesma ordem que os itens de <em>iterable</em>. <em>iterable</em> pode ser uma sequência, um contêiner que suporte iteração ou um objeto iterador. Se <em>iterable</em> já for uma lista, uma cópia será feita e retornada, semelhante a <code class="docutils">iterable[:]</code>. Por exemplo, <code class="docutils">list('abc')</code> retorna <code class="docutils">['a', 'b', 'c']</code> e <code class="docutils">list( (1, 2, 3) )</code> retorna <code class="docutils">[1, 2, 3]</code>. Se nenhum argumento for dado, o construtor criará uma nova lista vazia <code class="docutils">[]</code>.</p>
 <p>Muitas outras operações também produzem listas, incluindo a função embutida <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a>.</p>
-<p>Listas são genéricas em relação aos tipos dos seus itens.</p>
+<p>Listas são <a href="#library/typing#generics">genéricas</a> em relação aos tipos dos seus itens.</p>
 <p>Listas implementam todas as operações de sequências <a href="#builtins/stdtypes#typesseq-common">comuns</a> e <a href="#builtins/stdtypes#typesseq-mutable">mutáveis</a>. As listas também fornecem o seguinte método adicional:</p>
 <dl>
 <dt class="sig" id="list.sort">
@@ -899,7 +899,7 @@ sort(<em><abbr>*</abbr></em>, <em>key=None</em>, <em>reverse=False</em>)</dt>
 <p><em>reverse</em> é um valor booleano. Se definido igual a <code class="docutils">True</code>, então os elementos da lista são classificados como se cada comparação estivesse invertida.</p>
 <p>Este método modifica a sequência in-place para economizar espaço ao classificar uma sequência grande. Para lembrar aos usuários que os mesmos operam por efeito colateral, ele não retorna a sequência ordenada (utilize a função <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> para solicitar explicitamente uma nova instância da lista ordenada).</p>
 <p>O método <a href="#builtins/stdtypes#list.sort"><code class="docutils">sort()</code></a> é garantido como sendo estável. Uma classificação é estável se ela garantir não alterar a ordem relativa de elementos que comparam igual – isso é útil para classificar em várias passagens (por exemplo, classificar por departamento, depois por nota salarial).</p>
-<p>Para exemplos de classificação e um breve tutorial de classificação, veja Sorting techniques.</p>
+<p>Para exemplos de classificação e um breve tutorial de classificação, veja <a href="#howto/sorting#sortinghowto">Sorting techniques</a>.</p>
 <div>
 <p>No momento em que uma lista está sendo ordenada, o efeito de tentar alterar, ou mesmo inspecionar, a lista é indefinida. A implementação C do Python faz com que a lista apareça vazia durante o tempo de processamento, e levanta a exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se puder detectar que a lista foi alterada durante uma ordenação.</p>
 </div>
@@ -928,7 +928,7 @@ sort(<em><abbr>*</abbr></em>, <em>key=None</em>, <em>reverse=False</em>)</dt>
 <p>O construtor constrói uma tupla cujos itens são iguais e na mesma ordem dos itens de <em>iterable</em>. <em>iterable</em> pode ser uma sequência, um contêiner que suporta iteração ou um objeto iterador. Se <em>iterable</em> já for uma tupla, este será retornado inalterado. Por exemplo, <code class="docutils">tuple('abc')</code> retorna <code class="docutils">('a', 'b', 'c')</code> e <code class="docutils">tuple( [1, 2, 3] )</code> retorna <code class="docutils">(1, 2, 3)</code>. Se nenhum argumento for dado, o construtor criará uma tupla vazia, <code class="docutils">()</code>.</p>
 <p>Observe que, na verdade, é a vírgula que faz uma tupla, e não os parênteses. Os parênteses são opcionais, exceto no caso de tupla vazia, ou quando são necessários para evitar ambiguidades sintáticas. Por exemplo, <code class="docutils">f(a, b, c)</code> é uma chamada da função com três argumentos, enquanto que <code class="docutils">f((a, b, c))</code> é uma chamada de função com uma tupla de 3 elementos com um único argumento.</p>
 <p>As tuplas implementam todas as operações <a href="#builtins/stdtypes#typesseq-common">comuns</a> de sequência.</p>
-<p>Tuplas são genéricas em relação aos tipos de seu conteúdo. Para mais informações, consulte a documentação de tipagem sobre a anotação de tuplas.</p>
+<p>Tuplas são <a href="#library/typing#generics">genéricas</a> em relação aos tipos de seu conteúdo. Para mais informações, consulte <a href="#library/typing#annotating-tuples">a documentação de tipagem sobre a anotação de tuplas</a>.</p>
 </dd></dl>
 
 <p>Para coleções heterogêneas de dados onde o acesso pelo nome é mais claro do que o acesso pelo índice, <a href="#library/collections#collections.namedtuple"><code class="docutils">collections.namedtuple()</code></a> pode ser uma escolha mais apropriada do que um objeto tupla simples.</p>
@@ -945,7 +945,7 @@ sort(<em><abbr>*</abbr></em>, <em>key=None</em>, <em>reverse=False</em>)</dt>
 <p>Para um <em>step</em> positivo, o conteúdo de um intervalo <code class="docutils">r</code> será determinado pela fórmula <code class="docutils">r[i] = start + step*i</code> onde <code class="docutils">i &gt;= 0</code> e <code class="docutils">r[i] &lt; stop</code>.</p>
 <p>Para um <em>step</em> negativo, o conteúdo do intervalo ainda será determinado pela fórmula <code class="docutils">r[i] = start + step*i</code>, mas as restrições serão <code class="docutils">i &gt;= 0</code> e <code class="docutils">r[i] &gt; stop</code>.</p>
 <p>Um objeto intervalo estará vazio se <code class="docutils">r[0]</code> não atender à restrição de valor. Intervalos suportam índices negativos, mas estes são interpretados como indexadores partindo do final da sequência determinada pelos índices positivos.</p>
-<p>Intervalos contendo valores absolutos maiores que <code class="docutils">sys.maxsize</code> são permitidos, mas alguns recursos (como <a href="#builtins/functions#len"><code class="docutils">len()</code></a>) podem levantar <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a>.</p>
+<p>Intervalos contendo valores absolutos maiores que <a href="#library/sys#sys.maxsize"><code class="docutils">sys.maxsize</code></a> são permitidos, mas alguns recursos (como <a href="#builtins/functions#len"><code class="docutils">len()</code></a>) podem levantar <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a>.</p>
 <p>Exemplos de intervalos:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">range</span>(<span class="k-num">10</span>))
 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -1213,14 +1213,14 @@ range(0, 10, 2)
 "b'Zoot!'"
 </pre></div>
 </div>
-<p>Para mais informações sobre a classe <code class="docutils">str</code> e seus métodos, veja <a href="#builtins/stdtypes#textseq">Tipo sequência de texto — str</a> e a seção <a href="#builtins/stdtypes#string-methods">String Methods</a> abaixo.  Para gerar strings formatadas, veja as seções f-strings e Sintaxe das strings de formato. Além disso, veja a seção Serviços de Processamento de Texto.</p>
+<p>Para mais informações sobre a classe <code class="docutils">str</code> e seus métodos, veja <a href="#builtins/stdtypes#textseq">Tipo sequência de texto — str</a> e a seção <a href="#builtins/stdtypes#string-methods">String Methods</a> abaixo.  Para gerar strings formatadas, veja as seções f-strings e <a href="#library/string#formatstrings">Sintaxe das strings de formato</a>. Além disso, veja a seção Serviços de Processamento de Texto.</p>
 </dd></dl>
 
 <section id="string-methods">
 <span id="index-32"></span><span id="id5"></span><h3>String Methods</h3>
 <p id="index-33">Strings implementam todas as operações <a href="#builtins/stdtypes#typesseq-common">comuns</a> de sequências, juntamente com os métodos adicionais descritos abaixo.</p>
-<p>Strings também possuem suporte para duas formas de formatação de string, uma fornecendo uma ampla gama de flexibilidade e customização (veja <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, Sintaxe das strings de formato e Formatação personalizada de strings) e a outra baseada no estilo de formatação <code class="docutils">printf</code> da linguagem C, que lida com uma gama menor de tipos e é levemente mais difícil de utilizar corretamente, mas é frequentemente mais rápida para os casos na qual ela consegue manipular (<a href="#builtins/stdtypes#old-string-formatting">Formatação de string no estilo printf</a>).</p>
-<p>A seção Serviços de Processamento de Texto da biblioteca padrão cobre um número de diversos outros módulos que fornecem vários utilitários relacionados a texto (incluindo suporte a expressões regulares no módulo <code class="docutils">re</code>).</p>
+<p>Strings também possuem suporte para duas formas de formatação de string, uma fornecendo uma ampla gama de flexibilidade e customização (veja <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, <a href="#library/string#formatstrings">Sintaxe das strings de formato</a> e <a href="#library/string#string-formatting">Formatação personalizada de strings</a>) e a outra baseada no estilo de formatação <code class="docutils">printf</code> da linguagem C, que lida com uma gama menor de tipos e é levemente mais difícil de utilizar corretamente, mas é frequentemente mais rápida para os casos na qual ela consegue manipular (<a href="#builtins/stdtypes#old-string-formatting">Formatação de string no estilo printf</a>).</p>
+<p>A seção Serviços de Processamento de Texto da biblioteca padrão cobre um número de diversos outros módulos que fornecem vários utilitários relacionados a texto (incluindo suporte a expressões regulares no módulo <a href="#library/re#module-re"><code class="docutils">re</code></a>).</p>
 <dl>
 <dt class="sig" id="str.capitalize">
 str.capitalize()</dt>
@@ -1380,10 +1380,10 @@ the corresponding argument. For example:</p>
 'The sum of 1 + 2 is 3'
 </pre></div>
 </div>
-<p>Veja Sintaxe das strings de formato para uma descrição das várias opções de formatação que podem ser especificadas em uma strings de formato.</p>
+<p>Veja <a href="#library/string#formatstrings">Sintaxe das strings de formato</a> para uma descrição das várias opções de formatação que podem ser especificadas em uma strings de formato.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>Ao formatar um número (<a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <a href="#builtins/functions#complex"><code class="docutils">complex</code></a>, <code class="docutils">decimal.Decimal</code> e sub-classes) com o tipo <code class="docutils">n</code> (ex: <code class="docutils">'{:n}'.format(1234)</code>), a função define temporariamente a localidade <code class="docutils">LC_CTYPE</code> para a localidade <code class="docutils">LC_NUMERIC</code> a fim de decodificar campos <code class="docutils">decimal_point</code> e <code class="docutils">thousands_sep</code> de <code class="docutils">localeconv()</code> se eles são caracteres não-ASCII ou maiores que 1 byte, e a localidade <code class="docutils">LC_NUMERIC</code> é diferente da localidade <code class="docutils">LC_CTYPE</code>. Esta mudança temporária afeta outras threads.</p>
+<p>Ao formatar um número (<a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <a href="#builtins/functions#complex"><code class="docutils">complex</code></a>, <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a> e sub-classes) com o tipo <code class="docutils">n</code> (ex: <code class="docutils">'{:n}'.format(1234)</code>), a função define temporariamente a localidade <code class="docutils">LC_CTYPE</code> para a localidade <code class="docutils">LC_NUMERIC</code> a fim de decodificar campos <code class="docutils">decimal_point</code> e <code class="docutils">thousands_sep</code> de <code class="docutils">localeconv()</code> se eles são caracteres não-ASCII ou maiores que 1 byte, e a localidade <code class="docutils">LC_NUMERIC</code> é diferente da localidade <code class="docutils">LC_CTYPE</code>. Esta mudança temporária afeta outras threads.</p>
 </div>
 <div class="versionchanged">
 <p>Alterado na versão 3.7: Ao formatar um número com o tipo <code class="docutils">n</code>, a função define temporariamente a localidade <code class="docutils">LC_CTYPE</code> para a localidade <code class="docutils">LC_NUMERIC</code> em alguns casos.</p>
@@ -1559,7 +1559,7 @@ True
 <dt class="sig" id="str.isprintable">
 str.isprintable()</dt>
 <dd><p>Retorna <code class="docutils">True</code> se todos os caracteres na string forem imprimíveis, <code class="docutils">False</code> se contiver pelo menos um caractere não imprimível.</p>
-<p>Aqui, “imprimíveis” significa que o caractere é adequado para <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a> usar em sua saída; “não imprimível” significa que <code class="docutils">repr()</code> em tipos embutidos fará o escape hexadecimal do caractere. Não tem relação com o tratamento de strings escritas em <code class="docutils">sys.stdout</code> ou <code class="docutils">sys.stderr</code>.</p>
+<p>Aqui, “imprimíveis” significa que o caractere é adequado para <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a> usar em sua saída; “não imprimível” significa que <code class="docutils">repr()</code> em tipos embutidos fará o escape hexadecimal do caractere. Não tem relação com o tratamento de strings escritas em <a href="#library/sys#sys.stdout"><code class="docutils">sys.stdout</code></a> ou <a href="#library/sys#sys.stderr"><code class="docutils">sys.stderr</code></a>.</p>
 <p>Os caracteres imprimíveis são aqueles que no banco de dados de caracteres Unicode (veja <code class="docutils">unicodedata</code>) têm uma categoria geral no grupo Letra, Marca, Número, Pontuação ou Símbolo (L, M, N, P ou S); mais o espaço ASCII 0x20. Caracteres não imprimíveis são aqueles no grupo Separador ou Outro (Z ou C), exceto o espaço ASCII.</p>
 <p>Por exemplo:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">''</span>.isprintable(), <span class="k-txt">' '</span>.isprintable()
@@ -1860,7 +1860,7 @@ str.rstrip(<em>chars=None</em>, <em><abbr>/</abbr></em>)</dt>
 <dt class="sig" id="str.split">
 str.split(<em>sep=None</em>, <em>maxsplit=-1</em>)</dt>
 <dd><p>Retorna uma lista de palavras na string, usando <em>sep</em> como a string delimitadora. Se <em>maxsplit</em> é fornecido, no máximo <em>maxsplit</em> cortes são feitos (portando, a lista terá no máximo <code class="docutils">maxsplit+1</code> elementos). Se <em>maxsplit</em> não foi especificado ou <code class="docutils">-1</code> foi informado, então não existe limite no número de cortes (todos os cortes possíveis são realizados).</p>
-<p>Se <em>sep</em> é fornecido, delimitadores consecutivos não são agrupados juntos e eles são destinados para delimitar strings vazias (por exemplo, <code class="docutils">'1,,2'.split(',')</code> retorna <code class="docutils">['1', '', '2']</code>). O argumento <em>sep</em> pode consistir em vários caracteres como um único delimitador (para separar com vários delimitadores, use <code class="docutils">re.split()</code>). Separar uma string vazia com um separador especificado retorna <code class="docutils">['']</code>.</p>
+<p>Se <em>sep</em> é fornecido, delimitadores consecutivos não são agrupados juntos e eles são destinados para delimitar strings vazias (por exemplo, <code class="docutils">'1,,2'.split(',')</code> retorna <code class="docutils">['1', '', '2']</code>). O argumento <em>sep</em> pode consistir em vários caracteres como um único delimitador (para separar com vários delimitadores, use <a href="#library/re#re.split"><code class="docutils">re.split()</code></a>). Separar uma string vazia com um separador especificado retorna <code class="docutils">['']</code>.</p>
 <p>Por exemplo:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'1,2,3'</span>.split(<span class="k-txt">','</span>)
 ['1', '2', '3']
@@ -2036,7 +2036,7 @@ str.title()</dt>
 "A Caixa D'Água Do Joe'S Bar Está Vazia"
 </pre></div>
 </div>
-<p>A função <code class="docutils">string.capwords()</code> não tem esse problema, pois ela divide palavras apenas em espaços.</p>
+<p>A função <a href="#library/string#string.capwords"><code class="docutils">string.capwords()</code></a> não tem esse problema, pois ela divide palavras apenas em espaços.</p>
 <p>Alternativamente, uma solução alternativa para os apóstrofes pode ser construída usando expressões regulares:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> re
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">titlecase</span>(s):
@@ -2206,7 +2206,7 @@ str.zfill(<em>width</em>, <em><abbr>/</abbr></em>)</dt>
 <div class="admonition note" id="index-36">
 <p class="admonition-title">Nota</p>
 <p>As operações de formatação descritas aqui exibem uma variedade de peculiaridades que levam a uma série de erros comuns (como a falha na exibição de Tuplas e Dicionários corretamente).</p>
-<p>O uso de literais de strings formatadas, a interface <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a> ou <code class="docutils">string.Template</code> pode ajudar a evitar esses erros. Cada uma dessas alternativas oferece suas próprias vantagens e desvantagens de simplicidade, flexibilidade e/ou extensibilidade.</p>
+<p>O uso de literais de strings formatadas, a interface <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a> ou <a href="#library/string#string.Template"><code class="docutils">string.Template</code></a> pode ajudar a evitar esses erros. Cada uma dessas alternativas oferece suas próprias vantagens e desvantagens de simplicidade, flexibilidade e/ou extensibilidade.</p>
 </div>
 <p>Os objetos string possuem um único operador embutido: o operador <code class="docutils">%</code> (módulo). O mesmo também é conhecido como o operador de <em>formatação</em> ou <em>interpolação</em>. Dado <code class="docutils">format % values</code> (onde <em>format</em> é uma string), as especificações de conversão <code class="docutils">%</code> em <em>format</em> são substituídas por zero ou mais elementos de <em>values</em>. O efeito é semelhante ao uso da função <code class="docutils">sprintf()</code> na linguagem C. Por exemplo:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'</span><span class="k-txt">%s</span><span class="k-txt"> tem </span><span class="k-txt">%d</span><span class="k-txt"> tipos de aspas.'</span> % (<span class="k-txt">'Python'</span>, <span class="k-num">2</span>))
@@ -3358,7 +3358,7 @@ b'Python has 002 quote types.'
 <dd><blockquote>
 <div><p>Cria uma <a href="#builtins/stdtypes#memoryview"><code class="docutils">memoryview</code></a> que referencia <em>object</em>. <em>object</em> deve ter suporte ao protocolo de buffer. Objetos embutidos com suporte ao protocolo de buffer incluem: <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> e <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a>.</p>
 <p>Uma <a href="#builtins/stdtypes#memoryview"><code class="docutils">memoryview</code></a> tem a noção de um <em>elemento</em>, o qual é a unidade de memória atômica manipulada pelo objeto de origem <em>object</em>. Para muitos tipos simples tais como <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> e <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a>, um elemento é um byte único, mas outros tipos tais como <code class="docutils">array.array</code> podem ter elementos maiores.</p>
-<p><code class="docutils">memoryview</code>s são genéricas em relação ao tipo dos seus dados subjacentes.</p>
+<p><code class="docutils">memoryview</code>s são <a href="#library/typing#generics">genéricas</a> em relação ao tipo dos seus dados subjacentes.</p>
 <p><code class="docutils">len(view)</code> é igual ao comprimento de <a href="#builtins/stdtypes#memoryview.tolist"><code class="docutils">tolist()</code></a>, que é a representação de lista aninhada da view. Se <code class="docutils">view.ndim == 1</code>, isso é igual ao número de elementos na visualização.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.12: Se <code class="docutils">view.ndim == 0</code>, <code class="docutils">len(view)</code> agora levanta <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> em vez de retornar 1.</p>
@@ -4072,7 +4072,7 @@ an equivalent frozenset is searched for.</p>
 <div class="admonition">
 <p class="admonition-title">Ver também</p>
 <p>Para informações detalhadas sobre as garantias de segurança de thread para objetos <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a>, consulte Segurança de thread para objetos conjunto.</p>
-<p>Conjuntos e conjuntos congelados (frozensets) são genéricos em relação ao tipo de seus elementos.</p>
+<p>Conjuntos e conjuntos congelados (frozensets) são <a href="#library/typing#generics">genéricos</a> em relação ao tipo de seus elementos.</p>
 </div>
 </section>
 <section id="mapping-types-dict">
@@ -4127,7 +4127,7 @@ True
 <div class="versionchanged">
 <p>Alterado na versão 3.7: Ordem do dicionário é garantida conforme a ordem de inserção. Este comportamento era um detalhe de implementação do CPython a partir da versão 3.6.</p>
 </div>
-<p>Dicionários são genéricos em relação a dois tipos, representando (respectivamente) os tipos das chaves e dos valores do dicionário.</p>
+<p>Dicionários são <a href="#library/typing#generics">genéricos</a> em relação a dois tipos, representando (respectivamente) os tipos das chaves e dos valores do dicionário.</p>
 <p>Estas são as operações que dicionários aceitam (e, portanto, tipos de mapeamento personalizados devem aceitar também):</p>
 <dl>
 <dt class="sig">
@@ -4424,7 +4424,7 @@ mappingproxy({'bacon': 1, 'spam': 500})
 contextmanager.__enter__()</dt>
 <dd><p>Entra no contexto em tempo de execução e retorna este objeto ou outro objeto relacionado ao contexto em tempo de execução. O valor retornado por este método é ligado ao identificador na cláusula <code class="docutils">as</code> das instruções <code class="docutils">with</code> usando este gerenciador de contexto.</p>
 <p>Um exemplo de gerenciador de contexto que retorna a si mesmo é um <a href="#glossary#term-file-object">objeto arquivo</a>. Objeto arquivos retornam a si mesmos do método __enter__() para permitir que <a href="#builtins/functions#open"><code class="docutils">open()</code></a> seja usado como a expressão de contexto em uma instrução <code class="docutils">with</code>.</p>
-<p>Um exemplo de gerenciador de contexto que retorna um objeto relacionado é aquele retornado por <code class="docutils">decimal.localcontext()</code>. Esses gerenciadores definem o contexto decimal ativo para uma cópia do contexto decimal original, e então retornam a cópia. Isso permite que mudanças sejam feitas no contexto decimal atual, no corpo contido na instrução <code class="docutils">with</code>, sem afetar o código fora da instrução <code class="docutils">with</code>.</p>
+<p>Um exemplo de gerenciador de contexto que retorna um objeto relacionado é aquele retornado por <a href="#library/decimal#decimal.localcontext"><code class="docutils">decimal.localcontext()</code></a>. Esses gerenciadores definem o contexto decimal ativo para uma cópia do contexto decimal original, e então retornam a cópia. Isso permite que mudanças sejam feitas no contexto decimal atual, no corpo contido na instrução <code class="docutils">with</code>, sem afetar o código fora da instrução <code class="docutils">with</code>.</p>
 </dd></dl>
 
 <dl>
@@ -4452,10 +4452,10 @@ contextmanager.__exit__(<em>exc_type</em>, <em>exc_val</em>, <em>exc_tb</em>)</d
 </div>
 <p>Um objeto <code class="docutils">GenericAlias</code> atua como um proxy para um <a href="#glossary#term-generic-type">tipo genérico</a>, implementando <em>genéricos parametrizados</em>.</p>
 <p>Para uma classe contêiner, o(s) argumento(s) fornecido(s) para uma subscrição da classe pode indicar o(s) tipo(s) dos elementos que um objeto contém. Por exemplo, <code class="docutils">set[bytes]</code> pode ser usado em anotações de tipo para significar um <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a> em que todos os elementos são do tipo <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>.</p>
-<p>Para uma classe que define <code class="docutils">__class_getitem__()</code>, mas não é um contêiner, o(s) argumento(s) fornecido(s) para uma subscrição da classe geralmente indicará o(s) tipo(s) de retorno de um ou mais métodos definidos em um objeto. Por exemplo, <code class="docutils">expressões regulares</code> podem ser usadas tanto no tipo de dados <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> quanto no tipo de dados <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>:</p>
+<p>Para uma classe que define <code class="docutils">__class_getitem__()</code>, mas não é um contêiner, o(s) argumento(s) fornecido(s) para uma subscrição da classe geralmente indicará o(s) tipo(s) de retorno de um ou mais métodos definidos em um objeto. Por exemplo, <a href="#library/re#module-re"><code class="docutils">expressões regulares</code></a> podem ser usadas tanto no tipo de dados <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> quanto no tipo de dados <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>:</p>
 <ul>
-<li><p>Se <code class="docutils">x = re.search('foo', 'foo')</code>, <code class="docutils">x</code> será um objeto re.Match onde os valores de retorno de <code class="docutils">x.group(0)</code> e <code class="docutils">x[0]</code> serão ambos do tipo <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>. Podemos representar este tipo de objeto em anotações de tipo com o <code class="docutils">GenericAlias</code> <code class="docutils">re.Match[str]</code>.</p></li>
-<li><p>Se <code class="docutils">y = re.search(b'bar', b'bar')</code> (observe o <code class="docutils">b</code> para <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>), <code class="docutils">y</code> também será uma instância de <code class="docutils">re.Match</code>, mas os valores de retorno de <code class="docutils">y.group(0)</code> e <code class="docutils">y[0]</code> serão ambos do tipo <code class="docutils">bytes</code>. Em anotações de tipo, representaríamos esta variedade de objetos re.Match com <code class="docutils">re.Match[bytes]</code>.</p></li>
+<li><p>Se <code class="docutils">x = re.search('foo', 'foo')</code>, <code class="docutils">x</code> será um objeto <a href="#library/re#match-objects">re.Match</a> onde os valores de retorno de <code class="docutils">x.group(0)</code> e <code class="docutils">x[0]</code> serão ambos do tipo <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>. Podemos representar este tipo de objeto em anotações de tipo com o <code class="docutils">GenericAlias</code> <code class="docutils">re.Match[str]</code>.</p></li>
+<li><p>Se <code class="docutils">y = re.search(b'bar', b'bar')</code> (observe o <code class="docutils">b</code> para <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>), <code class="docutils">y</code> também será uma instância de <code class="docutils">re.Match</code>, mas os valores de retorno de <code class="docutils">y.group(0)</code> e <code class="docutils">y[0]</code> serão ambos do tipo <code class="docutils">bytes</code>. Em anotações de tipo, representaríamos esta variedade de objetos <a href="#library/re#match-objects">re.Match</a> com <code class="docutils">re.Match[bytes]</code>.</p></li>
 </ul>
 <p>Objetos <code class="docutils">GenericAlias</code> são instâncias da classe <code class="docutils">types.GenericAlias</code>, que também pode ser usada para criar objetos <code class="docutils">GenericAlias</code> diretamente. Especializações de classes genéricas definidas pelo usuário podem não ser instâncias de <code class="docutils">types.GenericAlias</code>, mas oferecem funcionalidade semelhante.</p>
 <dl>
@@ -4502,7 +4502,7 @@ T[X, Y, ...]</dt>
 False
 </pre></div>
 </div>
-<p>Isso é verdadeiro para genéricos definidos pelo usuário também.</p>
+<p>Isso é verdadeiro para <a href="#library/typing#user-defined-generics">genéricos definidos pelo usuário</a> também.</p>
 <p>Chamar <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a> ou <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> sobre um genérico mostra o tipo parametrizado:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">repr</span>(<span class="k-func">list</span>[<span class="k-func">int</span>])
 'list[int]'
@@ -4518,7 +4518,7 @@ False
 <span class="k-erro">TypeError</span>: dict[str] is not a generic class
 </pre></div>
 </div>
-<p>Entretanto, tais expressões são válidas quando type variáveis são usadas. O índice deve ter tantos elementos quantos forem os itens de variável de tipo no objeto <code class="docutils">GenericAlias</code> <a href="#builtins/stdtypes#genericalias.__args__"><code class="docutils">__args__</code></a>.</p>
+<p>Entretanto, tais expressões são válidas quando <a href="#library/typing#generics">type variáveis</a> são usadas. O índice deve ter tantos elementos quantos forem os itens de variável de tipo no objeto <code class="docutils">GenericAlias</code> <a href="#builtins/stdtypes#genericalias.__args__"><code class="docutils">__args__</code></a>.</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> typing <span class="k-chave">import</span> TypeVar
 <span class="k-pr">&gt;&gt;&gt; </span>Y = TypeVar(<span class="k-txt">'Y'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dict</span>[<span class="k-func">str</span>, Y][<span class="k-func">int</span>]
@@ -4570,13 +4570,13 @@ dict[str, int]
 <li><p><code class="docutils">dataclasses.Field</code></p></li>
 <li><p><code class="docutils">functools.cached_property</code></p></li>
 <li><p><code class="docutils">functools.partialmethod</code></p></li>
-<li><p><code class="docutils">os.PathLike</code></p></li>
+<li><p><a href="#library/os#os.PathLike"><code class="docutils">os.PathLike</code></a></p></li>
 <li><p><code class="docutils">queue.LifoQueue</code></p></li>
 <li><p><code class="docutils">queue.Queue</code></p></li>
 <li><p><code class="docutils">queue.PriorityQueue</code></p></li>
 <li><p><code class="docutils">queue.SimpleQueue</code></p></li>
-<li><p>re.Pattern</p></li>
-<li><p>re.Match</p></li>
+<li><p><a href="#library/re#re-objects">re.Pattern</a></p></li>
+<li><p><a href="#library/re#match-objects">re.Match</a></p></li>
 <li><p><code class="docutils">shelve.BsdDbShelf</code></p></li>
 <li><p><code class="docutils">shelve.DbfilenameShelf</code></p></li>
 <li><p><code class="docutils">shelve.Shelf</code></p></li>
@@ -4623,14 +4623,14 @@ genericalias.__parameters__</dt>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>Um objeto <code class="docutils">GenericAlias</code> com os parâmetros <code class="docutils">typing.ParamSpec</code> pode não ter <code class="docutils">__parameters__</code> correto após a substituição porque <code class="docutils">typing.ParamSpec</code> se destina principalmente à verificação de tipo estático.</p>
+<p>Um objeto <code class="docutils">GenericAlias</code> com os parâmetros <a href="#library/typing#typing.ParamSpec"><code class="docutils">typing.ParamSpec</code></a> pode não ter <code class="docutils">__parameters__</code> correto após a substituição porque <code class="docutils">typing.ParamSpec</code> se destina principalmente à verificação de tipo estático.</p>
 </div>
 </dd></dl>
 
 <dl>
 <dt class="sig" id="genericalias.__unpacked__">
 genericalias.__unpacked__</dt>
-<dd><p>Um booleano que é true se o apelido foi desempacotado usando o operador <code class="docutils">*</code> (consulte <code class="docutils">TypeVarTuple</code>).</p>
+<dd><p>Um booleano que é true se o apelido foi desempacotado usando o operador <code class="docutils">*</code> (consulte <a href="#library/typing#typing.TypeVarTuple"><code class="docutils">TypeVarTuple</code></a>).</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.11.</p>
 </div>
@@ -4643,7 +4643,7 @@ genericalias.__unpacked__</dt>
 </dd>
 <dt><span id="index-86"></span><strong>PEP 585</strong> - Sugestão de tipo para Genéricos em coleções padrão</dt><dd><p>Apresentando a capacidade de parametrizar nativamente as classes da biblioteca padrão, desde que implementem o método de classe especial <code class="docutils">__class_getitem__()</code>.</p>
 </dd>
-<dt>Genéricos, genéricos definidos pelo usuário e <code class="docutils">typing.Generic</code></dt><dd><p>Documentação sobre como implementar classes genéricas que podem ser parametrizadas em tempo de execução e compreendidas por verificadores de tipo estático.</p>
+<dt><a href="#library/typing#generics">Genéricos</a>, <a href="#library/typing#user-defined-generics">genéricos definidos pelo usuário</a> e <a href="#library/typing#typing.Generic"><code class="docutils">typing.Generic</code></a></dt><dd><p>Documentação sobre como implementar classes genéricas que podem ser parametrizadas em tempo de execução e compreendidas por verificadores de tipo estático.</p>
 </dd>
 </dl>
 </div>
@@ -4654,7 +4654,7 @@ genericalias.__unpacked__</dt>
 </section>
 <section id="union-type">
 <span id="types-union"></span><h3>Tipo União</h3>
-<p id="index-60">Um objeto união contém o valor da operação <code class="docutils">|</code> (bit a bit ou) em vários <a href="#builtins/stdtypes#bltin-type-objects">objetos tipo</a>. Esses tipos são destinados principalmente para <a href="#glossary#term-annotation">anotações de tipos</a>. A expressão de tipo de união habilita a sintaxe de sugestão de tipo mais limpo em comparação com subscrever <code class="docutils">typing.Union</code>.</p>
+<p id="index-60">Um objeto união contém o valor da operação <code class="docutils">|</code> (bit a bit ou) em vários <a href="#builtins/stdtypes#bltin-type-objects">objetos tipo</a>. Esses tipos são destinados principalmente para <a href="#glossary#term-annotation">anotações de tipos</a>. A expressão de tipo de união habilita a sintaxe de sugestão de tipo mais limpo em comparação com subscrever <a href="#library/typing#typing.Union"><code class="docutils">typing.Union</code></a>.</p>
 <dl>
 <dt class="sig">
 X | Y | ...</dt>
@@ -4689,7 +4689,7 @@ union_object == other</dt>
 </pre></div>
 </div>
 </li>
-<li><p>Cria instâncias de <code class="docutils">typing.Union</code>:</p>
+<li><p>Cria instâncias de <a href="#library/typing#typing.Union"><code class="docutils">typing.Union</code></a>:</p>
 <div class="py"><div><pre><span class="k-func">int</span> | <span class="k-func">str</span> == typing.Union[<span class="k-func">int</span>, <span class="k-func">str</span>]
 <span class="k-func">type</span>(<span class="k-func">int</span> | <span class="k-func">str</span>) <span class="k-chave">is</span> typing.Union
 </pre></div>
@@ -4727,7 +4727,7 @@ True
 </div>
 </dd></dl>
 
-<p>O tipo exposto ao usuário para o objeto união pode ser acessado a partir de <code class="docutils">typing.Union</code> e usado por verificações de <a href="#builtins/functions#isinstance"><code class="docutils">isinstance()</code></a>:</p>
+<p>O tipo exposto ao usuário para o objeto união pode ser acessado a partir de <a href="#library/typing#typing.Union"><code class="docutils">typing.Union</code></a> e usado por verificações de <a href="#builtins/functions#isinstance"><code class="docutils">isinstance()</code></a>:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> typing
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">isinstance</span>(<span class="k-func">int</span> | <span class="k-func">str</span>, typing.Union)
 True
@@ -4764,7 +4764,7 @@ int | C
 <p>Adicionado na versão 3.10.</p>
 </div>
 <div class="versionchanged">
-<p>Alterado na versão 3.14: Objetos Union agora são instâncias de <code class="docutils">typing.Union</code>. Anteriormente, eram instâncias de <code class="docutils">types.UnionType</code>, que continua sendo um apelido para <code class="docutils">typing.Union</code>.</p>
+<p>Alterado na versão 3.14: Objetos Union agora são instâncias de <a href="#library/typing#typing.Union"><code class="docutils">typing.Union</code></a>. Anteriormente, eram instâncias de <code class="docutils">types.UnionType</code>, que continua sendo um apelido para <code class="docutils">typing.Union</code>.</p>
 </div>
 </section>
 </section>
@@ -4811,7 +4811,7 @@ int | C
 <section id="code-objects">
 <span id="bltin-code-objects"></span><span id="index-63"></span><h3>Objetos código</h3>
 <p id="index-64">Objetos código são usados pela implementação para representar código Python executável “pseudo-compilado”, tal como corpo de uma função. Eles são diferentes de objetos função porque eles não contém uma referência para os seus ambientes de execução global. Objetos código são retornados pela função embutida <a href="#builtins/functions#compile"><code class="docutils">compile()</code></a> e podem ser extraídos de objetos função através do seu atributo <code class="docutils">__code__</code>. Veja também o módulo <code class="docutils">code</code>.</p>
-<p>Acessar <code class="docutils">__code__</code> levanta um evento de auditoria <code class="docutils">object.__getattr__</code> com os argumentos <code class="docutils">obj</code> e <code class="docutils">"__code__"</code>.</p>
+<p>Acessar <code class="docutils">__code__</code> levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">object.__getattr__</code> com os argumentos <code class="docutils">obj</code> e <code class="docutils">"__code__"</code>.</p>
 <p id="index-65">Um objeto de código pode ser executado ou avaliado passando-o (ao invés da string fonte) para as funções embutidas <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a> ou <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a>.</p>
 <p>Veja o tipo A hierarquia de tipos padrão para maiores informações.</p>
 </section>
@@ -4831,7 +4831,7 @@ int | C
 <p>Está escrito com <code class="docutils">Ellipsis</code> ou <code class="docutils">...</code>.</p>
 <p>No uso típico, <code class="docutils">...</code> como o objeto <code class="docutils">Ellipsis</code> aparece em alguns lugares diferentes, por exemplo:</p>
 <ul>
-<li><p>Em anotações de tipo, como argumentos chamáveis ou elementos de tupla.</p></li>
+<li><p>Em anotações de tipo, como <a href="#library/typing#annotating-callables">argumentos chamáveis</a> ou <a href="#library/typing#annotating-tuples">elementos de tupla</a>.</p></li>
 <li><p>Como o corpo de uma função em vez de uma <a href="#tutorial/controlflow#tut-pass">instrução pass</a>.</p></li>
 <li><p>Em bibliotecas de terceiros, como slicing e striding do Numpy.</p></li>
 </ul>
@@ -4885,7 +4885,7 @@ definition.__doc__</dt>
 <dl>
 <dt class="sig" id="definition.__type_params__">
 definition.__type_params__</dt>
-<dd><p>Os parâmetros de tipo de classes genéricas, funções e apelidos de tipo. Para classes e funções que não são genéricas, isso será uma tupla vazia.</p>
+<dd><p>Os parâmetros de tipo de classes genéricas, funções e <a href="#library/typing#type-aliases">apelidos de tipo</a>. Para classes e funções que não são genéricas, isso será uma tupla vazia.</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.12.</p>
 </div>
@@ -4929,7 +4929,7 @@ of the result size, so the result may slightly exceed the limit.</p>
 </pre></div>
 </div>
 <div>
-<p>O limite padrão é de 4300 dígitos conforme fornecido em <code class="docutils">sys.int_info.default_max_str_digits</code>. O limite mínimo que pode ser configurado é de 640 dígitos conforme fornecido em <code class="docutils">sys.int_info.str_digits_check_threshold</code>.</p>
+<p>O limite padrão é de 4300 dígitos conforme fornecido em <a href="#library/sys#sys.int_info"><code class="docutils">sys.int_info.default_max_str_digits</code></a>. O limite mínimo que pode ser configurado é de 640 dígitos conforme fornecido em <code class="docutils">sys.int_info.str_digits_check_threshold</code>.</p>
 </div>
 <div class="versionadded">
 <p>Adicionado na versão 3.11.</p>
@@ -4951,9 +4951,9 @@ the length of decimal integer literals.</p></li>
 <li><p><code class="docutils">int(string, base)</code> com base 2, 4, 8, 16 ou 32.</p></li>
 <li><p><a href="#builtins/stdtypes#int.from_bytes"><code class="docutils">int.from_bytes()</code></a> e <a href="#builtins/stdtypes#int.to_bytes"><code class="docutils">int.to_bytes()</code></a>.</p></li>
 <li><p><a href="#builtins/functions#hex"><code class="docutils">hex()</code></a>, <a href="#builtins/functions#oct"><code class="docutils">oct()</code></a>, <a href="#builtins/functions#bin"><code class="docutils">bin()</code></a>.</p></li>
-<li><p>Minilinguagem de especificação de formato para números hexa, octal e binários</p></li>
+<li><p><a href="#library/string#formatspec">Minilinguagem de especificação de formato</a> para números hexa, octal e binários</p></li>
 <li><p><a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> para <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p></li>
-<li><p><a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> para <code class="docutils">decimal.Decimal</code>.</p></li>
+<li><p><a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> para <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a>.</p></li>
 </ul>
 </section>
 <section id="configuring-the-limit">
@@ -4962,16 +4962,16 @@ the length of decimal integer literals.</p></li>
 <ul>
 <li><p><span id="index-89"></span><code class="docutils">PYTHONINTMAXSTRDIGITS</code>, por exemplo <code class="docutils">PYTHONINTMAXSTRDIGITS=640 python3</code> para definir o limite para 640 ou <code class="docutils">PYTHONINTMAXSTRDIGITS=0 python3</code> para desabilitar a limitação.</p></li>
 <li><p><code class="docutils">-X int_max_str_digits</code>, por exemplo <code class="docutils">python3 -X int_max_str_digits=640</code></p></li>
-<li><p><code class="docutils">sys.flags.int_max_str_digits</code> contém o valor de <span id="index-90"></span><code class="docutils">PYTHONINTMAXSTRDIGITS</code> ou <code class="docutils">-X int_max_str_digits</code>. Se a variável env e a opção <code class="docutils">-X</code> estiverem definidas, a opção <code class="docutils">-X</code> terá precedência. Um valor de <em>-1</em> indica que ambos não foram definidos, portanto, um valor de <code class="docutils">sys.int_info.default_max_str_digits</code> foi usado durante a inicialização.</p></li>
+<li><p><a href="#library/sys#sys.flags.int_max_str_digits"><code class="docutils">sys.flags.int_max_str_digits</code></a> contém o valor de <span id="index-90"></span><code class="docutils">PYTHONINTMAXSTRDIGITS</code> ou <code class="docutils">-X int_max_str_digits</code>. Se a variável env e a opção <code class="docutils">-X</code> estiverem definidas, a opção <code class="docutils">-X</code> terá precedência. Um valor de <em>-1</em> indica que ambos não foram definidos, portanto, um valor de <a href="#library/sys#sys.int_info.default_max_str_digits"><code class="docutils">sys.int_info.default_max_str_digits</code></a> foi usado durante a inicialização.</p></li>
 </ul>
-<p>A partir do código, você pode inspecionar o limite atual e definir um novo usando estas APIs <code class="docutils">sys</code>:</p>
+<p>A partir do código, você pode inspecionar o limite atual e definir um novo usando estas APIs <a href="#library/sys#module-sys"><code class="docutils">sys</code></a>:</p>
 <ul>
-<li><p><code class="docutils">sys.get_int_max_str_digits()</code> e <code class="docutils">sys.set_int_max_str_digits()</code> são um getter e um setter para o limite de todo o interpretador. Os subinterpretadores têm seu próprio limite.</p></li>
+<li><p><a href="#library/sys#sys.get_int_max_str_digits"><code class="docutils">sys.get_int_max_str_digits()</code></a> e <a href="#library/sys#sys.set_int_max_str_digits"><code class="docutils">sys.set_int_max_str_digits()</code></a> são um getter e um setter para o limite de todo o interpretador. Os subinterpretadores têm seu próprio limite.</p></li>
 </ul>
-<p>Informações sobre o padrão e o mínimo podem ser encontradas em <code class="docutils">sys.int_info</code>:</p>
+<p>Informações sobre o padrão e o mínimo podem ser encontradas em <a href="#library/sys#sys.int_info"><code class="docutils">sys.int_info</code></a>:</p>
 <ul>
-<li><p><code class="docutils">sys.int_info.default_max_str_digits</code> é o limite padrão compilado.</p></li>
-<li><p><code class="docutils">sys.int_info.str_digits_check_threshold</code> é o menor valor aceito para o limite (diferente de 0 que o desabilita).</p></li>
+<li><p><a href="#library/sys#sys.int_info"><code class="docutils">sys.int_info.default_max_str_digits</code></a> é o limite padrão compilado.</p></li>
+<li><p><a href="#library/sys#sys.int_info"><code class="docutils">sys.int_info.str_digits_check_threshold</code></a> é o menor valor aceito para o limite (diferente de 0 que o desabilita).</p></li>
 </ul>
 <div class="versionadded">
 <p>Adicionado na versão 3.11.</p>
@@ -4984,7 +4984,7 @@ the length of decimal integer literals.</p></li>
 </section>
 <section id="recommended-configuration">
 <h3>Configuração recomendada</h3>
-<p>Espera-se que o padrão <code class="docutils">sys.int_info.default_max_str_digits</code> seja razoável para a maioria das aplicações. Se sua aplicação exigir um limite diferente, defina-o em seu ponto de entrada principal usando código agnóstico de versão Python, pois essas APIs foram adicionadas em lançamentos de patch de segurança em versões anteriores a 3.12.</p>
+<p>Espera-se que o padrão <a href="#library/sys#sys.int_info.default_max_str_digits"><code class="docutils">sys.int_info.default_max_str_digits</code></a> seja razoável para a maioria das aplicações. Se sua aplicação exigir um limite diferente, defina-o em seu ponto de entrada principal usando código agnóstico de versão Python, pois essas APIs foram adicionadas em lançamentos de patch de segurança em versões anteriores a 3.12.</p>
 <p>Exemplo:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> sys
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">if</span> <span class="k-func">hasattr</span>(sys, <span class="k-txt">"set_int_max_str_digits"</span>):

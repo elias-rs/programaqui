@@ -1,0 +1,158 @@
+<section id="module-glob">
+<span id="glob-unix-style-pathname-pattern-expansion"></span><h1><code class="docutils">glob</code> — Expansão de padrão de nome de arquivo no estilo Unix</h1>
+<p><strong>Código-fonte:</strong> Lib/glob.py</p>
+<hr class="docutils" id="index-0">
+<p id="index-1">O módulo <code class="docutils">glob</code> encontra caminhos usando regras de correspondência de padrões semelhante a do shell Unix. Nenhuma expansão de til é feita, mas <code class="docutils">*</code>, <code class="docutils">?</code> e os intervalos de caracteres expressos com <code class="docutils">[]</code> serão correspondidos corretamente. Isso é feito usando as funções <a href="#library/os#os.scandir"><code class="docutils">os.scandir()</code></a> e <code class="docutils">fnmatch.fnmatch()</code> em conjunto, e não invocando realmente um subshell.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Os caminhos são retornados sem uma ordem específica. Se precisar de uma ordem específica, classifique os resultados.</p>
+</div>
+<p>By default, files beginning with a dot (<code class="docutils">.</code>) can only be matched by
+patterns that also start with a dot,
+unlike <code class="docutils">fnmatch.fnmatch()</code> or <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">pathlib.Path.glob()</code></a>.
+For tilde and shell variable expansion, use <a href="#library/os.path#os.path.expanduser"><code class="docutils">os.path.expanduser()</code></a> and
+<a href="#library/os.path#os.path.expandvars"><code class="docutils">os.path.expandvars()</code></a>.</p>
+<p>Para uma correspondência literal, coloque os metacaracteres entre colchetes. Por exemplo, <code class="docutils">'[?]'</code> corresponde ao caractere <code class="docutils">'?'</code>.</p>
+<p>O módulo <code class="docutils">glob</code> define as seguintes funções:</p>
+<dl>
+<dt class="sig" id="glob.glob">
+glob.glob(<em>pathname</em>, <em><abbr>*</abbr></em>, <em>root_dir=None</em>, <em>dir_fd=None</em>, <em>recursive=False</em>, <em>include_hidden=False</em>)</dt>
+<dd><p>Retorna uma lista possivelmente vazia de nomes de caminho que correspondem a <em>pathname</em>, que deve ser uma string contendo uma especificação de caminho. <em>pathname</em> pode ser absoluto (como <code class="docutils">/usr/src/Python-1.5/Makefile</code>) ou relativo (como <code class="docutils">../../Tools/*/*.gif</code>) e pode conter curingas no estilo shell. Links simbólicos quebrados são incluídos nos resultados (como no shell). Se os resultados são classificados ou não depende do sistema de arquivos. Se um arquivo que satisfaz as condições for removido ou adicionado durante a chamada desta função, não é especificado se um nome de caminho para esse arquivo será incluído.</p>
+<p>Se <em>root_dir</em> não for <code class="docutils">None</code>, deve ser um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a> especificando o diretório raiz para pesquisa. Tem o mesmo efeito em <code class="docutils">glob()</code> que alterar o diretório atual antes de chamá-lo. Se <em>pathname</em> for relativo, o resultado conterá caminhos relativos a <em>root_dir</em>.</p>
+<p>Esta função oferece suporte para <a href="#library/os#dir-fd">caminhos relativos aos descritores de diretório</a> com o parâmetro <em>dir_fd</em>.</p>
+<p id="index-2">Se <em>recursive</em> for verdadeiro, o padrão “<code class="docutils">**</code>” corresponderá a qualquer arquivo e zero ou mais diretórios, subdiretórios e links simbólicos para diretórios. Se o padrão for seguido por um <a href="#library/os#os.sep"><code class="docutils">os.sep</code></a> ou <a href="#library/os#os.altsep"><code class="docutils">os.altsep</code></a>, então os arquivos não irão corresponder.</p>
+<p>If <em>include_hidden</em> is true, wildcards can match path segments that
+begin with a dot (<code class="docutils">.</code>).</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">glob.glob</code> com os argumentos <code class="docutils">pathname</code>, <code class="docutils">recursive</code>.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">glob.glob/2</code> com os argumentos <code class="docutils">pathname</code>, <code class="docutils">recursive</code>, <code class="docutils">root_dir</code>, <code class="docutils">dir_fd</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Usar o padrão “<code class="docutils">**</code>” em grandes árvores de diretório pode consumir uma quantidade excessiva de tempo.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função pode retornar nomes de caminhos duplicados se <em>pathname</em> contiver vários padrões “<code class="docutils">**</code>” e <em>recursive</em> for verdadeiro.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Quaisquer exceções <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> levantadas durante a varredura do sistema de arquivos são ignoradas. Isso inclui <a href="#builtins/exceptions#PermissionError"><code class="docutils">PermissionError</code></a> ao acessar diretórios sem permissão de leitura.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Suporte a globs recursivos usando “<code class="docutils">**</code>”.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionados os parâmetros <em>root_dir</em> e <em>dir_fd</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionado o parâmetro <em>include_hidden</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="glob.iglob">
+glob.iglob(<em>pathname</em>, <em><abbr>*</abbr></em>, <em>root_dir=None</em>, <em>dir_fd=None</em>, <em>recursive=False</em>, <em>include_hidden=False</em>)</dt>
+<dd><p>Return an <a href="#glossary#term-iterator">iterator</a> which yields the same values as <a href="#library/glob#glob.glob"><code class="docutils">glob()</code></a>
+without actually storing them all simultaneously.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">glob.glob</code> com os argumentos <code class="docutils">pathname</code>, <code class="docutils">recursive</code>.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">glob.glob/2</code> com os argumentos <code class="docutils">pathname</code>, <code class="docutils">recursive</code>, <code class="docutils">root_dir</code>, <code class="docutils">dir_fd</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função pode retornar nomes de caminhos duplicados se <em>pathname</em> contiver vários padrões “<code class="docutils">**</code>” e <em>recursive</em> for verdadeiro.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Quaisquer exceções <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> levantadas durante a varredura do sistema de arquivos são ignoradas. Isso inclui <a href="#builtins/exceptions#PermissionError"><code class="docutils">PermissionError</code></a> ao acessar diretórios sem permissão de leitura.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Suporte a globs recursivos usando “<code class="docutils">**</code>”.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionados os parâmetros <em>root_dir</em> e <em>dir_fd</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionado o parâmetro <em>include_hidden</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="glob.escape">
+glob.escape(<em>pathname</em>)</dt>
+<dd><p>Escape all special characters (<code class="docutils">'?'</code>, <code class="docutils">'*'</code> and <code class="docutils">'['</code>).
+This is useful if you want to match an arbitrary literal string that may
+have special characters in it.  Special characters in drive/UNC
+sharepoints are not escaped, for example on Windows
+<code class="docutils">escape('//?/c:/Quo vadis?.txt')</code> returns <code class="docutils">'//?/c:/Quo vadis[?].txt'</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="glob.translate">
+glob.translate(<em>pat</em>, <em><abbr>*</abbr></em>, <em>recursive=False</em>, <em>include_hidden=False</em>, <em>seps=None</em>)</dt>
+<dd><p>Convert path specification <em>pat</em> to a regular expression for use with
+<a href="#library/re#re.match"><code class="docutils">re.match()</code></a>. The path specification can contain shell-style wildcards.</p>
+<p>Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> glob, re
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span>regex = glob.translate(<span class="k-txt">'**/*.txt'</span>, recursive=<span class="k-chave">True</span>, include_hidden=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>regex
+'(?s:(?:.+/)?[^/]*\\.txt)\\z'
+<span class="k-pr">&gt;&gt;&gt; </span>reobj = re.compile(regex)
+<span class="k-pr">&gt;&gt;&gt; </span>reobj.match(<span class="k-txt">'foo/bar/baz.txt'</span>)
+&lt;re.Match object; span=(0, 15), match='foo/bar/baz.txt'&gt;
+</pre></div>
+</div>
+<p>Separadores de caminho e segmentos são significativos para esta função, diferentemente de <code class="docutils">fnmatch.translate()</code>. Por padrão, curingas não correspondem a separadores de caminho, e segmentos de padrão <code class="docutils">*</code> correspondem precisamente a um segmento de caminho.</p>
+<p>Se <em>recursive</em> for verdadeiro, o segmento de padrão “<code class="docutils">**</code>” corresponderá a qualquer número de segmentos de caminho.</p>
+<p>Se <em>include_hidden</em> for verdadeiro, os curingas poderão corresponder a segmentos de caminho que começam com um ponto (<code class="docutils">.</code>).</p>
+<p>Uma sequência de separadores de caminho pode ser fornecida ao argumento <em>seps</em>. Se não for fornecido, <a href="#library/os#os.sep"><code class="docutils">os.sep</code></a> e <a href="#library/os#os.altsep"><code class="docutils">altsep</code></a> (se disponível) são usados.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>Os métodos <a href="#library/pathlib#pathlib.PurePath.full_match"><code class="docutils">pathlib.PurePath.full_match()</code></a> e <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">pathlib.Path.glob()</code></a>, que chamam esta função para implementar correspondência de padrões e globbing.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<section id="examples">
+<h2>Exemplos</h2>
+<p>Consider a directory containing the following files:
+<code class="docutils">1.gif</code>, <code class="docutils">2.txt</code>, <code class="docutils">card.gif</code> and a subdirectory <code class="docutils">sub</code>
+which contains only the file <code class="docutils">3.txt</code>.  <a href="#library/glob#glob.glob"><code class="docutils">glob()</code></a> will produce
+the following results.  Notice how any leading components of the path are
+preserved.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> glob
+<span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'./[0-9].*'</span>)
+['./1.gif', './2.txt']
+<span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'*.gif'</span>)
+['1.gif', 'card.gif']
+<span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'?.gif'</span>)
+['1.gif']
+<span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'**/*.txt'</span>, recursive=<span class="k-chave">True</span>)
+['2.txt', 'sub/3.txt']
+<span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'./**/'</span>, recursive=<span class="k-chave">True</span>)
+['./', './sub/']
+</pre></div>
+</div>
+<p>Se o diretório contém arquivos começando com <code class="docutils">.</code> eles não serão correspondidos por padrão. Por exemplo, considere um diretório contendo <code class="docutils">card.gif</code> e <code class="docutils">.card.gif</code></p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> glob
+<span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'*.gif'</span>)
+['card.gif']
+<span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'.c*'</span>)
+['.card.gif']
+</pre></div>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>O módulo <code class="docutils">fnmatch</code> oferece expansão de nome de arquivo (não caminho) no estilo shell.</p>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>O módulo <a href="#library/pathlib#module-pathlib"><code class="docutils">pathlib</code></a> oferece objetos de caminho de alto nível.</p>
+</div>
+</section>
+</section>
+
+            <div></div>

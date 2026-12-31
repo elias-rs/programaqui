@@ -1,0 +1,29 @@
+<h1>Testes com unittest</h1>
+<p>Um teste confere sozinho se o código faz o que deveria. O <code>unittest</code> já vem com o Python.</p>
+<div class="py"><pre><span class="k-chave">import</span> unittest
+<span class="k-chave">def</span> <span class="k-func">dobro</span>(n):
+    <span class="k-chave">return</span> n * <span class="k-num">2</span>
+<span class="k-chave">class</span> <span class="k-func">TestaDobro</span>(unittest.TestCase):
+    <span class="k-chave">def</span> <span class="k-func">test_positivo</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>.assertEqual(dobro(<span class="k-num">3</span>), <span class="k-num">6</span>)
+    <span class="k-chave">def</span> <span class="k-func">test_zero</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>.assertEqual(dobro(<span class="k-num">0</span>), <span class="k-num">0</span>)
+unittest.main()
+</pre></div>
+<p>Cada função que começa com <code>test</code> é um teste. No resultado, um ponto quer dizer que passou, <code>F</code> é uma falha e <code>E</code> é um erro no código.</p>
+<h2 id="conferencias">Conferências</h2>
+<table><thead><tr><th>Função</th><th>Passa quando</th></tr></thead><tbody><tr><td><code>assertEqual(a, b)</code></td><td>Os dois são iguais</td></tr><tr><td><code>assertNotEqual(a, b)</code></td><td>São diferentes</td></tr><tr><td><code>assertTrue(x)</code>, <code>assertFalse(x)</code></td><td>É verdadeiro, ou falso</td></tr><tr><td><code>assertIn(a, b)</code></td><td><code>a</code> está dentro de <code>b</code></td></tr><tr><td><code>assertIsNone(x)</code></td><td>O valor é <code>None</code></td></tr><tr><td><code>assertAlmostEqual(a, b)</code></td><td>São quase iguais: bom para números com vírgula</td></tr><tr><td><code>assertRaises(ValueError)</code></td><td>O bloco levanta esse erro</td></tr></tbody></table>
+<div class="py"><pre><span class="k-chave">import</span> unittest
+<span class="k-chave">class</span> <span class="k-func">Testa</span>(unittest.TestCase):
+    <span class="k-chave">def</span> <span class="k-func">test_erro</span>(<span class="k-func">self</span>):
+        <span class="k-chave">with</span> <span class="k-func">self</span>.assertRaises(ValueError):
+            <span class="k-func">int</span>(<span class="k-txt">"</span><span class="k-txt">abc</span><span class="k-txt">"</span>)
+unittest.main()
+</pre></div>
+<h2 id="setup">Preparar cada teste</h2>
+<p>O <code>setUp</code> roda antes de cada teste, e o <code>tearDown</code>, depois. Assim, um teste não atrapalha o outro.</p>
+<h2 id="o-que">O que testar</h2>
+<ul><li>O caso comum.</li><li>Os limites: vazio, zero, negativo, o primeiro e o último.</li><li>O que deve dar erro.</li></ul>
+<h2 id="rodar">Rodar no seu computador</h2>
+<p>Guarde os testes em arquivos que começam com <code>test</code> e use, na pasta do projeto:</p>
+<pre>python -m unittest</pre>

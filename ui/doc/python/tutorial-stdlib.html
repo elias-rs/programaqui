@@ -2,7 +2,7 @@
 <span id="tut-brieftour"></span><h1>10. Um breve passeio pela biblioteca padrão</h1>
 <section id="operating-system-interface">
 <span id="tut-os-interface"></span><h2>10.1. Interface com o sistema operacional</h2>
-<p>O módulo <code class="docutils">os</code> fornece dúzias de funções para interagir com o sistema operacional:</p>
+<p>O módulo <a href="#library/os#module-os"><code class="docutils">os</code></a> fornece dúzias de funções para interagir com o sistema operacional:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> os
 <span class="k-pr">&gt;&gt;&gt; </span>os.getcwd()      <span class="k-coment"># Retorna o diretório de trabalho atual</span>
 'C:\\Python314'
@@ -11,8 +11,8 @@
 0
 </pre></div>
 </div>
-<p>Certifique-se de usar a forma <code class="docutils">import os</code> ao invés de <code class="docutils">from os import *</code>. Isso evitará que <code class="docutils">os.open()</code> oculte a função <a href="#builtins/functions#open"><code class="docutils">open()</code></a> que opera de forma muito diferente.</p>
-<p id="index-0">As funções embutidas <a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> e <a href="#builtins/functions#help"><code class="docutils">help()</code></a> são úteis como um sistema de ajuda interativa para lidar com módulos grandes como <code class="docutils">os</code>:</p>
+<p>Certifique-se de usar a forma <code class="docutils">import os</code> ao invés de <code class="docutils">from os import *</code>. Isso evitará que <a href="#library/os#os.open"><code class="docutils">os.open()</code></a> oculte a função <a href="#builtins/functions#open"><code class="docutils">open()</code></a> que opera de forma muito diferente.</p>
+<p id="index-0">As funções embutidas <a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> e <a href="#builtins/functions#help"><code class="docutils">help()</code></a> são úteis como um sistema de ajuda interativa para lidar com módulos grandes como <a href="#library/os#module-os"><code class="docutils">os</code></a>:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> os
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>(os)
 &lt;retorna uma lista de todas as funções do módulo&gt;
@@ -20,7 +20,7 @@
 &lt;retorna uma página de manual extensa criada a partir das docstrings do módulo&gt;
 </pre></div>
 </div>
-<p>Para tarefas de gerenciamento cotidiano de arquivos e diretórios, o módulo <code class="docutils">shutil</code> fornece uma interface de nível mais alto que é mais simples de usar:</p>
+<p>Para tarefas de gerenciamento cotidiano de arquivos e diretórios, o módulo <a href="#library/shutil#module-shutil"><code class="docutils">shutil</code></a> fornece uma interface de nível mais alto que é mais simples de usar:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> shutil
 <span class="k-pr">&gt;&gt;&gt; </span>shutil.copyfile(<span class="k-txt">'dados.db'</span>, <span class="k-txt">'arquivo.db'</span>)
 'arquivo.db'
@@ -31,7 +31,7 @@
 </section>
 <section id="file-wildcards">
 <span id="tut-file-wildcards"></span><h2>10.2. Caracteres curinga</h2>
-<p>O módulo <code class="docutils">glob</code> fornece uma função para criar listas de arquivos a partir de buscas em diretórios usando caracteres curinga:</p>
+<p>O módulo <a href="#library/glob#module-glob"><code class="docutils">glob</code></a> fornece uma função para criar listas de arquivos a partir de buscas em diretórios usando caracteres curinga:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> glob
 <span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'*.py'</span>)
 ['primos.py', 'aleatorizar.py', 'aspas.py']
@@ -40,7 +40,7 @@
 </section>
 <section id="command-line-arguments">
 <span id="tut-command-line-arguments"></span><h2>10.3. Argumentos de linha de comando</h2>
-<p>Scripts geralmente precisam processar argumentos passados na linha de comando. Esses argumentos são armazenados como uma lista no atributo <em>argv</em> do módulo <code class="docutils">sys</code>. Por exemplo, consideremos o arquivo <code class="docutils">demo.py</code> a seguir:</p>
+<p>Scripts geralmente precisam processar argumentos passados na linha de comando. Esses argumentos são armazenados como uma lista no atributo <em>argv</em> do módulo <a href="#library/sys#module-sys"><code class="docutils">sys</code></a>. Por exemplo, consideremos o arquivo <code class="docutils">demo.py</code> a seguir:</p>
 <div class="py"><div><pre><span class="k-coment"># Arquivo demo.py</span>
 <span class="k-chave">import</span> sys
 <span class="k-func">print</span>(sys.argv)
@@ -50,7 +50,7 @@
 <div class="py"><div><pre>[<span class="k-txt">'demo.py'</span>, <span class="k-txt">'um'</span>, <span class="k-txt">'dois, '</span>três<span class="k-txt">']</span>
 </pre></div>
 </div>
-<p>O módulo <code class="docutils">argparse</code> fornece um mecanismo mais sofisticado para processar argumentos de linha de comando. O script seguinte extrai e exibe um ou mais nomes de arquivos e um número de linhas opcional:</p>
+<p>O módulo <a href="#library/argparse#module-argparse"><code class="docutils">argparse</code></a> fornece um mecanismo mais sofisticado para processar argumentos de linha de comando. O script seguinte extrai e exibe um ou mais nomes de arquivos e um número de linhas opcional:</p>
 <div class="py"><div><pre><span class="k-chave">import</span> argparse
 
 parser = argparse.ArgumentParser(
@@ -66,7 +66,7 @@ args = parser.parse_args()
 </section>
 <section id="error-output-redirection-and-program-termination">
 <span id="tut-stderr"></span><h2>10.4. Redirecionamento de erros e encerramento do programa</h2>
-<p>O módulo <code class="docutils">sys</code> também possui atributos para <em>stdin</em>, <em>stdout</em> e <em>stderr</em>. O último é usado para emitir avisos e mensagens de erros visíveis mesmo quando <em>stdout</em> foi redirecionado:</p>
+<p>O módulo <a href="#library/sys#module-sys"><code class="docutils">sys</code></a> também possui atributos para <em>stdin</em>, <em>stdout</em> e <em>stderr</em>. O último é usado para emitir avisos e mensagens de erros visíveis mesmo quando <em>stdout</em> foi redirecionado:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>sys.stderr.write(<span class="k-txt">'Aviso, arquivo log não encontrado, iniciando um novo</span><span class="k-txt">\n</span><span class="k-txt">'</span>)
 Aviso, arquivo log não encontrado, iniciando um novo
 </pre></div>
@@ -75,7 +75,7 @@ Aviso, arquivo log não encontrado, iniciando um novo
 </section>
 <section id="string-pattern-matching">
 <span id="tut-string-pattern-matching"></span><h2>10.5. Reconhecimento de padrões em strings</h2>
-<p>O módulo <code class="docutils">re</code> fornece ferramentas para lidar com processamento de strings através de expressões regulares. Para reconhecimento de padrões complexos, expressões regulares oferecem uma solução sucinta e eficiente:</p>
+<p>O módulo <a href="#library/re#module-re"><code class="docutils">re</code></a> fornece ferramentas para lidar com processamento de strings através de expressões regulares. Para reconhecimento de padrões complexos, expressões regulares oferecem uma solução sucinta e eficiente:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> re
 <span class="k-pr">&gt;&gt;&gt; </span>re.findall(<span class="k-txt">r</span><span class="k-txt">'\br[a-z]*'</span>, <span class="k-txt">'o rato roeu a roupa do rei de roma'</span>)
 ['rato', 'roeu', 'roupa', 'rei', 'roma']
@@ -170,7 +170,7 @@ datetime.date(2003, 12, 2)
 </section>
 <section id="data-compression">
 <span id="tut-data-compression"></span><h2>10.9. Compressão de dados</h2>
-<p>Formatos comuns de arquivamento e compressão de dados estão disponíveis diretamente através de alguns módulos, entre eles: <code class="docutils">zlib</code>, <code class="docutils">gzip</code>, <code class="docutils">bz2</code>, <code class="docutils">lzma</code>, <code class="docutils">zipfile</code> and <code class="docutils">tarfile</code>.</p>
+<p>Formatos comuns de arquivamento e compressão de dados estão disponíveis diretamente através de alguns módulos, entre eles: <code class="docutils">zlib</code>, <code class="docutils">gzip</code>, <code class="docutils">bz2</code>, <code class="docutils">lzma</code>, <a href="#library/zipfile#module-zipfile"><code class="docutils">zipfile</code></a> and <code class="docutils">tarfile</code>.</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> zlib
 <span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">b</span><span class="k-txt">'A vaca malhada foi molhada por outra vaca molhada e malhada.'</span>
 <span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">len</span>(s)
@@ -188,7 +188,7 @@ b'A vaca malhada foi molhada por outra vaca molhada e malhada.'
 <section id="performance-measurement">
 <span id="tut-performance-measurement"></span><h2>10.10. Medição de desempenho</h2>
 <p>Alguns usuários de Python desenvolvem um interesse profundo pelo desempenho relativo de diferentes abordagens para o mesmo problema. Python oferece uma ferramenta de medição que esclarece essas dúvidas rapidamente.</p>
-<p>Por exemplo, pode ser tentador usar o empacotamento e desempacotamento de tuplas ao invés da abordagem tradicional de permutar os argumentos. O módulo <code class="docutils">timeit</code> rapidamente mostra uma modesta vantagem de desempenho:</p>
+<p>Por exemplo, pode ser tentador usar o empacotamento e desempacotamento de tuplas ao invés da abordagem tradicional de permutar os argumentos. O módulo <a href="#library/timeit#module-timeit"><code class="docutils">timeit</code></a> rapidamente mostra uma modesta vantagem de desempenho:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> timeit <span class="k-chave">import</span> Timer
 <span class="k-pr">&gt;&gt;&gt; </span>Timer(<span class="k-txt">'t=a; a=b; b=t'</span>, <span class="k-txt">'a=1; b=2'</span>).timeit()
 0.57535828626024577
@@ -196,7 +196,7 @@ b'A vaca malhada foi molhada por outra vaca molhada e malhada.'
 0.54962537085770791
 </pre></div>
 </div>
-<p>Em contraste com a granularidade fina do módulo <code class="docutils">timeit</code>, os módulos <code class="docutils">profile</code> e <code class="docutils">pstats</code> oferecem ferramentas para identificar os trechos mais críticos em grandes blocos de código.</p>
+<p>Em contraste com a granularidade fina do módulo <a href="#library/timeit#module-timeit"><code class="docutils">timeit</code></a>, os módulos <code class="docutils">profile</code> e <code class="docutils">pstats</code> oferecem ferramentas para identificar os trechos mais críticos em grandes blocos de código.</p>
 </section>
 <section id="quality-control">
 <span id="tut-quality-control"></span><h2>10.11. Controle de qualidade</h2>

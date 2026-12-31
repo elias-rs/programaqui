@@ -22,7 +22,7 @@
 ' 42572654 votos SIM  49.67%'
 </pre></div>
 </div>
-<p>Observe como <code class="docutils">yes_votes</code> são preenchidos com espaços e um sinal negativo apenas para números negativos. O exemplo também imprime <code class="docutils">percentage</code> multiplicado por 100, com 2 casas decimais e seguido por um sinal de porcentagem (veja Minilinguagem de especificação de formato para detalhes).</p>
+<p>Observe como <code class="docutils">yes_votes</code> são preenchidos com espaços e um sinal negativo apenas para números negativos. O exemplo também imprime <code class="docutils">percentage</code> multiplicado por 100, com 2 casas decimais e seguido por um sinal de porcentagem (veja <a href="#library/string#formatspec">Minilinguagem de especificação de formato</a> para detalhes).</p>
 </li>
 <li><p>Finalmente, pode-se fazer todo o tratamento da saída usando as operações de fatiamento e concatenação de strings para criar qualquer layout que se possa imaginar. O tipo string possui alguns métodos que realizam operações úteis para preenchimento de strings para uma determinada largura de coluna.</p></li>
 </ul>
@@ -51,7 +51,7 @@ O valor de x é 32.5 e de y é 40000...
 "(32.5, 40000, ('spam', 'ovos'))"
 </pre></div>
 </div>
-<p>O módulo <code class="docutils">string</code> contém suporte para uma abordagem simples de criação de modelos baseada em expressões regulares, via <code class="docutils">string.Template</code>. Isso oferece outra maneira de substituir valores em strings, usando espaços reservados como <code class="docutils">$x</code> e substituindo-os por valores de um dicionário. Essa sintaxe é fácil de usar, embora ofereça muito menos controle sobre a formatação.</p>
+<p>O módulo <a href="#library/string#module-string"><code class="docutils">string</code></a> contém suporte para uma abordagem simples de criação de modelos baseada em expressões regulares, via <a href="#library/string#string.Template"><code class="docutils">string.Template</code></a>. Isso oferece outra maneira de substituir valores em strings, usando espaços reservados como <code class="docutils">$x</code> e substituindo-os por valores de um dicionário. Essa sintaxe é fácil de usar, embora ofereça muito menos controle sobre a formatação.</p>
 <section id="formatted-string-literals">
 <span id="tut-f-strings"></span><span id="index-0"></span><h3>7.1.1. Strings literais formatadas</h3>
 <p>Strings literais formatadas (também chamadas f-strings, para abreviar) permite que se inclua o valor de expressões Python dentro de uma string, prefixando-a com <code class="docutils">f</code> ou <code class="docutils">F</code> e escrevendo expressões na forma <code class="docutils">{expression}</code>.</p>
@@ -87,7 +87,7 @@ Meu hovercraft está cheio de 'enguias'.
 Debugging bugs='roaches' count=13 area='living room'
 </pre></div>
 </div>
-<p>Veja expressões autodocumentadas para mais informações sobre o especificador <code class="docutils">=</code>. Para obter uma referência sobre essas especificações de formato, consulte o guia de referência para a Minilinguagem de especificação de formato.</p>
+<p>Veja expressões autodocumentadas para mais informações sobre o especificador <code class="docutils">=</code>. Para obter uma referência sobre essas especificações de formato, consulte o guia de referência para a <a href="#library/string#formatspec">Minilinguagem de especificação de formato</a>.</p>
 </section>
 <section id="the-string-format-method">
 <span id="tut-string-format"></span><h3>7.1.2. O método format()</h3>
@@ -151,7 +151,7 @@ __name__: __main__; __doc__: None; __package__: None; __loader__: ...
 10 100 1000
 </pre></div>
 </div>
-<p>Para uma visão completa da formatação de strings com <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, veja a seção Sintaxe das strings de formato.</p>
+<p>Para uma visão completa da formatação de strings com <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, veja a seção <a href="#library/string#formatstrings">Sintaxe das strings de formato</a>.</p>
 </section>
 <section id="manual-string-formatting">
 <h3>7.1.3. Formatação manual de string</h3>

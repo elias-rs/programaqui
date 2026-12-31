@@ -1,0 +1,18 @@
+<h1>Git: ramos</h1>
+<p>Um ramo é uma linha do tempo separada. Use um para cada ideia, e o <code>main</code> continua sempre funcionando.</p>
+<table><thead><tr><th>Comando</th><th>O que faz</th></tr></thead><tbody><tr><td><code>git branch</code></td><td>Lista os ramos</td></tr><tr><td><code>git switch -c nome</code></td><td>Cria e entra no ramo</td></tr><tr><td><code>git switch nome</code></td><td>Troca de ramo</td></tr><tr><td><code>git switch -</code></td><td>Volta para o ramo anterior</td></tr><tr><td><code>git merge nome</code></td><td>Junta o outro ramo no atual</td></tr><tr><td><code>git branch -d nome</code></td><td>Apaga um ramo já juntado</td></tr><tr><td><code>git branch -D nome</code></td><td>Apaga mesmo sem juntar</td></tr></tbody></table>
+<div class="note"><p>Em textos antigos você vai ver <code>git checkout nome</code> e <code>git checkout -b nome</code>. Eles fazem o mesmo que <code>switch</code>.</p></div>
+<h2 id="juntar">Juntar</h2>
+<p>Vá para o ramo que vai receber e chame o outro:</p>
+<pre>git switch main
+git merge sucos</pre>
+<p>Se o <code>main</code> não andou desde que o ramo foi criado, ele só avança. É o <strong>avanço rápido</strong>. Se os dois andaram, o Git cria um <strong>commit de mesclagem</strong>, com dois pais.</p>
+<h2 id="comparar">Comparar antes de juntar</h2>
+<pre>git log --oneline main..sucos
+git diff main..sucos</pre>
+<h2 id="etiquetas">Etiquetas</h2>
+<p>A etiqueta marca um commit para sempre. É usada para versões.</p>
+<pre>git tag v1.0.0
+git push origin v1.0.0
+git push --tags</pre>
+<p>Os três números querem dizer: mudança que quebra o que existia, novidade e correção.</p>

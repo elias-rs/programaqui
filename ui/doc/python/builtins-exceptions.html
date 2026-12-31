@@ -183,7 +183,7 @@ path</dt>
 <dl>
 <dt class="sig" id="ModuleNotFoundError">
 <span class="k-chave">exception</span> ModuleNotFoundError</dt>
-<dd><p>Uma subclasse de <a href="#builtins/exceptions#ImportError"><code class="docutils">ImportError</code></a> que é levantada por <code class="docutils">import</code> quando um módulo não pôde ser localizado. Também é levantada quando <code class="docutils">None</code> é encontrado em <code class="docutils">sys.modules</code>.</p>
+<dd><p>Uma subclasse de <a href="#builtins/exceptions#ImportError"><code class="docutils">ImportError</code></a> que é levantada por <code class="docutils">import</code> quando um módulo não pôde ser localizado. Também é levantada quando <code class="docutils">None</code> é encontrado em <a href="#library/sys#sys.modules"><code class="docutils">sys.modules</code></a>.</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.6.</p>
 </div>
@@ -279,7 +279,7 @@ strerror</dt>
 filename</dt>
 <dt class="sig" id="OSError.filename2">
 filename2</dt>
-<dd><p>Para exceções que envolvem um caminho do sistema de arquivos (como <a href="#builtins/functions#open"><code class="docutils">open()</code></a> ou <code class="docutils">os.unlink()</code>), <a href="#builtins/exceptions#OSError.filename"><code class="docutils">filename</code></a> é o nome do arquivo passado para a função. Para funções que envolvem dois caminhos de sistema de arquivos (como <code class="docutils">os.rename()</code>), <a href="#builtins/exceptions#OSError.filename2"><code class="docutils">filename2</code></a> corresponde ao segundo nome de arquivo passado para a função.</p>
+<dd><p>Para exceções que envolvem um caminho do sistema de arquivos (como <a href="#builtins/functions#open"><code class="docutils">open()</code></a> ou <a href="#library/os#os.unlink"><code class="docutils">os.unlink()</code></a>), <a href="#builtins/exceptions#OSError.filename"><code class="docutils">filename</code></a> é o nome do arquivo passado para a função. Para funções que envolvem dois caminhos de sistema de arquivos (como <a href="#library/os#os.rename"><code class="docutils">os.rename()</code></a>), <a href="#builtins/exceptions#OSError.filename2"><code class="docutils">filename2</code></a> corresponde ao segundo nome de arquivo passado para a função.</p>
 </dd></dl>
 
 <div class="versionchanged">
@@ -304,9 +304,9 @@ filename2</dt>
 <ul>
 <li><p>Criação de uma nova thread no Python.</p></li>
 <li><p><code class="docutils">União</code> de uma thread de daemon em execução.</p></li>
-<li><p><code class="docutils">os.fork()</code>.</p></li>
+<li><p><a href="#library/os#os.fork"><code class="docutils">os.fork()</code></a>.</p></li>
 </ul>
-<p>Veja também a função <code class="docutils">sys.is_finalizing()</code>.</p>
+<p>Veja também a função <a href="#library/sys#sys.is_finalizing"><code class="docutils">sys.is_finalizing()</code></a>.</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.13: Anteriormente, uma <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> simples era levantada.</p>
 </div>
@@ -318,7 +318,7 @@ filename2</dt>
 <dl>
 <dt class="sig" id="RecursionError">
 <span class="k-chave">exception</span> RecursionError</dt>
-<dd><p>Esta exceção é derivada de <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>. É levantada quando o interpretador detecta que a profundidade máxima de recursão (veja <code class="docutils">sys.getrecursionlimit()</code>) foi excedida.</p>
+<dd><p>Esta exceção é derivada de <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>. É levantada quando o interpretador detecta que a profundidade máxima de recursão (veja <a href="#library/sys#sys.getrecursionlimit"><code class="docutils">sys.getrecursionlimit()</code></a>) foi excedida.</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.5: Anteriormente, uma <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> simples era levantada.</p>
 </div>
@@ -436,8 +436,8 @@ end_offset</dt>
 <dl>
 <dt class="sig" id="SystemExit">
 <span class="k-chave">exception</span> SystemExit</dt>
-<dd><p>Esta exceção é levantada pela função <code class="docutils">sys.exit()</code>. Ele herda de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a> em vez de  <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> para que não seja acidentalmente capturado pelo código que captura <code class="docutils">Exception</code>. Isso permite que a exceção se propague corretamente e faça com que o interpretador saia. Quando não é tratado, o interpretador Python sai; nenhum traceback (situação da pilha de execução) é impresso. O construtor aceita o mesmo argumento opcional passado para <code class="docutils">sys.exit()</code>. Se o valor for um inteiro, ele especifica o status de saída do sistema (passado para a função C <code class="docutils">exit()</code>); se for <code class="docutils">None</code>, o status de saída é zero; se tiver outro tipo (como uma string), o valor do objeto é exibido e o status de saída é um.</p>
-<p>Uma chamada para <code class="docutils">sys.exit()</code> é traduzida em uma exceção para que os tratadores de limpeza (cláusulas <code class="docutils">finally</code> das instruções <code class="docutils">try</code>) possam ser executados, e para que um depurador possa executar um script sem correr o risco de perder o controle. A função <code class="docutils">os._exit()</code> pode ser usada se for absolutamente necessário sair imediatamente (por exemplo, no processo filho após uma chamada para <code class="docutils">os.fork()</code>).</p>
+<dd><p>Esta exceção é levantada pela função <a href="#library/sys#sys.exit"><code class="docutils">sys.exit()</code></a>. Ele herda de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a> em vez de  <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> para que não seja acidentalmente capturado pelo código que captura <code class="docutils">Exception</code>. Isso permite que a exceção se propague corretamente e faça com que o interpretador saia. Quando não é tratado, o interpretador Python sai; nenhum traceback (situação da pilha de execução) é impresso. O construtor aceita o mesmo argumento opcional passado para <code class="docutils">sys.exit()</code>. Se o valor for um inteiro, ele especifica o status de saída do sistema (passado para a função C <code class="docutils">exit()</code>); se for <code class="docutils">None</code>, o status de saída é zero; se tiver outro tipo (como uma string), o valor do objeto é exibido e o status de saída é um.</p>
+<p>Uma chamada para <a href="#library/sys#sys.exit"><code class="docutils">sys.exit()</code></a> é traduzida em uma exceção para que os tratadores de limpeza (cláusulas <code class="docutils">finally</code> das instruções <code class="docutils">try</code>) possam ser executados, e para que um depurador possa executar um script sem correr o risco de perder o controle. A função <a href="#library/os#os._exit"><code class="docutils">os._exit()</code></a> pode ser usada se for absolutamente necessário sair imediatamente (por exemplo, no processo filho após uma chamada para <a href="#library/os#os.fork"><code class="docutils">os.fork()</code></a>).</p>
 <dl>
 <dt class="sig" id="SystemExit.code">
 code</dt>
@@ -623,13 +623,13 @@ characters_written</dt>
 <dl>
 <dt class="sig" id="IsADirectoryError">
 <span class="k-chave">exception</span> IsADirectoryError</dt>
-<dd><p>Levantada quando uma operação de arquivo (como <code class="docutils">os.remove()</code>) é solicitada em um diretório. Corresponde a <code class="docutils">errno</code> <code class="docutils">EISDIR</code>.</p>
+<dd><p>Levantada quando uma operação de arquivo (como <a href="#library/os#os.remove"><code class="docutils">os.remove()</code></a>) é solicitada em um diretório. Corresponde a <code class="docutils">errno</code> <code class="docutils">EISDIR</code>.</p>
 </dd></dl>
 
 <dl>
 <dt class="sig" id="NotADirectoryError">
 <span class="k-chave">exception</span> NotADirectoryError</dt>
-<dd><p>Levantada quando uma operação de diretório (como <code class="docutils">os.listdir()</code>) é solicitada em algo que não é um diretório. Na maioria das plataformas POSIX, ela também pode ser levantada se uma operação tentar abrir ou percorrer um arquivo não pertencente ao diretório como se fosse um diretório. Corresponde a <code class="docutils">errno</code> <code class="docutils">ENOTDIR</code>.</p>
+<dd><p>Levantada quando uma operação de diretório (como <a href="#library/os#os.listdir"><code class="docutils">os.listdir()</code></a>) é solicitada em algo que não é um diretório. Na maioria das plataformas POSIX, ela também pode ser levantada se uma operação tentar abrir ou percorrer um arquivo não pertencente ao diretório como se fosse um diretório. Corresponde a <code class="docutils">errno</code> <code class="docutils">ENOTDIR</code>.</p>
 </dd></dl>
 
 <dl>
@@ -766,7 +766,7 @@ characters_written</dt>
 <span class="k-chave">exception</span> BaseExceptionGroup(<em>msg</em>, <em>excs</em>)</dt>
 <dd><p>Ambos os tipos de exceção agrupam as exceções na sequência <code class="docutils">excs</code>. O parâmetro <code class="docutils">msg</code> deve ser uma string. A diferença entre as duas classes é que <a href="#builtins/exceptions#BaseExceptionGroup"><code class="docutils">BaseExceptionGroup</code></a> estende <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a> e pode envolver qualquer exceção, enquanto <a href="#builtins/exceptions#ExceptionGroup"><code class="docutils">ExceptionGroup</code></a> estende <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> e pode agrupar apenas subclasses de <code class="docutils">Exception</code>. Este design é para que <code class="docutils">except Exception</code> capture um <code class="docutils">ExceptionGroup</code> mas não <code class="docutils">BaseExceptionGroup</code>.</p>
 <p>O construtor de <a href="#builtins/exceptions#BaseExceptionGroup"><code class="docutils">BaseExceptionGroup</code></a> retorna uma <a href="#builtins/exceptions#ExceptionGroup"><code class="docutils">ExceptionGroup</code></a> ao invés de uma <code class="docutils">BaseExceptionGroup</code> se todas as exceções contidas forem instâncias de <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a>, então ela pode ser usada para tornar a seleção automática. O construtor de <code class="docutils">ExceptionGroup</code>, por outro lado, levanta <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> se qualquer exceção contida não for uma subclasse de <code class="docutils">Exception</code>.</p>
-<p>Grupos de exceções são genéricos em relação ao tipo das exceções que contêm.</p>
+<p>Grupos de exceções são <a href="#library/typing#generics">genéricos</a> em relação ao tipo das exceções que contêm.</p>
 <div>
 <p>O parâmetro <code class="docutils">excs</code> pode ser qualquer sequência, mas as listas e as tuplas são processadas aqui de forma mais eficiente. Para otimizar o desempenho, passe uma tupla como <code class="docutils">excs</code>.</p>
 </div>

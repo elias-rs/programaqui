@@ -1,0 +1,217 @@
+<section id="module-fractions">
+<span id="fractions-rational-numbers"></span><h1><code class="docutils">fractions</code> — Números racionais</h1>
+<p><strong>Código-fonte:</strong> Lib/fractions.py</p>
+<hr class="docutils">
+<p>O módulo <code class="docutils">fractions</code> fornece suporte para aritmética de números racionais.</p>
+<p>Uma instância de Fraction pode ser construída a partir de um par de números racionais, de um único número ou de uma string.</p>
+<dl id="index-0">
+<dt class="sig" id="fractions.Fraction">
+<span class="k-chave">class</span> fractions.Fraction(<em>numerator=0</em>, <em>denominator=1</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> fractions.Fraction(<em>number</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> fractions.Fraction(<em>string</em>)</dt>
+<dd><p>A primeira versão requer que <em>numerator</em> e <em>denominator</em> sejam instâncias de <code class="docutils">numbers.Rational</code> e retorna uma nova instância de <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> com um valor igual a <code class="docutils">numerator/denominator</code>. Se <em>denominator</em> for zero, ele levanta uma <a href="#builtins/exceptions#ZeroDivisionError"><code class="docutils">ZeroDivisionError</code></a>.</p>
+<p>A segunda versão requer que <em>number</em> seja uma instância de <code class="docutils">numbers.Rational</code> ou tenha o método <code class="docutils">as_integer_ratio()</code> (isso inclui <a href="#builtins/functions#float"><code class="docutils">float</code></a> e <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a>). Ela retorna uma instância de <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> com exatamente o mesmo valor. É presumido que o método <code class="docutils">as_integer_ratio()</code> retorne um par de inteiros primos entre si e que o último seja positivo. Observe que, devido aos problemas comuns com pontos binários (consulte <a href="#tutorial/floatingpoint#tut-fp-issues">Aritmética de ponto flutuante: problemas e limitações</a>), o argumento para <code class="docutils">Fraction(1.1)</code> não é exatamente igual a 11/10 e, portanto, <code class="docutils">Fraction(1.1)</code> <em>não</em> retorna <code class="docutils">Fraction(11, 10)</code> como seria de se esperar. (Mas consulte a documentação do método <a href="#library/fractions#fractions.Fraction.limit_denominator"><code class="docutils">limit_denominator()</code></a> abaixo.)</p>
+<p>A última versão do construtor espera uma string. O formato usual para esta instância é:</p>
+<div class="py"><div><pre>[sinal] numerador [<span class="k-txt">'/'</span> denominador]
+</pre></div>
+</div>
+<p>onde o <code class="docutils">sign</code> opcional pode ser ‘+’ ou ‘-’ e <code class="docutils">numerator</code> e <code class="docutils">denominator</code> (se presente) são strings de dígitos decimais (sublinhados podem ser usados para delimitar dígitos como com literais integrais no código). Além disso, qualquer string que represente um valor finito e seja aceita pelo construtor <a href="#builtins/functions#float"><code class="docutils">float</code></a> também é aceita pelo construtor <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a>. Em qualquer forma, a string de entrada também pode ter espaços em branco à esquerda e/ou à direita. Aqui estão alguns exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fractions <span class="k-chave">import</span> Fraction
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-num">16</span>, -<span class="k-num">10</span>)
+Fraction(-8, 5)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-num">123</span>)
+Fraction(123, 1)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction()
+Fraction(0, 1)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-txt">'3/7'</span>)
+Fraction(3, 7)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-txt">' -3/7 '</span>)
+Fraction(-3, 7)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-txt">'1.414213 </span><span class="k-txt">\t\n</span><span class="k-txt">'</span>)
+Fraction(1414213, 1000000)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-txt">'-.125'</span>)
+Fraction(-1, 8)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-txt">'7e-6'</span>)
+Fraction(7, 1000000)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-num">2.25</span>)
+Fraction(9, 4)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-num">1.1</span>)
+Fraction(2476979795053773, 2251799813685248)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> Decimal
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(Decimal(<span class="k-txt">'1.1'</span>))
+Fraction(11, 10)
+</pre></div>
+</div>
+<p>A classe <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> herda da classe base abstrata <code class="docutils">numbers.Rational</code> e implementa todos os métodos e operações dessa classe. As instâncias de <code class="docutils">Fraction</code> são <a href="#glossary#term-hashable">hasheável</a> e devem ser tratadas como imutáveis. Além disso, <code class="docutils">Fraction</code> tem as seguintes propriedades e métodos:</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: O construtor <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> agora aceita instâncias <a href="#builtins/functions#float"><code class="docutils">float</code></a> e <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: A função <a href="#library/math#math.gcd"><code class="docutils">math.gcd()</code></a> agora é usada para normalizar o <em>numerator</em> e o <em>denominator</em>. <code class="docutils">math.gcd()</code> sempre retorna um tipo <a href="#builtins/functions#int"><code class="docutils">int</code></a>. Anteriormente, o tipo GCD dependia do <em>numerator</em> e do <em>denominator</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Sublinhados agora são permitidos ao criar uma instância <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> a partir de uma string, seguindo as regras <span id="index-3"></span><strong>PEP 515</strong>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> implementa <code class="docutils">__int__</code> agora para satisfazer verificações de instância <code class="docutils">typing.SupportsInt</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: É permitido espaço ao redor da barra para entradas de string: <code class="docutils">Fraction('2 / 3')</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: Instâncias de <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> agora oferecem suporte à formatação no estilo float, com tipos de apresentação <code class="docutils">"e"</code>, <code class="docutils">"E"</code>, <code class="docutils">"f"</code>, <code class="docutils">"F"</code>, <code class="docutils">"g"</code>, <code class="docutils">"G"</code> e <code class="docutils">"%"</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: A formatação de instâncias <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> sem um tipo de apresentação agora oferece suporte a preenchimento, alinhamento, tratamento de sinais, largura mínima e agrupamento.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: O construtor <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> agora aceita qualquer objeto com o método <code class="docutils">as_integer_ratio()</code>.</p>
+</div>
+<dl>
+<dt class="sig" id="fractions.Fraction.numerator">
+numerator</dt>
+<dd><p>Numerador de Fraction no menor termo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.denominator">
+denominator</dt>
+<dd><p>Denominador de Fraction em termos mínimos. Garantidamente positivo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.as_integer_ratio">
+as_integer_ratio()</dt>
+<dd><p>Retorna uma tupla de dois inteiros, cuja razão é igual a Fraction original. A razão está em termos mais baixos e tem um denominador positivo.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.is_integer">
+is_integer()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se a Fraction for um inteiro.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.from_float">
+<span class="k-chave">classmethod</span> from_float(<em>f</em>)</dt>
+<dd><p>Construtor alternativo que aceita apenas instâncias de <a href="#builtins/functions#float"><code class="docutils">float</code></a> ou <code class="docutils">numbers.Integral</code>. Esteja ciente de que <code class="docutils">Fraction.from_float(0.3)</code> não é o mesmo valor que <code class="docutils">Fraction(3, 10)</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>A partir do Python 3.2, você também pode construir uma instância <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> diretamente de um <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.from_decimal">
+<span class="k-chave">classmethod</span> from_decimal(<em>dec</em>)</dt>
+<dd><p>Construtor alternativo que aceita somente instâncias de <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a> ou <code class="docutils">numbers.Integral</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>A partir do Python 3.2, você também pode construir uma instância <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> diretamente de uma instância de <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.from_number">
+<span class="k-chave">classmethod</span> from_number(<em>number</em>)</dt>
+<dd><p>Construtor alternativo que aceita apenas instâncias de <code class="docutils">numbers.Integral</code>, <code class="docutils">numbers.Rational</code>, <a href="#builtins/functions#float"><code class="docutils">float</code></a> ou <a href="#library/decimal#decimal.Decimal"><code class="docutils">decimal.Decimal</code></a> e objetos com o método <code class="docutils">as_integer_ratio()</code>, mas não strings.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.limit_denominator">
+limit_denominator(<em>max_denominator=1000000</em>)</dt>
+<dd><p>Encontra e retorna o <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> mais próximo de <code class="docutils">self</code> que tem denominador no máximo max_denominator. Este método é útil para encontrar aproximações racionais para um dado número de ponto flutuante:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fractions <span class="k-chave">import</span> Fraction
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-txt">'3.1415926535897932'</span>).limit_denominator(<span class="k-num">1000</span>)
+Fraction(355, 113)
+</pre></div>
+</div>
+<p>ou para recuperar um número racional que é representado como um ponto flutuante:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> math <span class="k-chave">import</span> pi, cos
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(cos(pi/<span class="k-num">3</span>))
+Fraction(4503599627370497, 9007199254740992)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(cos(pi/<span class="k-num">3</span>)).limit_denominator()
+Fraction(1, 2)
+<span class="k-pr">&gt;&gt;&gt; </span>Fraction(<span class="k-num">1.1</span>).limit_denominator()
+Fraction(11, 10)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.__floor__">
+__floor__()</dt>
+<dd><p>Retorna o maior <a href="#builtins/functions#int"><code class="docutils">int</code></a> <code class="docutils">&lt;= self</code>. Este método também pode ser acessado por meio da função <a href="#library/math#math.floor"><code class="docutils">math.floor()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> math <span class="k-chave">import</span> floor
+<span class="k-pr">&gt;&gt;&gt; </span>floor(Fraction(<span class="k-num">355</span>, <span class="k-num">113</span>))
+3
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.__ceil__">
+__ceil__()</dt>
+<dd><p>Retorna o menor <a href="#builtins/functions#int"><code class="docutils">int</code></a> <code class="docutils">&gt;= self</code>. Este método também pode ser acessado por meio da função <a href="#library/math#math.ceil"><code class="docutils">math.ceil()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.__round__">
+__round__()</dt>
+<dt class="sig">
+__round__(<em>ndigits</em>)</dt>
+<dd><p>A primeira versão retorna o <a href="#builtins/functions#int"><code class="docutils">int</code></a> mais próximo de <code class="docutils">self</code>, arredondando a metade para par. A segunda versão arredonda <code class="docutils">self</code> para o múltiplo mais próximo de <code class="docutils">Fraction(1, 10**ndigits)</code> (logicamente, se <code class="docutils">ndigits</code> for negativo), novamente arredondando a metade para par. Este método também pode ser acessado por meio da função <a href="#builtins/functions#round"><code class="docutils">round()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="fractions.Fraction.__format__">
+__format__(<em>format_spec</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Fornece suporte para formatação de instâncias de <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a> por meio do método <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, da função embutida <a href="#builtins/functions#format"><code class="docutils">format()</code></a> ou literais de strings formatadas.</p>
+<p>Se a string de especificação de formato <code class="docutils">format_spec</code> não terminar com um dos tipos de apresentação <code class="docutils">'e'</code>, <code class="docutils">'E'</code>, <code class="docutils">'f'</code>, <code class="docutils">'F'</code>, <code class="docutils">'g'</code>, <code class="docutils">'G'</code> ou <code class="docutils">'%'</code>, então a formatação segue as regras gerais para preenchimento, alinhamento, tratamento de sinais, largura mínima e agrupamento, conforme descrito na <a href="#library/string#formatspec">minilinguagem de especificação de formato</a>. O sinalizador de “formato alternativo” <code class="docutils">'#'</code> é suportado: se presente, ele força a string de saída a sempre incluir um denominador explícito, mesmo quando o valor que está sendo formatado é um inteiro exato. O sinalizador de preenchimento de zeros <code class="docutils">'0'</code> não é suportado.</p>
+<p>Se a string de especificação de formato <code class="docutils">format_spec</code> terminar com um dos tipos de apresentação <code class="docutils">'e'</code>, <code class="docutils">'E'</code>, <code class="docutils">'f'</code>, <code class="docutils">'F'</code>, <code class="docutils">'g'</code>, <code class="docutils">'G'</code> ou <code class="docutils">'%'</code>, então a formatação segue as regras descritas para o tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a> na seção <a href="#library/string#formatspec">Minilinguagem de especificação de formato</a>.</p>
+<p>Veja alguns exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fractions <span class="k-chave">import</span> Fraction
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Fraction(<span class="k-num">103993</span>, <span class="k-num">33102</span>), <span class="k-txt">'_'</span>)
+'103_993/33_102'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Fraction(<span class="k-num">1</span>, <span class="k-num">7</span>), <span class="k-txt">'.^+10'</span>)
+'...+1/7...'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Fraction(<span class="k-num">3</span>, <span class="k-num">1</span>), <span class="k-txt">''</span>)
+'3'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Fraction(<span class="k-num">3</span>, <span class="k-num">1</span>), <span class="k-txt">'#'</span>)
+'3/1'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Fraction(<span class="k-num">1</span>, <span class="k-num">7</span>), <span class="k-txt">'.40g'</span>)
+'0.1428571428571428571428571428571428571429'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(Fraction(<span class="k-txt">'1234567.855'</span>), <span class="k-txt">'_.2f'</span>)
+'1_234_567.86'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>Fraction(<span class="k-num">355</span>, <span class="k-num">113</span>)<span class="k-txt">:</span><span class="k-txt">*&gt;20.6e</span><span class="k-txt">}</span><span class="k-txt">"</span>
+'********3.141593e+00'
+<span class="k-pr">&gt;&gt;&gt; </span>old_price, new_price = <span class="k-num">499</span>, <span class="k-num">672</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">"</span><span class="k-txt">{:.2%}</span><span class="k-txt"> price increase"</span>.format(Fraction(new_price, old_price) - <span class="k-num">1</span>)
+'34.67% price increase'
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<dl>
+<dt>Módulo <code class="docutils">numbers</code></dt><dd><p>As classes base abstratas que compõem a torre numérica.</p>
+</dd>
+</dl>
+</div>
+</section>
+
+            <div></div>

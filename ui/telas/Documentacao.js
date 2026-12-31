@@ -91,7 +91,7 @@ export default function Documentacao({ p, volta } = {}) {
         art,
         ...desenho(`<div>${t}</div>`).childNodes,
         h('div.vizinhas', {}, T[i - 1] ? bt(T[i - 1].t, () => abre(T[i - 1].p), '', 'volta') : h('span'), T[i + 1] ? bt(T[i + 1].t, () => abre(T[i + 1].p), '', 'seta') : null),
-        h('p.credito', {}, 'Documentação oficial do Python 3.14, © Python Software Foundation. Tradução da comunidade brasileira de Python. Trechos ainda sem tradução aparecem em inglês.')
+        h('p.credito', {}, T[i] && T[i].nosso ? 'Guia escrito para o Programaqui, com licença MIT.' : 'Documentação oficial do Python 3.14, © Python Software Foundation. Tradução da comunidade brasileira de Python. Trechos ainda sem tradução aparecem em inglês.')
       );
       art.querySelectorAll('.py').forEach(d => {
         const pre = d.querySelector('pre');
@@ -137,7 +137,7 @@ export default function Documentacao({ p, volta } = {}) {
     abre(a.getAttribute('href').slice(1));
   });
   return {
-    el: moldura({ caminho: [volta ? [volta[2] || 'Voltar', () => vai(volta[0], volta[1])] : ['Início', () => vai('Inicio')], ['Documentação']], acoes: [btTema(), volta && bt('Voltar', () => vai(volta[0], volta[1]), 'forte', 'volta')], area: 'Documentacao', rodape: [h('span', {}, 'Python 3.14, em português'), h('span', {}, 'Funciona sem internet')], corpo: h('div.docs', {}, h('nav.docs-n', { 'aria-label': 'Páginas da documentação' }, h('label.busca', {}, ic('busca', 17, 2), c), lista), rola) }),
+    el: moldura({ caminho: [volta ? [volta[2] || 'Voltar', () => vai(volta[0], volta[1])] : ['Início', () => vai('Inicio')], ['Documentação']], acoes: [btTema(), volta && bt('Voltar', () => vai(volta[0], volta[1]), 'forte', 'volta')], area: 'Documentacao', rodape: [h('span', {}, 'Python 3.14 e Git, em português'), h('span', {}, 'Funciona sem internet')], corpo: h('div.docs', {}, h('nav.docs-n', { 'aria-label': 'Páginas da documentação' }, h('label.busca', {}, ic('busca', 17, 2), c), lista), rola) }),
     titulo: 'Documentação',
     async pronta() {
       indice = indice || (await fetch('doc/python/indice.json').then(r => r.json()));

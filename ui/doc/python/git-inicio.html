@@ -1,0 +1,21 @@
+<h1>Git: começar</h1>
+<p>O Git guarda as versões de uma pasta. Cada versão se chama <strong>commit</strong> e leva o autor, a data e uma mensagem. O Git trabalha no seu computador, sem internet. O <strong>GitHub</strong> é um site que guarda uma cópia do projeto e ajuda várias pessoas a trabalhar juntas.</p>
+<h2 id="instalar">Instalar</h2>
+<ul><li><strong>Windows</strong>: baixe em git-scm.com e aceite as opções sugeridas.</li><li><strong>Ubuntu, Debian e Mint</strong>: <code>sudo apt install git</code></li><li><strong>Fedora</strong>: <code>sudo dnf install git</code></li></ul>
+<p>Abra um terminal novo e confira:</p>
+<pre>git --version</pre>
+<h2 id="quem">Dizer quem você é</h2>
+<p>Faça uma vez em cada computador. O nome e o e-mail aparecem em todos os seus commits.</p>
+<pre>git config --global user.name "Seu nome"
+git config --global user.email "voce@exemplo.com"
+git config --list</pre>
+<div class="note"><p>O e-mail fica visível no GitHub. Se preferir, use o endereço privado que o site oferece em Configurações, E-mails.</p></div>
+<h2 id="init">Criar um repositório</h2>
+<p>Repositório é uma pasta que o Git acompanha. Entre na pasta do projeto e use <code>git init</code>, uma vez só. O Git cria a pasta escondida <code>.git</code>, onde ficam as versões. Não mexa nela.</p>
+<pre>cd meu-projeto
+git init</pre>
+<h2 id="pastas">Comandos de pasta</h2>
+<table><thead><tr><th>Comando</th><th>O que faz</th></tr></thead><tbody><tr><td><code>pwd</code></td><td>Mostra em que pasta você está</td></tr><tr><td><code>ls</code></td><td>Lista os arquivos. Com <code>-a</code>, mostra os escondidos</td></tr><tr><td><code>cd nome</code></td><td>Entra em uma pasta. <code>cd ..</code> volta</td></tr><tr><td><code>mkdir nome</code></td><td>Cria uma pasta</td></tr><tr><td><code>cat arquivo</code></td><td>Mostra o conteúdo</td></tr><tr><td><code>echo "texto" &gt; arquivo</code></td><td>Cria ou troca o arquivo</td></tr><tr><td><code>echo "texto" &gt;&gt; arquivo</code></td><td>Acrescenta uma linha no fim</td></tr><tr><td><code>rm arquivo</code></td><td>Apaga o arquivo</td></tr></tbody></table>
+<h2 id="idioma">As mensagens do Git</h2>
+<p>Neste programa, o Git responde em português. No seu computador, ele pode responder em inglês, conforme o idioma do sistema. As mais comuns:</p>
+<table><thead><tr><th>Inglês</th><th>Português</th></tr></thead><tbody><tr><td>On branch main</td><td>No ramo main</td></tr><tr><td>Changes to be committed</td><td>Mudanças a serem submetidas (preparadas)</td></tr><tr><td>Changes not staged for commit</td><td>Mudanças não preparadas</td></tr><tr><td>Untracked files</td><td>Arquivos não monitorados (novos)</td></tr><tr><td>nothing to commit, working tree clean</td><td>nada a submeter, tudo guardado</td></tr><tr><td>Your branch is ahead of 'origin/main'</td><td>Seu ramo está à frente: falta o push</td></tr></tbody></table>

@@ -1,0 +1,889 @@
+=== Decisões e repetições | tutorial/controlflow
+# Decidir com if | Executar uma linha só quando a condição vale | sorvete.py
+A: O if faz uma pergunta. Se a resposta for verdadeira, o bloco recuado acontece. Se não for, o Python pula o bloco.
+calor = 32
+if calor > 30:
+    print("Hora do sorvete")
+print("Fim")
+A: Repare nos dois pontos no fim da linha do if e nos quatro espaços da linha de baixo.
+idade = 10
+if idade >= 18:
+    print("Pode votar")
+print("Obrigado")
+P: Pergunte a temperatura e transforme em número inteiro; Se for maior que 30, mostre Beba água; No fim, sempre mostre Bom dia
+D: O if termina com dois pontos. A linha de dentro começa com quatro espaços.
+M:
+temp = int(input("Temperatura? "))
+if temp > 30:
+    print("Beba água")
+print("Bom dia")
+E: 35
+E: 20
+U: if
+# if e else | Escolher entre dois caminhos | paridade.py
+A: O else é o outro caminho. Ele acontece quando a condição do if é falsa, e por isso não leva condição.
+nota = 5
+if nota >= 6:
+    print("Aprovado")
+else:
+    print("Recuperação")
+A: Sempre acontece um dos dois blocos, nunca os dois.
+n = 8
+if n % 2 == 0:
+    print("par")
+else:
+    print("ímpar")
+P: Pergunte um número inteiro; Se o resto da divisão por 2 for zero, mostre par; Senão, mostre ímpar
+D: Para comparar, use dois sinais de igual: n % 2 == 0.
+M:
+n = int(input("Número? "))
+if n % 2 == 0:
+    print("par")
+else:
+    print("ímpar")
+E: 8
+E: 7
+U: else
+# Várias opções com elif | Escolher entre três ou mais caminhos | conceito.py
+A: Quando há mais de dois caminhos, use elif. O Python testa de cima para baixo e para no primeiro que valer.
+nota = 7
+if nota >= 9:
+    print("Ótimo")
+elif nota >= 6:
+    print("Bom")
+else:
+    print("Estude mais")
+A: A ordem importa. Se a condição mais fácil vier primeiro, as outras nunca terão chance.
+n = 95
+if n > 10:
+    print("maior que 10")
+elif n > 90:
+    print("maior que 90")
+P: Pergunte a nota, com float; De 9 para cima, mostre A; De 7 para cima, mostre B; De 5 para cima, mostre C; Abaixo disso, mostre D
+D: Comece pela nota mais alta. Use if, dois elif e um else.
+M:
+nota = float(input("Nota? "))
+if nota >= 9:
+    print("A")
+elif nota >= 7:
+    print("B")
+elif nota >= 5:
+    print("C")
+else:
+    print("D")
+E: 9.5
+E: 7
+E: 5.5
+E: 2
+U: elif
+# Comparar valores | Usar todos os sinais de comparação | senha.py
+A: Uma comparação responde verdadeiro ou falso. Em Python, isso aparece como True e False.
+print(5 > 3)
+print(5 == 3)
+print(5 != 3)
+print(5 <= 5)
+A: Dá para comparar textos também. Maiúscula e minúscula são letras diferentes.
+a = "sol"
+print(a == "sol")
+print(a == "Sol")
+P: A senha certa é abacaxi; Pergunte a senha; Se estiver certa, mostre Entrou; Se for diferente, mostre Senha errada
+D: Diferente se escreve com ponto de exclamação e igual: !=
+M:
+senha = input("Senha? ")
+if senha != "abacaxi":
+    print("Senha errada")
+else:
+    print("Entrou")
+E: abacaxi
+E: banana
+# and, or e not | Juntar condições | cinema.py
+A: Com and, as duas condições precisam valer. Com or, basta uma.
+idade = 15
+bilhete = True
+print(idade >= 12 and bilhete)
+print(idade > 60 or idade < 12)
+A: O not inverte a resposta.
+chuva = False
+if not chuva:
+    print("Vamos à praia")
+P: Pergunte a idade e depois se é estudante; Se tiver menos de 12 anos ou a resposta for sim, mostre Meia; Senão, mostre Inteira
+D: A condição fica assim: idade < 12 or estudante == "sim"
+M:
+idade = int(input("Idade? "))
+estudante = input("Estudante? ")
+if idade < 12 or estudante == "sim":
+    print("Meia")
+else:
+    print("Inteira")
+E: 10;não
+E: 20;sim
+E: 30;não
+U: or
+# Decisão dentro de decisão | Colocar um if dentro de outro | acesso.py
+A: Um if pode morar dentro de outro. O de dentro só é testado se o de fora valer.
+usuario = "ana"
+senha = "123"
+if usuario == "ana":
+    if senha == "123":
+        print("Bem-vinda")
+    else:
+        print("Senha errada")
+A: Cada nível avança mais quatro espaços. Se ficar fundo demais, vale repensar com and ou elif.
+n = 12
+if n > 0:
+    if n % 2 == 0:
+        print("positivo e par")
+P: Pergunte o usuário e depois a senha; Se o usuário não for bia, mostre Usuário não existe; Se for bia, confira a senha: com 4321, mostre Olá, Bia, e com outra, mostre Senha errada
+D: O segundo if fica dentro do primeiro, com oito espaços no print.
+M:
+usuario = input("Usuário? ")
+senha = input("Senha? ")
+if usuario == "bia":
+    if senha == "4321":
+        print("Olá, Bia")
+    else:
+        print("Senha errada")
+else:
+    print("Usuário não existe")
+E: bia;4321
+E: bia;1
+E: leo;4321
+# Repetir com while | Repetir enquanto a condição vale | contagem.py
+A: O while repete o bloco enquanto a condição for verdadeira. Ele confere a condição antes de cada volta.
+n = 1
+while n <= 3:
+    print(n)
+    n = n + 1
+A: A última linha faz a repetição avançar. Sem ela, o programa nunca terminaria.
+agua = 0
+while agua < 3:
+    agua += 1
+print("Cheio")
+P: Faça uma contagem de 5 até 1, um número por linha, com while; Depois mostre Já!
+D: Comece com n = 5, repita enquanto n > 0 e diminua com n = n - 1.
+M:
+n = 5
+while n > 0:
+    print(n)
+    n = n - 1
+print("Já!")
+U: while
+# Repetir com for | Repetir para cada item | tabuada.py
+A: O for pega um item de cada vez e repete o bloco para ele.
+for nota in [8, 6, 9]:
+    print(nota)
+A: Com range, ele passa por uma sequência de números. O último fica de fora: de um a onze vai até dez.
+for i in range(1, 4):
+    print(7 * i)
+P: Mostre a tabuada do 7, de 1 a 10; Cada linha no formato 7 x 1 = 7
+D: Use range(1, 11) e uma f-string: f"7 x {i} = {7 * i}"
+M:
+for i in range(1, 11):
+    print(f"7 x {i} = {7 * i}")
+U: for, range
+# A função range | Controlar começo, fim e passo | pares.py
+A: O range aceita até três números: onde começa, onde para e de quanto em quanto anda.
+for i in range(0, 10, 3):
+    print(i)
+A: Com um passo negativo, ele anda para trás.
+for i in range(3, 0, -1):
+    print(i)
+P: Mostre os pares de 2 até 10, um por linha; Depois mostre de 10 até 0, de cinco em cinco
+D: range(2, 11, 2) para os pares. Para voltar, range(10, -1, -5).
+M:
+for i in range(2, 11, 2):
+    print(i)
+for i in range(10, -1, -5):
+    print(i)
+U: range
+# Desafio: tabuada completa | Juntar entrada, repetição e formato | desafio_tabuada.py
+A: Junte tudo: pergunte um número, repita de um a dez e mostre cada conta. Pense primeiro no caminho, depois escreva.
+n = 3
+for i in range(1, 4):
+    print(f"{n} x {i} = {n * i}")
+P: Pergunte um número inteiro; Se ele for menor que 1, mostre Número inválido e mais nada; Senão, mostre a tabuada de 1 a 10 no formato 3 x 1 = 3
+D: Coloque o for dentro do else.
+M:
+n = int(input("Número? "))
+if n < 1:
+    print("Número inválido")
+else:
+    for i in range(1, 11):
+        print(f"{n} x {i} = {n * i}")
+E: 3
+E: 0
+=== Repetir melhor | tutorial/controlflow#break-and-continue-statements
+# Parar com break | Sair da repetição antes do fim | procura.py
+A: O break encerra a repetição na hora, mesmo que ainda faltem itens.
+for n in [4, 7, 2, 9]:
+    if n == 2:
+        print("Achei")
+        break
+    print(n)
+A: Com while True, a repetição só termina quando o programa chegar a um break.
+n = 0
+while True:
+    n += 1
+    if n == 3:
+        break
+print(n)
+P: Pergunte palavras sem parar; Quando a pessoa digitar fim, pare e mostre Até logo; Para as outras palavras, mostre a palavra em maiúsculas
+D: Use while True e, logo depois do input, teste se a palavra é fim.
+M:
+while True:
+    palavra = input("Palavra? ")
+    if palavra == "fim":
+        break
+    print(palavra.upper())
+print("Até logo")
+E: sol;mar;fim
+E: fim
+U: break
+# Pular com continue | Pular uma volta da repetição | pula.py
+A: O continue pula o resto do bloco e vai direto para a próxima volta.
+for n in range(1, 6):
+    if n == 3:
+        continue
+    print(n)
+A: Ele serve para ignorar os casos que não interessam.
+for nome in ["Ana", "", "Rui"]:
+    if nome == "":
+        continue
+    print(nome)
+P: Passe pelos números de 1 a 12; Pule os múltiplos de 3; Mostre os outros, um por linha
+D: Múltiplo de 3 é quando n % 3 == 0.
+M:
+for n in range(1, 13):
+    if n % 3 == 0:
+        continue
+    print(n)
+U: continue
+# Contadores | Contar quantas vezes algo acontece | conta_a.py
+A: O contador nasce em zero, antes da repetição, e soma um quando a condição vale.
+altos = 0
+for h in [165, 180, 172]:
+    if h > 170:
+        altos += 1
+print(altos)
+A: Somar um é tão comum que existe um atalho: mais igual.
+n = 0
+n += 1
+n += 1
+print(n)
+P: Pergunte uma palavra; Conte quantas letras a ela tem; Mostre o número
+D: Percorra a palavra com for letra in palavra.
+M:
+palavra = input("Palavra? ")
+total = 0
+for letra in palavra:
+    if letra == "a":
+        total += 1
+print(total)
+E: banana
+E: sol
+# Acumuladores | Somar valores aos poucos | soma_ate.py
+A: O acumulador soma o valor da vez, e não apenas um.
+total = 0
+for preco in [5, 8, 3]:
+    total += preco
+print(total)
+A: O mesmo truque serve para multiplicar. Nesse caso, comece em um.
+produto = 1
+for n in [2, 3, 4]:
+    produto *= n
+print(produto)
+P: Pergunte um número inteiro n; Some todos os números de 1 até n; Mostre a soma
+D: Use range(1, n + 1), porque o fim fica de fora.
+M:
+n = int(input("Até quanto? "))
+total = 0
+for i in range(1, n + 1):
+    total += i
+print(total)
+E: 5
+E: 100
+U: for
+# Repetição dentro de repetição | Combinar dois for | mesas.py
+A: Quando um for mora dentro de outro, o de dentro dá todas as voltas para cada volta do de fora.
+for a in [1, 2]:
+    for b in ["x", "y"]:
+        print(a, b)
+A: É como um relógio: os minutos dão a volta inteira para a hora andar um passo.
+for hora in range(2):
+    for minuto in range(3):
+        print(hora, minuto)
+P: Para cada mesa de 1 a 3 e cada lugar de 1 a 2, mostre uma linha; Use o formato Mesa 1, lugar 1
+D: O segundo for fica recuado dentro do primeiro.
+M:
+for mesa in range(1, 4):
+    for lugar in range(1, 3):
+        print(f"Mesa {mesa}, lugar {lugar}")
+# Desenhar com letras | Montar figuras com repetição | escada.py
+A: Multiplicar um texto e mudar a quantidade a cada volta desenha uma escada.
+for i in range(1, 4):
+    print("#" * i)
+A: Com espaços antes, a figura muda de forma.
+for i in range(1, 4):
+    print(" " * (3 - i) + "*" * i)
+P: Pergunte a altura; Desenhe uma escada com #, de 1 até a altura; Depois desenhe a mesma escada descendo, até 1
+D: A segunda parte usa range(altura - 1, 0, -1).
+M:
+altura = int(input("Altura? "))
+for i in range(1, altura + 1):
+    print("#" * i)
+for i in range(altura - 1, 0, -1):
+    print("#" * i)
+E: 4
+E: 2
+# Andar por um texto | Passar letra por letra | vogais.py
+A: Um texto é uma sequência de letras, e o for passa por cada uma.
+for letra in "sol":
+    print(letra)
+A: A palavra in também pergunta se uma letra está dentro de um texto.
+print("a" in "casa")
+print("z" in "casa")
+P: Pergunte uma frase; Conte as vogais, sem acento, maiúsculas ou minúsculas; Mostre só o número
+D: Use frase.lower() e teste se a letra está em "aeiou".
+M:
+frase = input("Frase? ")
+total = 0
+for letra in frase.lower():
+    if letra in "aeiou":
+        total += 1
+print(total)
+E: Bom dia
+E: UVA
+U: in
+# Números sorteados | Usar o módulo random | dado.py
+K: library/random
+A: Para sortear, primeiro traga o módulo random. A função randint devolve um número entre os dois que você der.
+import random
+dado = random.randint(1, 6)
+print(1 <= dado <= 6)
+A: A função choice sorteia um item de uma lista.
+import random
+cor = random.choice(["azul", "verde"])
+print(cor in ["azul", "verde"])
+P: Importe o módulo random; Sorteie 5 números de 1 a 6, um por linha, com randint
+D: O import vai na primeira linha. Use for i in range(5).
+M:
+import random
+for i in range(5):
+    print(random.randint(1, 6))
+U: import random, randint
+# Evitar o laço sem fim | Garantir que a repetição termina | conserto_laco.py
+A: Se a condição nunca muda, o while não para. Aqui no programa, o botão Parar interrompe.
+n = 1
+while n < 4:
+    print(n)
+    n += 1
+A: Antes de executar, pergunte: o que faz esta condição ficar falsa?
+saldo = 10
+while saldo > 0:
+    saldo -= 4
+print(saldo)
+P: Este programa deveria mostrar 10, 8, 6, 4 e 2, mas nunca para; Conserte a linha errada; Execute para conferir
+D: O número precisa diminuir de dois em dois.
+I:
+n = 10
+while n > 0:
+    print(n)
+    n = n + 2
+M:
+n = 10
+while n > 0:
+    print(n)
+    n = n - 2
+U: while
+# Desafio: adivinhe o número | Fazer o primeiro jogo | adivinhe.py
+A: Repita enquanto o chute estiver errado, e dê uma dica a cada volta.
+segredo = 7
+for chute in [3, 9, 7]:
+    if chute < segredo:
+        print("Maior")
+    elif chute > segredo:
+        print("Menor")
+    else:
+        print("Acertou")
+P: O segredo é 42; Pergunte chutes até acertar; Mostre É maior ou É menor a cada erro; No fim, mostre Acertou em 3 tentativas, com o número certo
+D: Conte as tentativas dentro do while.
+M:
+segredo = 42
+tentativas = 0
+while True:
+    chute = int(input("Chute? "))
+    tentativas += 1
+    if chute == segredo:
+        break
+    elif chute < segredo:
+        print("É maior")
+    else:
+        print("É menor")
+print(f"Acertou em {tentativas} tentativas")
+E: 50;30;42
+E: 42
+=== Funções | tutorial/controlflow#defining-functions
+# Criar uma função | Dar nome a um pedaço de código | linha.py
+A: A palavra def cria uma função. O código de dentro só acontece quando você chama o nome dela.
+def ola():
+    print("Oi!")
+ola()
+ola()
+A: Assim você escreve uma vez e usa quantas vezes quiser.
+def linha():
+    print("-" * 10)
+linha()
+print("Título")
+linha()
+P: Crie a função linha, que mostra 20 sinais de igual; Chame a função, mostre MENU e chame de novo
+D: Não esqueça os parênteses e os dois pontos: def linha():
+M:
+def linha():
+    print("=" * 20)
+linha()
+print("MENU")
+linha()
+U: def linha
+# Dar valores à função | Usar parâmetros | saudacao.py
+A: O que vai entre parênteses é um parâmetro: um valor que a função recebe a cada chamada.
+def ola(nome):
+    print("Oi,", nome)
+ola("Ana")
+ola("Rui")
+A: Pode haver mais de um, separados por vírgula. A ordem faz diferença.
+def soma(a, b):
+    print(a + b)
+soma(2, 3)
+P: Crie a função apresenta, que recebe nome e idade; Ela mostra: Ana tem 12 anos; Chame com Ana e 12, depois com Leo e 9
+D: def apresenta(nome, idade): e uma f-string dentro.
+M:
+def apresenta(nome, idade):
+    print(f"{nome} tem {idade} anos")
+apresenta("Ana", 12)
+apresenta("Leo", 9)
+U: def apresenta
+# Devolver um resultado | Usar return | dobro.py
+A: O return entrega o resultado para quem chamou a função. Aí você pode guardar ou usar em uma conta.
+def dobro(n):
+    return n * 2
+x = dobro(5)
+print(x + 1)
+A: Mostrar não é devolver. Um print aparece na tela, mas não entrega valor nenhum.
+def maior(a, b):
+    if a > b:
+        return a
+    return b
+print(maior(4, 9))
+P: Crie a função area, que recebe base e altura e devolve a multiplicação; Mostre a área de 5 por 3; Mostre a soma das áreas de 2 por 2 e 4 por 1
+D: print(area(2, 2) + area(4, 1))
+M:
+def area(base, altura):
+    return base * altura
+print(area(5, 3))
+print(area(2, 2) + area(4, 1))
+U: def area, return
+# Valores padrão | Deixar um parâmetro opcional | repete.py
+A: Um parâmetro com sinal de igual já vem com um valor. Quem chama só informa se quiser mudar.
+def ola(nome, sinal="!"):
+    print(nome + sinal)
+ola("Oi")
+ola("Oi", "?")
+A: Os parâmetros com valor padrão ficam sempre no fim.
+def potencia(base, exp=2):
+    return base ** exp
+print(potencia(3))
+print(potencia(2, 5))
+P: Crie a função grita, que recebe texto e vezes, com vezes valendo 1 por padrão; Ela mostra o texto em maiúsculas, repetido, com um espaço depois de cada um; Chame grita("gol") e depois grita("gol", 3)
+D: print((texto.upper() + " ") * vezes)
+M:
+def grita(texto, vezes=1):
+    print((texto.upper() + " ") * vezes)
+grita("gol")
+grita("gol", 3)
+U: def grita
+# Chamar pelo nome | Informar o parâmetro pelo nome | pedido.py
+A: Dizendo o nome do parâmetro, a ordem deixa de importar e o código fica mais claro.
+def pedido(prato, bebida):
+    print(prato, "e", bebida)
+pedido(bebida="suco", prato="arroz")
+A: Ajuda muito quando há vários valores opcionais.
+def caixa(texto, largura=10, borda="-"):
+    print(borda * largura)
+    print(texto)
+caixa("oi", borda="=")
+P: Crie a função viagem, que recebe origem, destino e dias, com dias valendo 1; Ela mostra: De Recife a Natal, 1 dia(s); Chame com origem Recife e destino Natal; Chame dizendo os nomes, com destino Belém, origem Manaus e dias 4
+D: viagem(destino="Belém", origem="Manaus", dias=4)
+M:
+def viagem(origem, destino, dias=1):
+    print(f"De {origem} a {destino}, {dias} dia(s)")
+viagem("Recife", "Natal")
+viagem(destino="Belém", origem="Manaus", dias=4)
+U: destino=
+# Dentro e fora da função | Entender onde a variável vive | escopo.py
+A: A variável criada dentro da função só existe ali. Quando a função termina, ela some.
+def conta():
+    x = 5
+    print(x)
+x = 1
+conta()
+print(x)
+A: Para levar um valor para fora, use return. É mais seguro do que mexer em variáveis de fora.
+def soma_um(n):
+    n = n + 1
+    return n
+a = 10
+a = soma_um(a)
+print(a)
+P: Complete a função para devolver o preço com desconto de 10; Guarde o resultado em novo; Mostre preco e novo, nessa ordem, em linhas separadas
+D: Dentro da função, return preco - 10. Fora, novo = desconto(preco).
+I: 3
+M:
+preco = 50
+
+def desconto(preco):
+    return preco - 10
+
+novo = desconto(preco)
+print(preco)
+print(novo)
+U: return
+# Funções que chamam funções | Montar uma função com outras | media.py
+A: Uma função pode usar outra. Cada uma cuida de uma parte pequena.
+def quadrado(n):
+    return n * n
+def soma_quadrados(a, b):
+    return quadrado(a) + quadrado(b)
+print(soma_quadrados(3, 4))
+A: Assim, se uma parte estiver errada, você conserta em um lugar só.
+def limpa(nome):
+    return nome.strip().title()
+def ola(nome):
+    print("Oi,", limpa(nome))
+ola("  ana luz ")
+P: Crie media(a, b), que devolve a média; Crie situacao(a, b), que usa media e devolve Aprovado se ela for 6 ou mais, ou Recuperação; Mostre situacao(7, 8) e situacao(3, 5)
+D: Dentro de situacao: if media(a, b) >= 6:
+M:
+def media(a, b):
+    return (a + b) / 2
+
+def situacao(a, b):
+    if media(a, b) >= 6:
+        return "Aprovado"
+    return "Recuperação"
+
+print(situacao(7, 8))
+print(situacao(3, 5))
+U: def media, def situacao
+# Documentar a função | Escrever uma docstring | documenta.py
+K: tutorial/controlflow#documentation-strings
+A: Um texto entre três aspas, logo na primeira linha da função, explica o que ela faz. Ele se chama docstring.
+def dobro(n):
+    """Devolve o dobro de n."""
+    return n * 2
+print(dobro.__doc__)
+A: O editor mostra essa explicação quando alguém usa a função. Escreva o que ela devolve, não como.
+def limpa(t):
+    """Tira os espaços das pontas."""
+    return t.strip()
+print(limpa("  oi "))
+P: Crie a função metade, que recebe n e devolve n dividido por 2; A docstring dela é: Devolve a metade de n.; Mostre metade(9) e depois metade.__doc__
+D: A docstring vai logo abaixo do def, com três aspas de cada lado.
+M:
+def metade(n):
+    """Devolve a metade de n."""
+    return n / 2
+print(metade(9))
+print(metade.__doc__)
+U: def metade
+# Quando criar uma função | Tirar repetição do código | sem_repetir.py
+A: Se você copiou e colou o mesmo trecho, é sinal de que ali cabe uma função.
+def moeda(v):
+    return f"R$ {v:.2f}"
+print(moeda(5))
+print(moeda(12.5))
+A: Uma boa função faz uma coisa só, e o nome dela diz qual é.
+def eh_par(n):
+    return n % 2 == 0
+print(eh_par(4))
+print(eh_par(7))
+P: O código repete o mesmo formato três vezes; Crie a função etiqueta(nome, preco), que mostra: Pão: R$ 0.75; Use a função nas três linhas
+D: print(f"{nome}: R$ {preco:.2f}") dentro da função.
+I:
+print("Pão: R$ 0.75")
+print("Leite: R$ 5.40")
+print("Café: R$ 18.00")
+M:
+def etiqueta(nome, preco):
+    print(f"{nome}: R$ {preco:.2f}")
+etiqueta("Pão", 0.75)
+etiqueta("Leite", 5.4)
+etiqueta("Café", 18)
+U: def etiqueta
+# Desafio: caixa de ferramentas | Escrever várias funções úteis | ferramentas.py
+A: Monte três ferramentas pequenas e teste uma por vez.
+def triplo(n):
+    return n * 3
+print(triplo(4))
+P: Crie eh_par(n), que devolve True ou False; Crie maior(a, b, c), que devolve o maior dos três; Crie inverte(texto), que devolve o texto ao contrário; Mostre eh_par(10), maior(3, 9, 5) e inverte("roma")
+D: Para inverter, use texto[::-1].
+M:
+def eh_par(n):
+    return n % 2 == 0
+
+def maior(a, b, c):
+    m = a
+    if b > m:
+        m = b
+    if c > m:
+        m = c
+    return m
+
+def inverte(texto):
+    return texto[::-1]
+
+print(eh_par(10))
+print(maior(3, 9, 5))
+print(inverte("roma"))
+U: def eh_par, def maior, def inverte
+=== Primeiro programa inteiro | tutorial/introduction#lists
+# Listas simples | Guardar vários valores em ordem | compras.py
+A: Uma lista guarda vários valores entre colchetes. A posição começa no zero.
+frutas = ["caju", "manga", "uva"]
+print(frutas[0])
+print(len(frutas))
+A: Com append, um item novo entra no fim.
+frutas = ["caju"]
+frutas.append("manga")
+print(frutas)
+P: Crie a lista compras com pão e leite; Acrescente café com append; Mostre a lista e depois o primeiro item
+D: compras.append("café")
+M:
+compras = ["pão", "leite"]
+compras.append("café")
+print(compras)
+print(compras[0])
+U: append
+# Somar uma lista | Percorrer e acumular | total.py
+A: Para somar uma lista, percorra com for e acumule.
+precos = [5, 8, 3]
+total = 0
+for p in precos:
+    total += p
+print(total)
+A: O Python já traz funções prontas para isso: sum, max e min.
+precos = [5, 8, 3]
+print(sum(precos))
+print(max(precos))
+P: As notas são 7, 8.5, 6 e 9.5; Mostre a soma; Mostre a média; Mostre a maior nota
+D: A média é sum(notas) / len(notas).
+I: 1
+M:
+notas = [7, 8.5, 6, 9.5]
+print(sum(notas))
+print(sum(notas) / len(notas))
+print(max(notas))
+U: sum, len
+# Menu de opções | Repetir até a pessoa sair | menu.py
+A: Um menu é uma repetição com decisões dentro: mostra as opções, lê a escolha e age.
+for opcao in ["1", "9", "0"]:
+    if opcao == "0":
+        print("Tchau")
+        break
+    elif opcao == "1":
+        print("Olá!")
+    else:
+        print("Opção inválida")
+A: Compare com texto entre aspas, porque o input sempre entrega texto.
+opcao = "1"
+print(opcao == 1)
+print(opcao == "1")
+P: Pergunte a opção até a pessoa digitar 0; Com 1, mostre Olá!; Com 2, mostre Bom dia!; Com 0, mostre Tchau e pare; Com outra, mostre Opção inválida
+D: Use while True e um break dentro do caso 0.
+M:
+while True:
+    opcao = input("Opção? ")
+    if opcao == "0":
+        print("Tchau")
+        break
+    elif opcao == "1":
+        print("Olá!")
+    elif opcao == "2":
+        print("Bom dia!")
+    else:
+        print("Opção inválida")
+E: 1;2;7;0
+E: 0
+# Conferir o que a pessoa digitou | Pedir de novo se vier errado | valida.py
+A: Antes de usar o que a pessoa digitou, confira. O isdigit diz se o texto só tem algarismos.
+print("12".isdigit())
+print("doze".isdigit())
+A: Se vier errado, peça de novo até vir certo.
+for t in ["abc", "15"]:
+    if t.isdigit():
+        print("ok", int(t))
+    else:
+        print("Digite um número")
+P: Pergunte a idade; Enquanto não vier só algarismos, mostre Digite um número e pergunte de novo; No fim, mostre a idade mais 1
+D: while not texto.isdigit(): e, dentro, mostre o aviso e pergunte outra vez.
+M:
+texto = input("Idade? ")
+while not texto.isdigit():
+    print("Digite um número")
+    texto = input("Idade? ")
+print(int(texto) + 1)
+E: 12
+E: doze;x;30
+U: isdigit
+# Organizar o arquivo | Separar funções e programa principal | organizado.py
+A: Um arquivo organizado tem os imports no alto, depois as funções e, por último, o programa principal.
+def soma(a, b):
+    return a + b
+
+def main():
+    print(soma(2, 3))
+
+main()
+A: A linha com name igual a main faz o programa rodar só quando o arquivo é executado, e não quando é importado.
+def main():
+    print("Rodando")
+
+if __name__ == "__main__":
+    main()
+P: Crie a função dobro(n), que devolve o dobro; Crie a função main, que mostra dobro(21); Chame main só se __name__ for "__main__"
+D: if __name__ == "__main__": tem dois traços baixos de cada lado.
+M:
+def dobro(n):
+    return n * 2
+
+def main():
+    print(dobro(21))
+
+if __name__ == "__main__":
+    main()
+U: def main, __name__
+# Ler o código de outra pessoa | Entender antes de mudar | leitura.py
+A: Comece pelo fim: veja o que o programa mostra. Depois siga cada nome até onde ele foi criado.
+def f(x):
+    r = 0
+    for i in x:
+        if i > 0:
+            r += i
+    return r
+print(f([3, -2, 4]))
+A: Entendeu? Então troque os nomes ruins por nomes que explicam. O resultado continua igual.
+def soma_positivos(numeros):
+    total = 0
+    for n in numeros:
+        if n > 0:
+            total += n
+    return total
+print(soma_positivos([3, -2, 4]))
+P: Leia o código e descubra o que a função f faz; Troque o nome dela para conta_longas, na criação e no uso; O resultado precisa continuar igual
+D: Ela conta quantas palavras têm mais de 4 letras. Troque o nome nos dois lugares.
+I:
+def f(p):
+    c = 0
+    for x in p:
+        if len(x) > 4:
+            c += 1
+    return c
+print(f(["sol", "janela", "porta", "mar"]))
+M:
+def conta_longas(p):
+    c = 0
+    for x in p:
+        if len(x) > 4:
+            c += 1
+    return c
+print(conta_longas(["sol", "janela", "porta", "mar"]))
+U: conta_longas
+# Usar o depurador | Achar o erro olhando os valores | depura.py
+A: Quando o resultado sai errado, mostre os valores no meio do caminho. É o jeito mais simples de depurar.
+total = 0
+for n in [2, 3]:
+    total = n
+    print("dentro:", n, total)
+print(total)
+A: No Visual Studio Code, o depurador faz isso sem print: você marca uma linha, e ele para ali e mostra cada variável.
+total = 0
+for n in [2, 3]:
+    total += n
+print(total)
+P: O programa deveria mostrar a média de 4, 6 e 8, que é 6.0, mas mostra outro valor; Ache a linha errada e conserte; Deixe só o resultado aparecendo
+D: Veja o que acontece com soma em cada volta: ela está sendo trocada, e não acumulada.
+I:
+notas = [4, 6, 8]
+soma = 0
+for n in notas:
+    soma = n
+print(soma / len(notas))
+M:
+notas = [4, 6, 8]
+soma = 0
+for n in notas:
+    soma += n
+print(soma / len(notas))
+# Levar o projeto para o VS Code | Continuar no computador
+A: Tudo o que você escreveu aqui funciona no Python instalado no computador. O Visual Studio Code é um editor gratuito muito usado.
+print("Funciona igual")
+A: Crie uma pasta para o projeto, salve o arquivo com final ponto py e abra a pasta no editor.
+arquivo = "jogo.py"
+print(arquivo.endswith(".py"))
+O: Coloque os passos em ordem. | Instalar o Python e o VS Code | Criar uma pasta para o projeto | Abrir a pasta no VS Code | Criar o arquivo jogo.py | Escrever e salvar o código | Executar no terminal com python jogo.py
+Q: Qual é o final do nome de um arquivo Python? | .py | .txt | .exe | O final .py diz ao editor e ao sistema que ali há código Python.
+Q: No terminal, qual comando executa o arquivo jogo.py? | python jogo.py | abrir jogo.py | print jogo.py | Primeiro vem o programa que executa, depois o nome do arquivo.
+# Projeto: jogo de adivinhação | Juntar sorteio, repetição e contador | jogo.py
+A: O projeto da etapa usa tudo: módulo, função, repetição, decisão e contador.
+import random
+segredo = random.randint(1, 100)
+print(1 <= segredo <= 100)
+P: Sorteie o segredo de 1 a 100 com random.randint; Pergunte até acertar, com as dicas Maior e Menor; Mostre Acertou! e, na linha de baixo, Tentativas: e o número
+D: Mostre Maior quando o segredo for maior que o chute. Se travar, volte à lição 80.
+M:
+import random
+
+segredo = random.randint(1, 100)
+tentativas = 0
+chute = 0
+while chute != segredo:
+    chute = int(input("Chute? "))
+    tentativas += 1
+    if chute < segredo:
+        print("Maior")
+    elif chute > segredo:
+        print("Menor")
+print("Acertou!")
+print("Tentativas:", tentativas)
+E: 50;42
+U: randint, while
+# Projeto: melhorar o jogo | Organizar em funções e conferir a entrada | jogo2.py
+A: Primeiro funciona, depois melhora. Separe em funções e trate o que a pessoa digita errado.
+def dica(chute, segredo):
+    if chute < segredo:
+        return "Maior"
+    return "Menor"
+print(dica(10, 42))
+P: Crie a função dica(chute, segredo), que devolve Maior ou Menor; O segredo é 42; Se a pessoa digitar algo que não é número, mostre Só números e pergunte de novo, sem contar; No fim, mostre Acertou em 2 tentativa(s), com o total certo
+D: Use texto.isdigit() e continue para as entradas erradas.
+M:
+def dica(chute, segredo):
+    if chute < segredo:
+        return "Maior"
+    return "Menor"
+
+segredo = 42
+tentativas = 0
+while True:
+    texto = input("Chute? ")
+    if not texto.isdigit():
+        print("Só números")
+        continue
+    tentativas += 1
+    chute = int(texto)
+    if chute == segredo:
+        break
+    print(dica(chute, segredo))
+print(f"Acertou em {tentativas} tentativa(s)")
+E: 10;abc;42
+E: 42
+U: def dica

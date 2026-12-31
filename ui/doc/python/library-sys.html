@@ -1,0 +1,1925 @@
+<section id="module-sys">
+<span id="sys-system-specific-parameters-and-functions"></span><h1><code class="docutils">sys</code> — Parâmetros e funções específicas do sistema</h1>
+<hr class="docutils">
+<p>Este módulo fornece acesso a algumas variáveis usadas ou mantidas pelo interpretador e a funções que interagem fortemente com o interpretador. Sempre disponível. A menos que explicitamente indicado o contrário, todas as variáveis são somente leitura.</p>
+<dl>
+<dt class="sig" id="sys.abiflags">
+sys.abiflags</dt>
+<dd><p>Em sistemas POSIX onde Python foi construído com o script <code class="docutils">configure</code> padrão, ele contém os sinalizadores ABI conforme especificado por <span id="index-87"></span><strong>PEP 3149</strong>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Os sinalizadores padrões se tornaram uma string vazia (o sinalizador <code class="docutils">m</code> para pymalloc foi removido).</p>
+</div>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.addaudithook">
+sys.addaudithook(<em>hook</em>)</dt>
+<dd><p>Anexa o <em>hook</em> chamável à lista de ganchos de auditoria ativos para o (sub)interpretador atual.</p>
+<p>Quando um evento de auditoria é levantado através da função <a href="#library/sys#sys.audit"><code class="docutils">sys.audit()</code></a>, cada gancho será chamado na ordem em que foi adicionado com o nome do evento e a tupla de argumentos. Ganchos nativos adicionados por <code class="docutils">PySys_AddAuditHook()</code> são chamados primeiro, seguidos por ganchos adicionados no (sub)interpretador atual. Os ganchos podem registrar o evento, levantar uma exceção para cancelar a operação ou encerrar o processo completamente.</p>
+<p>Observe que os ganchos de auditoria são principalmente para coletar informações sobre ações internas ou não observáveis, seja por Python ou bibliotecas escritas em Python. Eles não são adequados para implementar um ambiente isolado estilo “sandbox”. Em particular, o código malicioso pode desabilitar ou ignorar os ganchos adicionados usando esta função. No mínimo, quaisquer ganchos sensíveis à segurança devem ser adicionados usando a API C <code class="docutils">PySys_AddAuditHook()</code> antes de inicializar o tempo de execução, e quaisquer módulos que permitam modificação arbitrária da memória (como <code class="docutils">ctypes</code>) devem ser completamente removidos ou monitorados de perto.</p>
+<p>Chamar <a href="#library/sys#sys.addaudithook"><code class="docutils">sys.addaudithook()</code></a> levantará um evento de auditoria denominado <code class="docutils">sys.addaudithook</code> sem argumentos. Se qualquer gancho existente levantar uma exceção derivada de <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>, o novo gancho não será adicionado e a exceção será suprimida. Como resultado, os chamadores não podem presumir que seu gancho foi adicionado, a menos que controlem todos os ganchos existentes.</p>
+<p>Veja tabela de eventos de auditoria para todos os eventos levantados pelo CPython, e <span id="index-88"></span><strong>PEP 578</strong> para a discussão do projeto original.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8.1: Exceções derivadas de <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a>, mas não de <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>, não são mais suprimidas.</p>
+</div>
+<div>
+<p>Quando o rastreamento está ativado (consulte <a href="#library/sys#sys.settrace"><code class="docutils">settrace()</code></a>), os ganchos do Python são rastreados apenas se o chamável tiver um membro <code class="docutils">__cantrace__</code> definido como um valor verdadeiro. Caso contrário, as funções de rastreamento ignorarão o gancho.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.argv">
+sys.argv</dt>
+<dd><p>A lista de argumentos de linha de comando passados para um script Python. <code class="docutils">argv[0]</code> é o nome do script (depende do sistema operacional se este é um nome de caminho completo ou não). Se o comando foi executado usando a opção de linha de comando <code class="docutils">-c</code> para o interpretador, <code class="docutils">argv[0]</code> é definido como a string <code class="docutils">'-c'</code>. Se nenhum nome de script foi passado para o interpretador Python, <code class="docutils">argv[0]</code> é a string vazia.</p>
+<p>Para percorrer a entrada padrão ou a lista de arquivos fornecida na linha de comando, consulte o módulo <code class="docutils">fileinput</code>.</p>
+<p>Veja também <a href="#library/sys#sys.orig_argv"><code class="docutils">sys.orig_argv</code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>No Unix, os argumentos da linha de comando são passados por bytes do sistema operacional. O Python os decodifica com a codificação do sistema de arquivos e o tratador de erros “surrogateescape”. Quando você precisar de bytes originais, você pode obtê-los por <code class="docutils">[os.fsencode(arg) for arg in sys.argv]</code>.</p>
+</div>
+</dd></dl>
+
+<dl id="auditing">
+<dt class="sig" id="sys.audit">
+sys.audit(<em>event</em>, <em>*args</em>)</dt>
+<dd><p id="index-2">Levanta um evento de auditoria e aciona quaisquer ganchos de auditoria ativos. <em>event</em> é uma string que identifica o evento e <em>args</em> pode conter argumentos opcionais com mais informações sobre o evento. O número e os tipos de argumentos para um determinado evento são considerados uma API pública e estável e não devem ser modificados entre as versões.</p>
+<p>Por exemplo, um evento de auditoria é denominado <code class="docutils">os.chdir</code>. Este evento tem um argumento chamado <em>path</em> que conterá o novo diretório de trabalho solicitado.</p>
+<p><a href="#library/sys#sys.audit"><code class="docutils">sys.audit()</code></a> chamará os ganchos de auditoria existentes, passando o nome do evento e os argumentos, e levantará novamente a primeira exceção de qualquer gancho. Em geral, se uma exceção for levantada, ela não deve ser tratada e o processo deve ser encerrado o mais rápido possível. Isso permite que as implementações de gancho decidam como responder a eventos específicos: elas podem simplesmente registrar o evento ou abortar a operação levantando uma exceção.</p>
+<p>Ganchos são adicionados usando as funções <a href="#library/sys#sys.addaudithook"><code class="docutils">sys.addaudithook()</code></a> ou <code class="docutils">PySys_AddAuditHook()</code>.</p>
+<p>O equivalente nativo desta função é <code class="docutils">PySys_Audit()</code>. Usar a função nativa é preferível quando possível.</p>
+<p>Veja tabela de eventos de auditoria para todos os eventos levantados pelo CPython.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.base_exec_prefix">
+sys.base_exec_prefix</dt>
+<dd><p>Equivalente a <a href="#library/sys#sys.exec_prefix"><code class="docutils">exec_prefix</code></a>, mas referindo-se à instalação base do Python.</p>
+<p>Ao executar em Ambientes virtuais, <a href="#library/sys#sys.exec_prefix"><code class="docutils">exec_prefix</code></a> é substituído pelo prefixo do ambiente virtual. <a href="#library/sys#sys.base_exec_prefix"><code class="docutils">base_exec_prefix</code></a>, por outro lado, não muda e sempre aponta para a instalação base do Python. Consulte Ambientes virtuais para obter mais informações.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.base_prefix">
+sys.base_prefix</dt>
+<dd><p>Equivalente a <a href="#library/sys#sys.prefix"><code class="docutils">prefix</code></a>, mas referindo-se à instalação base do Python.</p>
+<p>Ao executar em ambiente virtual, <a href="#library/sys#sys.prefix"><code class="docutils">prefix</code></a> é substituído pelo prefixo do ambiente virtual. <a href="#library/sys#sys.base_prefix"><code class="docutils">base_prefix</code></a>, por outro lado, não muda e sempre aponta para a instalação base do Python. Consulte Ambientes virtuais para obter mais informações.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.byteorder">
+sys.byteorder</dt>
+<dd><p>Um indicador da ordem nativa de bytes. Isso terá o valor <code class="docutils">'big'</code> em plataformas big endian (byte mais significativo primeiro) e <code class="docutils">'little'</code> em plataformas little endian (byte menos significativo primeiro).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.builtin_module_names">
+sys.builtin_module_names</dt>
+<dd><p>Uma tupla de strings contendo os nomes de todos os módulos compilados neste interpretador Python. (Esta informação não está disponível de nenhuma outra forma — <code class="docutils">modules.keys()</code> apenas lista os módulos importados.)</p>
+<p>Veja também a lista de <a href="#library/sys#sys.stdlib_module_names"><code class="docutils">sys.stdlib_module_names</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.call_tracing">
+sys.call_tracing(<em>func</em>, <em>args</em>)</dt>
+<dd><p>Chama <code class="docutils">func(*args)</code>, enquanto o rastreamento está habilitado. O estado de rastreamento é salvo e restaurado posteriormente. Isso deve ser chamado de um depurador de um ponto de verificação, para depurar ou analisar o desempenho recursivamente algum outro código.</p>
+<p>O rastreamento é suspenso ao chamar uma função de rastreamento definida por <a href="#library/sys#sys.settrace"><code class="docutils">settrace()</code></a> ou <a href="#library/sys#sys.setprofile"><code class="docutils">setprofile()</code></a> para evitar recursão infinita. <code class="docutils">call_tracing()</code> habilita a recursão explícita da função de rastreamento.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.copyright">
+sys.copyright</dt>
+<dd><p>Uma string contendo os direitos autorais pertencentes ao interpretador Python.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._clear_type_cache">
+sys._clear_type_cache()</dt>
+<dd><p>Limpa o cache de tipo interno. O cache de tipo é usado para acelerar pesquisas de atributos e métodos. Use a função <em>apenas</em> para descartar referências desnecessárias durante a depuração de vazamento de referência.</p>
+<p>Esta função deve ser usada apenas para fins internos e especializados.</p>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.13: </span>Em vez disso, use a função mais geral <a href="#library/sys#sys._clear_internal_caches"><code class="docutils">_clear_internal_caches()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._clear_internal_caches">
+sys._clear_internal_caches()</dt>
+<dd><p>Limpa todos os caches internos relacionados ao desempenho. Use esta função <em>somente</em> para liberar referências e blocos de memória desnecessários ao procurar por vazamentos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._current_frames">
+sys._current_frames()</dt>
+<dd><p>Retorna um dicionário mapeando o identificador de cada encadeamento (<em>thread</em>) para o quadro de pilha mais alto atualmente ativo nesse encadeamento no momento em que a função é chamada. Observe que as funções no módulo <code class="docutils">traceback</code> podem construir a pilha de chamadas dado tal quadro.</p>
+<p>Isso é mais útil para fazer a depuração de impasses: esta função não requer a cooperação das threads em impasse e as pilhas de chamadas de tais threads são congeladas enquanto permanecerem em impasse (<em>deadlock</em>). O quadro retornado para uma thread sem impasse pode não ter nenhuma relação com a atividade atual da thread no momento em que o código de chamada examina o quadro.</p>
+<p>Esta função deve ser usada apenas para fins internos e especializados.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys._current_frames</code> sem argumentos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._current_exceptions">
+sys._current_exceptions()</dt>
+<dd><p>Retorna um dicionário mapeando o identificador de cada encadeamento (<em>thread</em>) para a exceção mais alta atualmente ativo nesse encadeamento no momento em que a função é chamada. Se um encadeamento não estiver manipulando uma exceção no momento, ele não será incluído no dicionário de resultados.</p>
+<p>Isso é mais útil para criação de perfil estatístico.</p>
+<p>Esta função deve ser usada apenas para fins internos e especializados.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys._current_exceptions</code> sem argumentos.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: Cada valor no dicionário agora é uma única instância de exceção, em vez de uma tupla de 3 elementos, como retornado de <code class="docutils">sys.exc_info()</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.breakpointhook">
+sys.breakpointhook()</dt>
+<dd><p>Esta função de gancho é chamada pela função embutida <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a>. Por padrão, ela leva você ao depurador <code class="docutils">pdb</code>, mas pode ser configurado para qualquer outra função para que você possa escolher qual depurador será usado.</p>
+<p>The signature of this function is dependent on what it calls.  For example,
+the default binding (e.g. <code class="docutils">pdb.set_trace()</code>) expects no arguments, but
+you might bind it to a function that expects additional arguments
+(positional and/or keyword).  The built-in <code class="docutils">breakpoint()</code> function passes
+its <code class="docutils">*args</code> and <code class="docutils">**kws</code> straight through.  Whatever
+<code class="docutils">breakpointhook()</code> returns is returned from <code class="docutils">breakpoint()</code>.</p>
+<p>A implementação padrão primeiro consulta a variável de ambiente <span id="index-89"></span><code class="docutils">PYTHONBREAKPOINT</code>. Se for definido como <code class="docutils">"0"</code>, então esta função retorna imediatamente; ou seja, é um no-op. Se a variável de ambiente não for definida, ou for definida como uma string vazia, <code class="docutils">pdb.set_trace()</code> será chamado. Caso contrário, essa variável deve nomear uma função a ser executada, usando a nomenclatura de importação pontilhada do Python, por exemplo <code class="docutils">package.subpackage.module.function</code>. Neste caso, <code class="docutils">package.subpackage.module</code> seria importado e o módulo resultante deve ter um chamável chamado <code class="docutils">function()</code>. Isso é executado, passando <code class="docutils">*args</code> e <code class="docutils">**kws</code>, e qualquer que seja o retorno de <code class="docutils">function()</code>, <code class="docutils">sys.breakpointhook()</code> retorna para a função embutida <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a>.</p>
+<p>Observe que se algo der errado ao importar o chamável nomeado por <span id="index-90"></span><code class="docutils">PYTHONBREAKPOINT</code>, uma <a href="#builtins/exceptions#RuntimeWarning"><code class="docutils">RuntimeWarning</code></a> é relatado e o ponto de interrupção é ignorado.</p>
+<p>Observe também que se <code class="docutils">sys.breakpointhook()</code> for sobrescrito programaticamente, <span id="index-91"></span><code class="docutils">PYTHONBREAKPOINT</code> <em>não</em> será consultado.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._debugmallocstats">
+sys._debugmallocstats()</dt>
+<dd><p>Imprima informações de baixo nível para stderr sobre o estado do alocador de memória do CPython.</p>
+<p>Se o Python for compilado no modo de depuração (<code class="docutils">opção --with-pydebug do configure</code>), ele também executa algumas verificações de consistência interna custosas.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+<div>
+<p>Esta função é específica para CPython. O formato de saída exato não é definido aqui e pode mudar.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.dllhandle">
+sys.dllhandle</dt>
+<dd><p>Número inteiro que especifica o identificador da DLL do Python.</p>
+<div class="docutils">
+<p>Disponibilidade: Windows.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.displayhook">
+sys.displayhook(<em>value</em>)</dt>
+<dd><p>Se <em>value</em> não for <code class="docutils">None</code>, esta função imprime <code class="docutils">repr(value)</code> em <code class="docutils">sys.stdout</code>, e salva <em>value</em> em <code class="docutils">builtins._</code>. Se <code class="docutils">repr(value)</code> não for codificável para <code class="docutils">sys.stdout.encoding</code> com o tratador de erros <code class="docutils">sys.stdout.errors</code> (que provavelmente é <code class="docutils">'strict'</code>), codifica-o para <code class="docutils">sys.stdout.encoding</code> com tratador de erros <code class="docutils">'backslashreplace'</code>.</p>
+<p><code class="docutils">sys.displayhook</code> é chamado no resultado da avaliação de uma <a href="#glossary#term-expression">expressão</a> inserida em uma sessão interativa do Python. A exibição desses valores pode ser personalizada atribuindo outra função de um argumento a <code class="docutils">sys.displayhook</code>.</p>
+<p>Pseudocódigo:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">displayhook</span>(value):
+    <span class="k-chave">if</span> value <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        <span class="k-chave">return</span>
+    <span class="k-coment"># Define '_' como None para evitar recursão</span>
+    builtins._ = <span class="k-chave">None</span>
+    text = <span class="k-func">repr</span>(value)
+    <span class="k-chave">try</span>:
+        sys.stdout.write(text)
+    <span class="k-chave">except</span> <span class="k-func">UnicodeEncodeError</span>:
+        <span class="k-func">bytes</span> = text.encode(sys.stdout.encoding, <span class="k-txt">'backslashreplace'</span>)
+        <span class="k-chave">if</span> <span class="k-func">hasattr</span>(sys.stdout, <span class="k-txt">'buffer'</span>):
+            sys.stdout.buffer.write(<span class="k-func">bytes</span>)
+        <span class="k-chave">else</span>:
+            text = <span class="k-func">bytes</span>.decode(sys.stdout.encoding, <span class="k-txt">'strict'</span>)
+            sys.stdout.write(text)
+    sys.stdout.write(<span class="k-txt">"</span><span class="k-txt">\n</span><span class="k-txt">"</span>)
+    builtins._ = value
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Usa o tratador de erros <code class="docutils">'backslashreplace'</code> ao ser levantada <a href="#builtins/exceptions#UnicodeEncodeError"><code class="docutils">UnicodeEncodeError</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.dont_write_bytecode">
+sys.dont_write_bytecode</dt>
+<dd><p>Se isso for true, o Python não tentará escrever arquivos <code class="docutils">.pyc</code> na importação de módulos fonte. Este valor é inicialmente definido como <code class="docutils">True</code> ou <code class="docutils">False</code> dependendo da opção de linha de comando <code class="docutils">-B</code> e da variável de ambiente <span id="index-92"></span><code class="docutils">PYTHONDONTWRITEBYTECODE</code>, mas você mesmo pode configurá-lo para controlar geração de arquivo bytecode.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._emscripten_info">
+sys._emscripten_info</dt>
+<dd><p>Um <a href="#glossary#term-named-tuple">tupla nomeada</a> contendo informações sobre o ambiente na plataforma <em>wasm32-emscripten</em>. A tupla nomeada é provisória e pode mudar no futuro.</p>
+<dl>
+<dt class="sig" id="sys._emscripten_info.emscripten_version">
+_emscripten_info.emscripten_version</dt>
+<dd><p>Versão emscripten como tupla de ints (maior, menor, micro), por exemplo <code class="docutils">(3, 1, 8)</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._emscripten_info.runtime">
+_emscripten_info.runtime</dt>
+<dd><p>String em tempo de execução; por exemplo, user-agent do navegador, <code class="docutils">'Node.js v14.18.2'</code>, ou <code class="docutils">'UNKNOWN'</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._emscripten_info.pthreads">
+_emscripten_info.pthreads</dt>
+<dd><p><code class="docutils">True</code> se o Python for compilado com suporte a pthreads do Emscripten.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._emscripten_info.shared_memory">
+_emscripten_info.shared_memory</dt>
+<dd><p><code class="docutils">True</code> se o Python for compilado com suporte a memória compartilhada.</p>
+</dd></dl>
+
+<div class="docutils">
+<p>Disponibilidade: Emscripten.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.pycache_prefix">
+sys.pycache_prefix</dt>
+<dd><p>Se for definido (não <code class="docutils">None</code>), o Python escreverá arquivos de cache de bytecode <code class="docutils">.pyc</code> para (e os lerá de) uma árvore de diretórios paralela com raiz neste diretório, em vez de diretórios <code class="docutils">__pycache__</code> na árvore de código-fonte. Quaisquer diretórios <code class="docutils">__pycache__</code> na árvore de código-fonte serão ignorados e novos arquivos <code class="docutils">.pyc</code> gravados dentro do prefixo pycache. Portanto, se você usar <code class="docutils">compileall</code> como uma etapa de pré-compilação, certifique-se de executá-lo com o mesmo prefixo pycache (se houver) que usará em tempo de execução.</p>
+<p>Um caminho relativo é interpretado em relação ao diretório de trabalho atual.</p>
+<p>Este valor é definido inicialmente com base no valor da opção de linha de comando <code class="docutils">-X</code> <code class="docutils">pycache_prefix=PATH</code> ou na variável de ambiente <span id="index-93"></span><code class="docutils">PYTHONPYCACHEPREFIX</code> (a linha de comando tem precedência). Se nenhum estiver definido, é <code class="docutils">None</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.excepthook">
+sys.excepthook(<em>type</em>, <em>value</em>, <em>traceback</em>)</dt>
+<dd><p>Esta função imprime um determinado traceback (situação da pilha de execução) e exceção para <code class="docutils">sys.stderr</code>.</p>
+<p>Quando uma exceção além da <a href="#builtins/exceptions#SystemExit"><code class="docutils">SystemExit</code></a> é levantada e não capturada, o interpretador chama <code class="docutils">sys.excepthook</code> com três argumentos, a classe de exceção, a instância de exceção e um objeto traceback. Em uma sessão interativa, isso acontece logo antes de o controle retornar ao prompt; em um programa Python, isso acontece pouco antes de o programa ser encerrado. A manipulação de tais exceções de nível superior pode ser personalizada atribuindo outra função de três argumentos a <code class="docutils">sys.excepthook</code>.</p>
+<p>Levanta um evento de auditoria <code class="docutils">sys.excepthook</code> com os argumentos <code class="docutils">hook</code>, <code class="docutils">type</code>, <code class="docutils">value</code>, <code class="docutils">traceback</code> quando ocorre uma exceção não capturada. Se nenhum gancho foi definido, <code class="docutils">hook</code> pode ser <code class="docutils">None</code>. Se algum gancho gerar uma exceção derivada de <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>, a chamada para o gancho será suprimida. Caso contrário, a exceção de gancho de auditoria será relatada como não aumentável e <code class="docutils">sys.excepthook</code> será chamado.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>The <a href="#library/sys#sys.unraisablehook"><code class="docutils">sys.unraisablehook()</code></a> function handles unraisable exceptions
+and the <code class="docutils">threading.excepthook()</code> function handles exceptions raised
+by <code class="docutils">threading.Thread.run()</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.__breakpointhook__">
+sys.__breakpointhook__</dt>
+<dt class="sig" id="sys.__displayhook__">
+sys.__displayhook__</dt>
+<dt class="sig" id="sys.__excepthook__">
+sys.__excepthook__</dt>
+<dt class="sig" id="sys.__unraisablehook__">
+sys.__unraisablehook__</dt>
+<dd><p>Esses objetos contêm os valores originais de <code class="docutils">breakpointhook</code>, <code class="docutils">displayhook</code>, <code class="docutils">excepthook</code> e <code class="docutils">unraisablehook</code> no início do programa. Eles são salvos para que <code class="docutils">breakpointhook</code>, <code class="docutils">displayhook</code> e <code class="docutils">excepthook</code>, <code class="docutils">unraisablehook</code> possam ser restaurados caso sejam substituídos por objetos quebrados ou alternativos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7: __breakpointhook__</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.8: __unraisablehook__</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.exception">
+sys.exception()</dt>
+<dd><p>Esta função, quando chamada enquanto um tratador de exceção está em execução (como uma cláusula <code class="docutils">except</code> ou <code class="docutils">except*</code>), retorna a instância da exceção que foi capturada por este tratador. Quando os manipuladores de exceção estão aninhados um dentro do outro, apenas a exceção tratada pelo tratador mais interno é acessível.</p>
+<p>Se nenhum tratador de exceções estiver em execução, esta função retornará <code class="docutils">None</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.exc_info">
+sys.exc_info()</dt>
+<dd><p>Essa função retorna a representação de estilo antigo da exceção tratada. Se uma exceção <code class="docutils">e</code> é tratada atualmente (de forma que <a href="#library/sys#sys.exception"><code class="docutils">exception()</code></a> retornaria <code class="docutils">e</code>), <a href="#library/sys#sys.exc_info"><code class="docutils">exc_info()</code></a> retorna a tupla <code class="docutils">(type(e), e, e.__traceback__)</code>. Ou seja, uma tupla contendo o tipo da exceção (uma subclasse de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a>), a própria exceção e um objeto de traceback que normalmente encapsula a pilha de chamadas no ponto em que a última exceção ocorreu.</p>
+<p id="index-8">If no exception is being handled anywhere on the stack, this function
+returns a tuple containing three <code class="docutils">None</code> values.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Os campos <code class="docutils">type</code> e <code class="docutils">traceback</code> agora são derivados do <code class="docutils">value</code> (a instância da exceção), portanto, quando uma exceção é modificada enquanto está sendo tratada, as alterações são refletidas nos resultados das subsequentes chamadas para <a href="#library/sys#sys.exc_info"><code class="docutils">exc_info()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.exec_prefix">
+sys.exec_prefix</dt>
+<dd><p>Uma string que fornece o prefixo do diretório específico do site onde os arquivos Python dependentes da plataforma são instalados; por padrão, também é <code class="docutils">'/usr/local'</code>. Isso pode ser definido em tempo de compilação com o argumento <code class="docutils">--exec-prefix</code> para o script <strong>configure</strong>. Especificamente, todos os arquivos de configuração (por exemplo, o arquivo de cabeçalho <code class="docutils">pyconfig.h</code>) são instalados no diretório <code class="docutils"><em>exec_prefix</em>/lib/python<em>X.Y</em>/config</code>, e os módulos da biblioteca compartilhada são instalados em <code class="docutils"><em>exec_prefix</em>/lib/python<em>X.Y</em>/lib-dynload</code>, onde <em>X.Y</em> é o número da versão do Python, por exemplo <code class="docutils">3.2</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Se um ambiente virtual estiver em vigor, este <a href="#library/sys#sys.exec_prefix"><code class="docutils">exec_prefix</code></a> vai apontar para o ambiente virtual. O valor para a instalação do Python ainda estará disponível, via <a href="#library/sys#sys.base_exec_prefix"><code class="docutils">base_exec_prefix</code></a>. Confira Ambientes virtuais para mais informações.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Ao executar em um ambiente virtual, <a href="#library/sys#sys.prefix"><code class="docutils">prefix</code></a> e <a href="#library/sys#sys.exec_prefix"><code class="docutils">exec_prefix</code></a> agora são definidos como o prefixo do ambiente virtual pela inicialização do caminho, em vez de <code class="docutils">site</code>. Isso significa que <code class="docutils">prefix</code> e <code class="docutils">exec_prefix</code> sempre apontam para o ambiente virtual, mesmo quando <code class="docutils">site</code> está desabilitado (<code class="docutils">-S</code>).</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.executable">
+sys.executable</dt>
+<dd><p>Uma string que fornece o caminho absoluto do binário executável para o interpretador Python, em sistemas onde isso faz sentido. Se o Python não conseguir recuperar o caminho real para seu executável, <a href="#library/sys#sys.executable"><code class="docutils">sys.executable</code></a> será uma string vazia ou <code class="docutils">None</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.exit">
+sys.exit([<em>arg</em>])</dt>
+<dd><p>Levanta uma exceção <a href="#builtins/exceptions#SystemExit"><code class="docutils">SystemExit</code></a>, sinalizando a intenção de sair do interpretador.</p>
+<p>The optional argument <em>arg</em> can be an integer giving the exit status
+(defaulting to zero), or another type of object.  If it is an integer, zero
+is considered “successful termination” and any nonzero value is considered
+“abnormal termination” by shells and the like.  Most systems require it to be
+in the range 0–127, and produce undefined results otherwise.  Some systems
+have a convention for assigning specific meanings to specific exit codes, but
+these are generally underdeveloped; Unix programs generally use 2 for command
+line syntax errors and 1 for all other kinds of errors.  If another type of
+object is passed, <code class="docutils">None</code> is equivalent to passing zero, and any other
+object is printed to <a href="#library/sys#sys.stderr"><code class="docutils">stderr</code></a> and results in an exit code of 1.  In
+particular, <code class="docutils">sys.exit("some error message")</code> is a quick way to exit a
+program when an error occurs.</p>
+<p>Since <a href="#library/sys#sys.exit"><code class="docutils">exit()</code></a> ultimately “only” raises an exception, it will only
+exit the process when called from the main thread, and the exception is not
+intercepted. Cleanup actions specified by finally clauses of <code class="docutils">try</code> statements
+are honored, and it is possible to intercept the exit attempt at an outer level.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Se ocorrer um erro na limpeza após o interpretador Python ter capturado <a href="#builtins/exceptions#SystemExit"><code class="docutils">SystemExit</code></a> (como um erro ao liberar dados em buffer nos fluxos padrão), o status de saída é alterado para 120.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.flags">
+sys.flags</dt>
+<dd><p>The <a href="#glossary#term-named-tuple">named tuple</a> <em>flags</em> exposes the status of command line
+flags.  Flags should only be accessed by name and not by index.  The
+attributes are read only.</p>
+<table class="docutils">
+<tbody>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.debug">
+flags.debug</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-d</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.inspect">
+flags.inspect</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-i</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.interactive">
+flags.interactive</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-i</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.isolated">
+flags.isolated</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-I</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.optimize">
+flags.optimize</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-O</code> ou <code class="docutils">-OO</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.dont_write_bytecode">
+flags.dont_write_bytecode</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-B</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.no_user_site">
+flags.no_user_site</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-s</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.no_site">
+flags.no_site</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-S</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.ignore_environment">
+flags.ignore_environment</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-E</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.verbose">
+flags.verbose</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-v</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.bytes_warning">
+flags.bytes_warning</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-b</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.quiet">
+flags.quiet</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-q</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.hash_randomization">
+flags.hash_randomization</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-R</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.dev_mode">
+flags.dev_mode</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-X dev</code> (Modo de Desenvolvimento do Python)</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.utf8_mode">
+flags.utf8_mode</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-X utf8</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.safe_path">
+flags.safe_path</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-P</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.int_max_str_digits">
+flags.int_max_str_digits</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-X int_max_str_digits</code> (<a href="#builtins/stdtypes#int-max-str-digits">limitação de comprimento de string na conversão para inteiro</a>)</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.warn_default_encoding">
+flags.warn_default_encoding</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-X warn_default_encoding</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.gil">
+flags.gil</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-X gil</code> e <span id="index-94"></span><code class="docutils">PYTHON_GIL</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.thread_inherit_context">
+flags.thread_inherit_context</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-X thread_inherit_context</code> e <span id="index-95"></span><code class="docutils">PYTHON_THREAD_INHERIT_CONTEXT</code></p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.flags.context_aware_warnings">
+flags.context_aware_warnings</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">-X context_aware_warnings</code> e <span id="index-96"></span><code class="docutils">PYTHON_CONTEXT_AWARE_WARNINGS</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Adicionado o atributo <code class="docutils">quiet</code> para o novo sinalizador <code class="docutils">-q</code>.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.3: O atributo <code class="docutils">hash_randomization</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Removido o atributo obsoleto <code class="docutils">division_warning</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Adicionado o atributo <code class="docutils">isolated</code> para o sinalizador <code class="docutils">-I</code> <code class="docutils">isolated</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Adicionado o atributo <code class="docutils">dev_mode</code> para o novo Modo de Desenvolvimento do Python e o atributo <code class="docutils">utf8_mode</code> para o novo sinalizador <code class="docutils">-X</code> <code class="docutils">utf8</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado o atributo <code class="docutils">warn_default_encoding</code> para o sinalizador <code class="docutils">-X</code> <code class="docutils">warn_default_encoding</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionado o atributo <code class="docutils">safe_path</code> para a opção <code class="docutils">-P</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionado o atributo <code class="docutils">int_max_str_digits</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Adicionado o atributo <code class="docutils">gil</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Adicionado o atributo <code class="docutils">thread_inherit_context</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Adicionado o atributo <code class="docutils">context_aware_warnings</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.float_info">
+sys.float_info</dt>
+<dd><p>Uma <a href="#glossary#term-named-tuple">tupla nomeada</a> contendo informações sobre o tipo float, ponto flutuante. Ele contém informações de baixo nível sobre a precisão e a representação interna. Os valores correspondem às várias constantes de ponto flutuante definidas no arquivo de cabeçalho padrão <code class="docutils">float.h</code> para a linguagem de programação ‘C’; consulte a seção 5.2.4.2.2 do padrão ISO/IEC C de 1999 <a href="#library/sys#c99">[C99]</a>, ‘Características dos tipos flutuantes’, para obter detalhes.</p>
+<table class="docutils" id="id2">
+<caption>Atributos da <a href="#glossary#term-named-tuple">tupla nomeada</a> <code class="docutils">float_info</code></caption>
+<thead>
+<tr><th><p>atributo</p></th>
+<th><p>macro em float.h</p></th>
+<th><p>explicação</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.epsilon">
+float_info.epsilon</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_EPSILON</code></p></td>
+<td><p>diferença entre 1,0 e o menor valor maior que 1,0 que pode ser representado como ponto flutuante.</p>
+<p>Veja também <a href="#library/math#math.ulp"><code class="docutils">math.ulp()</code></a>.</p>
+</td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.dig">
+float_info.dig</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_DIG</code></p></td>
+<td><p>O número máximo de dígitos decimais que podem ser fielmente representados em um ponto flutuante; veja abaixo.</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.mant_dig">
+float_info.mant_dig</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_MANT_DIG</code></p></td>
+<td><p>Precisão do ponto flutuante: o número de dígitos de base <code class="docutils">radix</code> no significando de um ponto flutuante.</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.max">
+float_info.max</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_MAX</code></p></td>
+<td><p>O ponto flutuante finito positivo máximo representável.</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.max_exp">
+float_info.max_exp</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_MAX_EXP</code></p></td>
+<td><p>O inteiro máximo <em>e</em> de tal modo que <code class="docutils">radix**(e-1)</code> é um ponto flutuante finito representável.</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.max_10_exp">
+float_info.max_10_exp</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_MAX_10_EXP</code></p></td>
+<td><p>O inteiro máximo <em>e</em> de tal modo que <code class="docutils">10**e</code> é um intervalo de pontos flutuantes finitos representáveis.</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.min">
+float_info.min</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_MIN</code></p></td>
+<td><p>O ponto flutuante <em>normalizado</em> positivo mínimo representável.</p>
+<p>Use <a href="#library/math#math.ulp"><code class="docutils">math.ulp(0.0)</code></a> para obter o menor ponto flutuante representável positivo <em>desnormalizado</em>.</p>
+</td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.min_exp">
+float_info.min_exp</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_MIN_EXP</code></p></td>
+<td><p>O inteiro mínimo <em>e</em> de tal modo que <code class="docutils">radix**(e-1)</code> é um ponto flutuante normalizado.</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.min_10_exp">
+float_info.min_10_exp</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">DBL_MIN_10_EXP</code></p></td>
+<td><p>O inteiro mínimo <em>e</em> de tal modo que <code class="docutils">10**e</code> é um ponto flutuante normalizado.</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.radix">
+float_info.radix</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">FLT_RADIX</code></p></td>
+<td><p>A raiz da representação do expoente.</p></td>
+</tr>
+<tr><td><dl>
+<dt class="sig" id="sys.float_info.rounds">
+float_info.rounds</dt>
+<dd></dd></dl>
+
+</td>
+<td><p><code class="docutils">FLT_ROUNDS</code></p></td>
+<td><p>Um inteiro representando o modo de arredondamento para aritmética de ponto flutuante. Isso reflete o valor da macro do sistema <code class="docutils">FLT_ROUNDS</code> no momento da inicialização do interpretador:</p>
+<ul>
+<li><p><code class="docutils">-1</code>: indeterminável</p></li>
+<li><p><code class="docutils">0</code>: em direção a zero</p></li>
+<li><p><code class="docutils">1</code>: para o mais próximo</p></li>
+<li><p><code class="docutils">2</code>: em direção ao infinito positivo</p></li>
+<li><p><code class="docutils">3</code>: em direção ao infinito negativo</p></li>
+</ul>
+<p>Todos os outros valores para <code class="docutils">FLT_ROUNDS</code> caracterizam o comportamento de arredondamento definido pela implementação.</p>
+</td>
+</tr>
+</tbody>
+</table>
+<p>O atributo <a href="#library/sys#sys.float_info.dig"><code class="docutils">sys.float_info.dig</code></a> precisa de mais explicações. Se <code class="docutils">s</code> for qualquer string representando um número decimal com no máximo <code class="docutils">sys.float_info.dig</code> dígitos significativos, então converter <code class="docutils">s</code> para ponto flutuante e vice-versa recuperará uma string representando o mesmo decimal valor:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> sys
+<span class="k-pr">&gt;&gt;&gt; </span>sys.float_info.dig
+15
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">'3.14159265358979'</span>    <span class="k-coment"># string decimal com 15 dígitos significativos</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(<span class="k-func">float</span>(s), <span class="k-txt">'.15g'</span>)  <span class="k-coment"># converter para float e desconverter retorna mesmo valor</span>
+'3.14159265358979'
+</pre></div>
+</div>
+<p>Mas para strings com mais de <a href="#library/sys#sys.float_info.dig"><code class="docutils">sys.float_info.dig</code></a> dígitos significativos, isso nem sempre é verdade:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">'9876543211234567'</span>    <span class="k-coment"># 16 dígitos significativos é muito!</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(<span class="k-func">float</span>(s), <span class="k-txt">'.16g'</span>)  <span class="k-coment"># a conversão muda o valor</span>
+'9876543211234568'
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.float_repr_style">
+sys.float_repr_style</dt>
+<dd><p>A string indicating how the <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a> function behaves for
+floats.  If the string has value <code class="docutils">'short'</code> then for a finite
+float <code class="docutils">x</code>, <code class="docutils">repr(x)</code> aims to produce the shortest string with the
+property that <code class="docutils">float(repr(x)) == x</code>.  Otherwise, it has value
+<code class="docutils">'legacy'</code> and <code class="docutils">repr(x)</code> is equivalent to <code class="docutils">format(x, '.17g')</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getallocatedblocks">
+sys.getallocatedblocks()</dt>
+<dd><p>Retorna a quantidade de blocos de memória alocados atualmente pelo interpretador, independentemente do tamanho. Esta função é útil principalmente ao acompanhar e depurar vazamentos de memória. Devido aos caches internos do interpretador, o resultado pode variar de chamada a chamada; você pode ter que chamar <a href="#library/sys#sys._clear_internal_caches"><code class="docutils">_clear_internal_caches()</code></a> e <code class="docutils">gc.collect()</code> para obter resultados mais previsíveis.</p>
+<p>Se uma construção ou implementação do Python não puder computar razoavelmente essas informações, <a href="#library/sys#sys.getallocatedblocks"><code class="docutils">getallocatedblocks()</code></a> poderá retornar 0 em seu lugar.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getunicodeinternedsize">
+sys.getunicodeinternedsize()</dt>
+<dd><p>Retorna o número de objetos unicode que foram internalizados.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getandroidapilevel">
+sys.getandroidapilevel()</dt>
+<dd><p>Return the major component of the Android API level that Python was built
+against, as an integer. For runtime version information, see
+<code class="docutils">platform.android_ver()</code>.</p>
+<div class="docutils">
+<p>Disponibilidade: Android.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getdefaultencoding">
+sys.getdefaultencoding()</dt>
+<dd><p>Retorna <code class="docutils">'utf-8'</code>. Este é o nome da codificação de string padrão, usada em métodos como <a href="#builtins/stdtypes#str.encode"><code class="docutils">str.encode()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getdlopenflags">
+sys.getdlopenflags()</dt>
+<dd><p>Retorna o valor atual dos sinalizadores que são usados para chamadas <code class="docutils">dlopen()</code>. Nomes simbólicos para os valores dos sinalizadores podem ser encontrados no módulo <a href="#library/os#module-os"><code class="docutils">os</code></a> (constantes <code class="docutils">RTLD_<em>xxx</em></code>, por exemplo <a href="#library/os#os.RTLD_LAZY"><code class="docutils">os.RTLD_LAZY</code></a>).</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getfilesystemencoding">
+sys.getfilesystemencoding()</dt>
+<dd><p>Obtém o <a href="#glossary#term-filesystem-encoding-and-error-handler">codificação do sistema de arquivos</a>: a codificação usada com o manipulador de erros do sistema de arquivos para converter entre nomes de arquivos Unicode e nomes de arquivos de bytes. O manipulador de erros do sistema de arquivos é retornado de <a href="#library/sys#sys.getfilesystemencodeerrors"><code class="docutils">getfilesystemencodeerrors()</code></a>.</p>
+<p>Para melhor compatibilidade, str deve ser usado para nomes de arquivos em todos os casos, embora a representação de nomes de arquivos como bytes também seja suportada. As funções que aceitam ou retornam nomes de arquivo devem suportar str ou bytes e converter internamente para a representação preferencial do sistema.</p>
+<p><a href="#library/os#os.fsencode"><code class="docutils">os.fsencode()</code></a> e <a href="#library/os#os.fsdecode"><code class="docutils">os.fsdecode()</code></a> devem ser usados para garantir que a codificação correta e o modo de erros sejam usados.</p>
+<p>O <a href="#glossary#term-filesystem-encoding-and-error-handler">tratador de erros e codificação do sistema de arquivos</a> são configurados na inicialização do Python pela função <code class="docutils">PyConfig_Read()</code>: veja os membros <code class="docutils">filesystem_encoding</code> e <code class="docutils">filesystem_errors</code> do <code class="docutils">PyConfig</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: O resultado de <a href="#library/sys#sys.getfilesystemencoding"><code class="docutils">getfilesystemencoding()</code></a> não pode mais ser <code class="docutils">None</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: O Windows não tem mais garantia de retornar <code class="docutils">'mbcs'</code>. Veja <span id="index-97"></span><strong>PEP 529</strong> e <a href="#library/sys#sys._enablelegacywindowsfsencoding"><code class="docutils">_enablelegacywindowsfsencoding()</code></a> para mais informações.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Retorna <code class="docutils">'utf-8'</code> se o <a href="#library/os#utf8-mode">Modo UTF-8 do Python</a> estiver ativado.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getfilesystemencodeerrors">
+sys.getfilesystemencodeerrors()</dt>
+<dd><p>Obtém o <a href="#glossary#term-filesystem-encoding-and-error-handler">manipulador de erros do sistema de arquivos</a>: o manipulador de erros usado com a codificação do sistema de arquivos para converter entre nomes de arquivos Unicode e nomes de arquivos de bytes. A codificação do sistema de arquivos é retornado de <a href="#library/sys#sys.getfilesystemencoding"><code class="docutils">getfilesystemencoding()</code></a>.</p>
+<p><a href="#library/os#os.fsencode"><code class="docutils">os.fsencode()</code></a> e <a href="#library/os#os.fsdecode"><code class="docutils">os.fsdecode()</code></a> devem ser usados para garantir que a codificação correta e o modo de erros sejam usados.</p>
+<p>O <a href="#glossary#term-filesystem-encoding-and-error-handler">tratador de erros e codificação do sistema de arquivos</a> são configurados na inicialização do Python pela função <code class="docutils">PyConfig_Read()</code>: veja os membros <code class="docutils">filesystem_encoding</code> e <code class="docutils">filesystem_errors</code> do <code class="docutils">PyConfig</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.6.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.get_int_max_str_digits">
+sys.get_int_max_str_digits()</dt>
+<dd><p>Retorna o valor atual para a <a href="#builtins/stdtypes#int-max-str-digits">limitação de comprimento de string na conversão para inteiro</a>. Veja também <a href="#library/sys#sys.set_int_max_str_digits"><code class="docutils">set_int_max_str_digits()</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getrefcount">
+sys.getrefcount(<em>object</em>)</dt>
+<dd><p>Retorna a contagem de referências do <em>object</em>. A contagem retornada é geralmente um valor maior do que o esperado, porque inclui a referência (temporária) passada como argumento para <a href="#library/sys#sys.getrefcount"><code class="docutils">getrefcount()</code></a>.</p>
+<p>Observe que o valor retornado pode não refletir realmente quantas referências ao objeto são realmente mantidas. Por exemplo, alguns objetos são <a href="#glossary#term-immortal">imortais</a> e têm uma contagem de referências muito alta, que não reflete o número real de referências. Consequentemente, não confie no valor retornado para ser preciso, exceto um valor de 0 ou 1.</p>
+<div>
+<p>Objetos <a href="#glossary#term-immortal">imortais</a> com uma grande contagem de referências podem ser identificados via <a href="#library/sys#sys._is_immortal"><code class="docutils">_is_immortal()</code></a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: Objetos imortais têm contagens de referência muito grandes que não correspondem ao número real de referências ao objeto.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getrecursionlimit">
+sys.getrecursionlimit()</dt>
+<dd><p>Retorna o valor atual do limite de recursão, a profundidade máxima da pilha do interpretador Python. Esse limite evita que a recursão infinita cause um estouro da pilha C e falhe o Python. Pode ser definido por <a href="#library/sys#sys.setrecursionlimit"><code class="docutils">setrecursionlimit()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getsizeof">
+sys.getsizeof(<em>object</em>[, <em>default</em>])</dt>
+<dd><p>Retorna o tamanho de um objeto em bytes. O objeto pode ser qualquer tipo de objeto. Todos os objetos embutidos retornarão resultados corretos, mas isso não precisa ser verdadeiro para extensões de terceiros, pois é específico da implementação.</p>
+<p>Apenas o consumo de memória diretamente atribuído ao objeto é contabilizado, não o consumo de memória dos objetos a que ele se refere.</p>
+<p>Se fornecido, <em>default</em> será retornado se o objeto não fornecer meios para recuperar o tamanho. Caso contrário, uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> será levantada.</p>
+<p><a href="#library/sys#sys.getsizeof"><code class="docutils">getsizeof()</code></a> chama o método <code class="docutils">__sizeof__</code> do objeto e adiciona uma sobrecarga adicional do coletor de lixo se o objeto for gerenciado pelo coletor de lixo.</p>
+<p>Consulte receita de tamanho recursivo para obter um exemplo de uso de <a href="#library/sys#sys.getsizeof"><code class="docutils">getsizeof()</code></a> recursivamente para encontrar o tamanho dos contêineres e todo o seu conteúdo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getswitchinterval">
+sys.getswitchinterval()</dt>
+<dd><p>Retorna o “intervalo de troca de thread” do interpretador em segundos; veja <a href="#library/sys#sys.setswitchinterval"><code class="docutils">setswitchinterval()</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._getframe">
+sys._getframe([<em>depth</em>])</dt>
+<dd><p>Retorna um objeto quadro da pilha de chamadas. Se o inteiro opcional <em>depth</em> for fornecido, retorna o objeto de quadro que muitos chamam abaixo do topo da pilha. Se for mais profundo do que a pilha de chamadas, <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantada. O padrão para <em>depth</em> é zero, retornando o quadro no topo da pilha de chamadas.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys._getframe</code> com o argumento <code class="docutils">frame</code>.</p>
+<div>
+<p>Esta função deve ser usada apenas para fins internos e especializados. Não é garantido que exista em todas as implementações do Python.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._getframemodulename">
+sys._getframemodulename([<em>depth</em>])</dt>
+<dd><p>Retorna o nome de um módulo da pilha de chamadas. Se o inteiro opcional <em>depth</em> for fornecido, retorna o módulo que muitas chamadas abaixo do topo da pilha. Se for mais profundo do que a pilha de chamadas, ou se o módulo não for identificável, <code class="docutils">None</code> é retornado. O padrão para <em>depth</em> é zero, retornando o módulo no topo da pilha de chamadas.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys._getframemodulename</code> com o argumento <code class="docutils">depth</code>.</p>
+<div>
+<p>Esta função deve ser usada apenas para fins internos e especializados. Não é garantido que exista em todas as implementações do Python.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getobjects">
+sys.getobjects(<em>limit</em>[, <em>type</em>])</dt>
+<dd><p>Esta função só existe se o CPython foi construído usando a opção de configuração especializada <code class="docutils">--with-trace-refs</code>. Ela é destinada apenas para depurar problemas de coleta de lixo.</p>
+<p>Retorna uma lista de até <em>limit</em> objetos Python alocados dinamicamente. Se <em>type</em> for fornecido, somente objetos daquele tipo exato (não subtipos) serão incluídos.</p>
+<p>Objetos da lista não são seguros para uso. Especificamente, o resultado incluirá objetos de todos os interpretadores que compartilham seu estado de alocador de objetos (ou seja, aqueles criados com <code class="docutils">PyInterpreterConfig.use_main_obmalloc</code> definido como 1 ou usando <code class="docutils">Py_NewInterpreter()</code> e o interpretador principal). Misturar objetos de diferentes iinterpretadores pode levar a travamentos ou outros comportamentos inesperados.</p>
+<div>
+<p>Esta função deve ser usada apenas para fins especializados. Não é garantido que exista em todas as implementações do Python.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: O resultado pode incluir objetos de outros interpretadores.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getprofile">
+sys.getprofile()</dt>
+<dd><p id="index-13">Obtém a função do criador de perfil conforme definido por <a href="#library/sys#sys.setprofile"><code class="docutils">setprofile()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.gettrace">
+sys.gettrace()</dt>
+<dd><p id="index-14">Obtém a função trace conforme definido por <a href="#library/sys#sys.settrace"><code class="docutils">settrace()</code></a>.</p>
+<div>
+<p>A função <a href="#library/sys#sys.gettrace"><code class="docutils">gettrace()</code></a> destina-se apenas à implementação de depuradores, perfiladores, ferramentas de cobertura e similares. Seu comportamento faz parte da plataforma de implementação, e não da definição da linguagem e, portanto, pode não estar disponível em todas as implementações do Python.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.getwindowsversion">
+sys.getwindowsversion()</dt>
+<dd><p>Retorna uma tupla nomeada que descreve a versão do Windows em execução no momento. Os elementos nomeados são <em>major</em>, <em>minor</em>, <em>build</em>, <em>platform</em>, <em>service_pack</em>, <em>service_pack_minor</em>, <em>service_pack_major</em>, <em>suite_mask</em>, <em>product_type</em> e <em>platform_version</em>. <em>service_pack</em> contém uma string, <em>platform_version</em> uma tupla de 3 elementos e todos os outros valores são inteiros. Os componentes também podem ser acessados pelo nome, então <code class="docutils">sys.getwindowsversion()[0]</code> é equivalente a <code class="docutils">sys.getwindowsversion().major</code>. Para compatibilidade com versões anteriores, apenas os primeiros 5 elementos são recuperáveis por indexação.</p>
+<p><em>platform</em> será <code class="docutils">2</code> (VER_PLATFORM_WIN32_NT).</p>
+<p><em>product_type</em> pode ser um dos seguintes valores:</p>
+<table class="docutils">
+<thead>
+<tr><th><p>Constante</p></th>
+<th><p>Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">1</code> (VER_NT_WORKSTATION)</p></td>
+<td><p>O sistema é uma estação de trabalho</p></td>
+</tr>
+<tr><td><p><code class="docutils">2</code> (VER_NT_DOMAIN_CONTROLLER)</p></td>
+<td><p>O sistema é um controlador de domínio.</p></td>
+</tr>
+<tr><td><p><code class="docutils">3</code> (VER_NT_SERVER)</p></td>
+<td><p>O sistema é um servidor, mas não um controlador de domínio.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Esta função atua como um envólucro em volta da função Win32 <code class="docutils">GetVersionEx()</code>; consulte a documentação da Microsoft em <code class="docutils">OSVERSIONINFOEX()</code> para obter mais informações sobre esses campos.</p>
+<p><em>platform_version</em> retorna a versão principal, a versão secundária e o número de compilação do sistema operacional atual, em vez da versão que está sendo emulada para o processo. Destina-se a ser usado no registro, e não na detecção de recursos.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p><em>platform_version</em> derives the version from kernel32.dll which can be of a different
+version than the OS. Use the <code class="docutils">platform</code> module to get
+the accurate OS version.</p>
+</div>
+<div class="docutils">
+<p>Disponibilidade: Windows.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Alterado para uma tupla nomeada e adicionado <em>service_pack_minor</em>, <em>service_pack_major</em>, <em>suite_mask</em> e <em>product_type</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Adicionado <em>platform_version</em></p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.get_asyncgen_hooks">
+sys.get_asyncgen_hooks()</dt>
+<dd><p>Retorna um objeto <em>asyncgen_hooks</em>, que é semelhante a um <a href="#library/collections#collections.namedtuple"><code class="docutils">namedtuple</code></a> no formato <code class="docutils">(firstiter, finalizer)</code>, onde <em>firstiter</em> e <em>finalizer</em> devem ser <code class="docutils">None</code> ou funções que recebem um <a href="#glossary#term-asynchronous-generator-iterator">iterador gerador assíncrono</a> como argumento e são usadas para agendar a finalização de um gerador assíncrono por um laço de eventos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.6: Veja <span id="index-98"></span><strong>PEP 525</strong> para mais detalhes.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função foi adicionada provisoriamente (veja <span id="index-99"></span><strong>PEP 411</strong> para detalhes.)</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.get_coroutine_origin_tracking_depth">
+sys.get_coroutine_origin_tracking_depth()</dt>
+<dd><p>Obtém a profundidade de rastreamento da origem da corrotina atual, conforme definido por <a href="#library/sys#sys.set_coroutine_origin_tracking_depth"><code class="docutils">set_coroutine_origin_tracking_depth()</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função foi adicionada provisoriamente (veja <span id="index-100"></span><strong>PEP 411</strong> para detalhes.) Use-a apenas para propósitos de depuração.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info">
+sys.hash_info</dt>
+<dd><p>Uma <a href="#glossary#term-named-tuple">tupla nomeada</a> fornecendo parâmetros da implementação de hash numérico. Para mais detalhes sobre hashing de tipos numéricos, veja <a href="#builtins/stdtypes#numeric-hash">Hashing de tipos numéricos</a>.</p>
+<dl>
+<dt class="sig" id="sys.hash_info.width">
+hash_info.width</dt>
+<dd><p>A largura em bits usada para fazer hash de valores</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info.modulus">
+hash_info.modulus</dt>
+<dd><p>O módulo primo P usado para esquema de hash numérico</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info.inf">
+hash_info.inf</dt>
+<dd><p>O valor de hash retornado para um infinito positivo</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info.nan">
+hash_info.nan</dt>
+<dd><p>(Este atributo não é mais usado)</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info.imag">
+hash_info.imag</dt>
+<dd><p>O multiplicador usado para a parte imaginária de um número complexo</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info.algorithm">
+hash_info.algorithm</dt>
+<dd><p>O nome do algoritmo para hash de str, bytes e memoryview</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info.hash_bits">
+hash_info.hash_bits</dt>
+<dd><p>O tamanho da saída interna do algoritmo de hash</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info.seed_bits">
+hash_info.seed_bits</dt>
+<dd><p>O tamanho da chave semente do algoritmo hash</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hash_info.cutoff">
+hash_info.cutoff</dt>
+<dd><p>Limite para otimização de strings pequenas DJBX33A no intervalo <code class="docutils">[1, cutoff)</code>.</p>
+</dd></dl>
+
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Adicionados <em>algorithm</em>, <em>hash_bits</em>, <em>seed_bits</em> e <em>cutoff</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.hexversion">
+sys.hexversion</dt>
+<dd><p>O número da versão codificado como um único inteiro. Isso é garantido para aumentar com cada versão, incluindo suporte adequado para lançamentos de não produção. Por exemplo, para testar se o interpretador Python é pelo menos a versão 1.5.2, use:</p>
+<div class="py"><div><pre><span class="k-chave">if</span> sys.hexversion &gt;= <span class="k-num">0x010502F0</span>:
+    <span class="k-coment"># usa algum recurso avançado</span>
+    ...
+<span class="k-chave">else</span>:
+    <span class="k-coment"># usa uma implementação alternativa ou adverte o usuário</span>
+    ...
+</pre></div>
+</div>
+<p>Isso é chamado <code class="docutils">hexversion</code> já que só parece realmente significativo quando visto como o resultado de passá-lo para a função embutida <a href="#builtins/functions#hex"><code class="docutils">hex()</code></a>. A <a href="#glossary#term-named-tuple">tupla nomeada</a> <a href="#library/sys#sys.version_info"><code class="docutils">sys.version_info</code></a> pode ser usada para uma codificação mais amigável das mesmas informações.</p>
+<p>Mais detalhes sobre <code class="docutils">hexversion</code> podem ser encontrados em API e Versionamento de ABI.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.implementation">
+sys.implementation</dt>
+<dd><p>Um objeto que contém informações sobre a implementação do interpretador Python em execução no momento. Os atributos a seguir devem existir em todas as implementações do Python.</p>
+<p><em>name</em> é o identificador da implementação, por exemplo <code class="docutils">'cpython'</code>. A string real é definida pela implementação do Python, mas é garantido que seja minúscula.</p>
+<p><em>version</em> é uma tupla nomeada, no mesmo formato que <a href="#library/sys#sys.version_info"><code class="docutils">sys.version_info</code></a>. Ela representa a versão da implementação Python em <em>implementation</em>. Isso tem um significado distinto da versão específica da <em>linguagem</em> Python à qual o interpretador em execução no momento está em conformidade, que <code class="docutils">sys.version_info</code> representa. Por exemplo, para PyPy 1.8 <code class="docutils">sys.implementation.version</code> pode ser <code class="docutils">sys.version_info(1, 8, 0, 'final', 0)</code>, enquanto <code class="docutils">sys.version_info</code> seria <code class="docutils">sys.version_info(2, 7, 2, 'final', 0)</code>. Para CPython, eles são o mesmo valor, pois é a implementação de referência.</p>
+<p><em>hexversion</em> é a versão de implementação em formato hexadecimal, como <a href="#library/sys#sys.hexversion"><code class="docutils">sys.hexversion</code></a>.</p>
+<p><em>cache_tag</em> é a tag usada pelo mecanismo de importação nos nomes de arquivo dos módulos em cache. Por convenção, seria um composto do nome e da versão da implementação, como <code class="docutils">'cpython-33'</code>. No entanto, uma implementação Python pode usar algum outro valor, se apropriado. Se <code class="docutils">cache_tag</code> for definido como <code class="docutils">None</code>, isso indica que o cache do módulo deve ser desabilitado.</p>
+<p><em>supports_isolated_interpreters</em> é um valor booleano que indica se esta implementação oferece suporte a múltiplos interpretadores isolados. É <code class="docutils">True</code> para CPython na maioria das plataformas. Plataformas com este suporte implementam o módulo de baixo nível <code class="docutils">_interpreters</code>.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p><span id="index-101"></span><strong>PEP 684</strong>, <span id="index-102"></span><strong>PEP 734</strong> e <code class="docutils">concurrent.interpreters</code>.</p>
+</div>
+<p><a href="#library/sys#sys.implementation"><code class="docutils">sys.implementation</code></a> pode conter atributos adicionais específicos para a implementação do Python. Esses atributos não padrão devem começar com um sublinhado e não são descritos aqui. Independentemente do seu conteúdo, <code class="docutils">sys.implementation</code> não mudará durante uma execução do interpretador, nem entre versões de implementação. (No entanto, ele pode mudar entre versões da linguagem Python.) Veja a <span id="index-103"></span><strong>PEP 421</strong> para mais informações.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Adicionado o campo <code class="docutils">supports_isolated_interpreters</code>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>A adição de novos atributos obrigatórios deve passar pelo processo normal de PEPs. Veja a <span id="index-104"></span><strong>PEP 421</strong> para mais informações.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.int_info">
+sys.int_info</dt>
+<dd><p>Uma <a href="#glossary#term-named-tuple">tupla nomeada</a> que contém informações sobre a representação interna de inteiros do Python. Os atributos são somente leitura.</p>
+<dl>
+<dt class="sig" id="sys.int_info.bits_per_digit">
+int_info.bits_per_digit</dt>
+<dd><p>O número de bits mantidos em cada dígito. Os inteiros do Python são armazenados internamente na base <code class="docutils">2**int_info.bits_per_digit</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.int_info.sizeof_digit">
+int_info.sizeof_digit</dt>
+<dd><p>O tamanho em bytes do tipo C usado para representar um dígito.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.int_info.default_max_str_digits">
+int_info.default_max_str_digits</dt>
+<dd><p>O valor padrão para <a href="#library/sys#sys.get_int_max_str_digits"><code class="docutils">sys.get_int_max_str_digits()</code></a> quando não estiver explicitamente configurado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.int_info.str_digits_check_threshold">
+int_info.str_digits_check_threshold</dt>
+<dd><p>O valor mínimo diferente de zero para <a href="#library/sys#sys.set_int_max_str_digits"><code class="docutils">sys.set_int_max_str_digits()</code></a>, <span id="index-105"></span><code class="docutils">PYTHONINTMAXSTRDIGITS</code> ou <code class="docutils">-X int_max_str_digits</code>.</p>
+</dd></dl>
+
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionados <a href="#library/sys#sys.int_info.default_max_str_digits"><code class="docutils">default_max_str_digits</code></a> e <a href="#library/sys#sys.int_info.str_digits_check_threshold"><code class="docutils">str_digits_check_threshold</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.__interactivehook__">
+sys.__interactivehook__</dt>
+<dd><p>Quando esse atributo existe, seu valor é chamado automaticamente (sem argumentos) quando o interpretador é iniciado em <a href="#tutorial/interpreter#tut-interactive">modo interativo</a>. Isso é feito após o arquivo <span id="index-106"></span><code class="docutils">PYTHONSTARTUP</code> ser lido, para que você possa definir esse gancho lá. O módulo <code class="docutils">site</code> define isso.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">cpython.run_interactivehook</code> com o objeto gancho como o argumento quando o gancho é chamado na inicialização.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.intern">
+sys.intern(<em>string</em>)</dt>
+<dd><p>Insere <em>string</em> na tabela de strings “internalizadas” e retorna a string internalizada – que é a própria <em>string</em> ou uma cópia. Strings internalizadas são úteis para obter um pouco de desempenho na pesquisa de dicionário – se as chaves em um dicionário foram internalizadas, e a chave de pesquisa para internalizada, já que comparações de chaves (após o hash) podem ser feitas por uma comparação de ponteiros em vez de uma comparação de strings. Normalmente, os nomes usados em programas Python são internalizados automaticamente, e os dicionários usados para armazenar atributos de módulo, classe ou instância têm chaves internalizadas.</p>
+<p>Strings internalizadas não são <a href="#glossary#term-immortal">imortais</a>; você deve manter uma referência ao valor de retorno de <a href="#library/sys#sys.intern"><code class="docutils">intern()</code></a> para se beneficiar dela.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._is_gil_enabled">
+sys._is_gil_enabled()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se a <a href="#glossary#term-GIL">GIL</a> estiver habiltada e <code class="docutils">False</code> caso contrário.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+<div>
+<p>Não há garantia de que exista em todas as implementações do Python.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.is_finalizing">
+sys.is_finalizing()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o interpretador Python principal estiver <a href="#glossary#term-interpreter-shutdown">desligando</a>. Retorna <code class="docutils">False</code> caso contrário.</p>
+<p>Veja também a exceção <a href="#builtins/exceptions#PythonFinalizationError"><code class="docutils">PythonFinalizationError</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._jit">
+sys._jit</dt>
+<dd><p>Utilitários para observar compilação just-in-time.</p>
+<div>
+<p>A compilação JIT é um <em>detalhe de implementação experimental</em> do CPython. Não há garantia de que <code class="docutils">sys._jit</code> exista ou se comporte da mesma maneira em todas as implementações, versões ou configurações de construção do Python.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+<dl>
+<dt class="sig" id="sys._jit.is_available">
+_jit.is_available()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o executável Python atual oferecer suporte à compilação JIT e <code class="docutils">False</code> caso contrário. Isso pode ser controlado compilando o CPython com a opção <code class="docutils">--experimental-jit</code> no Windows e a opção <code class="docutils">--enable-experimental-jit</code> em todas as outras plataformas.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._jit.is_enabled">
+_jit.is_enabled()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se a compilação JIT estiver habilitada para o processo Python atual (implica <a href="#library/sys#sys._jit.is_available"><code class="docutils">sys._jit.is_available()</code></a>), e <code class="docutils">False</code> caso contrário. Se a compilação JIT estiver disponível, isso pode ser controlado definindo a variável de ambiente <span id="index-107"></span><code class="docutils">PYTHON_JIT</code> como <code class="docutils">0</code> (desabilitada) ou <code class="docutils">1</code> (habilitada) na inicialização do interpretador.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._jit.is_active">
+_jit.is_active()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o quadro Python mais alto estiver executando código JIT (implica <a href="#library/sys#sys._jit.is_enabled"><code class="docutils">sys._jit.is_enabled()</code></a>), e <code class="docutils">False</code> caso contrário.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função destina-se a testar e depurar o próprio JIT. Deve ser evitada para qualquer outro propósito.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Devido à natureza do rastreamento de compiladores JIT, chamadas repetidas a esta função podem gerar resultados surpreendentes. Por exemplo, ramificar seu valor de retorno provavelmente levará a um comportamento inesperado (se isso fizer com que o código JIT seja inserido ou encerrado):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> warmup <span class="k-chave">in</span> <span class="k-func">range</span>(BIG_NUMBER):
+<span class="k-pr">... </span>    <span class="k-coment"># Esta linha está "quente" e, eventualmente, é compilada JIT:</span>
+<span class="k-pr">... </span>    <span class="k-chave">if</span> sys._jit.is_active():
+<span class="k-pr">... </span>        <span class="k-coment"># Esta linha está "fria" e é executada no interpretador:</span>
+<span class="k-pr">... </span>        <span class="k-chave">assert</span> sys._jit.is_active()
+<span class="k-pr">...</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 5, in &lt;module&gt;
+    <span class="k-chave">assert</span> sys._jit.is_active()
+           ~~~~~~~~~~~~~~~~~~^^
+<span class="k-erro">AssertionError</span>
+</pre></div>
+</div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.last_exc">
+sys.last_exc</dt>
+<dd><p>Esta variável nem sempre está definida; ela é definida para a instância de exceção quando uma exceção não é tratada e o interpretador imprime uma mensagem de erro e um stack traceback. Seu uso pretendido é permitir que um usuário interativo importe um módulo depurador e se envolva na depuração post-mortem sem ter que reexecutar o comando que causou o erro. (O uso típico é <code class="docutils">import pdb; pdb.pm()</code> para entrar no depurador post-mortem; veja o módulo <code class="docutils">pdb</code> para mais informações.)</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._is_immortal">
+sys._is_immortal(<em>op</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o objeto fornecido for <a href="#glossary#term-immortal">imortal</a>, <code class="docutils">False</code> caso contrário.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Objetos que são imortais (e, portanto, retornam <code class="docutils">True</code> ao serem passados para esta função) não têm garantia de serem imortais em versões futuras, e vice-versa para objetos mortais.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+<div>
+<p>Esta função deve ser usada apenas para fins especializados. Não é garantido que exista em todas as implementações do Python.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._is_interned">
+sys._is_interned(<em>string</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se a string fornecida for “internalizada”, <code class="docutils">False</code> caso contrário.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+<div>
+<p>Não há garantia de que exista em todas as implementações do Python.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.last_type">
+sys.last_type</dt>
+<dt class="sig" id="sys.last_value">
+sys.last_value</dt>
+<dt class="sig" id="sys.last_traceback">
+sys.last_traceback</dt>
+<dd><p>Essas três variáveis estão descontinuadas; use <a href="#library/sys#sys.last_exc"><code class="docutils">sys.last_exc</code></a> em vez disso. Elas mantêm a representação legada de <code class="docutils">sys.last_exc</code>, conforme retornada de <a href="#library/sys#sys.exc_info"><code class="docutils">exc_info()</code></a> acima.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.maxsize">
+sys.maxsize</dt>
+<dd><p>Um inteiro que fornece o valor máximo que uma variável do tipo <code class="docutils">Py_ssize_t</code> pode assumir. Geralmente é <code class="docutils">2**31 - 1</code> em uma plataforma de 32 bits e <code class="docutils">2**63 - 1</code> em uma plataforma de 64 bits.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.maxunicode">
+sys.maxunicode</dt>
+<dd><p>Um inteiro que fornece o valor do maior ponto de código Unicode, ou seja, <code class="docutils">1114111</code> (<code class="docutils">0x10FFFF</code> em hexadecimal).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Antes da <span id="index-108"></span><strong>PEP 393</strong>, <code class="docutils">sys.maxunicode</code> costumava ser <code class="docutils">0xFFFF</code> ou <code class="docutils">0x10FFFF</code>, dependendo da opção de configuração que especificava se os caracteres Unicode eram armazenados como UCS-2 ou UCS-4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.meta_path">
+sys.meta_path</dt>
+<dd><p>Uma lista de objetos <a href="#glossary#term-meta-path-finder">localizadores de metacaminho</a> que têm seus métodos <code class="docutils">find_spec()</code> chamados para que algum deles localize o módulo a ser importado. Por padrão, armazena entradas que implementam a semântica de importação padrão de Python. O método <code class="docutils">find_spec()</code> é chamado com pelo menos o nome absoluto do módulo a ser importado. Se o módulo a ser importado estiver contido num pacote, o atributo <code class="docutils">__path__</code> do pacote pai é passado como segundo argumento. O método retorna um <a href="#glossary#term-module-spec">spec de módulo</a>, ou <code class="docutils">None</code> se o módulo não for encontrado.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<dl>
+<dt><code class="docutils">importlib.abc.MetaPathFinder</code></dt><dd><p>A classe base abstrata que define a interface dos objetos localizadores em <a href="#library/sys#sys.meta_path"><code class="docutils">meta_path</code></a>.</p>
+</dd>
+<dt><code class="docutils">importlib.machinery.ModuleSpec</code></dt><dd><p>A classe concreta da qual <code class="docutils">find_spec()</code> deve retornar instâncias.</p>
+</dd>
+</dl>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: <a href="#glossary#term-module-spec">Especificações de módulo</a> foram introduzidas no Python 3.4, pela <span id="index-109"></span><strong>PEP 451</strong>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: Foi removido o alternativa que procurava um método <code class="docutils">find_module()</code> se uma entrada <a href="#library/sys#sys.meta_path"><code class="docutils">meta_path</code></a> não tivesse um método <code class="docutils">find_spec()</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.modules">
+sys.modules</dt>
+<dd><p>Este é um dicionário que mapeia nomes de módulos para módulos que já foram carregados. Isso pode ser manipulado para forçar o recarregamento de módulos e outros truques. No entanto, substituir o dicionário não vai funcionar necessariamente como esperado e excluir itens essenciais do dicionário pode fazer com que o Python falhe. Se você quiser iterar sobre este dicionário global, sempre use <code class="docutils">sys.modules.copy()</code> ou <code class="docutils">tuple(sys.modules)</code> para evitar exceções, pois seu tamanho pode mudar durante a iteração como um efeito colateral do código ou atividade em outros threads.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.orig_argv">
+sys.orig_argv</dt>
+<dd><p>A lista dos argumentos originais da linha de comando passados para o executável Python.</p>
+<p>Os elementos de <a href="#library/sys#sys.orig_argv"><code class="docutils">sys.orig_argv</code></a> são os argumentos para o interpretador Python, enquanto os elementos de <a href="#library/sys#sys.argv"><code class="docutils">sys.argv</code></a> são os argumentos para o programa do usuário. Os argumentos consumidos pelo próprio interpretador estarão presentes em <code class="docutils">sys.orig_argv</code> e ausentes em <code class="docutils">sys.argv</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.path">
+sys.path</dt>
+<dd><p id="index-27">Uma lista de strings que especifica o caminho de pesquisa para módulos. Inicializado a partir da variável de ambiente <span id="index-110"></span><code class="docutils">PYTHONPATH</code>, mais um padrão dependente da instalação.</p>
+<p>Por padrão, conforme inicializado na inicialização do programa, um caminho potencialmente inseguro é adicionado ao <a href="#library/sys#sys.path"><code class="docutils">sys.path</code></a> (<em>antes</em> das entradas inseridas como resultado de <span id="index-111"></span><code class="docutils">PYTHONPATH</code>):</p>
+<ul>
+<li><p>A linha de comando <code class="docutils">python -m módulo</code>: adiciona o diretório de trabalho atual</p></li>
+<li><p>A linha de comando <code class="docutils">python script.py</code>: prefixa o diretório do script. Se for um link simbólico, resolve links simbólicos.</p></li>
+<li><p>As linhas de comando <code class="docutils">python -c código</code> e <code class="docutils">python</code> (REPL): adiciona uma string vazia, que indica o diretório de trabalho atual.</p></li>
+</ul>
+<p>Para não acrescentar esse caminho potencialmente inseguro, use a opção de linha de comando <code class="docutils">-P</code> ou a variável de ambiente <span id="index-112"></span><code class="docutils">PYTHONSAFEPATH</code>.</p>
+<p>Um programa é livre para modificar esta lista para seus próprios propósitos. Somente strings devem ser adicionadas a <a href="#library/sys#sys.path"><code class="docutils">sys.path</code></a>; todos os outros tipos de dados são ignorados durante a importação.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<ul>
+<li><p>Módulo <code class="docutils">site</code> Descreve como usar arquivos .pth para estender <a href="#library/sys#sys.path"><code class="docutils">sys.path</code></a>.</p></li>
+</ul>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._path0">
+sys._path0</dt>
+<dd><p>Path prepended to <a href="#library/sys#sys.path"><code class="docutils">sys.path</code></a> at Python startup:</p>
+<ul>
+<li><p>Current directory if running a module
+with <code class="docutils">python -m module</code> command line.</p></li>
+<li><p>Script’s directory if running a script
+with <code class="docutils">python script.py</code>.</p></li>
+<li><p>Otherwise an empty string, which means the current working directory,
+for <code class="docutils">python -c code</code> or <code class="docutils">python</code> (REPL) command line.</p></li>
+</ul>
+<p>If <code class="docutils">-P</code> or <code class="docutils">-I</code> command line options are used or if
+<span id="index-31"></span><code class="docutils">PYTHONSAFEPATH</code> environment variable is used, <code class="docutils">sys._path0</code> is
+<code class="docutils">None</code> and <a href="#library/sys#sys.path"><code class="docutils">sys.path</code></a> is left unchanged.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.11.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.path_hooks">
+sys.path_hooks</dt>
+<dd><p>Uma lista de chamáveis que recebem um argumento de caminho para tentar criar um <a href="#glossary#term-finder">localizador</a> para o caminho. Se um localizador puder ser criado, ele deve ser retornado pelo chamável, senão, ele levanta <a href="#builtins/exceptions#ImportError"><code class="docutils">ImportError</code></a>.</p>
+<p>Originalmente especificado na <span id="index-113"></span><strong>PEP 302</strong>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.path_importer_cache">
+sys.path_importer_cache</dt>
+<dd><p>Um dicionário atuando como um cache para objetos do <a href="#glossary#term-finder">localizador</a>. As chaves são caminhos que foram passados para <a href="#library/sys#sys.path_hooks"><code class="docutils">sys.path_hooks</code></a> e os valores são os localizadores que são encontrados. Se um caminho for um caminho de sistema de arquivo válido, mas nenhum localizador for encontrado em <code class="docutils">sys.path_hooks</code>, então <code class="docutils">None</code> é armazenado.</p>
+<p>Originalmente especificado na <span id="index-114"></span><strong>PEP 302</strong>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.platform">
+sys.platform</dt>
+<dd><p>Uma string contendo um identificador da plataforma. Valores conhecidos são:</p>
+<table class="docutils">
+<thead>
+<tr><th><p>Sistema</p></th>
+<th><p>Valor de <code class="docutils">platform</code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p>AIX</p></td>
+<td><p><code class="docutils">'aix'</code></p></td>
+</tr>
+<tr><td><p>Android</p></td>
+<td><p><code class="docutils">'android'</code></p></td>
+</tr>
+<tr><td><p>Emscripten</p></td>
+<td><p><code class="docutils">'emscripten'</code></p></td>
+</tr>
+<tr><td><p>FreeBSD</p></td>
+<td><p><code class="docutils">'freebsd'</code></p></td>
+</tr>
+<tr><td><p>iOS</p></td>
+<td><p><code class="docutils">'ios'</code></p></td>
+</tr>
+<tr><td><p>Linux</p></td>
+<td><p><code class="docutils">'linux'</code></p></td>
+</tr>
+<tr><td><p>macOS</p></td>
+<td><p><code class="docutils">'darwin'</code></p></td>
+</tr>
+<tr><td><p>Windows</p></td>
+<td><p><code class="docutils">'win32'</code></p></td>
+</tr>
+<tr><td><p>Windows/Cygwin</p></td>
+<td><p><code class="docutils">'cygwin'</code></p></td>
+</tr>
+<tr><td><p>WASI</p></td>
+<td><p><code class="docutils">'wasi'</code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Em sistemas Unix não listados na tabela, o valor é o nome do sistema operacional em letras minúsculas, conforme retornado por <code class="docutils">uname -s</code>, com a primeira parte da versão, conforme retornado por <code class="docutils">uname -r</code> anexada, por exemplo, <code class="docutils">'sunos5'</code>, <em>no momento em que o Python foi construído</em>. A menos que você queira testar uma versão específica do sistema, é recomendável usar o seguinte idioma:</p>
+<div class="py"><div><pre><span class="k-chave">if</span> sys.platform.startswith(<span class="k-txt">'sunos'</span>):
+    <span class="k-coment"># código específico do SunOS aqui...</span>
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: No Linux, <a href="#library/sys#sys.platform"><code class="docutils">sys.platform</code></a> não contém mais a versão principal. É sempre <code class="docutils">'linux'</code>, em vez de <code class="docutils">'linux2'</code> ou <code class="docutils">'linux3'</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: No AIX, <a href="#library/sys#sys.platform"><code class="docutils">sys.platform</code></a> não contém mais a versão principal. É sempre <code class="docutils">'aix'</code>, em vez de <code class="docutils">'aix5'</code> ou <code class="docutils">'aix7'</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: No Android, <a href="#library/sys#sys.platform"><code class="docutils">sys.platform</code></a> agora retorna <code class="docutils">'android'</code> em vez de <code class="docutils">'linux'</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: No FreeBSD, <a href="#library/sys#sys.platform"><code class="docutils">sys.platform</code></a> não contém mais a versão principal. É sempre <code class="docutils">'freebsd'</code>, em vez de <code class="docutils">'freebsd13'</code> ou <code class="docutils">'freebsd14'</code>.</p>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p><a href="#library/os#os.name"><code class="docutils">os.name</code></a> tem uma granularidade mais substancial. <a href="#library/os#os.uname"><code class="docutils">os.uname()</code></a> fornece informações de versão dependentes do sistema.</p>
+<p>O módulo <code class="docutils">platform</code> fornece verificações detalhadas sobre a identificação do sistema.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.platlibdir">
+sys.platlibdir</dt>
+<dd><p>Nome do diretório da biblioteca específica da plataforma. É usado para construir o caminho da biblioteca padrão e os caminhos dos módulos de extensão instalados.</p>
+<p>É igual a <code class="docutils">"lib"</code> na maioria das plataformas. No Fedora e SuSE, é igual a <code class="docutils">"lib64"</code> em plataformas de 64 bits, o que fornece os seguintes caminhos <code class="docutils">sys.path</code> (onde <code class="docutils">X.Y</code> é a versão <code class="docutils">major.minor</code> do Python):</p>
+<ul>
+<li><p><code class="docutils">/usr/lib64/pythonX.Y/</code>: Biblioteca padrão (como <code class="docutils">os.py</code> do módulo <a href="#library/os#module-os"><code class="docutils">os</code></a>)</p></li>
+<li><p><code class="docutils">/usr/lib64/pythonX.Y/lib-dynload/</code>: Módulos de extensão C da biblioteca padrão (como o módulo <code class="docutils">errno</code>, o nome exato do arquivo é específico da plataforma)</p></li>
+<li><p><code class="docutils">/usr/lib/pythonX.Y/site-packages/</code> (sempre usa <code class="docutils">lib</code>, não <a href="#library/sys#sys.platlibdir"><code class="docutils">sys.platlibdir</code></a>): Módulos de terceiros</p></li>
+<li><p><code class="docutils">/usr/lib64/pythonX.Y/site-packages/</code>: Módulos de extensão C de pacotes de terceiros</p></li>
+</ul>
+<div class="versionadded">
+<p>Adicionado na versão 3.9.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.prefix">
+sys.prefix</dt>
+<dd><p>Uma string que fornece o prefixo do diretório específico do site onde os arquivos Python independentes de plataforma são instalados; no Unix, o padrão é <code class="docutils">/usr/local</code>. Isso pode ser definido no momento da construção com o argumento <code class="docutils">--prefix</code> para o script <strong>configure</strong>. Veja Caminhos de instalação para caminhos derivados.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Se um ambiente virtual estiver em vigor, este <a href="#library/sys#sys.prefix"><code class="docutils">prefix</code></a> vai apontar para o ambiente virtual. O valor para a instalação do Python ainda estará disponível, via <a href="#library/sys#sys.base_prefix"><code class="docutils">base_prefix</code></a>. Confira Ambientes virtuais para mais informações.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Ao executar em um ambiente virtual, <a href="#library/sys#sys.prefix"><code class="docutils">prefix</code></a> e <a href="#library/sys#sys.exec_prefix"><code class="docutils">exec_prefix</code></a> agora são definidos como o prefixo do ambiente virtual pela inicialização do caminho, em vez de <code class="docutils">site</code>. Isso significa que <code class="docutils">prefix</code> e <code class="docutils">exec_prefix</code> sempre apontam para o ambiente virtual, mesmo quando <code class="docutils">site</code> está desabilitado (<code class="docutils">-S</code>).</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.ps1">
+sys.ps1</dt>
+<dt class="sig" id="sys.ps2">
+sys.ps2</dt>
+<dd><p id="index-34">Strings especificando o prompt primário e secundário do interpretador. Elas são definidas somente se o interpretador estiver no modo interativo. Seus valores iniciais neste caso são <code class="docutils">'&gt;&gt;&gt; '</code> e <code class="docutils">'... '</code>. Se um objeto não string for atribuído a qualquer variável, seu <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> é reavaliado cada vez que o interpretador se prepara para ler um novo comando interativo; isso pode ser usado para implementar um prompt dinâmico.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.setdlopenflags">
+sys.setdlopenflags(<em>n</em>)</dt>
+<dd><p>Define os sinalizadores usados pelo interpretador para chamadas <code class="docutils">dlopen()</code>, como quando o interpretador carrega módulos de extensão. Entre outras coisas, isso habilitará uma resolução preguiçosa de símbolos ao importar um módulo, se chamado como <code class="docutils">sys.setdlopenflags(0)</code>. Para compartilhar símbolos entre módulos de extensão, chame como <code class="docutils">sys.setdlopenflags(os.RTLD_GLOBAL)</code>. Nomes simbólicos para os valores de sinalizadores podem ser encontrados no módulo <a href="#library/os#module-os"><code class="docutils">os</code></a> (constantes <code class="docutils">RTLD_<em>xxx</em></code>, por exemplo, <a href="#library/os#os.RTLD_LAZY"><code class="docutils">os.RTLD_LAZY</code></a>).</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.set_int_max_str_digits">
+sys.set_int_max_str_digits(<em>maxdigits</em>)</dt>
+<dd><p>Define a <a href="#builtins/stdtypes#int-max-str-digits">limitação de comprimento de string na conversão para inteiro</a> usada por este interpretador. Veja também <a href="#library/sys#sys.get_int_max_str_digits"><code class="docutils">get_int_max_str_digits()</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.setprofile">
+sys.setprofile(<em>profilefunc</em>)</dt>
+<dd><p id="index-35">Set the system’s profile function, which allows you to implement a Python source
+code profiler in Python.  See chapter Os Profilers do Python for more information on the
+Python profiler.  The system’s profile function is called similarly to the
+system’s trace function (see <a href="#library/sys#sys.settrace"><code class="docutils">settrace()</code></a>), but it is called with different events,
+for example it isn’t called for each executed line of code (only on call and return,
+but the return event is reported even when an exception has been set). The function is
+thread-specific, but there is no way for the profiler to know about context switches between
+threads, so it does not make sense to use this in the presence of multiple threads. Also,
+its return value is not used, so it can simply return <code class="docutils">None</code>.  An error in the
+profile function will cause it to be unset.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O mesmo mecanismo de rastreamento é usado para <code class="docutils">setprofile()</code> como <a href="#library/sys#sys.settrace"><code class="docutils">settrace()</code></a>. Para rastrear chamadas com <code class="docutils">setprofile()</code> dentro de uma função de rastreamento (por exemplo, em um ponto de interrupção do depurador), consulte <a href="#library/sys#sys.call_tracing"><code class="docutils">call_tracing()</code></a>.</p>
+</div>
+<p>As funções de perfil devem ter três argumentos: <em>frame</em>, <em>event</em> e <em>arg</em>. <em>frame</em> é o quadro de pilha atual. <em>event</em> é uma string: <code class="docutils">'call'</code>, <code class="docutils">'return'</code>, <code class="docutils">'c_call'</code>, <code class="docutils">'c_return'</code> ou <code class="docutils">'c_exception'</code>. <em>arg</em> depende do tipo de evento.</p>
+<p>Os eventos têm o seguinte significado:</p>
+<dl>
+<dt><code class="docutils">'call'</code></dt><dd><p>Uma função é chamada (ou algum outro bloco de código é inserido). A função de perfil é chamada; <em>arg</em> é <code class="docutils">None</code>.</p>
+</dd>
+<dt><code class="docutils">'return'</code></dt><dd><p>Uma função (ou outro bloco de código) está prestes a retornar. A função de perfilação é chamada; <em>arg</em> é o valor que será retornado, ou <code class="docutils">None</code> se o evento for causado por uma exceção sendo levantada.</p>
+</dd>
+<dt><code class="docutils">'c_call'</code></dt><dd><p>Uma função C está prestes a ser chamada. Pode ser uma função de extensão ou uma embutida. <em>arg</em> é o objeto da função C.</p>
+</dd>
+<dt><code class="docutils">'c_return'</code></dt><dd><p>Uma função C foi retornada. <em>arg</em> é o objeto da função C.</p>
+</dd>
+<dt><code class="docutils">'c_exception'</code></dt><dd><p>Uma função C levantou uma exceção. <em>arg</em> é o objeto da função C.</p>
+</dd>
+</dl>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys.setprofile</code> sem argumentos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.setrecursionlimit">
+sys.setrecursionlimit(<em>limit</em>)</dt>
+<dd><p>Define a profundidade máxima da pilha do interpretador Python para <em>limit</em>. Esse limite impede que a recursão infinita cause um estouro da pilha C e trave o Python.</p>
+<p>O limite mais alto possível depende da plataforma. Um usuário pode precisar definir o limite mais alto quando tiver um programa que exija recursão profunda e uma plataforma que dê suporte a um limite mais alto. Isso deve ser feito com cuidado, porque um limite muito alto pode levar a uma falha.</p>
+<p>Se o novo limite for muito baixo na profundidade de recursão atual, uma exceção <a href="#builtins/exceptions#RecursionError"><code class="docutils">RecursionError</code></a> será levantada.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.5.1: Uma exceção <a href="#builtins/exceptions#RecursionError"><code class="docutils">RecursionError</code></a> agora é levantada se o novo limite for muito baixo na profundidade de recursão atual.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.setswitchinterval">
+sys.setswitchinterval(<em>interval</em>)</dt>
+<dd><p>Define o intervalo de troca de thread do interpretador (em segundos). Este valor de ponto flutuante determina a duração ideal das “fatias de tempo” alocadas para threads Python em execução simultânea. Observe que o valor real pode ser maior, especialmente se funções ou métodos internos de execução longa forem usados. Além disso, qual thread se torna agendada no final do intervalo é uma decisão do sistema operacional. O interpretador não tem seu próprio escalonador.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.settrace">
+sys.settrace(<em>tracefunc</em>)</dt>
+<dd><p id="index-36">Define a função trace do sistema, que permite que você implemente um depurador de código-fonte Python em Python. A função é específica de thread; para um depurador suportar múltiplas threads, ele deve registrar uma função trace usando <a href="#library/sys#sys.settrace"><code class="docutils">settrace()</code></a> para cada thread que está sendo depurada ou usar <code class="docutils">threading.settrace()</code>.</p>
+<p>As funções de rastreamento devem ter três argumentos: <em>frame</em>, <em>event</em> e <em>arg</em>. <em>frame</em> é o quadro de pilha atual. <em>event</em> é uma string: <code class="docutils">'call'</code>, <code class="docutils">'line'</code>, <code class="docutils">'return'</code>, <code class="docutils">'exception'</code> ou <code class="docutils">'opcode'</code>. <em>arg</em> depende do tipo de evento.</p>
+<p>A função de rastreamento é invocada (com <em>event</em> definido como <code class="docutils">'call'</code>) sempre que um novo escopo local é inserido; ela deve retornar uma referência a uma função de rastreamento local a ser usada para o novo escopo, ou <code class="docutils">None</code> se o escopo não deve ser rastreado.</p>
+<p>A função de rastreamento local deve retornar uma referência a si mesma ou a outra função que seria então usada como a função de rastreamento local para o escopo.</p>
+<p>If any error occurs in the trace function, it will be unset, just
+as if <code class="docutils">settrace(None)</code> were called.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O rastreamento é desabilitado ao chamar a função de rastreamento (por exemplo, uma função definida por <code class="docutils">settrace()</code>). Para rastreamento recursivo, veja <a href="#library/sys#sys.call_tracing"><code class="docutils">call_tracing()</code></a>.</p>
+</div>
+<p>Os eventos têm o seguinte significado:</p>
+<dl>
+<dt><code class="docutils">'call'</code></dt><dd><p>Uma função é chamada (ou algum outro bloco de código é inserido). A função de rastreamento global é chamada; <em>arg</em> é <code class="docutils">None</code>; o valor de retorno especifica a função de rastreamento local.</p>
+</dd>
+<dt><code class="docutils">'line'</code></dt><dd><p>The interpreter is about to execute a new line of code or re-execute the
+condition of a loop.  The local trace function is called; <em>arg</em> is
+<code class="docutils">None</code>; the return value specifies the new local trace function.  See
+InternalDocs/code_objects.md for a detailed explanation of how this
+works.
+Per-line events may be disabled for a frame by setting
+<code class="docutils">f_trace_lines</code> to <code class="docutils">False</code> on that
+frame.</p>
+</dd>
+<dt><code class="docutils">'return'</code></dt><dd><p>Uma função (ou outro bloco de código) está prestes a retornar. A função de rastreamento local é chamada; <em>arg</em> é o valor que será retornado, ou <code class="docutils">None</code> se o evento for causado por uma exceção sendo levantada. O valor de retorno da função de rastreamento é ignorado.</p>
+</dd>
+<dt><code class="docutils">'exception'</code></dt><dd><p>Ocorreu uma exceção. A função de rastreamento local é chamada; <em>arg</em> é uma tupla <code class="docutils">(exception, value, traceback)</code>; o valor de retorno especifica a nova função de rastreamento local.</p>
+</dd>
+<dt><code class="docutils">'opcode'</code></dt><dd><p>O interpretador está prestes a executar um novo opcode (veja <code class="docutils">dis</code> para detalhes do opcode). A função de rastreamento local é chamada; <em>arg</em> é <code class="docutils">None</code>; o valor de retorno especifica a nova função de rastreamento local. Eventos por opcode não são emitidos por padrão: eles devem ser explicitamente solicitados definindo <code class="docutils">f_trace_opcodes</code> como <code class="docutils">True</code> no quadro.</p>
+</dd>
+</dl>
+<p>Observe que, à medida que uma exceção é propagada pela cadeia de chamadores, um evento <code class="docutils">'exception'</code> é gerado em cada nível.</p>
+<p>Para um uso mais refinado, é possível definir uma função de rastreamento atribuindo <code class="docutils">frame.f_trace = tracefunc</code> explicitamente, em vez de depender de ser definida indiretamente por meio do valor de retorno de uma função de rastreamento já instalada. Isso também é necessário para ativar a função de rastreamento no quadro atual, o que <a href="#library/sys#sys.settrace"><code class="docutils">settrace()</code></a> não faz. Observe que, para que isso funcione, uma função de rastreamento global deve ter sido instalada com <code class="docutils">settrace()</code> para habilitar o maquinário de rastreamento em tempo de execução, mas não precisa ser a mesma função de rastreamento (por exemplo, pode ser uma função de rastreamento de baixa sobrecarga que simplesmente retorna <code class="docutils">None</code> para se desabilitar imediatamente em cada quadro).</p>
+<p>Para mais informações sobre objetos de código e quadro, consulte A hierarquia de tipos padrão.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys.settrace</code> sem argumentos.</p>
+<div>
+<p>A função <a href="#library/sys#sys.settrace"><code class="docutils">settrace()</code></a> destina-se apenas à implementação de depuradores, perfiladores, ferramentas de cobertura e similares. Seu comportamento faz parte da plataforma de implementação, e não da definição da linguagem e, portanto, pode não estar disponível em todas as implementações do Python.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Tipo de evento <code class="docutils">'opcode'</code> adicionado; atributos <code class="docutils">f_trace_lines</code> e <code class="docutils">f_trace_opcodes</code> adicionados a quadros</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.set_asyncgen_hooks">
+sys.set_asyncgen_hooks(<em>[firstiter] [, finalizer]</em>)</dt>
+<dd><p>Aceita dois argumentos nomeados opcionais que são chamáveis que aceitam um <a href="#glossary#term-asynchronous-generator-iterator">iterador gerador assíncrono</a> como argumento. O chamável <em>firstiter</em> será chamado quando um gerador assíncrono for iterado pela primeira vez. O <em>finalizer</em> será chamado quando um gerador assíncrono estiver prestes a ser coletado como lixo.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys.set_asyncgen_hooks_firstiter</code> sem argumentos.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys.set_asyncgen_hooks_finalizer</code> sem argumentos.</p>
+<p>Dois eventos de auditoria são gerados porque a API subjacente consiste em duas chamadas, cada uma das quais deve levantar seu próprio evento.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.6: See <span id="index-37"></span><strong>PEP 525</strong> for more details, and for a reference example of a
+<em>finalizer</em> method see the implementation of
+<code class="docutils">asyncio.BaseEventLoop._asyncgen_finalizer_hook</code> in
+Lib/asyncio/base_events.py</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função foi adicionada provisoriamente (veja <span id="index-115"></span><strong>PEP 411</strong> para detalhes.)</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.set_coroutine_origin_tracking_depth">
+sys.set_coroutine_origin_tracking_depth(<em>depth</em>)</dt>
+<dd><p>Permite habilitar ou desabilitar o rastreamento de origem de corrotina. Quando habilitado, o atributo <code class="docutils">cr_origin</code> em objetos de corrotina conterá uma tupla de tuplas (nome do arquivo, número da linha, nome da função) descrevendo o traceback onde o objeto corrotina foi criado, com a chamada mais recente primeiro. Quando desabilitado, <code class="docutils">cr_origin</code> será <code class="docutils">None</code>.</p>
+<p>Para habilitar, passe um valor <em>depth</em> maior que zero; isso define o número de quadros cujas informações serão capturadas. Para desabilitar, defina <em>depth</em> para zero.</p>
+<p>Esta configuração é específica do thread.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função foi adicionada provisoriamente (veja <span id="index-116"></span><strong>PEP 411</strong> para detalhes.) Use-a apenas para propósitos de depuração.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.activate_stack_trampoline">
+sys.activate_stack_trampoline(<em>backend</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Ativa o trampolim do perfilador de pilha <em>backend</em>. O único backend suportado é <code class="docutils">"perf"</code>.</p>
+<p>Os trampolins empilháveis não podem ser ativados se o JIT estiver ativo.</p>
+<div class="docutils">
+<p>Disponibilidade: Linux.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<ul>
+<li><p>Suporte do Python ao perfilador perf do Linux</p></li>
+<li><p>https://perf.wiki.kernel.org</p></li>
+</ul>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.deactivate_stack_trampoline">
+sys.deactivate_stack_trampoline()</dt>
+<dd><p>Desativa o backend trampolim do perfilador de pilha atual.</p>
+<p>Se nenhum perfilador de pilha estiver ativado, esta função não terá efeito.</p>
+<div class="docutils">
+<p>Disponibilidade: Linux.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.is_stack_trampoline_active">
+sys.is_stack_trampoline_active()</dt>
+<dd><p>Retorna <code class="docutils">True</code> se um trampolim de perfilador de pilha estiver ativo.</p>
+<div class="docutils">
+<p>Disponibilidade: Linux.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.remote_exec">
+sys.remote_exec(<em>pid</em>, <em>script</em>)</dt>
+<dd><p>Executa <em>script</em>, um arquivo contendo código Python no processo remoto com o <em>pid</em> fornecido.</p>
+<p>Esta função retorna imediatamente, e o código será executado pela thread principal do processo de destino na próxima oportunidade disponível, de forma semelhante à manipulação de sinais. Não há interface para determinar quando o código foi executado. O chamador é responsável por garantir que o arquivo ainda exista sempre que o processo remoto tentar lê-lo e que ele não tenha sido sobrescrito.</p>
+<p>O processo remoto deve estar executando um interpretador CPython da mesma versão principal e secundária que o processo local. Se o interpretador local ou remoto for de pré-lançamento (alfa, beta ou candidato a lançamento), os interpretadores local e remoto devem ser exatamente da mesma versão.</p>
+<p>See Protocolo de anexação de depuração remota for more information about the remote debugging
+mechanism.</p>
+<p id="audit_event_sys_remote_exec_0">Quando o código é executado no processo remoto, um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">sys.remote_exec</code> é gerado com o <em>pid</em> e o caminho para o arquivo de script. Este evento é levantado no processo que chamou <a href="#library/sys#sys.remote_exec"><code class="docutils">sys.remote_exec()</code></a>.</p>
+<p id="audit_event_cpython_remote_debugger_script_0">Quando o script é executado no processo remoto, um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">cpython.remote_debugger_script</code> é levantado com o caminho no processo remoto. Este evento é levantado no processo remoto, não naquele que chamou <a href="#library/sys#sys.remote_exec"><code class="docutils">sys.remote_exec()</code></a>.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix, Windows.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.14: See <span id="index-40"></span><strong>PEP 768</strong> for more details.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._enablelegacywindowsfsencoding">
+sys._enablelegacywindowsfsencoding()</dt>
+<dd><p>Altera <a href="#glossary#term-filesystem-encoding-and-error-handler">tratador de erros e codificação do sistema de arquivos</a> para ‘replace’ e ‘mbcs’ respectivamente, para consistência com versões do Python anteriores à 3.6.</p>
+<p>Isso é equivalente a definir a variável de ambiente <span id="index-117"></span><code class="docutils">PYTHONLEGACYWINDOWSFSENCODING</code> antes de iniciar o Python.</p>
+<p>Veja também <a href="#library/sys#sys.getfilesystemencoding"><code class="docutils">sys.getfilesystemencoding()</code></a> e <a href="#library/sys#sys.getfilesystemencodeerrors"><code class="docutils">sys.getfilesystemencodeerrors()</code></a>.</p>
+<div class="docutils">
+<p>Disponibilidade: Windows.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Alterar a codificação do sistema de arquivos após a inicialização do Python é arriscado porque o fsencoding antigo ou os caminhos codificados pelo fsencoding antigo podem estar armazenados em cache em algum lugar. Use <span id="index-118"></span><code class="docutils">PYTHONLEGACYWINDOWSFSENCODING</code> em vez disso.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.6: Veja <span id="index-119"></span><strong>PEP 529</strong> para mais detalhes.</p>
+</div>
+<div>
+<p><span class="deprecated">Descontinuado desde a versão 3.13, será removido na versão 3.16: </span>Use <span id="index-120"></span><code class="docutils">PYTHONLEGACYWINDOWSFSENCODING</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.stdin">
+sys.stdin</dt>
+<dt class="sig" id="sys.stdout">
+sys.stdout</dt>
+<dt class="sig" id="sys.stderr">
+sys.stderr</dt>
+<dd><p><a href="#glossary#term-file-object">Objetos arquivo</a> usados pelo interpretador para entrada padrão, saída e erros:</p>
+<ul>
+<li><p><code class="docutils">stdin</code> é usado para todas as entradas interativas (incluindo chamadas para <a href="#builtins/functions#input"><code class="docutils">input()</code></a>);</p></li>
+<li><p><code class="docutils">stdout</code> é usado para a saída das instruções <a href="#builtins/functions#print"><code class="docutils">print()</code></a> e <a href="#glossary#term-expression">expressões</a> e para os prompts de <a href="#builtins/functions#input"><code class="docutils">input()</code></a>;</p></li>
+<li><p>Os prompts do próprio interpretador e suas mensagens de erro vão para <code class="docutils">stderr</code>.</p></li>
+</ul>
+<p>Esses fluxos são <a href="#glossary#term-text-file">arquivos texto</a> regulares como aqueles retornados pela função <a href="#builtins/functions#open"><code class="docutils">open()</code></a>. Seus parâmetros são escolhidos da seguinte forma:</p>
+<ul>
+<li><p>The encoding and error handling are initialized from
+<code class="docutils">PyConfig.stdio_encoding</code> and <code class="docutils">PyConfig.stdio_errors</code>.</p>
+<p>No Windows, o UTF-8 é usado para o dispositivo de console. Dispositivos não-caracteres, como arquivos de disco e pipes, usam a codificação da localidade do sistema (ou seja, a página de código ANSI). Dispositivos de caracteres não-console, como NUL (ou seja, onde <code class="docutils">isatty()</code> retorna <code class="docutils">True</code>) usam o valor das páginas de código de entrada e saída do console na inicialização, respectivamente para stdin e stdout/stderr. Isso assume como padrão a <a href="#glossary#term-locale-encoding">codificação da localidade</a> do sistema se o processo não for inicialmente anexado a um console.</p>
+<p>O comportamento especial do console pode ser substituído definindo a variável de ambiente PYTHONLEGACYWINDOWSSTDIO antes de iniciar o Python. Nesse caso, as páginas de código do console são usadas como para qualquer outro dispositivo de caractere.</p>
+<p>Em todas as plataformas, você pode substituir a codificação de caracteres definindo a variável de ambiente <span id="index-121"></span><code class="docutils">PYTHONIOENCODING</code> antes de iniciar o Python ou usando a nova opção de linha de comando <code class="docutils">-X</code> <code class="docutils">utf8</code> e a variável de ambiente <span id="index-122"></span><code class="docutils">PYTHONUTF8</code>. No entanto, para o console do Windows, isso só se aplica quando <span id="index-123"></span><code class="docutils">PYTHONLEGACYWINDOWSSTDIO</code> também está definido.</p>
+</li>
+<li><p>Quando interativo, o fluxo <code class="docutils">stdout</code> é armazenado em buffer de linha. Caso contrário, ele é armazenado em buffer de bloco como arquivos texto comuns. O fluxo <code class="docutils">stderr</code> é armazenado em buffer de linha em ambos os casos. Você pode tornar ambos os fluxos sem buffer passando a opção de linha de comando <code class="docutils">-u</code> ou definindo a variável de ambiente <span id="index-124"></span><code class="docutils">PYTHONUNBUFFERED</code>.</p></li>
+</ul>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: <code class="docutils">stderr</code> não interativo agora é armazenado em buffer de linha em vez de totalmente armazenado em buffer.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Para escrever ou ler dados binários de/para os fluxos padrão, use o objeto binário subjacente <code class="docutils">buffer</code>. Por exemplo, para escrever bytes em <a href="#library/sys#sys.stdout"><code class="docutils">stdout</code></a>, use <code class="docutils">sys.stdout.buffer.write(b'abc')</code>.</p>
+<p>Entretanto, se você estiver escrevendo uma biblioteca (e não controlar em qual contexto seu código será executado), esteja ciente de que os fluxos padrão podem ser substituídos por objetos arquivo ou similares, como <code class="docutils">io.StringIO</code>, que não oferecem suporte ao atributo <code class="docutils">buffer</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.__stdin__">
+sys.__stdin__</dt>
+<dt class="sig" id="sys.__stdout__">
+sys.__stdout__</dt>
+<dt class="sig" id="sys.__stderr__">
+sys.__stderr__</dt>
+<dd><p>Esses objetos contêm os valores originais de <code class="docutils">stdin</code>, <code class="docutils">stderr</code> e <code class="docutils">stdout</code> no início do programa. Eles são usados durante a finalização e podem ser úteis para imprimir no fluxo padrão real, não importa se o objeto <code class="docutils">sys.std*</code> foi redirecionado.</p>
+<p>Ele também pode ser usado para restaurar os arquivos reais para objetos arquivo de trabalho conhecidos, caso tenham sido substituídos por um objeto quebrado. No entanto, a maneira preferida de fazer isso é salvar explicitamente o fluxo anterior antes de substituí-lo e restaurar o objeto salvo.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Sob algumas condições, <code class="docutils">stdin</code>, <code class="docutils">stdout</code> e <code class="docutils">stderr</code>, bem como os valores originais de <code class="docutils">__stdin__</code>, <code class="docutils">__stdout__</code> e <code class="docutils">__stderr__</code> podem ser <code class="docutils">None</code>. Geralmente é o caso de aplicativos GUI do Windows que não estão conectados a um console e aplicativos Python iniciados com <strong>pythonw</strong>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.stdlib_module_names">
+sys.stdlib_module_names</dt>
+<dd><p>Um frozenset de strings contendo os nomes dos módulos da biblioteca padrão.</p>
+<p>É o mesmo em todas as plataformas. Módulos que não estão disponíveis em algumas plataformas e módulos desabilitados na construção do Python também são listados. Todos os tipos de módulos são listados: Python puro, módulos embutidos, congelados e de extensão. Módulos de teste são excluídos.</p>
+<p>Para pacotes, somente o pacote principal é listado: subpacotes e submódulos não são listados. Por exemplo, o pacote <code class="docutils">email</code> é listado, mas o subpacote <code class="docutils">email.mime</code> e o submódulo <code class="docutils">email.message</code> não são listados.</p>
+<p>Veja também a lista de <a href="#library/sys#sys.builtin_module_names"><code class="docutils">sys.builtin_module_names</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.thread_info">
+sys.thread_info</dt>
+<dd><p>Uma <a href="#glossary#term-named-tuple">tupla nomeada</a> contendo informações sobre a implementação de threads.</p>
+<dl>
+<dt class="sig" id="sys.thread_info.name">
+thread_info.name</dt>
+<dd><p>O nome da implementação da thread:</p>
+<ul>
+<li><p><code class="docutils">"nt"</code>: Threads do Windows</p></li>
+<li><p><code class="docutils">"pthread"</code>: Threads do POSIX</p></li>
+<li><p><code class="docutils">"pthread-stubs"</code>: stubs de threads POSIX (em plataformas WebAssembly que não implementam threads).</p></li>
+<li><p><code class="docutils">"solaris"</code>: Threads do Solaris</p></li>
+</ul>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.thread_info.lock">
+thread_info.lock</dt>
+<dd><p>O nome da implementação de trava.</p>
+<ul>
+<li><p><code class="docutils">"semaphore"</code>: uma trava usa um semáforo</p></li>
+<li><p><code class="docutils">"mutex+cond"</code>: uma trava usa um mutex e uma variável de condição</p></li>
+<li><p><code class="docutils">None</code> se essa informação for desconhecida</p></li>
+</ul>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.thread_info.version">
+thread_info.version</dt>
+<dd><p>O nome e a versão da biblioteca de threads. É uma string, ou <code class="docutils">None</code> se essa informação for desconhecida.</p>
+</dd></dl>
+
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.tracebacklimit">
+sys.tracebacklimit</dt>
+<dd><p>Quando essa variável é definida como um valor inteiro, ela determina o número máximo de níveis de informações de traceback impressas quando ocorre uma exceção não tratada. O padrão é <code class="docutils">1000</code>. Quando definida como <code class="docutils">0</code> ou menos, todas as informações de traceback são suprimidas e apenas o tipo e o valor da exceção são impressos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.unraisablehook">
+sys.unraisablehook(<em>unraisable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Manipula uma exceção não levantada</p>
+<p>Chamada quando uma exceção ocorreu, mas não há como o Python manipulá-la. Por exemplo, quando um destrutor levanta uma exceção ou durante a coleta de lixo (<code class="docutils">gc.collect()</code>).</p>
+<p>O argumento <em>unraisable</em> tem os seguintes atributos:</p>
+<ul>
+<li><p><code class="docutils">exc_type</code>: Tipo de exceção.</p></li>
+<li><p><code class="docutils">exc_value</code>: Valor da exceção, pode ser <code class="docutils">None</code>.</p></li>
+<li><p><code class="docutils">exc_traceback</code>: Traceback da exceção, pode ser <code class="docutils">None</code>.</p></li>
+<li><p><code class="docutils">err_msg</code>: Mensagem de erro, pode ser <code class="docutils">None</code>.</p></li>
+<li><p><code class="docutils">object</code>: O objeto que causa a exceção pode ser <code class="docutils">None</code>.</p></li>
+</ul>
+<p>Os formatos de gancho padrão <code class="docutils">err_msg</code> e <code class="docutils">object</code> como: <code class="docutils">f'{err_msg}: {object!r}'</code>; usa a mensagem de erro “Exception ignored in” se <code class="docutils">err_msg</code> for <code class="docutils">None</code>.</p>
+<p><a href="#library/sys#sys.unraisablehook"><code class="docutils">sys.unraisablehook()</code></a> pode ser substituída para controlar como exceções não levantáveis são manipuladas.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p><a href="#library/sys#sys.excepthook"><code class="docutils">excepthook()</code></a>, que manipula exceções não capturadas.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>Armazena <code class="docutils">exc_value</code> usando um gancho personalizado pode criar um ciclo de referência. Ele deve ser limpo explicitamente para quebrar o ciclo de referência quando a exceção não for mais necessária.</p>
+<p>Armazenar <code class="docutils">object</code> usando um gancho personalizado pode ressuscitá-lo se ele for definido como um objeto que está sendo finalizado. Evite armazenar <code class="docutils">object</code> após o gancho personalizado ser concluído para evitar ressuscitar objetos.</p>
+</div>
+<p>Levanta um evento de auditoria <code class="docutils">sys.unraisablehook</code> com argumentos <em>hook</em> e <em>unraisable</em> quando ocorrer uma exceção que não puder ser manipulada. O objeto <em>unraisable</em> é o mesmo que será passado para o gancho. Se nenhum gancho tiver sido definido, <em>hook</em> pode ser <code class="docutils">None</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.version">
+sys.version</dt>
+<dd><p>Uma string contendo o número da versão do interpretador Python mais informações adicionais sobre o número da construção e o compilador usado. Esta string é exibida quando o interpretador interativo é iniciado. Não extraia informações de versão dela, em vez disso, use <a href="#library/sys#sys.version_info"><code class="docutils">version_info</code></a> e as funções fornecidas pelo módulo <code class="docutils">platform</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.api_version">
+sys.api_version</dt>
+<dd><p>A versão da API C, equivalente à macro C  <code class="docutils">PYTHON_API_VERSION</code>. Definido para retrocompatibilidade.</p>
+<p>Atualmente, essa constante não é atualizada nas novas versões de Python e não é útil para controle de versão. Isso pode mudar no futuro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.version_info">
+sys.version_info</dt>
+<dd><p>Uma tupla contendo os cinco componentes do número da versão: <em>major</em>, <em>minor</em>, <em>micro</em>, <em>releaselevel</em> e <em>serial</em>. Todos os valores, exceto <em>releaselevel</em>, são inteiros; o nível de versão é <code class="docutils">'alpha'</code>, <code class="docutils">'beta'</code>, <code class="docutils">'candidate'</code> ou <code class="docutils">'final'</code>. O valor <code class="docutils">version_info</code> correspondente à versão 2.0 do Python é <code class="docutils">(2, 0, 0, 'final', 0)</code>. Os componentes também podem ser acessados por nome, então <code class="docutils">sys.version_info[0]</code> é equivalente a <code class="docutils">sys.version_info.major</code> e assim por diante.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Adiciona componentes nomeados como atributos.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.warnoptions">
+sys.warnoptions</dt>
+<dd><p>Este é um detalhe de implementação do framework de avisos; não modifique este valor. Consulte o módulo <code class="docutils">warnings</code> para obter mais informações sobre o framework de avisos.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys.winver">
+sys.winver</dt>
+<dd><p>The version number used to form registry keys on Windows platforms. This is
+stored as string resource 1000 in the Python DLL.  The value is normally the
+major and minor versions of the running Python interpreter.  It is provided in the <code class="docutils">sys</code>
+module for informational purposes; modifying this value has no effect on the
+registry keys used by Python.</p>
+<div class="docutils">
+<p>Disponibilidade: Windows.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+sys.monitoring</dt>
+<dd><p>Namespace containing functions and constants for registering callbacks
+and controlling monitoring events.
+See  <code class="docutils">sys.monitoring</code> for details.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sys._xoptions">
+sys._xoptions</dt>
+<dd><p>Um dicionário dos vários sinalizadores específicos de implementação passados pela opção de linha de comando <code class="docutils">-X</code>. Os nomes de opção são mapeados para seus valores, se fornecidos explicitamente, ou para <code class="docutils">True</code>. Exemplo:</p>
+<div><div><pre><span class="k-pr">$ </span>./python -Xa=b -Xc
+Python 3.2a3+ (py3k, Oct 16 2010, 20:14:50)
+[GCC 4.4.3] on linux2
+Type "help", "copyright", "credits" or "license" for more information.
+&gt;&gt;&gt; import sys
+&gt;&gt;&gt; sys._xoptions
+{'a': 'b', 'c': True}
+</pre></div>
+</div>
+<div>
+<p>Esta é uma maneira específica do CPython de acessar opções passadas por <code class="docutils">-X</code>. Outras implementações podem exportá-las por outros meios, ou não exportá-las.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</dd></dl>
+
+<p>Citações</p>
+<div>
+<div id="c99">
+[C99]
+<p>ISO/IEC 9899:1999.  “Programming languages – C.” Um rascunho público desta norma está disponível em https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1256.pdf.</p>
+</div>
+</div>
+</section>
+
+            <div></div>

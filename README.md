@@ -11,14 +11,21 @@ Feito em Rust, sem anúncios, sem conta na internet e com Python de verdade embu
 
 ## O que tem nesta versão
 
-- **Jornada de Python, 60 lições:** 40 de Lógica, sem código, e as 20 primeiras de Programação imperativa, já no editor.
+- **Jornada de Python completa, 320 lições:** lógica, programação imperativa, avançada, orientação a objetos, estrutura de dados, interface gráfica e jogos.
+- **Jornada de Git e GitHub, 40 lições:** um terminal de treino, com o desenho da história ao lado. Nada mexe nos seus arquivos.
+- **Janelas e jogos de verdade:** o código com `tkinter` abre a janela dentro do programa, e o mesmo código funciona no Python do computador.
+- **Conferência automática:** o programa compara o resultado, as janelas e os arquivos com o que foi pedido e diz o que falta.
 - **Aulas com voz e desenho:** cada lição começa com uma explicação animada, com legenda. São duas vozes, Dora e Alex.
 - **Python 3.14 embutido:** nada para instalar. Os erros aparecem em português, com o que fazer.
-- **Documentação dentro do programa:** o tutorial oficial do Python 3.14 em português e mais 16 páginas de consulta, com busca e exemplos que abrem no editor. Cada lição de código leva à página certa.
+- **Documentação dentro do programa:** o tutorial oficial do Python 3.14 em português, mais 44 páginas de consulta e 12 guias próprios de lógica, janelas, jogos, testes e Git. Tem busca, e os exemplos abrem no editor. Cada lição leva à página certa.
 - **Digitar junto:** as letras cinza mostram o código, e a pessoa digita por cima.
-- **Editor livre:** crie seus próprios arquivos e execute.
+- **Editor livre:** crie seus próprios arquivos, um pode usar o outro, e execute.
 - **Infantil:** 15 fases com um robô, para começar antes de ler código.
 - **14 temas** e **escala da interface** de 80% a 150%.
+
+| Jogo feito em uma lição | Jornada de Git |
+| --- | --- |
+| ![Jogo](docs/jogo.png) | ![Git](docs/git.png) |
 
 | Início | Aula | Infantil |
 | --- | --- | --- |
@@ -26,7 +33,7 @@ Feito em Rust, sem anúncios, sem conta na internet e com Python de verdade embu
 
 ## O que vem depois
 
-O resto da jornada de Python (até 320 lições), Git e GitHub e as jornadas de Web, Swift, Kotlin, Java, C# e Rust.
+As jornadas de Web, Swift, Kotlin, Java, C# e Rust.
 
 ## Privacidade e segurança
 
@@ -39,10 +46,11 @@ Mais detalhes em [PRIVACIDADE.md](PRIVACIDADE.md) e [SECURITY.md](SECURITY.md).
 
 ## Limites desta versão
 
-- Foi testado principalmente em um Linux virtual e por um robô que faz as 60 lições e as 15 fases. Falta testar em mais computadores e com alunos.
+- Foi testado principalmente em um Linux virtual e por um robô que faz as 360 lições e as 15 fases. Falta testar em mais computadores e com alunos.
 - No Linux, a voz das aulas precisa dos pacotes `gstreamer1.0-plugins-base` e `gstreamer1.0-plugins-good`.
 - Uma pequena parte da documentação ainda não foi traduzida pela comunidade e aparece em inglês.
-- O Python embutido não abre janelas (tkinter) e não instala pacotes com pip.
+- As janelas usam uma versão própria do `tkinter`, com as peças mais comuns. O Python embutido não instala pacotes com pip.
+- O Git das lições é um simulador com os comandos do dia a dia. Ele não substitui o Git do computador.
 - O executável do Windows não tem assinatura digital, e o sistema pode avisar que ele é desconhecido.
 
 ## Compilar
@@ -58,6 +66,7 @@ cargo test --workspace
 | --- | --- |
 | `crates/nucleo` | Perfis, senhas, cifra, detecção do computador e consulta de versão |
 | `crates/programa` | A janela e a conversa entre as telas e o núcleo |
+| `licoes` | Os textos das lições e dos guias, e o programa que confere todas |
 | `ui` | Telas, lições, vozes e o Python. Vão dentro do executável |
 | `pacotes` | Montagem dos pacotes de Linux e Windows |
 

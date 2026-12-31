@@ -1,0 +1,55 @@
+<h1>Janelas com tkinter</h1>
+<p>O <code>tkinter</code> já vem com o Python no Windows. No Linux, instale o pacote <code>python3-tk</code>. Todo programa com janela tem o mesmo começo e o mesmo fim:</p>
+<div class="py"><pre><span class="k-chave">import</span> tkinter <span class="k-chave">as</span> tk
+janela = tk.Tk()
+janela.title(<span class="k-txt">"</span><span class="k-txt">Meu programa</span><span class="k-txt">"</span>)
+janela.geometry(<span class="k-txt">"</span><span class="k-txt">320x200</span><span class="k-txt">"</span>)
+tk.Label(janela, text=<span class="k-txt">"</span><span class="k-txt">Olá!</span><span class="k-txt">"</span>).pack()
+janela.mainloop()
+</pre></div>
+<h2 id="pecas">Peças</h2>
+<table><thead><tr><th>Peça</th><th>Para que serve</th><th>Opções mais usadas</th></tr></thead><tbody><tr><td><code>Label</code></td><td>Mostrar texto ou imagem</td><td><code>text</code>, <code>font</code>, <code>bg</code>, <code>fg</code>, <code>image</code></td></tr><tr><td><code>Button</code></td><td>Fazer algo no clique</td><td><code>text</code>, <code>command</code>, <code>state</code></td></tr><tr><td><code>Entry</code></td><td>Caixa de uma linha</td><td><code>width</code>, <code>show</code></td></tr><tr><td><code>Text</code></td><td>Caixa de várias linhas</td><td><code>width</code>, <code>height</code></td></tr><tr><td><code>Checkbutton</code></td><td>Marcar ou desmarcar</td><td><code>text</code>, <code>variable</code>, <code>command</code></td></tr><tr><td><code>Radiobutton</code></td><td>Escolher uma opção</td><td><code>text</code>, <code>value</code>, <code>variable</code></td></tr><tr><td><code>Listbox</code></td><td>Lista de itens</td><td><code>height</code>, <code>width</code></td></tr><tr><td><code>Scale</code></td><td>Escolher um número arrastando</td><td><code>from_</code>, <code>to</code>, <code>orient</code>, <code>command</code></td></tr><tr><td><code>Frame</code></td><td>Juntar peças</td><td><code>bg</code>, <code>padx</code>, <code>pady</code></td></tr><tr><td><code>Canvas</code></td><td>Desenhar</td><td><code>width</code>, <code>height</code>, <code>bg</code></td></tr><tr><td><code>Menu</code></td><td>Barra de menus</td><td><code>tearoff</code></td></tr></tbody></table>
+<p>Para mudar uma peça que já está na tela, use <code>config</code>: <code>aviso.config(text="Pronto")</code>.</p>
+<h2 id="caixas">Ler e escrever nas caixas</h2>
+<table><thead><tr><th></th><th><code>Entry</code></th><th><code>Text</code></th></tr></thead><tbody><tr><td>Ler</td><td><code>caixa.get()</code></td><td><code>area.get("1.0", "end-1c")</code></td></tr><tr><td>Escrever</td><td><code>caixa.insert(0, "oi")</code></td><td><code>area.insert("1.0", "oi")</code></td></tr><tr><td>Limpar</td><td><code>caixa.delete(0, "end")</code></td><td><code>area.delete("1.0", "end")</code></td></tr></tbody></table>
+<p>O valor lido é sempre texto. Para fazer contas, use <code>int</code> ou <code>float</code>.</p>
+<h2 id="pack">Organizar com pack</h2>
+<p>O <code>pack</code> empilha as peças, na ordem em que aparecem.</p>
+<table><thead><tr><th>Opção</th><th>O que faz</th></tr></thead><tbody><tr><td><code>side</code></td><td>De que lado encostar: <code>top</code>, <code>bottom</code>, <code>left</code> ou <code>right</code></td></tr><tr><td><code>padx</code>, <code>pady</code></td><td>Espaço dos lados e em cima e embaixo</td></tr><tr><td><code>fill</code></td><td>Esticar em <code>x</code>, em <code>y</code> ou nos dois, com <code>both</code></td></tr><tr><td><code>expand=True</code></td><td>Ficar com o espaço que sobra</td></tr></tbody></table>
+<h2 id="grid">Organizar com grid</h2>
+<div class="py"><pre><span class="k-chave">import</span> tkinter <span class="k-chave">as</span> tk
+janela = tk.Tk()
+tk.Label(janela, text=<span class="k-txt">"</span><span class="k-txt">Nome</span><span class="k-txt">"</span>).grid(row=<span class="k-num">0</span>, column=<span class="k-num">0</span>)
+tk.Entry(janela).grid(row=<span class="k-num">0</span>, column=<span class="k-num">1</span>, sticky=<span class="k-txt">"</span><span class="k-txt">ew</span><span class="k-txt">"</span>)
+janela.columnconfigure(<span class="k-num">1</span>, weight=<span class="k-num">1</span>)
+janela.mainloop()
+</pre></div>
+<p>O <code>sticky</code> usa as letras <code>n</code>, <code>s</code>, <code>e</code> e <code>w</code>, os pontos cardeais em inglês. O <code>columnspan</code> ocupa mais de uma coluna. Não misture <code>pack</code> e <code>grid</code> no mesmo dono.</p>
+<h2 id="variaveis">Variáveis ligadas à tela</h2>
+<p><code>StringVar</code>, <code>IntVar</code>, <code>DoubleVar</code> e <code>BooleanVar</code> guardam um valor e avisam a tela quando ele muda. Use <code>get</code> para ler e <code>set</code> para mudar.</p>
+<h2 id="eventos">Teclas e mouse</h2>
+<div class="py"><pre><span class="k-chave">import</span> tkinter <span class="k-chave">as</span> tk
+janela = tk.Tk()
+t = tk.Label(janela, text=<span class="k-txt">"</span><span class="k-txt">Aperte uma tecla</span><span class="k-txt">"</span>)
+t.pack(padx=<span class="k-num">40</span>, pady=<span class="k-num">30</span>)
+janela.bind(<span class="k-txt">"</span><span class="k-txt">&lt;Key&gt;</span><span class="k-txt">"</span>, <span class="k-chave">lambda</span> ev: t.config(text=ev.keysym))
+janela.mainloop()
+</pre></div>
+<table><thead><tr><th>Nome</th><th>Quando acontece</th></tr></thead><tbody><tr><td><code>&lt;Return&gt;</code>, <code>&lt;Escape&gt;</code>, <code>&lt;space&gt;</code></td><td>Enter, Esc e barra de espaço</td></tr><tr><td><code>&lt;Left&gt;</code>, <code>&lt;Right&gt;</code>, <code>&lt;Up&gt;</code>, <code>&lt;Down&gt;</code></td><td>Setas</td></tr><tr><td><code>&lt;Control-s&gt;</code></td><td>Ctrl e S juntos</td></tr><tr><td><code>&lt;Key&gt;</code></td><td>Qualquer tecla: veja qual em <code>ev.keysym</code></td></tr><tr><td><code>&lt;Button-1&gt;</code></td><td>Clique do botão esquerdo: <code>ev.x</code> e <code>ev.y</code></td></tr><tr><td><code>&lt;Motion&gt;</code></td><td>O mouse se mexeu</td></tr></tbody></table>
+<h2 id="tempo">Tempo</h2>
+<p><code>janela.after(1000, funcao)</code> chama a função daqui a mil milissegundos. Para repetir, a função agenda ela mesma. Nunca use <code>time.sleep</code> em um programa com janela: a tela congela.</p>
+<h2 id="avisos">Avisos</h2>
+<div class="py"><pre><span class="k-chave">import</span> tkinter <span class="k-chave">as</span> tk
+<span class="k-chave">from</span> tkinter <span class="k-chave">import</span> messagebox
+janela = tk.Tk()
+<span class="k-chave">def</span> <span class="k-func">pergunta</span>():
+    <span class="k-chave">if</span> messagebox.askyesno(<span class="k-txt">"</span><span class="k-txt">Sair</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Quer mesmo sair?</span><span class="k-txt">"</span>):
+        janela.destroy()
+tk.Button(janela, text=<span class="k-txt">"</span><span class="k-txt">Sair</span><span class="k-txt">"</span>, command=pergunta).pack(padx=<span class="k-num">40</span>, pady=<span class="k-num">30</span>)
+janela.mainloop()
+</pre></div>
+<p>Há também <code>showinfo</code>, <code>showwarning</code> e <code>showerror</code>.</p>
+<h2 id="arquivos">Escolher arquivos</h2>
+<p><code>filedialog.askopenfilename()</code> devolve o caminho do arquivo escolhido, e <code>filedialog.asksaveasfilename()</code>, o caminho para salvar. Os dois devolvem um texto vazio se a pessoa cancelar.</p>
+<h2 id="aqui">Diferenças neste programa</h2>
+<p>A janela das lições é uma versão própria do <code>tkinter</code>, feita para rodar aqui dentro. O mesmo código funciona no Python do seu computador, onde a aparência segue o sistema. Aqui, o <code>filedialog</code> pede só o nome do arquivo.</p>

@@ -1,0 +1,23 @@
+<h1>Git: guardar versões</h1>
+<p>O trabalho passa por três lugares: a <strong>pasta</strong>, onde você edita; a <strong>preparação</strong>, onde você separa o que vai entrar; e a <strong>história</strong>, onde ficam os commits.</p>
+<h2 id="situacao">Ver a situação</h2>
+<pre>git status
+git status -s</pre>
+<p>O segundo mostra tudo em uma linha por arquivo: <code>??</code> é novo, <code>M</code> mudou, <code>A</code> vai entrar e <code>D</code> foi apagado.</p>
+<h2 id="preparar">Preparar</h2>
+<pre>git add receita.txt
+git add receita.txt notas.txt
+git add .</pre>
+<p>O ponto prepara tudo o que mudou na pasta. Confira com <code>git status</code> antes.</p>
+<h2 id="guardar">Guardar</h2>
+<pre>git commit -m "Acrescenta a receita de bolo"</pre>
+<p>Para arquivos que o Git já acompanha, <code>-am</code> prepara e guarda de uma vez. Arquivos novos continuam precisando do <code>git add</code>.</p>
+<pre>git commit -am "Corrige a quantidade de leite"</pre>
+<h2 id="mensagens">Boas mensagens</h2>
+<ul><li>Comece com um verbo: <em>corrige</em>, <em>acrescenta</em>, <em>remove</em>.</li><li>Diga o que muda, em até umas 50 letras.</li><li>Um assunto por commit. Se precisar de <em>e também</em>, talvez sejam dois.</li></ul>
+<h2 id="historico">Ver a história</h2>
+<table><thead><tr><th>Comando</th><th>O que mostra</th></tr></thead><tbody><tr><td><code>git log</code></td><td>Todos os commits, do mais novo para o mais velho</td></tr><tr><td><code>git log --oneline</code></td><td>Uma linha por commit</td></tr><tr><td><code>git log --oneline --graph --all</code></td><td>O desenho de todos os ramos</td></tr><tr><td><code>git log -3</code></td><td>Só os três últimos</td></tr><tr><td><code>git show CÓDIGO</code></td><td>O que mudou em um commit</td></tr></tbody></table>
+<p><code>HEAD</code> é o commit em que você está. <code>HEAD~1</code> é o anterior, <code>HEAD~2</code>, o de antes, e assim por diante.</p>
+<h2 id="diferenca">Ver a diferença</h2>
+<table><thead><tr><th>Comando</th><th>Compara</th></tr></thead><tbody><tr><td><code>git diff</code></td><td>A pasta com a preparação</td></tr><tr><td><code>git diff --staged</code></td><td>A preparação com o último commit</td></tr><tr><td><code>git diff HEAD~1 HEAD</code></td><td>Dois commits</td></tr><tr><td><code>git diff main..outro</code></td><td>Dois ramos</td></tr></tbody></table>
+<p>As linhas com <code>-</code> saíram, e as com <code>+</code> entraram.</p>

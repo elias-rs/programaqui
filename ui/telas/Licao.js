@@ -1,17 +1,18 @@
 import { h, ic, bt, troca } from '../nucleo/h.js';
 import { conclui } from '../nucleo/loja.js';
 import { vai, moldura, btTema } from '../nucleo/app.js';
-import { LICOES, TOTAL } from '../dados/trilha.js';
+import { licao, CAMINHOS } from '../dados/trilha.js';
 import { atividade } from '../nucleo/atividades.js';
 import { toca } from '../nucleo/som.js';
 import { aula } from './aula.js';
 import { abreLicao } from './Inicio.js';
 export function fim(l, nota, extra) {
-  const p = LICOES[l.n];
-  return h('section.fim', { tabindex: -1 }, h('div.selo', {}, ic('ok', 46, 3)), h('h1', {}, 'Lição concluída'), h('p.sub', {}, nota === 100 ? 'Tudo certo de primeira.' : `${nota}% de acerto de primeira.`), extra, p && h('p', {}, 'A seguir: ', h('b', {}, p.t)), h('div.linha', {}, bt('Ver a trilha', () => vai('Trilha')), bt('Refazer', () => abreLicao(l.n)), p && bt('Próxima lição', () => abreLicao(p.n), 'forte', 'seta')));
+  const p = l.prox,
+    ver = () => vai('Trilha', { j: l.j });
+  return h('section.fim', { tabindex: -1 }, h('div.selo', {}, ic('ok', 46, 3)), h('h1', {}, 'Lição concluída'), h('p.sub', {}, nota === 100 ? 'Tudo certo de primeira.' : `${nota}% de acerto de primeira.`), extra, p && h('p', {}, 'A seguir: ', h('b', {}, p.t)), h('div.linha', {}, bt('Ver a trilha', ver), bt('Refazer', () => abreLicao(l.n)), p && bt('Próxima lição', () => abreLicao(p.n), 'forte', 'seta')));
 }
 export default function Licao({ n }) {
-  const l = LICOES[n - 1],
+  const l = licao(n),
     N = l.at.length,
     cx = h('div.licao'),
     barra = h('div.prog', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': N + 1 }, h('i'));
@@ -68,10 +69,11 @@ export default function Licao({ n }) {
       b.focus();
     } else errou = true;
   }
-  const el = moldura({ caminho: [['Python', () => vai('Trilha')], [`${n}. ${l.t}`]], acoes: [btTema()], area: 'Trilha', rodape: [h('span', {}, `Lição ${n} de ${TOTAL}`), h('span', {}, l.o)], corpo: h('div.col', {}, barra, cx) });
+  const el = moldura({ caminho: [[CAMINHOS[l.j].nome, () => vai('Trilha', { j: l.j })], [`${l.i}. ${l.t}`]], acoes: [btTema(), l.doc && bt('Documentação', () => vai('Documentacao', { p: l.doc, volta: ['Licao', { n }, l.t] }), '', 'doc')], area: 'Trilha', rodape: [h('span', {}, `Lição ${l.i} de ${CAMINHOS[l.j].L.length}`), h('span', {}, l.o)], corpo: h('div.col', {}, barra, cx) });
   return {
     el,
     titulo: l.t,
+    doc: l.doc,
     pronta: () => abre(0),
     sai: () => au.para(),
     tecla(e) {

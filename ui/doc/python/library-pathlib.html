@@ -19,7 +19,7 @@
 </div>
 <div class="admonition">
 <p class="admonition-title">Ver também</p>
-<p>Para manipulação de caminho de baixo nível em strings, você também pode usar o módulo <code class="docutils">os.path</code>.</p>
+<p>Para manipulação de caminho de baixo nível em strings, você também pode usar o módulo <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a>.</p>
 </div>
 <section id="basic-use">
 <h2>Uso básico</h2>
@@ -87,7 +87,7 @@ False
 PurePosixPath('setup.py')
 </pre></div>
 </div>
-<p>Cada elemento de <em>pathsegments</em> pode ser uma string representando um segmento de caminho, um objeto que implementa a interface  que retorna uma string ou um objeto implementando a interface <code class="docutils">os.PathLike</code>, onde o método <code class="docutils">__fspath__()</code> retorna uma string, como outro objeto caminho:</p>
+<p>Cada elemento de <em>pathsegments</em> pode ser uma string representando um segmento de caminho, um objeto que implementa a interface  que retorna uma string ou um objeto implementando a interface <a href="#library/os#os.PathLike"><code class="docutils">os.PathLike</code></a>, onde o método <a href="#library/os#os.PathLike.__fspath__"><code class="docutils">__fspath__()</code></a> retorna uma string, como outro objeto caminho:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>PurePath(<span class="k-txt">'foo'</span>, <span class="k-txt">'algum/caminho'</span>, <span class="k-txt">'bar'</span>)
 PurePosixPath('foo/algum/caminho/bar')
 <span class="k-pr">&gt;&gt;&gt; </span>PurePath(Path(<span class="k-txt">'foo'</span>), Path(<span class="k-txt">'bar'</span>))
@@ -99,7 +99,7 @@ PurePosixPath('foo/bar')
 (PurePosixPath('.'), PurePosixPath('.'))
 </pre></div>
 </div>
-<p>Se um segmento for um caminho absoluto, todos os segmentos anteriores serão ignorados (como <code class="docutils">os.path.join()</code>):</p>
+<p>Se um segmento for um caminho absoluto, todos os segmentos anteriores serão ignorados (como <a href="#library/os.path#os.path.join"><code class="docutils">os.path.join()</code></a>):</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>PurePath(<span class="k-txt">'/etc'</span>, <span class="k-txt">'/usr'</span>, <span class="k-txt">'lib64'</span>)
 PurePosixPath('/usr/lib64')
 <span class="k-pr">&gt;&gt;&gt; </span>PureWindowsPath(<span class="k-txt">'c:/Windows'</span>, <span class="k-txt">'d:bar'</span>)
@@ -123,9 +123,9 @@ PurePosixPath('foo/../bar')
 </pre></div>
 </div>
 <p>(uma abordagem ingênua seria criar <code class="docutils">PurePosixPath('foo/../bar')</code> equivalente a <code class="docutils">PurePosixPath('bar')</code>, o que é errado se <code class="docutils">foo</code> for um link simbólico para outro diretório)</p>
-<p>Objetos caminho puro implementam a interface <code class="docutils">os.PathLike</code>, permitindo que sejam usados em qualquer lugar em que a interface seja aceita.</p>
+<p>Objetos caminho puro implementam a interface <a href="#library/os#os.PathLike"><code class="docutils">os.PathLike</code></a>, permitindo que sejam usados em qualquer lugar em que a interface seja aceita.</p>
 <div class="versionchanged">
-<p>Alterado na versão 3.6: Adicionado suporte para a interface <code class="docutils">os.PathLike</code>.</p>
+<p>Alterado na versão 3.6: Adicionado suporte para a interface <a href="#library/os#os.PathLike"><code class="docutils">os.PathLike</code></a>.</p>
 </div>
 </dd></dl>
 
@@ -179,7 +179,7 @@ False
 </section>
 <section id="operators">
 <h3>Operadores</h3>
-<p>O operador barra ajuda a criar caminhos filhos, como <code class="docutils">os.path.join()</code>. Se o argumento for um caminho absoluto, o caminho anterior será ignorado. No Windows, a unidade não é redefinida quando o argumento é um caminho relativo enraizado (por exemplo, <code class="docutils">r'\foo'</code>):</p>
+<p>O operador barra ajuda a criar caminhos filhos, como <a href="#library/os.path#os.path.join"><code class="docutils">os.path.join()</code></a>. Se o argumento for um caminho absoluto, o caminho anterior será ignorado. No Windows, a unidade não é redefinida quando o argumento é um caminho relativo enraizado (por exemplo, <code class="docutils">r'\foo'</code>):</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p = PurePath(<span class="k-txt">'/etc'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>p
 PurePosixPath('/etc')
@@ -194,7 +194,7 @@ PurePosixPath('/um_caminho_absoluto')
 PureWindowsPath('c:/Program Files')
 </pre></div>
 </div>
-<p>Um objeto de caminho pode ser usado em qualquer lugar em que um objeto implementando <code class="docutils">os.PathLike</code> seja aceito:</p>
+<p>Um objeto de caminho pode ser usado em qualquer lugar em que um objeto implementando <a href="#library/os#os.PathLike"><code class="docutils">os.PathLike</code></a> seja aceito:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> os
 <span class="k-pr">&gt;&gt;&gt; </span>p = PurePath(<span class="k-txt">'/etc'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>os.fspath(p)
@@ -210,7 +210,7 @@ PureWindowsPath('c:/Program Files')
 'c:\\Program Files'
 </pre></div>
 </div>
-<p>Da mesma forma, chamar <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> em um caminho fornece o caminho do sistema de arquivos bruto como um objeto bytes, codificado por <code class="docutils">os.fsencode()</code>:</p>
+<p>Da mesma forma, chamar <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> em um caminho fornece o caminho do sistema de arquivos bruto como um objeto bytes, codificado por <a href="#library/os#os.fsencode"><code class="docutils">os.fsencode()</code></a>:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">bytes</span>(p)
 b'/etc'
 </pre></div>
@@ -252,7 +252,7 @@ PurePath.parts</dt>
 <dl>
 <dt class="sig" id="pathlib.PurePath.parser">
 PurePath.parser</dt>
-<dd><p>A implementação do módulo <code class="docutils">os.path</code> usado para análise e junção de caminhos de baixo nível: <code class="docutils">posixpath</code> ou <code class="docutils">ntpath</code>.</p>
+<dd><p>A implementação do módulo <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a> usado para análise e junção de caminhos de baixo nível: <code class="docutils">posixpath</code> ou <code class="docutils">ntpath</code>.</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.13.</p>
 </div>
@@ -510,7 +510,7 @@ PurePath.is_reserved()</dt>
 <p>Alterado na versão 3.13: Nomes de caminho do Windows que contêm dois pontos, ou terminam com um ponto ou um espaço, são considerados reservados. Caminhos UNC podem ser reservados.</p>
 </div>
 <div>
-<p><span class="deprecated">Descontinuado desde a versão 3.13, será removido na versão 3.15: </span>Este método está descontinuado; use <code class="docutils">os.path.isreserved()</code> para detectar caminhos reservados no Windows.</p>
+<p><span class="deprecated">Descontinuado desde a versão 3.13, será removido na versão 3.15: </span>Este método está descontinuado; use <a href="#library/os.path#os.path.isreserved"><code class="docutils">os.path.isreserved()</code></a> para detectar caminhos reservados no Windows.</p>
 </div>
 </dd></dl>
 
@@ -783,7 +783,7 @@ PosixPath('setup.py')
 <p>Objetos caminho concretos podem ser criados e representados como URIs de ‘file’ em conformidade com <span id="index-8"></span><strong>RFC 8089</strong>.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>URIs de arquivos não são portáteis entre máquinas com diferentes codificações de sistema de arquivos.</p>
+<p>URIs de arquivos não são portáteis entre máquinas com diferentes <a href="#library/os#filesystem-encoding">codificações de sistema de arquivos</a>.</p>
 </div>
 <dl>
 <dt class="sig" id="pathlib.Path.from_uri">
@@ -833,7 +833,7 @@ Path.as_uri()</dt>
 </pre></div>
 </div>
 <div>
-<p><span class="deprecated">Descontinuado desde a versão 3.14, será removido na versão 3.19: </span>Chamar este método de <a href="#library/pathlib#pathlib.PurePath"><code class="docutils">PurePath</code></a> em vez de <a href="#library/pathlib#pathlib.Path"><code class="docutils">Path</code></a> é possível, mas está descontinuado. O uso de <code class="docutils">os.fsencode()</code> pelo método o torna estritamente impuro.</p>
+<p><span class="deprecated">Descontinuado desde a versão 3.14, será removido na versão 3.19: </span>Chamar este método de <a href="#library/pathlib#pathlib.PurePath"><code class="docutils">PurePath</code></a> em vez de <a href="#library/pathlib#pathlib.Path"><code class="docutils">Path</code></a> é possível, mas está descontinuado. O uso de <a href="#library/os#os.fsencode"><code class="docutils">os.fsencode()</code></a> pelo método o torna estritamente impuro.</p>
 </div>
 </dd></dl>
 
@@ -843,7 +843,7 @@ Path.as_uri()</dt>
 <dl>
 <dt class="sig" id="pathlib.Path.home">
 <span class="k-chave">classmethod</span> Path.home()</dt>
-<dd><p>Retorna um novo objeto caminho representando o diretório pessoal do usuário (conforme retornado por <code class="docutils">os.path.expanduser()</code> com a construção <code class="docutils">~</code>). Se o diretório pessoal não puder ser resolvido, <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> é levantada.</p>
+<dd><p>Retorna um novo objeto caminho representando o diretório pessoal do usuário (conforme retornado por <a href="#library/os.path#os.path.expanduser"><code class="docutils">os.path.expanduser()</code></a> com a construção <code class="docutils">~</code>). Se o diretório pessoal não puder ser resolvido, <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> é levantada.</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Path.home()
 PosixPath('/home/antoine')
 </pre></div>
@@ -856,7 +856,7 @@ PosixPath('/home/antoine')
 <dl>
 <dt class="sig" id="pathlib.Path.expanduser">
 Path.expanduser()</dt>
-<dd><p>Retorna um novo caminho com as construções <code class="docutils">~</code> e <code class="docutils">~user</code> expandidas,  como retornado por <code class="docutils">os.path.expanduser()</code>. Se um diretório pessoal não puder ser resolvido, <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> é levantada.</p>
+<dd><p>Retorna um novo caminho com as construções <code class="docutils">~</code> e <code class="docutils">~user</code> expandidas,  como retornado por <a href="#library/os.path#os.path.expanduser"><code class="docutils">os.path.expanduser()</code></a>. Se um diretório pessoal não puder ser resolvido, <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> é levantada.</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p = PosixPath(<span class="k-txt">'~/filmes/Monty Python'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>p.expanduser()
 PosixPath('/home/eric/filmes/Monty Python')
@@ -870,7 +870,7 @@ PosixPath('/home/eric/filmes/Monty Python')
 <dl>
 <dt class="sig" id="pathlib.Path.cwd">
 <span class="k-chave">classmethod</span> Path.cwd()</dt>
-<dd><p>Retorna um novo objeto caminho que representa o diretório atual (conforme retornado por <code class="docutils">os.getcwd()</code>):</p>
+<dd><p>Retorna um novo objeto caminho que representa o diretório atual (conforme retornado por <a href="#library/os#os.getcwd"><code class="docutils">os.getcwd()</code></a>):</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Path.cwd()
 PosixPath('/home/antoine/pathlib')
 </pre></div>
@@ -919,7 +919,7 @@ PosixPath('/home/antoine/pathlib/setup.py')
 <dl>
 <dt class="sig" id="pathlib.Path.readlink">
 Path.readlink()</dt>
-<dd><p>Retorna o caminho para o qual o link simbólico aponta (conforme retornado por <code class="docutils">os.readlink()</code>):</p>
+<dd><p>Retorna o caminho para o qual o link simbólico aponta (conforme retornado por <a href="#library/os#os.readlink"><code class="docutils">os.readlink()</code></a>):</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p = Path(<span class="k-txt">'meulink'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>p.symlink_to(<span class="k-txt">'setup.py'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>p.readlink()
@@ -930,7 +930,7 @@ PosixPath('setup.py')
 <p>Adicionado na versão 3.9.</p>
 </div>
 <div class="versionchanged">
-<p>Alterado na versão 3.13: Levanta <a href="#library/pathlib#pathlib.UnsupportedOperation"><code class="docutils">UnsupportedOperation</code></a> se <code class="docutils">os.readlink()</code> não estiver disponível. Em versões anteriores, <a href="#builtins/exceptions#NotImplementedError"><code class="docutils">NotImplementedError</code></a> era levantada.</p>
+<p>Alterado na versão 3.13: Levanta <a href="#library/pathlib#pathlib.UnsupportedOperation"><code class="docutils">UnsupportedOperation</code></a> se <a href="#library/os#os.readlink"><code class="docutils">os.readlink()</code></a> não estiver disponível. Em versões anteriores, <a href="#builtins/exceptions#NotImplementedError"><code class="docutils">NotImplementedError</code></a> era levantada.</p>
 </div>
 </dd></dl>
 
@@ -941,12 +941,12 @@ PosixPath('setup.py')
 <p>Alterado na versão 3.8: <a href="#library/pathlib#pathlib.Path.exists"><code class="docutils">exists()</code></a>, <a href="#library/pathlib#pathlib.Path.is_dir"><code class="docutils">is_dir()</code></a>, <a href="#library/pathlib#pathlib.Path.is_file"><code class="docutils">is_file()</code></a>, <a href="#library/pathlib#pathlib.Path.is_mount"><code class="docutils">is_mount()</code></a>, <a href="#library/pathlib#pathlib.Path.is_symlink"><code class="docutils">is_symlink()</code></a>, <a href="#library/pathlib#pathlib.Path.is_block_device"><code class="docutils">is_block_device()</code></a>, <a href="#library/pathlib#pathlib.Path.is_char_device"><code class="docutils">is_char_device()</code></a>, <a href="#library/pathlib#pathlib.Path.is_fifo"><code class="docutils">is_fifo()</code></a>, <a href="#library/pathlib#pathlib.Path.is_socket"><code class="docutils">is_socket()</code></a> agora retornam <code class="docutils">False</code> em vez de levantar uma exceção para caminhos que contêm caracteres não representáveis no nível do sistema operacional.</p>
 </div>
 <div class="versionchanged">
-<p>Alterado na versão 3.14: Os métodos fornecidos acima agora retornam <code class="docutils">False</code> em vez de levantar qualquer exceção <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> do sistema operacional. Em versões anteriores, alguns tipos de exceção <code class="docutils">OSError</code> eram levantados e outros suprimidos. O novo comportamento é consistente com <code class="docutils">os.path.exists()</code>, <code class="docutils">os.path.isdir()</code>, etc. Use <a href="#library/pathlib#pathlib.Path.stat"><code class="docutils">stat()</code></a> para recuperar o status do arquivo sem suprimir exceções.</p>
+<p>Alterado na versão 3.14: Os métodos fornecidos acima agora retornam <code class="docutils">False</code> em vez de levantar qualquer exceção <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> do sistema operacional. Em versões anteriores, alguns tipos de exceção <code class="docutils">OSError</code> eram levantados e outros suprimidos. O novo comportamento é consistente com <a href="#library/os.path#os.path.exists"><code class="docutils">os.path.exists()</code></a>, <a href="#library/os.path#os.path.isdir"><code class="docutils">os.path.isdir()</code></a>, etc. Use <a href="#library/pathlib#pathlib.Path.stat"><code class="docutils">stat()</code></a> para recuperar o status do arquivo sem suprimir exceções.</p>
 </div>
 <dl>
 <dt class="sig" id="pathlib.Path.stat">
 Path.stat(<em><abbr>*</abbr></em>, <em>follow_symlinks=True</em>)</dt>
-<dd><p>Retorna um objeto <code class="docutils">os.stat_result</code> contendo informações sobre este caminho, como <code class="docutils">os.stat()</code>. O resultado é consultado em cada chamada para este método.</p>
+<dd><p>Retorna um objeto <a href="#library/os#os.stat_result"><code class="docutils">os.stat_result</code></a> contendo informações sobre este caminho, como <a href="#library/os#os.stat"><code class="docutils">os.stat()</code></a>. O resultado é consultado em cada chamada para este método.</p>
 <p>Este método normalmente segue links simbólicos; para obter estado de um link simbólico, adicione o argumento <code class="docutils">follow_symlinks=False</code>, ou use <a href="#library/pathlib#pathlib.Path.lstat"><code class="docutils">lstat()</code></a>.</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p = Path(<span class="k-txt">'setup.py'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>p.stat().st_size
@@ -1062,7 +1062,7 @@ Path.is_char_device()</dt>
 <dl>
 <dt class="sig" id="pathlib.Path.samefile">
 Path.samefile(<em>other_path</em>)</dt>
-<dd><p>Retorna se este path apontar para o mesmo arquivo como <em>other_path</em>, que pode ser um objeto PATH ou uma String. A semântica é semelhante a função <code class="docutils">os.path.samefile()</code> e a função <code class="docutils">os.path.samestat()</code>.</p>
+<dd><p>Retorna se este path apontar para o mesmo arquivo como <em>other_path</em>, que pode ser um objeto PATH ou uma String. A semântica é semelhante a função <a href="#library/os.path#os.path.samefile"><code class="docutils">os.path.samefile()</code></a> e a função <a href="#library/os.path#os.path.samestat"><code class="docutils">os.path.samestat()</code></a>.</p>
 <p>Um <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> poderá ser levantado caso algum arquivo não puder ser acessado por alguma razão.</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p = Path(<span class="k-txt">'spam'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>q = Path(<span class="k-txt">'eggs'</span>)
@@ -1243,7 +1243,7 @@ Path.glob(<em>pattern</em>, <em><abbr>*</abbr></em>, <em>case_sensitive=None</em
 <p class="admonition-title">Nota</p>
 <p>Quaisquer exceções <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> levantadas durante a varredura do sistema de arquivos são ignoradas. Isso inclui <a href="#builtins/exceptions#PermissionError"><code class="docutils">PermissionError</code></a> ao acessar diretórios sem permissão de leitura.</p>
 </div>
-<p>Levanta um evento de auditoria do método <code class="docutils">pathlib.Path.glob</code> com os argumentos <code class="docutils">self</code> e <code class="docutils">pattern</code>.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> do método <code class="docutils">pathlib.Path.glob</code> com os argumentos <code class="docutils">self</code> e <code class="docutils">pattern</code>.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.12: O parâmetro <em>case_sensitive</em> foi adicionado.</p>
 </div>
@@ -1274,7 +1274,7 @@ Path.rglob(<em>pattern</em>, <em><abbr>*</abbr></em>, <em>case_sensitive=None</e
 <p class="admonition-title">Ver também</p>
 <p>Documentações de <a href="#library/pathlib#pathlib-pattern-language">Linguagem de padrões</a> e de <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">Path.glob()</code></a>.</p>
 </div>
-<p>Levanta um evento de auditoria <code class="docutils">pathlib.Path.rglob</code> com argumentos <code class="docutils">self</code>, <code class="docutils">pattern</code>.</p>
+<p>Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">pathlib.Path.rglob</code> com argumentos <code class="docutils">self</code>, <code class="docutils">pattern</code>.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.12: O parâmetro <em>case_sensitive</em> foi adicionado.</p>
 </div>
@@ -1294,7 +1294,7 @@ Path.walk(<em>top_down=True</em>, <em>on_error=None</em>, <em>follow_symlinks=Fa
 <p><em>dirpath</em> é um <a href="#library/pathlib#pathlib.Path"><code class="docutils">Path</code></a> para o diretório que está sendo percorrido no momento, <em>dirnames</em> é uma lista de strings para os nomes dos subdiretórios em <em>dirpath</em> (excluindo <code class="docutils">'.'</code> e <code class="docutils">'..'</code>), e <em>filenames</em> é uma lista de strings para os nomes dos arquivos não diretório em <em>dirpath</em>. Para obter um caminho completo (que começa com <em>self</em>) para um arquivo ou diretório em <em>dirpath</em>, faça <code class="docutils">dirpath / name</code>. Se as listas são ou não classificadas depende do sistema de arquivos.</p>
 <p>Se o argumento opcional <em>top_down</em> for verdadeiro (que é o padrão), o trio para um diretório é gerado antes dos trios para qualquer um de seus subdiretórios (os diretórios são percorridos de cima para baixo). Se <em>top_down</em> for falso, o trio para um diretório é gerado após os trios para todos os seus subdiretórios (os diretórios são percorridos de baixo para cima). Não importa o valor de <em>top_down</em>, a lista de subdiretórios é recuperada antes que os trios para o diretório e seus subdiretórios sejam percorridos.</p>
 <p>Quando <em>top_down</em> é verdadeiro, o chamador pode modificar a lista <em>dirnames</em> no local (por exemplo, usando <code class="docutils">del</code> ou atribuição de fatias), e <a href="#library/pathlib#pathlib.Path.walk"><code class="docutils">Path.walk()</code></a> só recursivamente nos subdiretórios cujos nomes permanecem em <em>dirnames</em>. Isso pode ser usado para podar a pesquisa, ou para impor uma ordem específica de visita, ou mesmo para informar <code class="docutils">Path.walk()</code> sobre diretórios que o chamador cria ou renomeia antes de retomar <code class="docutils">Path.walk()</code> novamente. Modificar <em>dirnames</em> quando <em>top_down</em> é false não tem efeito no comportamento de <code class="docutils">Path.walk()</code>, pois os diretórios em <em>dirnames</em> já foram gerados no momento em que <em>dirnames</em> é cedido ao chamador.</p>
-<p>Por padrão, os erros de <code class="docutils">os.scandir()</code> são ignorados. Se o argumento opcional <em>on_error</em> for especificado, deve ser um chamável; ela será chamado com um argumento, uma instância da exceção <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>. O chamável pode tratar do erro para continuar a caminhada ou levantá-la novamente para parar a caminhada. Observe que o nome do arquivo está disponível como o atributo <code class="docutils">filename</code> do objeto de exceção.</p>
+<p>Por padrão, os erros de <a href="#library/os#os.scandir"><code class="docutils">os.scandir()</code></a> são ignorados. Se o argumento opcional <em>on_error</em> for especificado, deve ser um chamável; ela será chamado com um argumento, uma instância da exceção <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>. O chamável pode tratar do erro para continuar a caminhada ou levantá-la novamente para parar a caminhada. Observe que o nome do arquivo está disponível como o atributo <code class="docutils">filename</code> do objeto de exceção.</p>
 <p>Por padrão, <a href="#library/pathlib#pathlib.Path.walk"><code class="docutils">Path.walk()</code></a> não segue links simbólicos e, em vez disso, os adiciona à lista <em>filenames</em>. Defina <em>follow_symlinks</em> como true para resolver links simbólicos e colocá-los em <em>dirnames</em> e <em>filenames</em> conforme apropriado para seus alvos e, consequentemente, visitar diretórios apontados por links simbólicos (quando suportado).</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
@@ -1306,7 +1306,7 @@ Path.walk(<em>top_down=True</em>, <em>on_error=None</em>, <em>follow_symlinks=Fa
 </div>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>Diferentemente de <code class="docutils">os.walk()</code>, <a href="#library/pathlib#pathlib.Path.walk"><code class="docutils">Path.walk()</code></a> lista links simbólicos para diretórios em <em>filenames</em> se <em>follow_symlinks</em> for falso.</p>
+<p>Diferentemente de <a href="#library/os#os.walk"><code class="docutils">os.walk()</code></a>, <a href="#library/pathlib#pathlib.Path.walk"><code class="docutils">Path.walk()</code></a> lista links simbólicos para diretórios em <em>filenames</em> se <em>follow_symlinks</em> for falso.</p>
 </div>
 <p>Esse exemplo mostra o número de bytes usados por todos os arquivos em cada diretório, ignorando diretórios <code class="docutils">__pycache__</code>:</p>
 <div class="py"><div><pre><span class="k-chave">from</span> pathlib <span class="k-chave">import</span> Path
@@ -1323,7 +1323,7 @@ Path.walk(<em>top_down=True</em>, <em>on_error=None</em>, <em>follow_symlinks=Fa
         dirs.remove(<span class="k-txt">'__pycache__'</span>)
 </pre></div>
 </div>
-<p>O próximo exemplo é uma implementação simples de <code class="docutils">shutil.rmtree()</code>. Percorrer a árvore de baixo para cima é essencial, pois <a href="#library/pathlib#pathlib.Path.rmdir"><code class="docutils">rmdir()</code></a> não permite excluir um diretório antes que ele esteja vazio.</p>
+<p>O próximo exemplo é uma implementação simples de <a href="#library/shutil#shutil.rmtree"><code class="docutils">shutil.rmtree()</code></a>. Percorrer a árvore de baixo para cima é essencial, pois <a href="#library/pathlib#pathlib.Path.rmdir"><code class="docutils">rmdir()</code></a> não permite excluir um diretório antes que ele esteja vazio.</p>
 <div class="py"><div><pre><span class="k-coment"># Exclui tudo o que estiver acessível no diretório "top".</span>
 <span class="k-coment"># CUIDADO: Isso é perigoso! Por exemplo, se top == Path('/'),</span>
 <span class="k-coment"># todos os seus arquivos poderão ser excluídos.</span>
@@ -1382,10 +1382,10 @@ PosixPath('/home/antoine/pathlib/setup.py')
 </div>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>A ordem dos argumentos (link, target) é o inverso da função <code class="docutils">os.symlink()</code>’s.</p>
+<p>A ordem dos argumentos (link, target) é o inverso da função <a href="#library/os#os.symlink"><code class="docutils">os.symlink()</code></a>’s.</p>
 </div>
 <div class="versionchanged">
-<p>Alterado na versão 3.13: Levanta <a href="#library/pathlib#pathlib.UnsupportedOperation"><code class="docutils">UnsupportedOperation</code></a> se <code class="docutils">os.symlink()</code> não estiver disponível. Em versões anteriores, <a href="#builtins/exceptions#NotImplementedError"><code class="docutils">NotImplementedError</code></a> era levantada.</p>
+<p>Alterado na versão 3.13: Levanta <a href="#library/pathlib#pathlib.UnsupportedOperation"><code class="docutils">UnsupportedOperation</code></a> se <a href="#library/os#os.symlink"><code class="docutils">os.symlink()</code></a> não estiver disponível. Em versões anteriores, <a href="#builtins/exceptions#NotImplementedError"><code class="docutils">NotImplementedError</code></a> era levantada.</p>
 </div>
 </dd></dl>
 
@@ -1395,13 +1395,13 @@ Path.hardlink_to(<em>target</em>)</dt>
 <dd><p>Faz deste caminho um link físico para o mesmo arquivo que <em>target</em>.</p>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
-<p>A ordem dos argumentos (link, target) é o inverso da função <code class="docutils">os.link()</code>’s.</p>
+<p>A ordem dos argumentos (link, target) é o inverso da função <a href="#library/os#os.link"><code class="docutils">os.link()</code></a>’s.</p>
 </div>
 <div class="versionadded">
 <p>Adicionado na versão 3.10.</p>
 </div>
 <div class="versionchanged">
-<p>Alterado na versão 3.13: Levanta <a href="#library/pathlib#pathlib.UnsupportedOperation"><code class="docutils">UnsupportedOperation</code></a> se <code class="docutils">os.link()</code> não estiver disponível. Em versões anteriores, <a href="#builtins/exceptions#NotImplementedError"><code class="docutils">NotImplementedError</code></a> era levantada.</p>
+<p>Alterado na versão 3.13: Levanta <a href="#library/pathlib#pathlib.UnsupportedOperation"><code class="docutils">UnsupportedOperation</code></a> se <a href="#library/os#os.link"><code class="docutils">os.link()</code></a> não estiver disponível. Em versões anteriores, <a href="#builtins/exceptions#NotImplementedError"><code class="docutils">NotImplementedError</code></a> era levantada.</p>
 </div>
 </dd></dl>
 
@@ -1447,7 +1447,7 @@ PosixPath('bar')
 </pre></div>
 </div>
 <p>O caminho de destino pode ser absoluto ou relativo. Caminhos relativos são interpretados em relação ao diretório de trabalho atual, <em>não</em> ao diretório do objeto <code class="docutils">Path</code>.</p>
-<p>Está implementada em termos de <code class="docutils">os.rename()</code> e fornece as mesmas garantias.</p>
+<p>Está implementada em termos de <a href="#library/os#os.rename"><code class="docutils">os.rename()</code></a> e fornece as mesmas garantias.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.8: Adicionado valor de retorno, retorna a nova instância de <code class="docutils">Path</code>.</p>
 </div>
@@ -1468,7 +1468,7 @@ Path.replace(<em>target</em>)</dt>
 Path.move(<em>target</em>)</dt>
 <dd><p>Move este arquivo ou árvore de diretório para o <em>target</em> fornecido e retorna uma nova instância <code class="docutils">Path</code> apontando para <em>target</em>.</p>
 <p>Se o <em>destino</em> não existir, ele será criado. Se tanto este caminho quanto o <em>destino</em> forem arquivos existentes, o destino será sobrescrito. Se ambos os caminhos apontarem para o mesmo arquivo ou diretório, ou se o <em>destino</em> for um diretório não vazio, então <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> será levantada.</p>
-<p>Se ambos os caminhos estiverem no mesmo sistema de arquivos, a movimentação será realizada com <code class="docutils">os.replace()</code>. Caso contrário, este caminho será copiado (preservando metadados e links simbólicos) e, em seguida, excluído.</p>
+<p>Se ambos os caminhos estiverem no mesmo sistema de arquivos, a movimentação será realizada com <a href="#library/os#os.replace"><code class="docutils">os.replace()</code></a>. Caso contrário, este caminho será copiado (preservando metadados e links simbólicos) e, em seguida, excluído.</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.14.</p>
 </div>
@@ -1532,7 +1532,7 @@ Path.group(<em><abbr>*</abbr></em>, <em>follow_symlinks=True</em>)</dt>
 <dl>
 <dt class="sig" id="pathlib.Path.chmod">
 Path.chmod(<em>mode</em>, <em><abbr>*</abbr></em>, <em>follow_symlinks=True</em>)</dt>
-<dd><p>Altera o modo de arquivo e as permissões, como <code class="docutils">os.chmod()</code>.</p>
+<dd><p>Altera o modo de arquivo e as permissões, como <a href="#library/os#os.chmod"><code class="docutils">os.chmod()</code></a>.</p>
 <p>Este método normalmente segue links simbólicos. Alguns tipos de Unix têm suporte à alteração de permissões no próprio link simbólico; nessas plataformas, você pode adicionar o argumento <code class="docutils">follow_symlinks=False</code>, ou usar <a href="#library/pathlib#pathlib.Path.lchmod"><code class="docutils">lchmod()</code></a>.</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p = Path(<span class="k-txt">'setup.py'</span>)
 <span class="k-pr">&gt;&gt;&gt; </span>p.stat().st_mode
@@ -1604,16 +1604,16 @@ Path.lchmod(<em>mode</em>)</dt>
 </div>
 <p>Em <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">Path.glob()</code></a> e <a href="#library/pathlib#pathlib.Path.rglob"><code class="docutils">rglob()</code></a>, uma barra final pode ser adicionada ao padrão para corresponder apenas aos diretórios.</p>
 <div class="versionchanged">
-<p>Alterado na versão 3.11: Fazer glob com um padrão que termina com um separador de componentes de caminho (<code class="docutils">sep</code> ou <code class="docutils">altsep</code>) retorna apenas diretórios.</p>
+<p>Alterado na versão 3.11: Fazer glob com um padrão que termina com um separador de componentes de caminho (<a href="#library/os#os.sep"><code class="docutils">sep</code></a> ou <a href="#library/os#os.altsep"><code class="docutils">altsep</code></a>) retorna apenas diretórios.</p>
 </div>
 </section>
 <section id="comparison-to-the-glob-module">
 <h2>Comparação com o módulo <code class="docutils">glob</code></h2>
-<p>Os padrões aceitos e os resultados gerados por <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">Path.glob()</code></a> e <a href="#library/pathlib#pathlib.Path.rglob"><code class="docutils">Path.rglob()</code></a> diferem ligeiramente daqueles pelo módulo <code class="docutils">glob</code>:</p>
+<p>Os padrões aceitos e os resultados gerados por <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">Path.glob()</code></a> e <a href="#library/pathlib#pathlib.Path.rglob"><code class="docutils">Path.rglob()</code></a> diferem ligeiramente daqueles pelo módulo <a href="#library/glob#module-glob"><code class="docutils">glob</code></a>:</p>
 <ol>
-<li><p>Arquivos que começam com um ponto não são especiais em pathlib. Isso é como passar <code class="docutils">include_hidden=True</code> para <code class="docutils">glob.glob()</code>.</p></li>
-<li><p>Os componentes do padrão “<code class="docutils">**</code>” são sempre recursivos em pathlib. Isso é como passar <code class="docutils">recursive=True</code> para <code class="docutils">glob.glob()</code>.</p></li>
-<li><p>Os componentes do padrão “<code class="docutils">**</code>” não seguem links simbólicos por padrão em pathlib. Esse comportamento não tem equivalente em <code class="docutils">glob.glob()</code>, mas você pode passar <code class="docutils">recurse_symlinks=True</code> para <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">Path.glob()</code></a> para obter um comportamento compatível.</p></li>
+<li><p>Arquivos que começam com um ponto não são especiais em pathlib. Isso é como passar <code class="docutils">include_hidden=True</code> para <a href="#library/glob#glob.glob"><code class="docutils">glob.glob()</code></a>.</p></li>
+<li><p>Os componentes do padrão “<code class="docutils">**</code>” são sempre recursivos em pathlib. Isso é como passar <code class="docutils">recursive=True</code> para <a href="#library/glob#glob.glob"><code class="docutils">glob.glob()</code></a>.</p></li>
+<li><p>Os componentes do padrão “<code class="docutils">**</code>” não seguem links simbólicos por padrão em pathlib. Esse comportamento não tem equivalente em <a href="#library/glob#glob.glob"><code class="docutils">glob.glob()</code></a>, mas você pode passar <code class="docutils">recurse_symlinks=True</code> para <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">Path.glob()</code></a> para obter um comportamento compatível.</p></li>
 <li><p>Como todos os objetos <a href="#library/pathlib#pathlib.PurePath"><code class="docutils">PurePath</code></a> e <a href="#library/pathlib#pathlib.Path"><code class="docutils">Path</code></a>, os valores retornados de <a href="#library/pathlib#pathlib.Path.glob"><code class="docutils">Path.glob()</code></a> e <a href="#library/pathlib#pathlib.Path.rglob"><code class="docutils">Path.rglob()</code></a> não incluem barras finais.</p></li>
 <li><p>Os valores retornados de <code class="docutils">path.glob()</code> e <code class="docutils">path.rglob()</code> do pathlib incluem o <em>path</em> como prefixo, diferente dos resultados de <code class="docutils">glob.glob(root_dir=path)</code>.</p></li>
 <li><p>Os valores retornados de <code class="docutils">path.glob()</code> e <code class="docutils">path.rglob()</code> do pathlib podem incluir o próprio <em>path</em>, por exemplo, ao globar “<code class="docutils">**</code>”, enquanto os resultados de <code class="docutils">glob.glob(root_dir=path)</code> nunca incluem uma string vazia que corresponderia a <em>path</em>.</p></li>
@@ -1621,117 +1621,117 @@ Path.lchmod(<em>mode</em>)</dt>
 </section>
 <section id="comparison-to-the-os-and-os-path-modules">
 <h2>Comparação com os módulos <code class="docutils">os</code> e <code class="docutils">os.path</code></h2>
-<p>pathlib implementa operações de caminho usando os objetos <a href="#library/pathlib#pathlib.PurePath"><code class="docutils">PurePath</code></a> e <a href="#library/pathlib#pathlib.Path"><code class="docutils">Path</code></a>, e por isso é considerado <em>orientado a objetos</em>. Por outro lado, os módulos <code class="docutils">os</code> e <code class="docutils">os.path</code> fornecem funções que funcionam com objetos de baixo nível <code class="docutils">str</code> e <code class="docutils">bytes</code>, o que é uma abordagem mais <em>procedimental</em>. Alguns usuários consideram o estilo orientado a objetos mais legível.</p>
-<p>Muitas funções em <code class="docutils">os</code> e <code class="docutils">os.path</code> oferecem suporte a caminhos <code class="docutils">bytes</code> e caminhos relativos aos descritores de diretório. Esses recursos não estão disponíveis em pathlib.</p>
-<p>Os tipos <code class="docutils">str</code> e <code class="docutils">bytes</code> do Python e partes dos módulos <code class="docutils">os</code> e <code class="docutils">os.path</code> são escritos em C e são muito rápidos. pathlib é escrito em Python puro e geralmente é mais lento, mas raramente lento o suficiente para fazer diferença.</p>
-<p>A normalização de caminho do pathlib é um pouco mais opinativa e consistente do que a do <code class="docutils">os.path</code>. Por exemplo, enquanto <code class="docutils">os.path.abspath()</code> elimina segmentos “<code class="docutils">..</code>” de um caminho, o que pode alterar seu significado se links simbólicos estiverem envolvidos, <a href="#library/pathlib#pathlib.Path.absolute"><code class="docutils">Path.absolute()</code></a> preserva esses segmentos para maior segurança.</p>
+<p>pathlib implementa operações de caminho usando os objetos <a href="#library/pathlib#pathlib.PurePath"><code class="docutils">PurePath</code></a> e <a href="#library/pathlib#pathlib.Path"><code class="docutils">Path</code></a>, e por isso é considerado <em>orientado a objetos</em>. Por outro lado, os módulos <a href="#library/os#module-os"><code class="docutils">os</code></a> e <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a> fornecem funções que funcionam com objetos de baixo nível <code class="docutils">str</code> e <code class="docutils">bytes</code>, o que é uma abordagem mais <em>procedimental</em>. Alguns usuários consideram o estilo orientado a objetos mais legível.</p>
+<p>Muitas funções em <a href="#library/os#module-os"><code class="docutils">os</code></a> e <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a> oferecem suporte a caminhos <code class="docutils">bytes</code> e <a href="#library/os#dir-fd">caminhos relativos aos descritores de diretório</a>. Esses recursos não estão disponíveis em pathlib.</p>
+<p>Os tipos <code class="docutils">str</code> e <code class="docutils">bytes</code> do Python e partes dos módulos <a href="#library/os#module-os"><code class="docutils">os</code></a> e <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a> são escritos em C e são muito rápidos. pathlib é escrito em Python puro e geralmente é mais lento, mas raramente lento o suficiente para fazer diferença.</p>
+<p>A normalização de caminho do pathlib é um pouco mais opinativa e consistente do que a do <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a>. Por exemplo, enquanto <a href="#library/os.path#os.path.abspath"><code class="docutils">os.path.abspath()</code></a> elimina segmentos “<code class="docutils">..</code>” de um caminho, o que pode alterar seu significado se links simbólicos estiverem envolvidos, <a href="#library/pathlib#pathlib.Path.absolute"><code class="docutils">Path.absolute()</code></a> preserva esses segmentos para maior segurança.</p>
 <p>A normalização de caminho do pathlib pode torná-lo inadequado para algumas aplicações:</p>
 <ol>
 <li><p>pathlib normaliza <code class="docutils">Path("minha_pasta/")</code> para <code class="docutils">Path("minha_pasta")</code>, o que altera o significado de um caminho quando fornecido a diversas APIs de sistemas operacionais e utilitários de linha de comando. Especificamente, a ausência de um separador final pode permitir que o caminho seja resolvido como um arquivo ou diretório, em vez de apenas um diretório.</p></li>
 <li><p>pathlib normaliza <code class="docutils">Path("./meu_programa")</code> para <code class="docutils">Path("meu_programa")</code>, o que altera o significado de um caminho quando usado como um caminho de pesquisa executável, como em um shell ou ao gerar um processo filho. Especificamente, a ausência de um separador no caminho pode forçar a busca em <span id="index-9"></span><code class="docutils">PATH</code> em vez do diretório atual.</p></li>
 </ol>
-<p>Como consequência dessas diferenças, pathlib não é um substituto imediato para <code class="docutils">os.path</code>.</p>
+<p>Como consequência dessas diferenças, pathlib não é um substituto imediato para <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a>.</p>
 <section id="corresponding-tools">
 <h3>Ferramentas correspondentes</h3>
-<p>Abaixo está uma tabela mapeando várias funções <code class="docutils">os</code> à sua <a href="#library/pathlib#pathlib.PurePath"><code class="docutils">PurePath</code></a>/<a href="#library/pathlib#pathlib.Path"><code class="docutils">Path</code></a> equivalente.</p>
+<p>Abaixo está uma tabela mapeando várias funções <a href="#library/os#module-os"><code class="docutils">os</code></a> à sua <a href="#library/pathlib#pathlib.PurePath"><code class="docutils">PurePath</code></a>/<a href="#library/pathlib#pathlib.Path"><code class="docutils">Path</code></a> equivalente.</p>
 <table class="docutils">
 <thead>
-<tr><th><p><code class="docutils">os</code> e <code class="docutils">os.path</code></p></th>
+<tr><th><p><a href="#library/os#module-os"><code class="docutils">os</code></a> e <a href="#library/os.path#module-os.path"><code class="docutils">os.path</code></a></p></th>
 <th><p><code class="docutils">pathlib</code></p></th>
 </tr>
 </thead>
 <tbody>
-<tr><td><p><code class="docutils">os.path.dirname()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.dirname"><code class="docutils">os.path.dirname()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.PurePath.parent"><code class="docutils">PurePath.parent</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.basename()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.basename"><code class="docutils">os.path.basename()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.PurePath.name"><code class="docutils">PurePath.name</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.splitext()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.splitext"><code class="docutils">os.path.splitext()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.PurePath.stem"><code class="docutils">PurePath.stem</code></a>, <a href="#library/pathlib#pathlib.PurePath.suffix"><code class="docutils">PurePath.suffix</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.join()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.join"><code class="docutils">os.path.join()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.PurePath.joinpath"><code class="docutils">PurePath.joinpath()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.isabs()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.isabs"><code class="docutils">os.path.isabs()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.PurePath.is_absolute"><code class="docutils">PurePath.is_absolute()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.relpath()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.relpath"><code class="docutils">os.path.relpath()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.PurePath.relative_to"><code class="docutils">PurePath.relative_to()</code></a> <a href="#library/pathlib#id7">[1]</a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.expanduser()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.expanduser"><code class="docutils">os.path.expanduser()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.expanduser"><code class="docutils">Path.expanduser()</code></a> <a href="#library/pathlib#id8">[2]</a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.realpath()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.realpath"><code class="docutils">os.path.realpath()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.resolve"><code class="docutils">Path.resolve()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.abspath()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.abspath"><code class="docutils">os.path.abspath()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.absolute"><code class="docutils">Path.absolute()</code></a> <a href="#library/pathlib#id9">[3]</a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.exists()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.exists"><code class="docutils">os.path.exists()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.exists"><code class="docutils">Path.exists()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.isfile()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.isfile"><code class="docutils">os.path.isfile()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.is_file"><code class="docutils">Path.is_file()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.isdir()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.isdir"><code class="docutils">os.path.isdir()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.is_dir"><code class="docutils">Path.is_dir()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.islink()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.islink"><code class="docutils">os.path.islink()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.is_symlink"><code class="docutils">Path.is_symlink()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.isjunction()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.isjunction"><code class="docutils">os.path.isjunction()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.is_junction"><code class="docutils">Path.is_junction()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.ismount()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.ismount"><code class="docutils">os.path.ismount()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.is_mount"><code class="docutils">Path.is_mount()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.path.samefile()</code></p></td>
+<tr><td><p><a href="#library/os.path#os.path.samefile"><code class="docutils">os.path.samefile()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.samefile"><code class="docutils">Path.samefile()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.getcwd()</code></p></td>
+<tr><td><p><a href="#library/os#os.getcwd"><code class="docutils">os.getcwd()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.cwd"><code class="docutils">Path.cwd()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.stat()</code></p></td>
+<tr><td><p><a href="#library/os#os.stat"><code class="docutils">os.stat()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.stat"><code class="docutils">Path.stat()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.lstat()</code></p></td>
+<tr><td><p><a href="#library/os#os.lstat"><code class="docutils">os.lstat()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.lstat"><code class="docutils">Path.lstat()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.listdir()</code></p></td>
+<tr><td><p><a href="#library/os#os.listdir"><code class="docutils">os.listdir()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.iterdir"><code class="docutils">Path.iterdir()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.walk()</code></p></td>
+<tr><td><p><a href="#library/os#os.walk"><code class="docutils">os.walk()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.walk"><code class="docutils">Path.walk()</code></a> <a href="#library/pathlib#id10">[4]</a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.mkdir()</code>, <code class="docutils">os.makedirs()</code></p></td>
+<tr><td><p><a href="#library/os#os.mkdir"><code class="docutils">os.mkdir()</code></a>, <a href="#library/os#os.makedirs"><code class="docutils">os.makedirs()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.mkdir"><code class="docutils">Path.mkdir()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.link()</code></p></td>
+<tr><td><p><a href="#library/os#os.link"><code class="docutils">os.link()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.hardlink_to"><code class="docutils">Path.hardlink_to()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.symlink()</code></p></td>
+<tr><td><p><a href="#library/os#os.symlink"><code class="docutils">os.symlink()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.symlink_to"><code class="docutils">Path.symlink_to()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.readlink()</code></p></td>
+<tr><td><p><a href="#library/os#os.readlink"><code class="docutils">os.readlink()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.readlink"><code class="docutils">Path.readlink()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.rename()</code></p></td>
+<tr><td><p><a href="#library/os#os.rename"><code class="docutils">os.rename()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.rename"><code class="docutils">Path.rename()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.replace()</code></p></td>
+<tr><td><p><a href="#library/os#os.replace"><code class="docutils">os.replace()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.replace"><code class="docutils">Path.replace()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.remove()</code>, <code class="docutils">os.unlink()</code></p></td>
+<tr><td><p><a href="#library/os#os.remove"><code class="docutils">os.remove()</code></a>, <a href="#library/os#os.unlink"><code class="docutils">os.unlink()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.unlink"><code class="docutils">Path.unlink()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.rmdir()</code></p></td>
+<tr><td><p><a href="#library/os#os.rmdir"><code class="docutils">os.rmdir()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.rmdir"><code class="docutils">Path.rmdir()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.chmod()</code></p></td>
+<tr><td><p><a href="#library/os#os.chmod"><code class="docutils">os.chmod()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.chmod"><code class="docutils">Path.chmod()</code></a></p></td>
 </tr>
-<tr><td><p><code class="docutils">os.lchmod()</code></p></td>
+<tr><td><p><a href="#library/os#os.lchmod"><code class="docutils">os.lchmod()</code></a></p></td>
 <td><p><a href="#library/pathlib#pathlib.Path.lchmod"><code class="docutils">Path.lchmod()</code></a></p></td>
 </tr>
 </tbody>
@@ -1740,19 +1740,19 @@ Path.lchmod(<em>mode</em>)</dt>
 <aside>
 <aside id="id7">
 [1]
-<p><code class="docutils">os.path.relpath()</code> chama <code class="docutils">abspath()</code> para tornar os caminhos absolutos e remover partes “<code class="docutils">..</code>”, enquanto <a href="#library/pathlib#pathlib.PurePath.relative_to"><code class="docutils">PurePath.relative_to()</code></a> é uma operação lexical que levanta <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> quando as âncoras de suas entradas são diferentes (por exemplo, se um caminho for absoluto e o outro relativo).</p>
+<p><a href="#library/os.path#os.path.relpath"><code class="docutils">os.path.relpath()</code></a> chama <a href="#library/os.path#os.path.abspath"><code class="docutils">abspath()</code></a> para tornar os caminhos absolutos e remover partes “<code class="docutils">..</code>”, enquanto <a href="#library/pathlib#pathlib.PurePath.relative_to"><code class="docutils">PurePath.relative_to()</code></a> é uma operação lexical que levanta <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> quando as âncoras de suas entradas são diferentes (por exemplo, se um caminho for absoluto e o outro relativo).</p>
 </aside>
 <aside id="id8">
 [2]
-<p><code class="docutils">os.path.expanduser()</code> retorna o caminho inalterado se o diretório inicial não puder ser resolvido, enquanto <a href="#library/pathlib#pathlib.Path.expanduser"><code class="docutils">Path.expanduser()</code></a> levanta <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>.</p>
+<p><a href="#library/os.path#os.path.expanduser"><code class="docutils">os.path.expanduser()</code></a> retorna o caminho inalterado se o diretório inicial não puder ser resolvido, enquanto <a href="#library/pathlib#pathlib.Path.expanduser"><code class="docutils">Path.expanduser()</code></a> levanta <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>.</p>
 </aside>
 <aside id="id9">
 [3]
-<p><code class="docutils">os.path.abspath()</code> remove componentes “<code class="docutils">..</code>” sem resolver links simbólicos, o que pode alterar o significado do caminho, enquanto <a href="#library/pathlib#pathlib.Path.absolute"><code class="docutils">Path.absolute()</code></a> deixa quaisquer componentes “<code class="docutils">..</code>” no caminho.</p>
+<p><a href="#library/os.path#os.path.abspath"><code class="docutils">os.path.abspath()</code></a> remove componentes “<code class="docutils">..</code>” sem resolver links simbólicos, o que pode alterar o significado do caminho, enquanto <a href="#library/pathlib#pathlib.Path.absolute"><code class="docutils">Path.absolute()</code></a> deixa quaisquer componentes “<code class="docutils">..</code>” no caminho.</p>
 </aside>
 <aside id="id10">
 [4]
-<p><code class="docutils">os.walk()</code> sempre segue links simbólicos ao categorizar caminhos em <em>dirnames</em> e <em>filenames</em>, enquanto <a href="#library/pathlib#pathlib.Path.walk"><code class="docutils">Path.walk()</code></a> categoriza todos os links simbólicos em <em>filenames</em> quando <em>follow_symlinks</em> é falso (o padrão).</p>
+<p><a href="#library/os#os.walk"><code class="docutils">os.walk()</code></a> sempre segue links simbólicos ao categorizar caminhos em <em>dirnames</em> e <em>filenames</em>, enquanto <a href="#library/pathlib#pathlib.Path.walk"><code class="docutils">Path.walk()</code></a> categoriza todos os links simbólicos em <em>filenames</em> quando <em>follow_symlinks</em> é falso (o padrão).</p>
 </aside>
 </aside>
 </section>
@@ -1766,7 +1766,7 @@ Path.lchmod(<em>mode</em>)</dt>
 <dl>
 <dt class="sig" id="pathlib.types.PathInfo">
 <span class="k-chave">class</span> pathlib.types.PathInfo</dt>
-<dd><p>Um <code class="docutils">typing.Protocol</code> que descreve o atributo <a href="#library/pathlib#pathlib.Path.info"><code class="docutils">Path.info</code></a>. Implementações podem retornar resultados do cache de seus métodos.</p>
+<dd><p>Um <a href="#library/typing#typing.Protocol"><code class="docutils">typing.Protocol</code></a> que descreve o atributo <a href="#library/pathlib#pathlib.Path.info"><code class="docutils">Path.info</code></a>. Implementações podem retornar resultados do cache de seus métodos.</p>
 <dl>
 <dt class="sig" id="pathlib.types.PathInfo.exists">
 exists(<em><abbr>*</abbr></em>, <em>follow_symlinks=True</em>)</dt>

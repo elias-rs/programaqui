@@ -431,12 +431,12 @@ math.ulp(<em>x</em>)</dt>
 <li><p>Se <em>x</em> for um NaN (não um número), retorna <em>x</em>.</p></li>
 <li><p>Se <em>x</em> for negativo, retorna <code class="docutils">ulp(-x)</code>.</p></li>
 <li><p>Se <em>x</em> for um infinito positivo, retorna <em>x</em>.</p></li>
-<li><p>Se <em>x</em> for igual a zero, retorna o menor valor flutuante positivo <em>desnormalizado</em> representável (menor que o ponto flutuante de valor mínimo positivo <em>normalizado</em>, <code class="docutils">sys.float_info.min</code>).</p></li>
+<li><p>Se <em>x</em> for igual a zero, retorna o menor valor flutuante positivo <em>desnormalizado</em> representável (menor que o ponto flutuante de valor mínimo positivo <em>normalizado</em>, <a href="#library/sys#sys.float_info"><code class="docutils">sys.float_info.min</code></a>).</p></li>
 <li><p>Se <em>x</em> for igual ao maior ponto flutuante positivo representável, retorna o valor do bit menos significativo de <em>x</em>, tal que o primeiro ponto flutuante menor que <em>x</em> seja <code class="docutils">x - ulp(x)</code>.</p></li>
 <li><p>Caso contrário (<em>x</em> é um número finito positivo), retorna o valor do bit menos significativo de <em>x</em>, de modo que o primeiro ponto flutuante maior que <em>x</em> seja <code class="docutils">x + ulp(x)</code>.</p></li>
 </ul>
 <p>ULP significa “Unit in the Last Place” ou, em português, unidade na última posição.</p>
-<p>Veja também <a href="#library/math#math.nextafter"><code class="docutils">math.nextafter()</code></a> e <code class="docutils">sys.float_info.epsilon</code>.</p>
+<p>Veja também <a href="#library/math#math.nextafter"><code class="docutils">math.nextafter()</code></a> e <a href="#library/sys#sys.float_info"><code class="docutils">sys.float_info.epsilon</code></a>.</p>
 <div class="versionadded">
 <p>Adicionado na versão 3.9.</p>
 </div>

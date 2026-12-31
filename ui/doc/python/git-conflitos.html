@@ -1,0 +1,20 @@
+<h1>Git: conflitos</h1>
+<p>Um conflito aparece quando os dois ramos mudaram as mesmas linhas. O Git para e pede a sua decisão. Nada foi perdido.</p>
+<pre>CONFLITO (conteúdo): conflito de mesclagem em suco.txt</pre>
+<h2 id="sinais">Ler os sinais</h2>
+<pre>3 laranjas
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+com gelo
+=======
+com mel
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; doce</pre>
+<p>Entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> e <code>=======</code> está a versão do ramo em que você está. Entre <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, a do outro ramo.</p>
+<h2 id="resolver">Resolver</h2>
+<ul><li>Abra o arquivo e deixe o texto como deve ficar: o seu, o do outro ou uma mistura dos dois.</li><li>Apague as três linhas de sinais.</li><li>Prepare e conclua:</li></ul>
+<pre>git add suco.txt
+git commit -m "Junta mel e gelo"</pre>
+<h2 id="desistir">Desistir</h2>
+<pre>git merge --abort</pre>
+<p>Tudo volta a ser como era antes do <code>merge</code>.</p>
+<h2 id="evitar">Evitar</h2>
+<ul><li>Faça <code>git pull</code> antes de começar a trabalhar.</li><li>Prefira ramos curtos, que duram poucos dias.</li><li>Combine com o grupo quem mexe em cada parte.</li></ul>

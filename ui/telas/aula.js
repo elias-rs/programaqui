@@ -18,8 +18,9 @@ export function aula(n, partes, aoFim, rotFim) {
     vez = 0,
     audio = null,
     anda = false;
-  const para = () => {
+  const para = sai => {
     vez++;
+    if (sai !== 1 && c && c.sai) c.sai();
     clearTimeout(t);
     cala();
     anda = false;
@@ -31,7 +32,7 @@ export function aula(n, partes, aoFim, rotFim) {
   };
   pausa.addEventListener('click', () => {
     if (!anda) return abre(i);
-    para();
+    para(1);
     botao();
   });
   async function abre(j) {
@@ -41,6 +42,7 @@ export function aula(n, partes, aoFim, rotFim) {
     const v = vez,
       [f, s] = partes[i],
       id = String(n).padStart(2, '0') + '-' + i;
+    if (c && c.sai) c.sai();
     c = cena(s);
     k = 0;
     troca(palco, c.el);

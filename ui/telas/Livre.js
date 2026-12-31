@@ -23,10 +23,23 @@ export default function Livre({ abrir, codigo } = {}) {
     aviso = h('p.erro-t', { role: 'alert' }),
     situ = h('span', {}, ''),
     vs = h('span', {}, 'Python');
+  const vista = h('section.vista', { hidden: true, 'aria-label': 'Janela do programa' });
   const R = btRoda(() => executa()),
-    term = terminal({ aoFim: ({ linha, espera }) => (R.poe(!!espera), linha && ed.marca(linha)) });
+    term = terminal({
+      vista,
+      // Os outros arquivos ficam na mesma pasta: um pode importar ou ler o outro
+      arquivos: () => Object.fromEntries(Object.entries(D.arq).filter(([n]) => n !== at)),
+      aoCriar(N) {
+        let mudou = false;
+        for (const [n, t] of Object.entries(N))
+          if (t !== D.arq[n] && n !== at && !t.startsWith('som:') && !/^\(\d+ bytes\)$/.test(t) && n !== '__proto__' && !n.includes('/')) (D.arq[n] = t), (mudou = true);
+        if (mudou) grava(), des();
+      },
+      aoFim: ({ linha, espera, janela, fechou }) => (R.poe(!!espera || (!!janela && !fechou)), linha && ed.marca(linha))
+    });
   const executa = () => {
     if (term.ocupado()) return term.para();
+    if (!/\.py$/i.test(at)) return term.diz(h('span.fraco', {}, 'Este arquivo guarda dados. Abra um arquivo .py para executar.'));
     R.poe(true);
     term.roda(ed.valor(), at);
   };
@@ -34,7 +47,7 @@ export default function Livre({ abrir, codigo } = {}) {
     if (term.ocupado()) term.para();
     at = D.arqA = n;
     ed = editor({ valor: D.arq[n], muda: v => ((D.arq[n] = v), grava()), move: p => (situ.textContent = `Linha ${p.l}, coluna ${p.c}`) });
-    troca(meio, h('div.abas', {}, aba(n)), ed.el, h('div.term-t', {}, 'Terminal'), term.el);
+    troca(meio, h('div.abas', {}, aba(n, /\.py$/i.test(n) ? 'py' : null)), ed.el, h('div.term-t', {}, 'Terminal'), term.el);
     des();
     ed.foco();
   }
@@ -44,7 +57,7 @@ export default function Livre({ abrir, codigo } = {}) {
     const ok = () => {
       let n = c.value.trim().replace(/\s+/g, '_');
       if (!n) return des();
-      if (!/\.py$/i.test(n)) n += '.py';
+      if (!/\.(py|txt|csv|json|md)$/i.test(n)) n += '.py';
       if (!/^[\p{L}\p{N}_.-]+$/u.test(n) || n === '__proto__.py') return (aviso.textContent = 'Use letras, números e traço baixo no nome.');
       if (D.arq[n] !== undefined) return (aviso.textContent = 'Já existe um arquivo com esse nome.');
       D.arq[n] = '';
@@ -62,7 +75,7 @@ export default function Livre({ abrir, codigo } = {}) {
     troca(
       lista,
       Object.keys(D.arq).sort().map(n =>
-        h('div.arq', { cls: n === at ? 'agora' : '' }, h('button', { onclick: () => ((vaiApagar = ''), abre(n)) }, ling('py', 17), n), h('button.mini', { 'aria-label': vaiApagar === n ? 'Confirmar: apagar ' + n : 'Apagar ' + n, cls: vaiApagar === n ? 'larga perigo' : '', onclick: () => apaga(n) }, vaiApagar === n ? 'Apagar?' : ic('lixo', 16)))
+        h('div.arq', { cls: n === at ? 'agora' : '' }, h('button', { onclick: () => ((vaiApagar = ''), abre(n)) }, /\.py$/i.test(n) ? ling('py', 17) : ic('arq', 17), n), h('button.mini', { 'aria-label': vaiApagar === n ? 'Confirmar: apagar ' + n : 'Apagar ' + n, cls: vaiApagar === n ? 'larga perigo' : '', onclick: () => apaga(n) }, vaiApagar === n ? 'Apagar?' : ic('lixo', 16)))
       )
     );
   }
@@ -76,7 +89,7 @@ export default function Livre({ abrir, codigo } = {}) {
   }
   liga().then(v => (vs.textContent = 'Python ' + v), () => (vs.textContent = 'Python não abriu'));
   return {
-    el: moldura({ caminho: [['Início', () => vai('Inicio')], ['Editor livre']], acoes: [btTema(), R.b], area: 'Livre', rodape: [vs, situ, h('span', {}, perfil.id ? 'Salvo no seu perfil' : 'Visitante: nada fica gravado')], corpo: h('div.oficina', {}, h('section.tarefa.fina', { 'aria-label': 'Arquivos' }, h('h2.rot', {}, 'Arquivos'), lista, aviso, bt('Novo arquivo', novo, '', 'mais')), meio) }),
+    el: moldura({ caminho: [['Início', () => vai('Inicio')], ['Editor livre']], acoes: [btTema(), R.b], area: 'Livre', rodape: [vs, situ, h('span', {}, perfil.id ? 'Salvo no seu perfil' : 'Visitante: nada fica gravado')], corpo: h('div.oficina', {}, h('section.tarefa.fina', { 'aria-label': 'Arquivos' }, h('h2.rot', {}, 'Arquivos'), lista, aviso, bt('Novo arquivo', novo, '', 'mais')), meio, vista) }),
     titulo: 'Editor livre',
     pronta: () => abre(at),
     sai: () => term.fecha(),

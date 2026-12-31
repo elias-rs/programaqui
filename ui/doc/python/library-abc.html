@@ -1,0 +1,297 @@
+<section id="module-abc">
+<span id="abc-abstract-base-classes"></span><h1><code class="docutils">abc</code> — Classes base abstratas</h1>
+<p><strong>Código-fonte:</strong> Lib/abc.py</p>
+<hr class="docutils">
+<p>Este módulo fornece a infraestrutura para definir <a href="#glossary#term-abstract-base-class">classes base abstratas</a> (ABCs, do inglês <em>abstract base class</em>) em Python, como delineado em <span id="index-4"></span><strong>PEP 3119</strong>; veja o PEP para entender o porquê isto foi adicionado ao Python. (Veja também <span id="index-5"></span><strong>PEP 3141</strong> e o módulo <code class="docutils">numbers</code> sobre uma hierarquia de tipo para números baseado nas ABCs.)</p>
+<p>O módulo <a href="#library/collections#module-collections"><code class="docutils">collections</code></a> tem algumas classes concretas que derivam de ABCs; essas podem, evidentemente, ser ainda mais derivadas. Além disso, o submódulo <code class="docutils">collections.abc</code> tem algumas ABCs que podem ser usadas para testar se uma classe ou instância oferece uma interface particular, por exemplo, se é <a href="#glossary#term-hashable">hasheável</a> ou se é um <a href="#glossary#term-mapping">mapeamento</a>.</p>
+<p>Este módulo fornece a metaclasse <a href="#library/abc#abc.ABCMeta"><code class="docutils">ABCMeta</code></a> para definir ABCs e uma classe auxiliar <a href="#library/abc#abc.ABC"><code class="docutils">ABC</code></a> para alternativamente definir ABCs através de herança:</p>
+<dl>
+<dt class="sig" id="abc.ABC">
+<span class="k-chave">class</span> abc.ABC</dt>
+<dd><p>Uma classe auxiliar que tem <a href="#library/abc#abc.ABCMeta"><code class="docutils">ABCMeta</code></a> como sua metaclasse. Com essa classe, uma classe base abstrata pode ser criada simplesmente derivando da <code class="docutils">ABC</code> evitando às vezes confundir o uso da metaclasse, por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> abc <span class="k-chave">import</span> ABC
+
+<span class="k-chave">class</span> MyABC(ABC):
+    <span class="k-chave">pass</span>
+</pre></div>
+</div>
+<p>Note que o tipo da classe <code class="docutils">ABC</code> ainda é <a href="#library/abc#abc.ABCMeta"><code class="docutils">ABCMeta</code></a>, portanto herdar da <code class="docutils">ABC</code> requer as precauções usuais a respeito do uso da metaclasse, pois herança múltipla pode levar a conflitos de metaclasse. Pode-se também definir uma classe base abstrata ao passar a palavra reservada metaclasse e usar <code class="docutils">ABCMeta</code> diretamente, por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> abc <span class="k-chave">import</span> ABCMeta
+
+<span class="k-chave">class</span> MyABC(metaclass=ABCMeta):
+    <span class="k-chave">pass</span>
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="abc.ABCMeta">
+<span class="k-chave">class</span> abc.ABCMeta</dt>
+<dd><p>Metaclasse para definir Classe Base Abstrata (ABCs).</p>
+<p>Use esta metaclasse para criar uma ABC. Uma ABC pode ser diretamente estendida, e então agir como uma classe misturada. Você também pode registrar classes concretas não relacionadas (até mesmo classes embutidas) e ABCs não relacionadas como “subclasses virtuais” – estas e suas descendentes serão consideradas subclasses da ABC de registro pela função embutida <a href="#builtins/functions#issubclass"><code class="docutils">issubclass()</code></a>, mas a ABC de registro não irá aparecer na MRO (Ordem de Resolução do Método) e nem as implementações do método definidas pela ABC de registro será chamável (nem mesmo via <a href="#builtins/functions#super"><code class="docutils">super()</code></a>). <a href="#library/abc#id2">[1]</a></p>
+<p>Classes criadas com a metaclasse de <code class="docutils">ABCMeta</code> tem o seguinte método:</p>
+<dl>
+<dt class="sig" id="abc.ABCMeta.register">
+register(<em>subclass</em>)</dt>
+<dd><p>Registra <em>subclass</em> como uma “subclasse virtual” desta ABC. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> abc <span class="k-chave">import</span> ABC
+
+<span class="k-chave">class</span> MyABC(ABC):
+    <span class="k-chave">pass</span>
+
+MyABC.register(<span class="k-func">tuple</span>)
+
+<span class="k-chave">assert</span> <span class="k-func">issubclass</span>(<span class="k-func">tuple</span>, MyABC)
+<span class="k-chave">assert</span> <span class="k-func">isinstance</span>((), MyABC)
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Retorna a subclasse registrada, para permitir o uso como um decorador de classe.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Para detectar chamadas para <code class="docutils">register()</code>, você pode usar a função <a href="#library/abc#abc.get_cache_token"><code class="docutils">get_cache_token()</code></a>.</p>
+</div>
+</dd></dl>
+
+<p>Você também pode sobrepor este método em uma classe base abstrata:</p>
+<dl>
+<dt class="sig" id="abc.ABCMeta.__subclasshook__">
+__subclasshook__(<em>subclass</em>)</dt>
+<dd><p>(Deve obrigatoriamente ser definido como um método de classe.)</p>
+<p>Verifica se <em>subclass</em> é considerada uma subclasse desta ABC. Isto significa que você pode personalizar ainda mais o comportamento de <a href="#builtins/functions#issubclass"><code class="docutils">issubclass()</code></a> sem a necessidade de chamar <a href="#library/abc#abc.ABCMeta.register"><code class="docutils">register()</code></a> em toda classe que você queira considerar uma subclasse da ABC. (Este método de classe é chamado do método <code class="docutils">__subclasscheck__()</code> da ABC.)</p>
+<p>Este método deve retornar <code class="docutils">True</code>, <code class="docutils">False</code> ou <code class="docutils">NotImplemented</code>. Se retornar <code class="docutils">True</code>, <em>subclass</em> é considerada uma subclasse desta ABC. Se retornar <code class="docutils">False</code>, <em>subclass</em> não é considerada uma subclasse desta ABC, mesmo que normalmente seria uma. Se retornar <code class="docutils">NotImplemented</code>, a verificação da subclasse é continuada com o mecanismo usual.</p>
+</dd></dl>
+
+<p>Para uma demonstração destes conceitos, veja este exemplo de definição ABC:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Foo:
+    <span class="k-chave">def</span> <span class="k-func">__getitem__</span>(<span class="k-func">self</span>, index):
+        ...
+    <span class="k-chave">def</span> <span class="k-func">__len__</span>(<span class="k-func">self</span>):
+        ...
+    <span class="k-chave">def</span> <span class="k-func">get_iterator</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-func">iter</span>(<span class="k-func">self</span>)
+
+<span class="k-chave">class</span> MyIterable(ABC):
+
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">__iter__</span>(<span class="k-func">self</span>):
+        <span class="k-chave">while</span> <span class="k-chave">False</span>:
+            <span class="k-chave">yield</span> <span class="k-chave">None</span>
+
+    <span class="k-chave">def</span> <span class="k-func">get_iterator</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-func">self</span>.<span class="k-func">__iter__</span>()
+
+    <span class="k-func">@classmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">__subclasshook__</span>(<span class="k-func">cls</span>, C):
+        <span class="k-chave">if</span> <span class="k-func">cls</span> <span class="k-chave">is</span> MyIterable:
+            <span class="k-chave">if</span> <span class="k-func">any</span>(<span class="k-txt">"__iter__"</span> <span class="k-chave">in</span> B.__dict__ <span class="k-chave">for</span> B <span class="k-chave">in</span> C.__mro__):
+                <span class="k-chave">return</span> <span class="k-chave">True</span>
+        <span class="k-chave">return</span> <span class="k-func">NotImplemented</span>
+
+MyIterable.register(Foo)
+</pre></div>
+</div>
+<p>A <code class="docutils">MyIterable</code> da ABC define o método iterável padrão, <code class="docutils">__iter__()</code>, como um método abstrato. A implementação dada aqui pode ainda ser chamada da subclasse. O método <code class="docutils">get_iterator()</code> é também parte da classe base abstrata <code class="docutils">MyIterable</code>, mas não precisa ser substituído nas classes derivadas não abstratas.</p>
+<p>O método de classe <a href="#library/abc#abc.ABCMeta.__subclasshook__"><code class="docutils">__subclasshook__()</code></a> definido aqui diz que qualquer classe que tenha um método <code class="docutils">__iter__()</code> em seu <code class="docutils">__dict__</code> (ou no de uma de suas classes base, acessados via lista <code class="docutils">__mro__</code>) é considerada uma <code class="docutils">MyIterable</code> também.</p>
+<p>Finalmente, a última linha faz de <code class="docutils">Foo</code> uma subclasse virtual da <code class="docutils">MyIterable</code>, apesar de não definir um método <code class="docutils">__iter__()</code> (ela usa o protocolo iterável antigo, definido em termos de <code class="docutils">__len__()</code> e <code class="docutils">__getitem__()</code>). Note que isto não fará o <code class="docutils">get_iterator</code> disponível como um método de <code class="docutils">Foo</code>, então ele é fornecido separadamente.</p>
+</dd></dl>
+
+<p>O módulo <code class="docutils">abc</code> também fornece o seguinte decorador:</p>
+<dl>
+<dt class="sig" id="abc.abstractmethod">
+@abc.abstractmethod</dt>
+<dd><p>Um decorador indicando métodos abstratos.</p>
+<p>Using this decorator requires that the class’s metaclass is <a href="#library/abc#abc.ABCMeta"><code class="docutils">ABCMeta</code></a>
+or is derived from it.  A class that has a metaclass derived from
+<code class="docutils">ABCMeta</code> cannot be instantiated unless all of its abstract methods
+and properties are overridden.  The abstract methods can be called using any
+of the normal ‘super’ call mechanisms.  <code class="docutils">abstractmethod</code> may be used
+to declare abstract methods for properties and descriptors.</p>
+<p>Dynamically adding abstract methods to a class, or attempting to modify the
+abstraction status of a method or class once it is created, are only
+supported using the <a href="#library/abc#abc.update_abstractmethods"><code class="docutils">update_abstractmethods()</code></a> function.  The
+<code class="docutils">abstractmethod</code> only affects subclasses derived using regular
+inheritance; “virtual subclasses” registered with the ABC’s
+<a href="#library/abc#abc.ABCMeta.register"><code class="docutils">register()</code></a> method are not affected.</p>
+<p>When <code class="docutils">abstractmethod</code> is applied in combination with other method
+descriptors, it should be applied as the innermost decorator, as shown in
+the following usage examples:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C(ABC):
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">my_abstract_method</span>(<span class="k-func">self</span>, arg1):
+        ...
+    <span class="k-func">@classmethod</span>
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">my_abstract_classmethod</span>(<span class="k-func">cls</span>, arg2):
+        ...
+    <span class="k-func">@staticmethod</span>
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">my_abstract_staticmethod</span>(arg3):
+        ...
+
+    <span class="k-func">@property</span>
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">my_abstract_property</span>(<span class="k-func">self</span>):
+        ...
+    <span class="k-func">@my_abstract_property</span>.setter
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">my_abstract_property</span>(<span class="k-func">self</span>, val):
+        ...
+
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">_get_x</span>(<span class="k-func">self</span>):
+        ...
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">_set_x</span>(<span class="k-func">self</span>, val):
+        ...
+    x = <span class="k-func">property</span>(_get_x, _set_x)
+</pre></div>
+</div>
+<p>In order to correctly interoperate with the abstract base class machinery,
+the descriptor must identify itself as abstract using
+<code class="docutils">__isabstractmethod__</code>. In general, this attribute should be <code class="docutils">True</code>
+if any of the methods used to compose the descriptor are abstract. For
+example, Python’s built-in <a href="#builtins/functions#property"><code class="docutils">@property</code></a> does the equivalent of:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Descriptor:
+    ...
+    <span class="k-func">@property</span>
+    <span class="k-chave">def</span> <span class="k-func">__isabstractmethod__</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-func">any</span>(<span class="k-func">getattr</span>(f, <span class="k-txt">'__isabstractmethod__'</span>, <span class="k-chave">False</span>) <span class="k-chave">for</span>
+                   f <span class="k-chave">in</span> (<span class="k-func">self</span>._fget, <span class="k-func">self</span>._fset, <span class="k-func">self</span>._fdel))
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Diferente de métodos abstratos Java, esses métodos abstratos podem ter uma implementação. Esta implementação pode ser chamada via mecanismo da <a href="#builtins/functions#super"><code class="docutils">super()</code></a> da classe que a substitui. Isto pode ser útil como um ponto final para uma super chamada em um framework que usa herança múltipla cooperativa.</p>
+</div>
+</dd></dl>
+
+<p>O módulo <code class="docutils">abc</code> também suporta os seguintes decoradores herdados:</p>
+<dl>
+<dt class="sig" id="abc.abstractclassmethod">
+@abc.abstractclassmethod</dt>
+<dd><div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.3: </span>It is now possible to use <a href="#builtins/functions#classmethod"><code class="docutils">@classmethod</code></a> with
+<a href="#library/abc#abc.abstractmethod"><code class="docutils">@abstractmethod</code></a>, making this decorator redundant.</p>
+</div>
+<p>A subclass of the built-in <a href="#builtins/functions#classmethod"><code class="docutils">classmethod</code></a>, indicating an abstract
+classmethod. Otherwise it is similar to <a href="#library/abc#abc.abstractmethod"><code class="docutils">@abstractmethod</code></a>.</p>
+<p>This special case is deprecated, as the <a href="#builtins/functions#classmethod"><code class="docutils">@classmethod</code></a> decorator
+is now correctly identified as abstract when applied to an abstract
+method:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C(ABC):
+    <span class="k-func">@classmethod</span>
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">my_abstract_classmethod</span>(<span class="k-func">cls</span>, arg):
+        ...
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="abc.abstractstaticmethod">
+@abc.abstractstaticmethod</dt>
+<dd><div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.3: </span>It is now possible to use <a href="#builtins/functions#staticmethod"><code class="docutils">@staticmethod</code></a> with
+<a href="#library/abc#abc.abstractmethod"><code class="docutils">@abstractmethod</code></a>, making this decorator redundant.</p>
+</div>
+<p>A subclass of the built-in <a href="#builtins/functions#staticmethod"><code class="docutils">staticmethod</code></a>, indicating an abstract
+staticmethod. Otherwise it is similar to <a href="#library/abc#abc.abstractmethod"><code class="docutils">@abstractmethod</code></a>.</p>
+<p>This special case is deprecated, as the <a href="#builtins/functions#staticmethod"><code class="docutils">@staticmethod</code></a> decorator
+is now correctly identified as abstract when applied to an abstract
+method:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C(ABC):
+    <span class="k-func">@staticmethod</span>
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">my_abstract_staticmethod</span>(arg):
+        ...
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="abc.abstractproperty">
+@abc.abstractproperty</dt>
+<dd><div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.3: </span>It is now possible to use <a href="#builtins/functions#property"><code class="docutils">@property</code></a>, <a href="#builtins/functions#property.getter"><code class="docutils">@property.getter</code></a>,
+<a href="#builtins/functions#property.setter"><code class="docutils">@property.setter</code></a> and <a href="#builtins/functions#property.deleter"><code class="docutils">@property.deleter</code></a> with
+<a href="#library/abc#abc.abstractmethod"><code class="docutils">@abstractmethod</code></a>, making this decorator redundant.</p>
+</div>
+<p>A subclass of the built-in <a href="#builtins/functions#property"><code class="docutils">property</code></a>, indicating an abstract
+property.</p>
+<p>This special case is deprecated, as the <a href="#builtins/functions#property"><code class="docutils">@property</code></a> decorator
+is now correctly identified as abstract when applied to an abstract
+method:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C(ABC):
+    <span class="k-func">@property</span>
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">my_abstract_property</span>(<span class="k-func">self</span>):
+        ...
+</pre></div>
+</div>
+<p>O exemplo acima define uma propriedade somente leitura; você também pode definir uma propriedade abstrata de leitura e escrita marcando apropriadamente um ou mais dos métodos subjacentes como abstratos:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C(ABC):
+    <span class="k-func">@property</span>
+    <span class="k-chave">def</span> <span class="k-func">x</span>(<span class="k-func">self</span>):
+        ...
+
+    <span class="k-func">@x</span>.setter
+    <span class="k-func">@abstractmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">x</span>(<span class="k-func">self</span>, val):
+        ...
+</pre></div>
+</div>
+<p>Se apenas alguns componentes são abstratos, apenas estes componentes precisam ser atualizados para criar uma propriedade concreta em uma subclasse:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> D(C):
+    <span class="k-func">@C</span>.x.setter
+    <span class="k-chave">def</span> <span class="k-func">x</span>(<span class="k-func">self</span>, val):
+        ...
+</pre></div>
+</div>
+</dd></dl>
+
+<p>O módulo <code class="docutils">abc</code> também fornece as seguintes funções:</p>
+<dl>
+<dt class="sig" id="abc.get_cache_token">
+abc.get_cache_token()</dt>
+<dd><p>Retorna o token de cache da classe base abstrata atual.</p>
+<p>O token é um objeto opaco (que suporta teste de igualdade) identificando a versão atual do cache da classe base abstrata para subclasses virtuais. O token muda a cada chamada ao <a href="#library/abc#abc.ABCMeta.register"><code class="docutils">ABCMeta.register()</code></a> em qualquer CBA.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="abc.update_abstractmethods">
+abc.update_abstractmethods(<em>cls</em>)</dt>
+<dd><p>Uma função para recalcular o status de abstração de uma classe abstrata. Esta função deve ser chamada se os métodos abstratos de uma classe foram implementados ou alterados após sua criação. Normalmente, essa função deve ser chamada de dentro de um decorador de classe.</p>
+<p>Retorna <em>cls</em>, para permitir o uso como decorador de classe.</p>
+<p>Se <em>cls</em> não for uma instância de <a href="#library/abc#abc.ABCMeta"><code class="docutils">ABCMeta</code></a>, não faz nada.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função presume que as superclasses de <em>cls</em> já estão atualizadas. Ele não atualiza nenhuma subclasse.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<p>Notas de rodapé</p>
+<aside>
+<aside id="id2">
+[1]
+<p>Programadores C++ devem notar que o conceito da classe base virtual do Python não é o mesmo que o de C++.</p>
+</aside>
+</aside>
+</section>
+
+            <div></div>

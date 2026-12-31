@@ -109,11 +109,21 @@ mod testes {
             for a in d.files() {
                 let n = a.path().display().to_string();
                 // O Python vem pronto do Pyodide e cita endereços; a regra acima impede qualquer conexão
-                if n.ends_with(".txt") || a.path().starts_with("py") || a.path().starts_with("doc") {
+                if n.ends_with(".txt") || a.path().starts_with("py") || a.path().starts_with("doc")
+                {
                     continue;
                 }
                 if let Some(t) = a.contents_utf8() {
-                    let t = t.replace("http://www.w3.org/", "");
+                    // As lições de Git mostram endereços como texto; o Git de treino nunca se conecta
+                    let t = [
+                        "http://www.w3.org/",
+                        "https://github.com/",
+                        "https://ana.github.io",
+                        "https://exemplo.com",
+                        "'https://'",
+                    ]
+                    .iter()
+                    .fold(t.to_string(), |t, e| t.replace(e, ""));
                     if t.contains("http://") || t.contains("https://") || t.contains("//cdn") {
                         f.push(n);
                     }

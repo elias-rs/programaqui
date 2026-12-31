@@ -1,0 +1,288 @@
+<section id="module-timeit">
+<span id="timeit-measure-execution-time-of-small-code-snippets"></span><h1><code class="docutils">timeit</code> — Mede o tempo de execução de pequenos trechos de código</h1>
+<p><strong>Código-fonte:</strong> Lib/timeit.py</p>
+<hr class="docutils" id="index-0">
+<p>Este módulo fornece uma maneira simples de cronometrar pequenos trechos do código Python. Ele tem uma <a href="#library/timeit#timeit-command-line-interface">Interface de linha de comando</a> e um <a href="#library/timeit#python-interface">chamável</a>.  Ele evita uma série de armadilhas comuns para medir os tempos de execução de um script. Veja também o capítulo “Algorithms” de Tim Peters, na segunda edição do <em>Python Cookbook</em>, publicado pela O’Reilly.</p>
+<section id="basic-examples">
+<h2>Exemplos básicos</h2>
+<p>O exemplo a seguir mostra como a <a href="#library/timeit#timeit-command-line-interface">Interface de linha de comando</a> pode ser usado para comparar três expressões diferentes:</p>
+<div><div><pre><span class="k-pr">$ </span>python -m timeit <span class="k-txt">"'-'.join(str(n) for n in range(100))"</span>
+10000 loops, best of 5: 30.2 usec per loop
+<span class="k-pr">$ </span>python -m timeit <span class="k-txt">"'-'.join([str(n) for n in range(100)])"</span>
+10000 loops, best of 5: 27.5 usec per loop
+<span class="k-pr">$ </span>python -m timeit <span class="k-txt">"'-'.join(map(str, range(100)))"</span>
+10000 loops, best of 5: 23.2 usec per loop
+</pre></div>
+</div>
+<p>Isso pode ser obtido da interface <a href="#library/timeit#python-interface">Interface em Python</a></p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> timeit
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(<span class="k-txt">'"-".join(str(n) for n in range(100))'</span>, number=<span class="k-num">10000</span>)
+0.3018611848820001
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(<span class="k-txt">'"-".join([str(n) for n in range(100)])'</span>, number=<span class="k-num">10000</span>)
+0.2727368790656328
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(<span class="k-txt">'"-".join(map(str, range(100)))'</span>, number=<span class="k-num">10000</span>)
+0.23702679807320237
+</pre></div>
+</div>
+<p>Um chamável também pode ser passado para a <a href="#library/timeit#python-interface">Interface em Python</a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(<span class="k-chave">lambda</span>: <span class="k-txt">"-"</span>.join(<span class="k-func">map</span>(<span class="k-func">str</span>, <span class="k-func">range</span>(<span class="k-num">100</span>))), number=<span class="k-num">10000</span>)
+0.19665591977536678
+</pre></div>
+</div>
+<p>Observe, entretanto, que <a href="#library/timeit#timeit.timeit"><code class="docutils">timeit()</code></a> determinará automaticamente o número de repetições somente quando a interface de linha de comando for usada. Na seção <a href="#library/timeit#timeit-examples">Exemplos</a> você encontrará exemplos mais avançados.</p>
+</section>
+<section id="python-interface">
+<span id="id1"></span><h2>Interface em Python</h2>
+<p>Este módulo define três funções e uma classe pública:</p>
+<dl>
+<dt class="sig" id="timeit.timeit">
+timeit.timeit(<em>stmt='pass'</em>, <em>setup='pass'</em>, <em>timer=&lt;default timer&gt;</em>, <em>number=1000000</em>, <em>globals=None</em>)</dt>
+<dd><p>Cria uma instância de <a href="#library/timeit#timeit.Timer"><code class="docutils">Timer</code></a> com o código de <em>setup</em> e a função <em>timer</em> função para executar o método <a href="#library/timeit#timeit.Timer.timeit"><code class="docutils">timeit()</code></a> com o total de execuções informado em <em>number</em>. O argumento opcional <em>globals</em> especifica um espaço de nomes no qual o código será executado.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: O parâmetro opcional <em>globals</em> foi adicionado.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="timeit.repeat">
+timeit.repeat(<em>stmt='pass'</em>, <em>setup='pass'</em>, <em>timer=&lt;default timer&gt;</em>, <em>repeat=5</em>, <em>number=1000000</em>, <em>globals=None</em>)</dt>
+<dd><p>Cria uma instância <a href="#library/timeit#timeit.Timer"><code class="docutils">Timer</code></a> com a instrução fornecida, o código de <em>setup</em> e a função <em>timer</em> e para executar o método <a href="#library/timeit#timeit.Timer.repeat"><code class="docutils">repeat()</code></a> com o total de execuções informando em <em>repeat</em> e o <em>número</em> de execuções fornecidos. O argumento opcional <em>globals</em> especifica um espaço de nomes no qual executar o código.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: O parâmetro opcional <em>globals</em> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Valor padrão de <em>repetição</em> mudou de 3 para 5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="timeit.default_timer">
+timeit.default_timer()</dt>
+<dd><p>O cronômetro padrão, que é sempre time.perf_counter(), retorna segundos com ponto flutuante. Uma alternativa, time.perf_counter_ns, retorna um inteiro em nanossegundos.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: <a href="#library/time#time.perf_counter"><code class="docutils">time.perf_counter()</code></a> é o cronômetro padrão agora.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="timeit.Timer">
+<span class="k-chave">class</span> timeit.Timer(<em>stmt='pass'</em>, <em>setup='pass'</em>, <em>timer=&lt;timer function&gt;</em>, <em>globals=None</em>)</dt>
+<dd><p>Classe para cronometrar a velocidade de execução de pequenos trechos de código.</p>
+<p>O construtor recebe uma instrução a ser cronometrada, uma instrução adicional usada para configuração e uma função de timer. Ambas as instruções têm como padrão <code class="docutils">'pass'</code>; a função de timer é dependente da plataforma (veja a string do documento do módulo). <em>stmt</em> e <em>setup</em> também podem conter múltiplas instruções separadas por <code class="docutils">;</code> ou novas linhas, desde que não contenham literais de string multilinhas. A instrução será, por padrão, executada dentro do espaço de nomes do <em>timeit</em>; esse comportamento pode ser controlado passando um espaço de nomes para <em>globals</em>.</p>
+<p>Para medir o tempo de execução da primeira instrução use o método <a href="#library/timeit#timeit.Timer.timeit"><code class="docutils">timeit()</code></a>. Os métodos <a href="#library/timeit#timeit.Timer.repeat"><code class="docutils">repeat()</code></a> e <a href="#library/timeit#timeit.Timer.autorange"><code class="docutils">autorange()</code></a> são convenientes para chamar <code class="docutils">timeit()</code> várias vezes.</p>
+<p>O tempo de execução de <em>setup</em> é excluído do tempo total de execução cronometrado.</p>
+<p>Os parâmetros <em>stmt</em> e <em>setup</em> também podem receber objetos que podem ser chamados sem argumentos. Isso incorporará chamadas a eles em uma função de timer que será executada por <a href="#library/timeit#timeit.Timer.timeit"><code class="docutils">timeit()</code></a>. Observe que a sobrecarga de temporização é um pouco maior neste caso por causa das chamadas de função extras.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: O parâmetro opcional <em>globals</em> foi adicionado.</p>
+</div>
+<dl>
+<dt class="sig" id="timeit.Timer.timeit">
+timeit(<em>number=1000000</em>)</dt>
+<dd><p>Mede o tempo para a quantidade <em>number</em> de execuções da instrução principal. Isso executa a instrução setup uma vez e, em seguida, retorna o tempo necessário para executar a instrução principal várias vezes. O temporizador padrão retorna segundos como um float. O argumento é o número de vezes que o laço passa, com padrão de um milhão. A instrução principal, a instrução de configuração e a função de timer a ser usada são passadas para o construtor.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Por padrão, <a href="#library/timeit#timeit.Timer.timeit"><code class="docutils">timeit()</code></a> desativa temporariamente <a href="#glossary#term-garbage-collection">coleta de lixo</a> durante a temporização. A vantagem dessa abordagem é que ela torna temporizações independentes mais comparáveis. A desvantagem é que o GC pode ser um componente importante do desempenho da função que está sendo medida. Se for assim, o GC pode ser reativado como a primeira instrução na string <em>setup</em>. Por exemplo:</p>
+<div class="py"><div><pre>timeit.Timer(<span class="k-txt">'for i in range(10): oct(i)'</span>, <span class="k-txt">'gc.enable()'</span>).timeit()
+</pre></div>
+</div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="timeit.Timer.autorange">
+autorange(<em>callback=None</em>)</dt>
+<dd><p>Determina automaticamente quantas vezes chamar <a href="#library/timeit#timeit.Timer.timeit"><code class="docutils">timeit()</code></a>.</p>
+<p>Esta é uma função de conveniência que chama <a href="#library/timeit#timeit.Timer.timeit"><code class="docutils">timeit()</code></a> repetidamente para que o tempo total seja &gt;= 0,2 segundos, retornando o eventual (número de voltas, tempo gasto para esse número de voltas). Ela chama <code class="docutils">timeit()</code> com números crescentes da sequência 1, 2, 5, 10, 20, 50, … até que o tempo gasto seja de pelo menos 0,2 segundos.</p>
+<p>Se <em>callback</em> for fornecido e não for <code class="docutils">None</code>, ele será chamado após cada tentativa e tem dois argumento: <code class="docutils">callback(number, time_taken)</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.6.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="timeit.Timer.repeat">
+repeat(<em>repeat=5</em>, <em>number=1000000</em>)</dt>
+<dd><p>Chama <a href="#library/timeit#timeit.Timer.timeit"><code class="docutils">timeit()</code></a> algumas vezes.</p>
+<p>Esse é um função de conveniência que chama o <a href="#library/timeit#timeit.Timer.timeit"><code class="docutils">timeit()</code></a> repetidamente e retorna uma lista de resultados.  O primeiro argumento especifica quantas vezes deve chamar o <code class="docutils">timeit()</code>.  O segundo argumento especifica o argumento <em>number</em> para <code class="docutils">timeit()</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>É tentador calcular a média e o desvio padrão do vetor de resultados e relatá-los. No entanto, isso não é muito útil. Em um caso típico, o menor valor fornece um limite inferior para a velocidade com que sua máquina pode executar o trecho de código fornecido; valores mais altos no vetor de resultados normalmente não são causados pela variabilidade na velocidade do Python, mas por outros processos que interferem na precisão do seu tempo. Portanto, o <a href="#builtins/functions#min"><code class="docutils">min()</code></a> do resultado é provavelmente o único número no qual você deve se interessar. Depois disso, você deve analisar o vetor inteiro e aplicar o bom senso em vez de estatística.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Valor padrão de <em>repetição</em> mudou de 3 para 5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="timeit.Timer.print_exc">
+print_exc(<em>file=None</em>)</dt>
+<dd><p>Função auxiliar para imprimir um traceback do código cronometrado.</p>
+<p>Uso típico:</p>
+<div class="py"><div><pre>t = Timer(...)       <span class="k-coment"># fora do try/except</span>
+<span class="k-chave">try</span>:
+    t.timeit(...)    <span class="k-coment"># ou t.repeat(...)</span>
+<span class="k-chave">except</span> <span class="k-func">Exception</span>:
+    t.print_exc()
+</pre></div>
+</div>
+<p>A vantagem em relação ao traceback padrão é que as linhas de origem no modelo compilado serão exibidas.  O argumento opcional <em>file</em> direciona para onde o traceback é enviado; o padrão é <a href="#library/sys#sys.stderr"><code class="docutils">sys.stderr</code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="command-line-interface">
+<span id="timeit-command-line-interface"></span><h2>Interface de linha de comando</h2>
+<p>Quando chamado como um programa a partir da linha de comando, as seguintes opções estão disponíveis:</p>
+<div class="py"><div><pre>python -m timeit [-n N] [-r N] [-u U] [-s S] [-p] [-v] [-h] [instrução ...]
+</pre></div>
+</div>
+<p>As seguintes opções são permitidas</p>
+<dl>
+<dt class="sig" id="cmdoption-timeit-n">
+<span id="cmdoption-timeit-number"></span>-n N, --number=N</dt>
+<dd><p>Quantas vezes deve executar ‘statement’</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-timeit-r">
+<span id="cmdoption-timeit-repeat"></span>-r N, --repeat=N</dt>
+<dd><p>Quantidade de vezes para repetir o cronômetro (o valor padrão é 5)</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-timeit-s">
+<span id="cmdoption-timeit-setup"></span>-s S, --setup=S</dt>
+<dd><p>instrução a ser executada apenas uma vez e quando iniciada (padrão <code class="docutils">pass</code> )</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-timeit-p">
+<span id="cmdoption-timeit-process"></span>-p, --process</dt>
+<dd><p>mede apenas o tempo de processamento, e não o tempo total de execução, usando <a href="#library/time#time.process_time"><code class="docutils">time.process_time()</code></a> em vez de <a href="#library/time#time.perf_counter"><code class="docutils">time.perf_counter()</code></a>, que é o padrão</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-timeit-u">
+<span id="cmdoption-timeit-unit"></span>-u, --unit=U</dt>
+<dd><p>especifique uma unidade de tempo para a saída do cronômetro; pode selecionar <code class="docutils">nsec</code>, <code class="docutils">usec</code>, <code class="docutils">msec</code>, ou <code class="docutils">sec</code></p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-timeit-v">
+<span id="cmdoption-timeit-verbose"></span>-v, --verbose</dt>
+<dd><p>imprime resultados brutos de tempo; repetir para obter mais precisão de dígitos</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-timeit-h">
+<span id="cmdoption-timeit-help"></span>-h, --help</dt>
+<dd><p>imprime uma mensagem curta de uso e sai</p>
+</dd></dl>
+
+<p>Uma instrução multilinha pode ser fornecida especificando cada linha como um argumento de instrução separado; linhas indentadas são possíveis colocando um argumento entre aspas e usando espaços à esquerda. Múltiplas opções <a href="#library/timeit#cmdoption-timeit-s"><code class="docutils">-s</code></a> são tratadas de forma semelhante.</p>
+<p>Se <a href="#library/timeit#cmdoption-timeit-n"><code class="docutils">-n</code></a> não for informada, um número adequado de loops será calculado tentando adicionar números numa sequência como 1, 2, 5, 10, 20, 50, … até que o tempo total seja de pelo menos 0,2 segundos.</p>
+<p>As medições de <a href="#library/timeit#timeit.default_timer"><code class="docutils">default_timer()</code></a> podem ser afetadas por outros programas em execução na mesma máquina, portanto, a melhor coisa a fazer quando uma cronometragem precisa é repeti-la algumas vezes e usar o melhor tempo. A opção <a href="#library/timeit#cmdoption-timeit-r"><code class="docutils">-r</code></a> é boa para isso; o padrão de 5 repetições provavelmente é suficiente na maioria dos casos. Você pode usar <a href="#library/time#time.process_time"><code class="docutils">time.process_time()</code></a> para medir o tempo de CPU.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Há uma certa sobrecarga padrão associada à execução de uma instrução <em>pass</em>. O código aqui não tenta ocultá-lo, mas você deve estar ciente disso.  A sobrecarga padrão pode ser medida invocando pelo programa sem argumento, e pode ser diferente entre diferentes versões Python.</p>
+</div>
+</section>
+<section id="examples">
+<span id="timeit-examples"></span><h2>Exemplos</h2>
+<p>É possível fornecer uma instrução de configuração que é executada apenas uma vez no início:</p>
+<div><div><pre><span class="k-pr">$ </span>python -m timeit -s <span class="k-txt">"text = 'sample string'; char = 'g'"</span> <span class="k-txt">"char in text"</span>
+5000000 loops, best of 5: 0.0877 usec per loop
+<span class="k-pr">$ </span>python -m timeit -s <span class="k-txt">"text = 'sample string'; char = 'g'"</span> <span class="k-txt">"text.find(char)"</span>
+1000000 loops, best of 5: 0.342 usec per loop
+</pre></div>
+</div>
+<p>Na saída, existem três campos. A contagem de laços, que informa quantas vezes o corpo da instrução foi executado por repetição do laço de temporização. A contagem de repetições (‘melhor de 5’) que informa quantas vezes o laço de temporização foi repetido e, finalmente, o tempo que o corpo da instrução levou, em média, na melhor repetição do laço de temporização. Ou seja, o tempo necessário para a repetição mais rápida dividido pela contagem de interações.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> timeit
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(<span class="k-txt">'char in text'</span>, setup=<span class="k-txt">'text = "sample string"; char = "g"'</span>)
+0.41440500499993504
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(<span class="k-txt">'text.find(char)'</span>, setup=<span class="k-txt">'text = "sample string"; char = "g"'</span>)
+1.7246671520006203
+</pre></div>
+</div>
+<p>O mesmo pode ser feito usando a classe <a href="#library/timeit#timeit.Timer"><code class="docutils">Timer</code></a> e seus métodos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> timeit
+<span class="k-pr">&gt;&gt;&gt; </span>t = timeit.Timer(<span class="k-txt">'char in text'</span>, setup=<span class="k-txt">'text = "sample string"; char = "g"'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>t.timeit()
+0.3955516149999312
+<span class="k-pr">&gt;&gt;&gt; </span>t.repeat()
+[0.40183617287970225, 0.37027556854118704, 0.38344867356679524, 0.3712595970846668, 0.37866875250654886]
+</pre></div>
+</div>
+<p>Os exemplos a seguir mostram como cronometrar expressões que contêm várias linhas. Aqui comparamos o custo de usar <a href="#builtins/functions#hasattr"><code class="docutils">hasattr()</code></a> vs. <code class="docutils">try</code>/<code class="docutils">except</code> para testar atributos de objetos presentes e ausentes:</p>
+<div><div><pre><span class="k-pr">$ </span>python -m timeit <span class="k-txt">"try:"</span> <span class="k-txt">"  str.__bool__"</span> <span class="k-txt">"except AttributeError:"</span> <span class="k-txt">"  pass"</span>
+20000 loops, best of 5: 15.7 usec per loop
+<span class="k-pr">$ </span>python -m timeit <span class="k-txt">"if hasattr(str, '__bool__'): pass"</span>
+50000 loops, best of 5: 4.26 usec per loop
+
+<span class="k-pr">$ </span>python -m timeit <span class="k-txt">"try:"</span> <span class="k-txt">"  int.__bool__"</span> <span class="k-txt">"except AttributeError:"</span> <span class="k-txt">"  pass"</span>
+200000 loops, best of 5: 1.43 usec per loop
+<span class="k-pr">$ </span>python -m timeit <span class="k-txt">"if hasattr(int, '__bool__'): pass"</span>
+100000 loops, best of 5: 2.23 usec per loop
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> timeit
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># atributo está em falta</span>
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">"""</span><span class="k-txt">\</span>
+<span class="k-pr">... </span><span class="k-txt">try:</span>
+<span class="k-pr">... </span><span class="k-txt">    str.__bool__</span>
+<span class="k-pr">... </span><span class="k-txt">except AttributeError:</span>
+<span class="k-pr">... </span><span class="k-txt">    pass</span>
+<span class="k-pr">... </span><span class="k-txt">"""</span>
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(stmt=s, number=<span class="k-num">100000</span>)
+0.9138244460009446
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">"if hasattr(str, '__bool__'): pass"</span>
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(stmt=s, number=<span class="k-num">100000</span>)
+0.5829014980008651
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># atributo está presente</span>
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">"""</span><span class="k-txt">\</span>
+<span class="k-pr">... </span><span class="k-txt">try:</span>
+<span class="k-pr">... </span><span class="k-txt">    int.__bool__</span>
+<span class="k-pr">... </span><span class="k-txt">except AttributeError:</span>
+<span class="k-pr">... </span><span class="k-txt">    pass</span>
+<span class="k-pr">... </span><span class="k-txt">"""</span>
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(stmt=s, number=<span class="k-num">100000</span>)
+0.04215312199994514
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">"if hasattr(int, '__bool__'): pass"</span>
+<span class="k-pr">&gt;&gt;&gt; </span>timeit.timeit(stmt=s, number=<span class="k-num">100000</span>)
+0.08588060699912603
+</pre></div>
+</div>
+<p>Para dar ao módulo <code class="docutils">timeit</code> acesso as funções que você definiu, você pode passar o parâmetro <em>setup</em>, que contém um instrução de importar:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">test</span>():
+    <span class="k-txt">"""Stupid test function"""</span>
+    L = [i <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">100</span>)]
+
+<span class="k-chave">if</span> __name__ == <span class="k-txt">'__main__'</span>:
+    <span class="k-chave">import</span> timeit
+    <span class="k-func">print</span>(timeit.timeit(<span class="k-txt">"test()"</span>, setup=<span class="k-txt">"from __main__ import test"</span>))
+</pre></div>
+</div>
+<p>Outra opção é passar <a href="#builtins/functions#globals"><code class="docutils">globals()</code></a> para o parâmetro <em>globals</em>, o que fará com que o código seja executado em seu espaço de nomes global. Isso pode ser mais conveniente do que especificar individualmente imports:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">f</span>(x):
+    <span class="k-chave">return</span> x**<span class="k-num">2</span>
+<span class="k-chave">def</span> <span class="k-func">g</span>(x):
+    <span class="k-chave">return</span> x**<span class="k-num">4</span>
+<span class="k-chave">def</span> <span class="k-func">h</span>(x):
+    <span class="k-chave">return</span> x**<span class="k-num">8</span>
+
+<span class="k-chave">import</span> timeit
+<span class="k-func">print</span>(timeit.timeit(<span class="k-txt">'[func(42) for func in (f,g,h)]'</span>, <span class="k-func">globals</span>=<span class="k-func">globals</span>()))
+</pre></div>
+</div>
+</section>
+</section>
+
+            <div></div>

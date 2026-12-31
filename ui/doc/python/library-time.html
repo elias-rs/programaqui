@@ -1,7 +1,7 @@
 <section id="module-time">
 <span id="time-time-access-and-conversions"></span><h1><code class="docutils">time</code> — Acesso e conversões de tempo</h1>
 <hr class="docutils">
-<p>Esse módulo provê várias funções relacionadas à tempo. Para funcionalidades relacionadas veja também os módulos <a href="#library/datetime#module-datetime"><code class="docutils">datetime</code></a> e <code class="docutils">calendar</code></p>
+<p>Esse módulo provê várias funções relacionadas à tempo. Para funcionalidades relacionadas veja também os módulos <a href="#library/datetime#module-datetime"><code class="docutils">datetime</code></a> e <a href="#library/calendar#module-calendar"><code class="docutils">calendar</code></a></p>
 <p>Apesar desse módulo sempre estar disponível, nem todas as suas funções estão disponíveis em todas as plataformas. A maioria das funções definidas nesse módulo chamam funções da biblioteca da plataforma de C com mesmo nome.  Pode ser útil consultar a documentação da plataforma, pois da semântica dessas funções variam a depender da plataforma.</p>
 <p>A seguir, uma explicação de algumas terminologias e convenções.</p>
 <span id="epoch"></span><ul id="index-0">
@@ -51,7 +51,7 @@
 </tr>
 <tr><td><p><a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em UTC</p></td>
 <td><p>segundos desde a era</p></td>
-<td><p><code class="docutils">calendar.timegm()</code></p></td>
+<td><p><a href="#library/calendar#calendar.timegm"><code class="docutils">calendar.timegm()</code></a></p></td>
 </tr>
 <tr><td><p><a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em tempo local</p></td>
 <td><p>segundos desde a era</p></td>
@@ -187,7 +187,7 @@ time.get_clock_info(<em>name</em>, <em><abbr>/</abbr></em>)</dt>
 <dl>
 <dt class="sig" id="time.gmtime">
 time.gmtime(<em>seconds=None</em>, <em><abbr>/</abbr></em>)</dt>
-<dd><p>Converte um tempo expresso em segundos desde o <a href="#library/time#epoch">epoch</a> para uma <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em UTC onde o sinalizador de horário de verão é sempre zero. Se <em>seconds</em> não é fornecido ou <code class="docutils">None</code>, o tempo atual como retornado por <a href="#library/time#time.time"><code class="docutils">time()</code></a> é utilizado. Frações de segundo são ignoradas. Veja acima para uma descrição do objeto <code class="docutils">struct_time</code>. Veja <code class="docutils">calendar.timegm()</code> para o inverso desta função.</p>
+<dd><p>Converte um tempo expresso em segundos desde o <a href="#library/time#epoch">epoch</a> para uma <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em UTC onde o sinalizador de horário de verão é sempre zero. Se <em>seconds</em> não é fornecido ou <code class="docutils">None</code>, o tempo atual como retornado por <a href="#library/time#time.time"><code class="docutils">time()</code></a> é utilizado. Frações de segundo são ignoradas. Veja acima para uma descrição do objeto <code class="docutils">struct_time</code>. Veja <a href="#library/calendar#calendar.timegm"><code class="docutils">calendar.timegm()</code></a> para o inverso desta função.</p>
 </dd></dl>
 
 <dl>
@@ -300,9 +300,9 @@ time.sleep(<em>seconds</em>, <em><abbr>/</abbr></em>)</dt>
 <div class="admonition note">
 <p class="admonition-title">Nota</p>
 <p>Para emular um “no-op”, use <code class="docutils">pass</code> em vez de <code class="docutils">time.sleep(0)</code>.</p>
-<p>Para abrir mão voluntariamente da CPU, especifique uma política de agendamento em tempo real e use <code class="docutils">os.sched_yield()</code> em seu lugar.</p>
+<p>Para abrir mão voluntariamente da CPU, especifique uma <a href="#library/os#os-scheduling-policy">política de agendamento</a> em tempo real e use <a href="#library/os#os.sched_yield"><code class="docutils">os.sched_yield()</code></a> em seu lugar.</p>
 </div>
-<p id="audit_event_time_sleep_0">Levanta um evento de auditoria <code class="docutils">time.sleep</code> com o argumento <code class="docutils">seconds</code>.</p>
+<p id="audit_event_time_sleep_0">Levanta um <a href="#library/sys#auditing">evento de auditoria</a> <code class="docutils">time.sleep</code> com o argumento <code class="docutils">seconds</code>.</p>
 <div class="versionchanged">
 <p>Alterado na versão 3.5: A função agora pausa por pelo menos <em>seconds</em> mesmo se a pausa é interrompido por um sinal, exceto se o tratador de sinal levanta uma exceção (veja <span id="index-37"></span><strong>PEP 475</strong> para a explicação).</p>
 </div>
@@ -897,7 +897,7 @@ time.tzname</dt>
 </dd>
 <dt>Módulo <code class="docutils">locale</code></dt><dd><p>Serviços de internacionalização. A configuração de localidade afeta a interpretação de muitos especificadores de formato em <a href="#library/time#time.strftime"><code class="docutils">strftime()</code></a> e <a href="#library/time#time.strptime"><code class="docutils">strptime()</code></a>.</p>
 </dd>
-<dt>Módulo <code class="docutils">calendar</code></dt><dd><p>Funções gerais relacionadas a calendários. <code class="docutils">timegm()</code> é a função inversa de <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a> deste módulo.</p>
+<dt>Módulo <a href="#library/calendar#module-calendar"><code class="docutils">calendar</code></a></dt><dd><p>Funções gerais relacionadas a calendários. <a href="#library/calendar#calendar.timegm"><code class="docutils">timegm()</code></a> é a função inversa de <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a> deste módulo.</p>
 </dd>
 </dl>
 </div>

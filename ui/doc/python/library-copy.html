@@ -1,0 +1,84 @@
+<section id="module-copy">
+<span id="copy-shallow-and-deep-copy-operations"></span><h1><code class="docutils">copy</code> — Operações de cópia profunda e cópia rasa</h1>
+<p><strong>Código-fonte:</strong> Lib/copy.py</p>
+<hr class="docutils">
+<p>As instruções de atribuição no Python não copiam objetos; elas criam ligações entre um destino e um objeto. Para coleções mutáveis ou que contêm itens mutáveis, às vezes é necessária uma cópia para que seja possível alterar uma sem alterar a outra. Este módulo fornece operações genéricas de cópia profunda e rasa (explicadas abaixo).</p>
+<p>Resumo da interface:</p>
+<dl>
+<dt class="sig" id="copy.copy">
+copy.copy(<em>obj</em>)</dt>
+<dd><p>Retorna uma cópia rasa de <em>obj</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="copy.deepcopy">
+copy.deepcopy(<em>obj</em>[, <em>memo</em>])</dt>
+<dd><p>Retorna uma cópia profunda  de <em>obj</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="copy.replace">
+copy.replace(<em>obj</em>, <em><abbr>/</abbr></em>, <em>**changes</em>)</dt>
+<dd><p>Cria um novo objeto do mesmo tipo que <em>obj</em>, substituindo os campos pelos valores de <em>changes</em>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="copy.Error">
+<span class="k-chave">exception</span> copy.Error</dt>
+<dd><p>Levantada para erros específicos do módulo.</p>
+</dd></dl>
+
+<p id="shallow-vs-deep-copy">A diferença entre cópia profunda e rasa é relevante apenas para objetos compostos (objetos que contêm outros objetos, como listas ou instâncias de classe):</p>
+<ul>
+<li><p>Uma <em>cópia rasa</em> constrói um novo objeto composto e, na medida do possível, insere nele <em>referências</em> aos objetos encontrados no original.</p></li>
+<li><p>Uma <em>cópia profunda</em> constrói um novo objeto composto e então, recursivamente, insere nele <em>cópias</em> dos objetos encontrados no original.</p></li>
+</ul>
+<p>Frequentemente, existem dois problemas com operações de cópia profunda que não existem com operações de cópia rasa:</p>
+<ul>
+<li><p>Objetos recursivos (objetos compostos que, direta ou indiretamente, contêm uma referência a si mesmos) podem causar um laço recursivo.</p></li>
+<li><p>Como a cópia profunda copia tudo, ela pode copiar muito, incluindo dados que devem ser compartilhados entre as cópias.</p></li>
+</ul>
+<p>A função <a href="#library/copy#copy.deepcopy"><code class="docutils">deepcopy()</code></a> evita esses problemas:</p>
+<ul>
+<li><p>mantendo um dicionário <code class="docutils">memo</code> de objetos já copiados durante a passagem de cópia atual; e</p></li>
+<li><p>permitindo que as classes definidas pelo usuário substituam a operação de cópia ou o conjunto de componentes copiados.</p></li>
+</ul>
+<p>Este módulo não copia tipos como módulo, método, stack trace (situação da pilha de execução), quadro de empilhamento, arquivo, soquete, janela ou outros tipos semelhantes. Ele “copia” funções e classes (rasas e profundamente), devolvendo o objeto original inalterado; isso é compatível com a maneira como estes itens são tratados pelo módulo <code class="docutils">pickle</code>.</p>
+<p>Cópias rasas (<em>shallow copies</em>) de muitas coleções podem ser feitas utilizando o método <code class="docutils">copy()</code> correspondente (como <a href="#builtins/stdtypes#list.copy"><code class="docutils">list.copy()</code></a>, <a href="#builtins/stdtypes#dict.copy"><code class="docutils">dict.copy()</code></a> ou <a href="#builtins/stdtypes#set.copy"><code class="docutils">set.copy()</code></a>), e de sequências (como listas ou <em>bytearrays</em>) criando uma fatia (<em>slice</em>) de toda a sequência (<code class="docutils">sequence[:]</code>). No entanto, esses métodos e o fatiamento podem criar uma instância do tipo base ao copiar uma instância de uma subclasse, enquanto <a href="#library/copy#copy.copy"><code class="docutils">copy.copy()</code></a> normalmente retorna uma instância do mesmo tipo.</p>
+<p id="index-0">As classes podem usar as mesmas interfaces para controlar a cópia que usam para controlar a serialização com pickle. Veja a descrição do módulo <code class="docutils">pickle</code> para obter informações sobre esses métodos. Na verdade, o módulo <code class="docutils">copy</code> usa as funções pickle registradas do módulo <code class="docutils">copyreg</code>.</p>
+<p id="index-1">Para que uma classe defina sua própria implementação de cópia, ela pode definir métodos especiais <a href="#library/copy#object.__copy__"><code class="docutils">__copy__()</code></a> e <a href="#library/copy#object.__deepcopy__"><code class="docutils">__deepcopy__()</code></a>.</p>
+<dl>
+<dt class="sig" id="object.__copy__">
+object.__copy__(<em>self</em>)</dt>
+<dd><p>Chamado para implementar a operação de cópia rasa; não é fornecido nenhum argumento adicional.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="object.__deepcopy__">
+object.__deepcopy__(<em>self</em>, <em>memo</em>)</dt>
+<dd><p>Chamado para implementar a operação de cópia profunda; é passado um argumento, o dicionário <em>memo</em>. Se a implementação <code class="docutils">__deepcopy__</code> precisar fazer uma cópia profunda de um componente, ela deve chamar a função <a href="#library/copy#copy.deepcopy"><code class="docutils">deepcopy()</code></a> com o componente como primeiro argumento e o dicionário <em>memo</em> como segundo argumento. O dicionário <em>memo</em> deve ser tratado como um objeto opaco.</p>
+</dd></dl>
+
+<p id="index-2">A função <code class="docutils">copy.replace()</code> é mais limitada que <a href="#library/copy#copy.copy"><code class="docutils">copy()</code></a> e <a href="#library/copy#copy.deepcopy"><code class="docutils">deepcopy()</code></a>, e tem suporte apenas a tuplas nomeadas criadas por <a href="#library/collections#collections.namedtuple"><code class="docutils">namedtuple()</code></a>, <code class="docutils">dataclasses</code> e outras classes que definem o método <a href="#library/copy#object.__replace__"><code class="docutils">__replace__()</code></a>.</p>
+<dl>
+<dt class="sig" id="object.__replace__">
+object.__replace__(<em>self</em>, <em><abbr>/</abbr></em>, <em>**changes</em>)</dt>
+<dd><p>Este método deve criar um novo objeto do mesmo tipo, substituindo os campos pelos valores de <em>changes</em>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<dl>
+<dt>Módulo <code class="docutils">pickle</code></dt><dd><p>Discussão dos métodos especiais usados para dar suporte à recuperação e à restauração do estado do objeto.</p>
+</dd>
+</dl>
+</div>
+</section>
+
+            <div></div>

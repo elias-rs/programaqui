@@ -1,0 +1,1602 @@
+<section id="module-argparse">
+<span id="argparse-parser-for-command-line-options-arguments-and-subcommands"></span><h1><code class="docutils">argparse</code> — Analisador sintático para opções de linha de comando, argumentos e subcomandos</h1>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+<p><strong>Código-fonte:</strong> Lib/argparse.py</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Embora o <code class="docutils">argparse</code> seja o módulo de biblioteca padrão recomendado para implementar aplicações de linha de comando básicas, autores com requisitos mais rigorosos sobre como exatamente suas aplicações de linha de comando se comportam podem descobrir que ele não fornece o nível de controle necessário. Consulte Escolhendo uma biblioteca de análise de linha de comando para alternativas a considerar quando <code class="docutils">argparse</code> não oferece suporte a comportamentos que a aplicação requer (como desabilitar completamente o suporte a opções intercaladas e argumentos posicionais, ou aceitar valores de parâmetros de opção que começam com <code class="docutils">-</code> mesmo quando correspondem a outra opção definida).</p>
+</div>
+<hr class="docutils">
+<aside>
+<p>Tutorial</p>
+<p>Esta página contém informações da API de Referência. Para uma introdução mais prática para o parser de linha de comando Python, acesse o <a href="#howto/argparse#argparse-tutorial">tutorial do argparse</a>.</p>
+</aside>
+<p>O módulo <code class="docutils">argparse</code> torna fácil a escrita de interfaces de linha de comando amigáveis. O programa define quais argumentos são necessários e <code class="docutils">argparse</code> descobrirá como analisá-lo e interpretá-los a partir do <a href="#library/sys#sys.argv"><code class="docutils">sys.argv</code></a>. O módulo <code class="docutils">argparse</code> também gera automaticamente o texto ajuda e mensagens de uso. O módulo também vai emitir erros quando o usuário prover argumentos inválidos para o programa.</p>
+<p>O suporte do módulo <code class="docutils">argparse</code> para interfaces de linha de comando é construído em torno de uma instância de <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">argparse.ArgumentParser</code></a>. É um contêiner para especificações de argumentos e possui opções que se aplicam ao analisador sintático como um todo:</p>
+<div class="py"><div><pre>parser = argparse.ArgumentParser(
+                    prog=<span class="k-txt">'NomePrograma'</span>,
+                    description=<span class="k-txt">'O que o programa faz'</span>,
+                    epilog=<span class="k-txt">'Texto na parte inferior da memsagem de ajuda'</span>)
+</pre></div>
+</div>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">ArgumentParser.add_argument()</code></a> anexa especificações de argumentos individuais ao analisador. Ele oferece suporte a argumentos posicionais, opções que aceitam valores e sinalizadores de ligar/desligar:</p>
+<div class="py"><div><pre>parser.add_argument(<span class="k-txt">'filename'</span>)           <span class="k-coment"># argumento posicional</span>
+parser.add_argument(<span class="k-txt">'-c'</span>, <span class="k-txt">'--count'</span>)      <span class="k-coment"># a opção recebe um valor</span>
+parser.add_argument(<span class="k-txt">'-v'</span>, <span class="k-txt">'--verbose'</span>,
+                    action=<span class="k-txt">'store_true'</span>)  <span class="k-coment"># sinalizador de ligar/desligar</span>
+</pre></div>
+</div>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">ArgumentParser.parse_args()</code></a> executa o analisador e coloca os dados extraídos em um objeto <a href="#library/argparse#argparse.Namespace"><code class="docutils">argparse.Namespace</code></a>:</p>
+<div class="py"><div><pre>args = parser.parse_args()
+<span class="k-func">print</span>(args.filename, args.count, args.verbose)
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Se você estiver procurando um guia sobre como atualizar um código <code class="docutils">optparse</code> para <code class="docutils">argparse</code>, veja Atualizando código optparse.</p>
+</div>
+<section id="argumentparser-objects">
+<h2>Objetos ArgumentParser</h2>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser">
+<span class="k-chave">class</span> argparse.ArgumentParser(<em>prog=None</em>, <em>usage=None</em>, <em>description=None</em>, <em>epilog=None</em>, <em>parents=[]</em>, <em>formatter_class=argparse.HelpFormatter</em>, <em>prefix_chars='-'</em>, <em>fromfile_prefix_chars=None</em>, <em>argument_default=None</em>, <em>conflict_handler='error'</em>, <em>add_help=True</em>, <em>allow_abbrev=True</em>, <em>exit_on_error=True</em>, <em><abbr>*</abbr></em>, <em>suggest_on_error=False</em>, <em>color=True</em>)</dt>
+<dd><p>Cria um novo objeto <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>. Todos os parâmetros devem ser passados como argumentos nomeados. Cada parâmetro tem sua própria descrição mais detalhada abaixo, mas em resumo eles são:</p>
+<ul>
+<li><p><a href="#library/argparse#prog">prog</a> - O nome do programa (padrão: gerado a partir de atributos de módulo <code class="docutils">__main__</code> e de <code class="docutils">sys.argv[0]</code>)</p></li>
+<li><p><a href="#library/argparse#usage">usage</a> - A string que descreve o uso do programa (padrão: gerado a partir de argumentos adicionados ao analisador sintático)</p></li>
+<li><p><a href="#library/argparse#description">description</a> - Texto para exibir antes da ajuda dos argumentos (por padrão, nenhum texto)</p></li>
+<li><p><a href="#library/argparse#epilog">epilog</a> - Texto para exibir após da ajuda dos argumentos (por padrão, nenhum texto)</p></li>
+<li><p><a href="#library/argparse#parents">parents</a> - Uma lista de objetos <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> cujos argumentos também devem ser incluídos</p></li>
+<li><p><a href="#library/argparse#formatter-class">formatter_class</a> - Uma classe para personalizar a saída de ajuda</p></li>
+<li><p><a href="#library/argparse#prefix-chars">prefix_chars</a> - O conjunto de caracteres que prefixam argumentos opcionais (padrão: “-“)</p></li>
+<li><p><a href="#library/argparse#fromfile-prefix-chars">fromfile_prefix_chars</a> - O conjunto de caracteres que prefixam os arquivos dos quais os argumentos adicionais devem ser lidos (padrão: <code class="docutils">None</code>)</p></li>
+<li><p><a href="#library/argparse#argument-default">argument_default</a> - O valor padrão global para argumentos (padrão: <code class="docutils">None</code>)</p></li>
+<li><p><a href="#library/argparse#conflict-handler">conflict_handler</a> - A estratégia para resolver opcionais conflitantes (geralmente desnecessário)</p></li>
+<li><p><a href="#library/argparse#add-help">add_help</a> - Adiciona uma opção <code class="docutils">-h/--help</code> para o analisador sintático (padrão: <code class="docutils">True</code>)</p></li>
+<li><p><a href="#library/argparse#allow-abbrev">allow_abbrev</a> - Permite que opções longas sejam abreviadas se a abreviação não for ambígua. (padrão: <code class="docutils">True</code>)</p></li>
+<li><p><a href="#library/argparse#exit-on-error">exit_on_error</a> - Determina se <code class="docutils">ArgumentParser</code> sai ou não com informações de erro quando ocorre um erro. (padrão: <code class="docutils">True</code>)</p></li>
+<li><p><a href="#library/argparse#suggest-on-error">suggest_on_error</a> - Habilita sugestões para escolhas de argumentos e nomes de subanalisadores digitados incorretamente (padrão: <code class="docutils">False</code>)</p></li>
+<li><p><a href="#library/argparse#color">color</a> - Permite saída colorida (padrão: <code class="docutils">True</code>)</p></li>
+</ul>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: O parâmetro <em>allow_abbrev</em> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Em versões anteriores, <em>allow_abbrev</em> também desabilitava o agrupamento de sinalizadores curtos, como <code class="docutils">-vv</code> para significar <code class="docutils">-v -v</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: O parâmetro <em>exit_on_error</em> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Os parâmetros <em>suggest_on_error</em> e <em>color</em> foram adicionados.</p>
+</div>
+</dd></dl>
+
+<p>As seções a seguir descrevem como cada um deles é usado.</p>
+<section id="prog">
+<span id="id1"></span><h3><code class="docutils">prog</code></h3>
+<p>Por padrão, <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> calcula o nome do programa a ser exibido nas mensagens de ajuda dependendo da maneira como o interpretador Python foi executado:</p>
+<ul>
+<li><p>O <a href="#library/os.path#os.path.basename"><code class="docutils">nome base</code></a> de <code class="docutils">sys.argv[0]</code> se um arquivo foi passado como argumento.</p></li>
+<li><p>O nome do interpretador Python seguido por <code class="docutils">sys.argv[0]</code> se um diretório ou um arquivo zip foi passado como argumento.</p></li>
+<li><p>O nome do interpretador Python seguido por <code class="docutils">-m</code> seguido pelo nome do módulo ou pacote se a opção <code class="docutils">-m</code> foi usada.</p></li>
+</ul>
+<p>Este padrão é quase sempre desejável porque fará com que as mensagens de ajuda correspondam à string que foi usada para invocar o programa na linha de comando. No entanto, para alterar esse comportamento padrão, outro valor pode ser fornecido usando o argumento <code class="docutils">prog=</code> para <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'meuprograma'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: meuprograma [-h]
+
+options:
+ -h, --help  show this help message and exit
+</pre></div>
+</div>
+<p>Observe que o nome do programa, seja determinado a partir de <code class="docutils">sys.argv[0]</code>, a partir de atributos de módulo <code class="docutils">__main__</code> ou do argumento <code class="docutils">prog=</code>, está disponível para mensagens de ajuda usando o especificador de formato <code class="docutils">%(prog)s</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'meuprograma'</span>)&gt;&gt;&gt; parser.add_argument(<span class="k-txt">'--foo'</span>, help=<span class="k-txt">'foo do programa </span><span class="k-txt">%(prog)s</span><span class="k-txt">'</span>)&gt;&gt;&gt; parser.print_help()usage: meuprograma [-h] [--foo FOO]options: -h, --help  show this help message <span class="k-chave">and</span> exit --foo FOO   foo do programa meuprograma
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: O valor padrão <code class="docutils">prog</code> agora reflete como <code class="docutils">__main__</code> foi realmente executado, em vez de ser sempre <code class="docutils">os.path.basename(sys.argv[0])</code>.</p>
+</div>
+</section>
+<section id="usage">
+<h3><code class="docutils">usage</code></h3>
+<p>Por padrão, <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> calcula a mensagem de uso a partir dos argumentos que contém. A mensagem padrão pode ser substituída pelo argumento nomeado <code class="docutils">usage=</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>, usage=<span class="k-txt">'</span><span class="k-txt">%(prog)s</span><span class="k-txt"> [options]'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, nargs=<span class="k-txt">'?'</span>, help=<span class="k-txt">'foo help'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, nargs=<span class="k-txt">'+'</span>, help=<span class="k-txt">'bar help'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [options]
+
+positional arguments:
+ bar          bar help
+
+options:
+ -h, --help   show this help message and exit
+ --foo [FOO]  foo help
+</pre></div>
+</div>
+<p>O especificador de formato <code class="docutils">%(prog)s</code> está disponível para preencher o nome do programa em suas mensagens de uso.</p>
+<p>Quando uma mensagem de uso personalizada é especificada para o analisador sintático principal, você também pode considerar passar o argumento <code class="docutils">prog</code> para <a href="#library/argparse#argparse.ArgumentParser.add_subparsers"><code class="docutils">add_subparsers()</code></a> ou os argumentos <code class="docutils">prog</code> e <code class="docutils">usage</code> para <code class="docutils">add_parser()</code>, para garantir prefixos de comando e informações de uso consistentes entre os subanalisadores.</p>
+</section>
+<section id="description">
+<span id="id2"></span><h3><code class="docutils">description</code></h3>
+<p>A maioria das chamadas para o construtor <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> usará o argumento nomeado  <code class="docutils">description=</code>. Este argumento fornece uma breve descrição do que o programa faz e como funciona. Nas mensagens de ajuda, a descrição é exibida entre a string de uso da linha de comando e as mensagens de ajuda para os vários argumentos.</p>
+<p>Por padrão, a descrição terá sua linha quebrada para que se encaixe no espaço fornecido. Para alterar esse comportamento, consulte o argumento <a href="#library/argparse#formatter-class">formatter_class</a>.</p>
+</section>
+<section id="epilog">
+<h3><code class="docutils">epilog</code></h3>
+<p>Alguns programas gostam de exibir uma descrição adicional do programa após a descrição dos argumentos. Esse texto pode ser especificado usando o argumento <code class="docutils">epilog=</code> para <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(
+<span class="k-pr">... </span>    description=<span class="k-txt">'Um foo que faz bars'</span>,
+<span class="k-pr">... </span>    epilog=<span class="k-txt">"E é assim que você faria foo de bar"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: argparse.py [-h]
+
+Um foo que faz bars
+
+options:
+ -h, --help  show this help message and exit
+
+E é assim que você faria foo de bar
+</pre></div>
+</div>
+<p>Tal como acontece com o argumento <a href="#library/argparse#description">description</a>, o texto de <code class="docutils">epilog=</code> tem sua quebra de linha habilitada por padrão, mas este comportamento pode ser ajustado com o argumento <a href="#library/argparse#formatter-class">formatter_class</a> para <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>.</p>
+</section>
+<section id="parents">
+<h3><code class="docutils">parents</code></h3>
+<p>Às vezes, vários analisadores sintáticos compartilham um conjunto comum de argumentos. Ao invés de repetir as definições desses argumentos, um único analisador com todos os argumentos compartilhados e passado para o argumento <code class="docutils">parents=</code> para <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> pode ser usado. O argumento <code class="docutils">parents=</code> pega uma lista de objetos <code class="docutils">ArgumentParser</code>, coleta todas as ações posicionais e opcionais deles, e adiciona essas ações ao objeto <code class="docutils">ArgumentParser</code> sendo construído:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parent_parser = argparse.ArgumentParser(add_help=<span class="k-chave">False</span>)&gt;&gt;&gt; parent_parser.add_argument(<span class="k-txt">'--parent'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)&gt;&gt;&gt; foo_parser = argparse.ArgumentParser(parents=[parent_parser])&gt;&gt;&gt; foo_parser.add_argument(<span class="k-txt">'foo'</span>)&gt;&gt;&gt; foo_parser.parse_args([<span class="k-txt">'--parent'</span>, <span class="k-txt">'2'</span>, <span class="k-txt">'XXX'</span>])Namespace(foo=<span class="k-txt">'XXX'</span>, parent=<span class="k-num">2</span>)&gt;&gt;&gt; bar_parser = argparse.ArgumentParser(parents=[parent_parser])&gt;&gt;&gt; bar_parser.add_argument(<span class="k-txt">'--bar'</span>)&gt;&gt;&gt; bar_parser.parse_args([<span class="k-txt">'--bar'</span>, <span class="k-txt">'YYY'</span>])Namespace(bar=<span class="k-txt">'YYY'</span>, parent=<span class="k-chave">None</span>)
+</pre></div>
+</div>
+<p>Observe que a maioria dos analisadores sintáticos pais especificará <code class="docutils">add_help=False</code>. Caso contrário, o <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> verá duas opções <code class="docutils">-h/--help</code> (uma no pai e outra no filho) e levantará um erro.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Você deve inicializar totalmente os analisadores sintáticos antes de passá-los via <code class="docutils">parents=</code>. Se você alterar os analisadores pais após o analisador filho, essas mudanças não serão refletidas no filho.</p>
+</div>
+</section>
+<section id="formatter-class">
+<span id="id3"></span><h3><code class="docutils">formatter_class</code></h3>
+<p>Objetos <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> permitem que a  formação do texto de ajuda seja personalizada por meio da especificação de uma classe de formatação alternativa. Atualmente, há quatro dessas classes:</p>
+<dl>
+<dt class="sig" id="argparse.RawDescriptionHelpFormatter">
+<span class="k-chave">class</span> argparse.RawDescriptionHelpFormatter</dt>
+<dt class="sig" id="argparse.RawTextHelpFormatter">
+<span class="k-chave">class</span> argparse.RawTextHelpFormatter</dt>
+<dt class="sig" id="argparse.ArgumentDefaultsHelpFormatter">
+<span class="k-chave">class</span> argparse.ArgumentDefaultsHelpFormatter</dt>
+<dt class="sig" id="argparse.MetavarTypeHelpFormatter">
+<span class="k-chave">class</span> argparse.MetavarTypeHelpFormatter</dt>
+<dd></dd></dl>
+
+<p><a href="#library/argparse#argparse.RawDescriptionHelpFormatter"><code class="docutils">RawDescriptionHelpFormatter</code></a> e <a href="#library/argparse#argparse.RawTextHelpFormatter"><code class="docutils">RawTextHelpFormatter</code></a> dão mais controle sobre como as descrições textuais são exibidas. Por padrão, objetos <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> quebram em linha os textos <a href="#library/argparse#description">description</a> e <a href="#library/argparse#epilog">epilog</a> nas mensagens de ajuda da linha de comando:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(
+<span class="k-pr">... </span>    prog=<span class="k-txt">'PROG'</span>,
+<span class="k-pr">... </span>    description=<span class="k-txt">'''esta descrição</span>
+<span class="k-pr">... </span><span class="k-txt">        foi indentada de forma estranha,</span>
+<span class="k-pr">... </span><span class="k-txt">            mas está tudo bem'''</span>,
+<span class="k-pr">... </span>    epilog=<span class="k-txt">'''</span>
+<span class="k-pr">... </span><span class="k-txt">            da mesma forma para este epílogo, cujos espaços vão</span>
+<span class="k-pr">... </span><span class="k-txt">        ser apagados e cujas palavras serão quebradas</span>
+<span class="k-pr">... </span><span class="k-txt">        em algumas linhas'''</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [-h]
+
+esta descrição foi indentada de forma estranha, mas está tudo bem
+
+options:
+ -h, --help  show this help message and exit
+
+da mesma forma para este epílogo, cujos espaços vão ser apagados e
+cujas palavras serão quebradas em algumas linhas
+</pre></div>
+</div>
+<p>Passar <a href="#library/argparse#argparse.RawDescriptionHelpFormatter"><code class="docutils">RawDescriptionHelpFormatter</code></a> como <code class="docutils">formatter_class=</code> indica que <a href="#library/argparse#description">description</a> e <a href="#library/argparse#epilog">epilog</a> já estão formatados corretamente e não devem ter suas linhas quebradas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(
+<span class="k-pr">... </span>    prog=<span class="k-txt">'PROG'</span>,
+<span class="k-pr">... </span>    formatter_class=argparse.RawDescriptionHelpFormatter,
+<span class="k-pr">... </span>    description=textwrap.dedent(<span class="k-txt">'''</span><span class="k-txt">\</span>
+<span class="k-pr">... </span><span class="k-txt">        Por favor, não bagunce este texto!</span>
+<span class="k-pr">... </span><span class="k-txt">        --------------------------------</span>
+<span class="k-pr">... </span><span class="k-txt">            Eu indentei o texto</span>
+<span class="k-pr">... </span><span class="k-txt">            exatamente na forma</span>
+<span class="k-pr">... </span><span class="k-txt">            que quero que fique</span>
+<span class="k-pr">... </span><span class="k-txt">        '''</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [-h]
+
+Por favor, não bagunce este texto!
+--------------------------------
+   Eu indentei o texto
+   exatamente na forma
+   que quero que fique
+
+options:
+ -h, --help  show this help message and exit
+</pre></div>
+</div>
+<p><a href="#library/argparse#argparse.RawTextHelpFormatter"><code class="docutils">RawTextHelpFormatter</code></a> mantém espaços em branco para todos os tipos de texto de ajuda, incluindo descrições de argumentos. No entanto, várias novas linhas são substituídas por uma. Se você deseja preservar várias linhas em branco, adicione espaços entre as novas linhas.</p>
+<p><a href="#library/argparse#argparse.ArgumentDefaultsHelpFormatter"><code class="docutils">ArgumentDefaultsHelpFormatter</code></a> adiciona automaticamente informações sobre os valores padrão para cada uma das mensagens de ajuda do argumento:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(
+<span class="k-pr">... </span>    prog=<span class="k-txt">'PROG'</span>,
+<span class="k-pr">... </span>    formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, default=<span class="k-num">42</span>, help=<span class="k-txt">'FOO!'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, nargs=<span class="k-txt">'*'</span>, default=[<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>], help=<span class="k-txt">'BAR!'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [-h] [--foo FOO] [bar ...]
+
+positional arguments:
+ bar         BAR! (default: [1, 2, 3])
+
+options:
+ -h, --help  show this help message and exit
+ --foo FOO   FOO! (default: 42)
+</pre></div>
+</div>
+<p><a href="#library/argparse#argparse.MetavarTypeHelpFormatter"><code class="docutils">MetavarTypeHelpFormatter</code></a> usa o nome de argumento <a href="#library/argparse#type">type</a> para cada argumento como o nome de exibição para seus valores (em vez de usar o <a href="#library/argparse#dest">dest</a> como o formatador regular faz):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(
+<span class="k-pr">... </span>    prog=<span class="k-txt">'PROG'</span>,
+<span class="k-pr">... </span>    formatter_class=argparse.MetavarTypeHelpFormatter)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, <span class="k-func">type</span>=<span class="k-func">float</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [-h] [--foo int] float
+
+positional arguments:
+  float
+
+options:
+  -h, --help  show this help message and exit
+  --foo int
+</pre></div>
+</div>
+</section>
+<section id="prefix-chars">
+<h3><code class="docutils">prefix_chars</code></h3>
+<p>A maioria das opções de linha de comando usará <code class="docutils">-</code> como prefixo, por exemplo, <code class="docutils">-f/--foo</code>. Analisadores sintáticos que precisam ter suporte a caracteres de prefixo diferentes ou adicionais, por exemplo, para opções como <code class="docutils">+f</code> ou <code class="docutils">/foo</code>, podem especificá-las usando o argumento <code class="docutils">prefix_chars=</code> para o construtor <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>, prefix_chars=<span class="k-txt">'-+'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'+f'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'++bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'+f X ++bar Y'</span>.split())
+Namespace(bar='Y', f='X')
+</pre></div>
+</div>
+<p>O argumento <code class="docutils">prefix_chars=</code> é padronizado como <code class="docutils">'-'</code>. Fornecer um conjunto de caracteres que não inclua <code class="docutils">-</code> fará com que as opções <code class="docutils">-f/--foo</code> não sejam permitidas.</p>
+</section>
+<section id="fromfile-prefix-chars">
+<h3><code class="docutils">fromfile_prefix_chars</code></h3>
+<p>Às vezes ao lidar com uma lista de argumentos particularmente longa, pode fazer sentido manter a lista de argumentos em um arquivo em vez de digitá-la na linha de comando. Se o argumento <code class="docutils">fromfile_prefix_chars=</code> for dado ao construtor <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>, então os argumentos que começam com qualquer um dos caracteres especificados serão tratados como arquivos e serão substituídos pelos argumentos que eles contêm. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">with</span> <span class="k-func">open</span>(<span class="k-txt">'args.txt'</span>, <span class="k-txt">'w'</span>, encoding=sys.getfilesystemencoding()) <span class="k-chave">as</span> fp:
+<span class="k-pr">... </span>    fp.write(<span class="k-txt">'-f</span><span class="k-txt">\n</span><span class="k-txt">bar'</span>)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(fromfile_prefix_chars=<span class="k-txt">'@'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-f'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-f'</span>, <span class="k-txt">'foo'</span>, <span class="k-txt">'@args.txt'</span>])
+Namespace(f='bar')
+</pre></div>
+</div>
+<p>Por padrão, os argumentos lidos de um arquivo devem ser um por linha (mas veja também <a href="#library/argparse#argparse.ArgumentParser.convert_arg_line_to_args"><code class="docutils">convert_arg_line_to_args()</code></a>) e são tratados como se estivessem no mesmo lugar que o argumento original que faz referência ao arquivo na linha de comando. Portanto, no exemplo acima, a expressão <code class="docutils">['-f', 'foo', '@args.txt']</code> é considerada equivalente à expressão <code class="docutils">['-f', 'foo', '-f', 'bar']</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Cada linha é tratada como um único argumento; portanto, uma linha vazia é lida como uma string vazia (<code class="docutils">''</code>).</p>
+</div>
+<p><a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> usa <a href="#glossary#term-filesystem-encoding-and-error-handler">tratador de erros e codificação do sistema de arquivos</a> para ler o arquivo que contém argumentos.</p>
+<p>O argumento <code class="docutils">fromfile_prefix_chars=</code> é padronizado como <code class="docutils">None</code>, significando que os argumentos nunca serão tratados como referências de arquivo.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> alterou a codificação e os erros para ler arquivos de argumentos do padrão (por exemplo, <code class="docutils">locale.getpreferredencoding(False)</code> e <code class="docutils">"strict"</code>) para <a href="#glossary#term-filesystem-encoding-and-error-handler">tratador de erros e codificação do sistema de arquivos</a>. O arquivo de argumentos deve ser codificado em UTF-8 em vez de página de código ANSI no Windows.</p>
+</div>
+</section>
+<section id="argument-default">
+<h3><code class="docutils">argument_default</code></h3>
+<p>Geralmente, os padrões dos argumentos são especificados passando um padrão para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> ou chamando os métodos <a href="#library/argparse#argparse.ArgumentParser.set_defaults"><code class="docutils">set_defaults()</code></a> com um conjunto específico de pares nome-valor. Às vezes, no entanto, pode ser útil especificar um único padrão para argumentos, válido em todo o analisador. Isso pode ser feito passando o argumento nomeado <code class="docutils">argument_default=</code> para <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>. Por exemplo, para suprimir globalmente a criação de atributos em chamadas <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a>, fornecemos <code class="docutils">argument_default=SUPPRESS</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(argument_default=argparse.SUPPRESS)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, nargs=<span class="k-txt">'?'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'1'</span>, <span class="k-txt">'BAR'</span>])
+Namespace(bar='BAR', foo='1')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+Namespace()
+</pre></div>
+</div>
+</section>
+<section id="allow-abbrev">
+<span id="id4"></span><h3><code class="docutils">allow_abbrev</code></h3>
+<p>Normalmente, quando você passa uma lista de argumentos para o método <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> de um <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>, ele <a href="#library/argparse#prefix-matching">reconhece as abreviações</a> de opções longas.</p>
+<p>Este recurso pode ser desabilitado configurando <code class="docutils">allow_abbrev</code> para <code class="docutils">False</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>, allow_abbrev=<span class="k-chave">False</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foobar'</span>, action=<span class="k-txt">'store_true'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foonley'</span>, action=<span class="k-txt">'store_false'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foon'</span>])
+usage: PROG [-h] [--foobar] [--foonley]
+PROG: error: unrecognized arguments: --foon
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</section>
+<section id="conflict-handler">
+<h3><code class="docutils">conflict_handler</code></h3>
+<p>Objetos <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> não permitem duas ações com a mesma string de opções. Por padrão, objetos <code class="docutils">ArgumentParser</code> levantam uma exceção se for feita uma tentativa de criar um argumento com uma string de opção que já esteja em uso:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)&gt;&gt;&gt; parser.add_argument(<span class="k-txt">'-f'</span>, <span class="k-txt">'--foo'</span>, help=<span class="k-txt">'ajuda antiga de foo'</span>)&gt;&gt;&gt; parser.add_argument(<span class="k-txt">'--foo'</span>, help=<span class="k-txt">'nova ajuda de foo'</span>)Traceback (most recent call last): ..ArgumentError: argument --foo: conflicting option string(s): --foo
+</pre></div>
+</div>
+<p>Às vezes (por exemplo, ao usar os <a href="#library/argparse#parents">parents</a>) pode ser útil simplesmente substituir quaisquer argumentos mais antigos com a mesma string de opções. Para obter este comportamento, o valor <code class="docutils">'resolve'</code> pode ser fornecido ao argumento <code class="docutils">conflict_handler=</code> de <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>, conflict_handler=<span class="k-txt">'resolve'</span>)&gt;&gt;&gt; parser.add_argument(<span class="k-txt">'-f'</span>, <span class="k-txt">'--foo'</span>, help=<span class="k-txt">'ajuda antiga de foo'</span>)&gt;&gt;&gt; parser.add_argument(<span class="k-txt">'--foo'</span>, help=<span class="k-txt">'nova ajuda de foo'</span>)&gt;&gt;&gt; parser.print_help()usage: PROG [-h] [-f FOO] [--foo FOO]options: -h, --help  show this help message <span class="k-chave">and</span> exit -f FOO      ajuda antiga de foo --foo FOO   nova ajuda de foo
+</pre></div>
+</div>
+<p>Observe que os objetos <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> só removem uma ação se todas as suas strings de opção forem substituídas. Assim, no exemplo acima, a antiga ação <code class="docutils">-f/--foo</code> é mantida como <code class="docutils">-f</code>, pois apenas a string de opção <code class="docutils">--foo</code> foi substituída.</p>
+</section>
+<section id="add-help">
+<h3><code class="docutils">add_help</code></h3>
+<p>Por padrão, os objetos <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> adicionam uma opção que simplesmente exibe a mensagem de ajuda do analisador sintático. Se <code class="docutils">-h</code> ou <code class="docutils">--help</code> for fornecido na linha de comando, a ajuda do <code class="docutils">ArgumentParser</code> será exibida.</p>
+<p>Às vezes, pode ser útil desabilitar o acréscimo desta opção de ajuda. Isto pode ser feito passando <code class="docutils">False</code> como o argumento <code class="docutils">add_help=</code> para a classe <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>, add_help=<span class="k-chave">False</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, help=<span class="k-txt">'ajuda de foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [--foo FOO]
+
+options:
+ --foo FOO  ajuda de foo
+</pre></div>
+</div>
+<p>A opção de ajuda é normalmente <code class="docutils">-h/--help</code>. A exceção a isso é se o <code class="docutils">prefix_chars=</code> for especificado e não incluir <code class="docutils">-</code>, neste caso <code class="docutils">-h</code> e <code class="docutils">--help</code> não são opções válidas. Neste caso, o primeiro caractere em <code class="docutils">prefix_chars</code> é usado para prefixar as opções de ajuda:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>, prefix_chars=<span class="k-txt">'+/'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [+h]
+
+options:
+  +h, ++help  show this help message and exit
+</pre></div>
+</div>
+</section>
+<section id="exit-on-error">
+<h3><code class="docutils">exit_on_error</code></h3>
+<p>Normalmente, quando você passa uma lista de argumentos inválidos para o método <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> de uma instância de <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>, ele vai exibir uma <em>message</em> para <a href="#library/sys#sys.stderr"><code class="docutils">sys.stderr</code></a> e vai sair com o código de status de 2.</p>
+<p>Se o usuário quiser detectar erros manualmente, o recurso pode ser habilitado configurando <code class="docutils">exit_on_error</code> para <code class="docutils">False</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(exit_on_error=<span class="k-chave">False</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--integers'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)
+_StoreAction(option_strings=['--integers'], dest='integers', nargs=None, const=None, default=None, type=&lt;class 'int'&gt;, choices=None, help=None, metavar=None)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    parser.parse_args(<span class="k-txt">'--integers a'</span>.split())
+<span class="k-pr">... </span><span class="k-chave">except</span> argparse.ArgumentError:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Capturando um argumentError'</span>)
+<span class="k-pr">...</span>
+Capturando um argumentError
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.9.</p>
+</div>
+</section>
+<section id="suggest-on-error">
+<h3><code class="docutils">suggest_on_error</code></h3>
+<p>Por padrão, quando um usuário passa uma opção de argumento ou nome de subanalisador inválidos, <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> será encerrado com informações de erro e listará as opções de argumento permitidas (se especificado) ou nomes de subanalisadores como parte da mensagem de erro.</p>
+<p>Se o usuário desejar habilitar sugestões para opções de argumentos e nomes de subanalisadores com erros de digitação, o recurso pode ser habilitado definindo <code class="docutils">suggest_on_error</code> como <code class="docutils">True</code>. Observe que isso só se aplica a argumentos quando as opções especificadas são strings:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(suggest_on_error=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--action'</span>, choices=[<span class="k-txt">'debug'</span>, <span class="k-txt">'dryrun'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--action'</span>, <span class="k-txt">'debugg'</span>])
+usage: tester.py [-h] [--action {debug,dryrun}]
+tester.py: error: argument --action: invalid choice: 'debugg', maybe you meant 'debug'? (choose from debug, dryrun)
+</pre></div>
+</div>
+<p>Se você estiver escrevendo um código que precisa ser compatível com versões mais antigas do Python e quiser usar oportunisticamente <code class="docutils">suggest_on_error</code> quando estiver disponível, você pode defini-lo como um atributo após inicializar o analisador sintático em vez de usar o argumento nomeado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(description=<span class="k-txt">'Processa alguns inteiros.'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.suggest_on_error = <span class="k-chave">True</span>
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</section>
+<section id="color">
+<h3><code class="docutils">color</code></h3>
+<p>Por padrão, a mensagem de ajuda é impressa em cores usando sequências de escape ANSI. Se desejar mensagens de ajuda em texto simples, você pode desabilitar esta no seu ambiente local ou no próprio analisador de argumentos, definindo <code class="docutils">color</code> como <code class="docutils">False</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(description=<span class="k-txt">'Process some integers.'</span>,
+<span class="k-pr">... </span>                                 color=<span class="k-chave">False</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--action'</span>, choices=[<span class="k-txt">'sum'</span>, <span class="k-txt">'max'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'integers'</span>, metavar=<span class="k-txt">'N'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, nargs=<span class="k-txt">'+'</span>,
+<span class="k-pr">... </span>                    help=<span class="k-txt">'an integer for the accumulator'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--help'</span>])
+</pre></div>
+</div>
+<p>Note que, quando <code class="docutils">color=True</code>, a saída colorida depende tanto das variáveis de ambiente quanto das capacidades do terminal. No entanto, se <code class="docutils">color=False</code>, a saída colorida é sempre desativada, mesmo que variáveis de ambiente como <code class="docutils">FORCE_COLOR</code> estejam definidas.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Mensagens de erro incluirão códigos de cores ao redirecionar a saída de erros para um arquivo. Para evitar isso, defina <code class="docutils">NO_COLOR</code> ou a variável de ambiente <span id="index-5"></span><code class="docutils">PYTHON_COLORS</code> (por exemplo, <code class="docutils">NO_COLOR=1 python script.py 2&gt; erro.txt</code>).</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</section>
+</section>
+<section id="the-add-argument-method">
+<h2>O método add_argument()</h2>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.add_argument">
+ArgumentParser.add_argument(<em>name or flags...</em>, <em>*</em>[, <em>action</em>][, <em>nargs</em>][, <em>const</em>][, <em>default</em>][, <em>type</em>][, <em>choices</em>][, <em>required</em>][, <em>help</em>][, <em>metavar</em>][, <em>dest</em>][, <em>deprecated</em>])</dt>
+<dd><p>Define como um único argumento de linha de comando deve ser analisado. Cada parâmetro tem sua própria descrição mais detalhada abaixo, mas resumidamente são eles:</p>
+<ul>
+<li><p><a href="#library/argparse#id5">name ou flags</a> - Um nome ou uma lista de strings de opções, por exemplo. <code class="docutils">'foo'</code> ou <code class="docutils">'-f', '--foo'</code>.</p></li>
+<li><p><a href="#library/argparse#action">action</a> - O tipo básico de ação a ser executada quando esse argumento é encontrado na linha de comando.</p></li>
+<li><p><a href="#library/argparse#nargs">nargs</a> - O número de argumentos de linha de comando que devem ser consumidos.</p></li>
+<li><p><a href="#library/argparse#const">const</a> - Um valor constante exigido por algumas seleções <a href="#library/argparse#action">action</a> e <a href="#library/argparse#nargs">nargs</a>.</p></li>
+<li><p><a href="#library/argparse#default">default</a> - O valor produzido se o argumento estiver ausente da linha de comando e se estiver ausente do objeto espaço de nomes.</p></li>
+<li><p><a href="#library/argparse#type">type</a> - O tipo para o qual o argumento de linha de comando deve ser convertido.</p></li>
+<li><p><a href="#library/argparse#choices">choices</a> - Uma sequência de valores permitidos para o argumento.</p></li>
+<li><p><a href="#library/argparse#required">required</a> - Se a opção de linha de comando pode ser omitida ou não (somente opcionais).</p></li>
+<li><p><a href="#library/argparse#help">help</a> - Uma breve descrição do que o argumento faz.</p></li>
+<li><p><a href="#library/argparse#metavar">metavar</a> - Um nome para o argumento nas mensagens de uso.</p></li>
+<li><p><a href="#library/argparse#dest">dest</a> - O nome do atributo a ser adicionado ao objeto retornado por <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a>.</p></li>
+<li><p><a href="#library/argparse#deprecated">deprecated</a> - Se o uso do argumento foi descontinuado ou não.</p></li>
+</ul>
+<p>O método retorna um objeto <a href="#library/argparse#argparse.Action"><code class="docutils">Action</code></a> que representa o argumento.</p>
+</dd></dl>
+
+<p>As seções a seguir descrevem como cada um deles é usado.</p>
+<section id="name-or-flags">
+<span id="id5"></span><h3><code class="docutils">name</code> ou <code class="docutils">flags</code></h3>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> deve saber se um argumento opcional, como <code class="docutils">-f</code> ou <code class="docutils">--foo</code>, ou um argumento posicional, como uma lista de nomes de arquivos, é esperado. Os primeiros argumentos passados para <code class="docutils">add_argument()</code> devem, portanto, ser uma série de sinalizadores ou um único nome de argumento.</p>
+<p>Por exemplo, um argumento opcional poderia ser criado como:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-f'</span>, <span class="k-txt">'--foo'</span>)
+</pre></div>
+</div>
+<p>enquanto um argumento posicional pode ser criado como:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>)
+</pre></div>
+</div>
+<p>Quando <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> é chamado, argumentos opcionais serão identificados pelo prefixo <code class="docutils">-</code>, e os argumentos restantes serão considerados posicionais:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-f'</span>, <span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'BAR'</span>])
+Namespace(bar='BAR', foo=None)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'BAR'</span>, <span class="k-txt">'--foo'</span>, <span class="k-txt">'FOO'</span>])
+Namespace(bar='BAR', foo='FOO')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'FOO'</span>])
+usage: PROG [-h] [-f FOO] bar
+PROG: error: the following arguments are required: bar
+</pre></div>
+</div>
+<p>Por padrão, <code class="docutils">argparse</code> lida automaticamente com a nomenclatura interna e os nomes de exibição dos argumentos, simplificando o processo sem exigir configuração adicional. Dessa forma, você não precisa especificar os parâmetros <a href="#library/argparse#dest">dest</a> e <a href="#library/argparse#metavar">metavar</a>. Para argumentos opcionais, o parâmetro <a href="#library/argparse#dest">dest</a> assume por padrão o nome do argumento com sublinhados <code class="docutils">_</code> substituindo os hífens <code class="docutils">-</code>. O parâmetro <a href="#library/argparse#metavar">metavar</a> assume por padrão o nome em letras maiúsculas. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo-bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo-bar'</span>, <span class="k-txt">'FOO-BAR'</span>])
+Namespace(foo_bar='FOO-BAR')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage:  [-h] [--foo-bar FOO_BAR]
+
+optional arguments:
+ -h, --help  show this help message and exit
+ --foo-bar FOO_BAR
+</pre></div>
+</div>
+</section>
+<section id="action">
+<span id="id6"></span><h3><code class="docutils">action</code></h3>
+<p>Objetos <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> associam argumentos de linha de comando com ações. Essas ações podem fazer praticamente qualquer coisa com os argumentos de linha de comando associados a elas, embora a maioria das ações simplesmente adicione um atributo ao objeto retornado por <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a>. O argumento nomeado <code class="docutils">action</code> especifica como os argumentos da linha de comando devem ser tratados. As ações fornecidas são:</p>
+<ul>
+<li><p><code class="docutils">'store'</code> - Isso apenas armazena o valor do argumento. Esta é a ação padrão.</p></li>
+<li><p><code class="docutils">'store_const'</code> - Isso armazena o valor especificado pelo argumento nomeado <a href="#library/argparse#const">const</a>; observe que o argumento nomeado <a href="#library/argparse#const">const</a> tem como padrão <code class="docutils">None</code>. A ação <code class="docutils">'store_const'</code> é mais comumente usada com argumentos opcionais que especificam algum tipo de sinalizador. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, action=<span class="k-txt">'store_const'</span>, const=<span class="k-num">42</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>])
+Namespace(foo=42)
+</pre></div>
+</div>
+</li>
+<li><p><code class="docutils">'store_true'</code> e <code class="docutils">'store_false'</code> - Estes são casos especiais de <code class="docutils">'store_const'</code> que armazenam respectivamente os valores <code class="docutils">True</code> e <code class="docutils">False</code> e com valores padrão de <code class="docutils">False</code> e <code class="docutils">True</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, action=<span class="k-txt">'store_true'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--bar'</span>, action=<span class="k-txt">'store_false'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--baz'</span>, action=<span class="k-txt">'store_false'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'--foo --bar'</span>.split())
+Namespace(foo=True, bar=False, baz=True)
+</pre></div>
+</div>
+<p>Esses padrões se aplicam quando as opções estão ausentes. Eles podem ser substituídos por <a href="#library/argparse#default">default</a> ou <a href="#library/argparse#argument-default">argument_default</a>.</p>
+</li>
+<li><p><code class="docutils">'append'</code> - This appends each argument value to a list.
+It is useful for allowing an option to be specified multiple times.
+If the default value is a non-empty list, the parsed value for the option
+will start with the default list’s elements and any values from the
+command line will be appended after those default values. Example usage:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, action=<span class="k-txt">'append'</span>, default=[<span class="k-txt">'0'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'--foo 1 --foo 2'</span>.split())
+Namespace(foo=['0', '1', '2'])
+</pre></div>
+</div>
+</li>
+<li><p><code class="docutils">'append_const'</code> - Isso anexa o valor especificado pelo argumento nomeado <a href="#library/argparse#const">const</a> a uma lista; observe que o argumento nomeado <a href="#library/argparse#const">const</a> tem como padrão <code class="docutils">None</code>. A ação <code class="docutils">'append_const'</code> é normalmente útil quando vários argumentos precisam armazenar constantes na mesma lista. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--str'</span>, dest=<span class="k-txt">'types'</span>, action=<span class="k-txt">'append_const'</span>, const=<span class="k-func">str</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--int'</span>, dest=<span class="k-txt">'types'</span>, action=<span class="k-txt">'append_const'</span>, const=<span class="k-func">int</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'--str --int'</span>.split())
+Namespace(types=[&lt;class 'str'&gt;, &lt;class 'int'&gt;])
+</pre></div>
+</div>
+</li>
+<li><p><code class="docutils">'extend'</code> - This appends each item from a multi-value
+argument to a list.
+The <code class="docutils">'extend'</code> action is typically used with the <a href="#library/argparse#nargs">nargs</a> keyword argument
+value <code class="docutils">'+'</code> or <code class="docutils">'*'</code>.
+Note that when <a href="#library/argparse#nargs">nargs</a> is <code class="docutils">None</code> (the default) or <code class="docutils">'?'</code>, each
+character of the argument string will be appended to the list.
+If the default value is a non-empty list, the parsed value for the option
+will start with the default list’s elements and any values from the
+command line will be appended after those default values.
+Example usage:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">"--foo"</span>, action=<span class="k-txt">"extend"</span>, nargs=<span class="k-txt">"+"</span>, <span class="k-func">type</span>=<span class="k-func">str</span>,
+<span class="k-pr">... </span>                    default=[<span class="k-txt">"d1"</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">"--foo"</span>, <span class="k-txt">"f1"</span>, <span class="k-txt">"--foo"</span>, <span class="k-txt">"f2"</span>, <span class="k-txt">"f3"</span>, <span class="k-txt">"f4"</span>])
+Namespace(foo=['d1', 'f1', 'f2', 'f3', 'f4'])
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</li>
+<li><p><code class="docutils">'count'</code> - Isso conta o número de vezes que um argumento ocorre. Por exemplo, isso é útil para aumentar os níveis de verbosidade:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--verbose'</span>, <span class="k-txt">'-v'</span>, action=<span class="k-txt">'count'</span>, default=<span class="k-num">0</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-vvv'</span>])
+Namespace(verbose=3)
+</pre></div>
+</div>
+<p>A menos que seja definido explicitamente, o valor padrão será <code class="docutils">None</code>. Se o valor padrão for um número diferente de zero, a contagem começa a partir desse número, em vez de zero.</p>
+</li>
+<li><p><code class="docutils">'help'</code> - Isso imprime uma mensagem de ajuda completa para todas as opções no analisador sintático atual e sai. Por padrão, uma ação de ajuda é adicionada automaticamente ao analisador sintático. Veja <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> para detalhes de como a saída é criada.</p></li>
+<li><p><code class="docutils">'version'</code> - Isso espera um argumento nomeado <code class="docutils">version=</code> na chamada <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> e imprime informações de versão e sai quando invocado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> argparse
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--version'</span>, action=<span class="k-txt">'version'</span>, version=<span class="k-txt">'</span><span class="k-txt">%(prog)s</span><span class="k-txt"> 2.0'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--version'</span>])
+PROG 2.0
+</pre></div>
+</div>
+</li>
+</ul>
+<p>Você também pode especificar uma ação arbitrária passando uma subclasse <a href="#library/argparse#argparse.Action"><code class="docutils">Action</code></a> (por exemplo, <a href="#library/argparse#argparse.BooleanOptionalAction"><code class="docutils">BooleanOptionalAction</code></a>) ou outro objeto que implemente a mesma interface. Somente ações que consomem argumentos de linha de comando (por exemplo, <code class="docutils">'store'</code>, <code class="docutils">'append'</code>, <code class="docutils">'extend'</code> ou ações personalizadas com <code class="docutils">nargs</code> diferentes de zero) podem ser usadas com argumentos posicionais.</p>
+<p>A maneira recomendada de criar uma ação personalizada é estender <a href="#library/argparse#argparse.Action"><code class="docutils">Action</code></a>, substituindo o método <code class="docutils">__call__()</code> e opcionalmente os métodos <code class="docutils">__init__()</code> e <code class="docutils">format_usage()</code>. Você também pode registrar ações personalizadas usando o método <a href="#library/argparse#argparse.ArgumentParser.register"><code class="docutils">register()</code></a> e referenciá-las pelo nome registrado.</p>
+<p>Um exemplo de uma ação personalizada:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> FooAction(argparse.Action):
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, option_strings, dest, nargs=<span class="k-chave">None</span>, **kwargs):
+<span class="k-pr">... </span>        <span class="k-chave">if</span> nargs <span class="k-chave">is</span> <span class="k-chave">not</span> <span class="k-chave">None</span>:
+<span class="k-pr">... </span>            <span class="k-chave">raise</span> <span class="k-func">ValueError</span>(<span class="k-txt">"nargs not allowed"</span>)
+<span class="k-pr">... </span>        <span class="k-func">super</span>().<span class="k-func">__init__</span>(option_strings, dest, **kwargs)
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__call__</span>(<span class="k-func">self</span>, parser, namespace, values, option_string=<span class="k-chave">None</span>):
+<span class="k-pr">... </span>        <span class="k-func">print</span>(<span class="k-txt">'</span><span class="k-txt">%r</span><span class="k-txt"> </span><span class="k-txt">%r</span><span class="k-txt"> </span><span class="k-txt">%r</span><span class="k-txt">'</span> % (namespace, values, option_string))
+<span class="k-pr">... </span>        <span class="k-func">setattr</span>(namespace, <span class="k-func">self</span>.dest, values)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, action=FooAction)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, action=FooAction)
+<span class="k-pr">&gt;&gt;&gt; </span>args = parser.parse_args(<span class="k-txt">'1 --foo 2'</span>.split())
+Namespace(bar=None, foo=None) '1' None
+Namespace(bar='1', foo=None) '2' '--foo'
+<span class="k-pr">&gt;&gt;&gt; </span>args
+Namespace(bar='1', foo='2')
+</pre></div>
+</div>
+<p>Para mais detalhes, veja <a href="#library/argparse#argparse.Action"><code class="docutils">Action</code></a>.</p>
+</section>
+<section id="nargs">
+<span id="id7"></span><h3><code class="docutils">nargs</code></h3>
+<p>Os objetos <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> geralmente associam um único argumento de linha de comando a uma única ação a ser executada. O argumento nomeado <code class="docutils">nargs</code> associa um número diferente de argumentos de linha de comando com uma única ação. Veja também <a href="#howto/argparse#specifying-ambiguous-arguments">Especificando argumentos ambíguos</a>. Os valores suportados são:</p>
+<ul>
+<li><p><code class="docutils">N</code> (um inteiro). Os argumentos <code class="docutils">N</code> da linha de comando serão reunidos em uma lista. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, nargs=<span class="k-num">2</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, nargs=<span class="k-num">1</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'c --foo a b'</span>.split())
+Namespace(bar=['c'], foo=['a', 'b'])
+</pre></div>
+</div>
+<p>Observe que <code class="docutils">nargs=1</code> produz uma lista de um item. Isso é diferente do padrão, em que o item é produzido sozinho.</p>
+</li>
+</ul>
+<ul id="index-1">
+<li><p><code class="docutils">'?'</code>. Um argumento será consumido da linha de comando, se possível, e produzido como um único item. Se nenhum argumento de linha de comando estiver presente, o valor de <a href="#library/argparse#default">default</a> será produzido. Observe que, para argumentos opcionais, há um caso adicional - a string de opções está presente, mas não é seguida por um argumento de linha de comando. Neste caso o valor de <a href="#library/argparse#const">const</a> será produzido. Alguns exemplos para ilustrar isso:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, nargs=<span class="k-txt">'?'</span>, const=<span class="k-txt">'c'</span>, default=<span class="k-txt">'d'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, nargs=<span class="k-txt">'?'</span>, default=<span class="k-txt">'d'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'XX'</span>, <span class="k-txt">'--foo'</span>, <span class="k-txt">'YY'</span>])
+Namespace(bar='XX', foo='YY')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'XX'</span>, <span class="k-txt">'--foo'</span>])
+Namespace(bar='XX', foo='c')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+Namespace(bar='d', foo='d')
+</pre></div>
+</div>
+<p>Um dos usos mais comuns de <code class="docutils">nargs='?'</code> é permitir arquivos de entrada e saída opcionais:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'infile'</span>, nargs=<span class="k-txt">'?'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'outfile'</span>, nargs=<span class="k-txt">'?'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'input.txt'</span>, <span class="k-txt">'output.txt'</span>])
+Namespace(infile='input.txt', outfile='output.txt')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'input.txt'</span>])
+Namespace(infile='input.txt', outfile=None)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+Namespace(infile=None, outfile=None)
+</pre></div>
+</div>
+</li>
+</ul>
+<ul id="index-2">
+<li><p><code class="docutils">'*'</code>. Todos os argumentos de linha de comando presentes são reunidos em uma lista. Note que geralmente não faz muito sentido ter mais de um argumento posicional com <code class="docutils">nargs='*'</code>, mas vários argumentos opcionais com <code class="docutils">nargs='*'</code> são possíveis. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, nargs=<span class="k-txt">'*'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--bar'</span>, nargs=<span class="k-txt">'*'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'baz'</span>, nargs=<span class="k-txt">'*'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'a b --foo x y --bar 1 2'</span>.split())
+Namespace(bar=['1', '2'], baz=['a', 'b'], foo=['x', 'y'])
+</pre></div>
+</div>
+</li>
+</ul>
+<ul id="index-3">
+<li><p><code class="docutils">'+'</code>. Assim como <code class="docutils">'*'</code>, todos os argumentos de linha de comando presentes são reunidos em uma lista. Além disso, uma mensagem de erro será gerada se não houver pelo menos um argumento de linha de comando presente. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'foo'</span>, nargs=<span class="k-txt">'+'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'a'</span>, <span class="k-txt">'b'</span>])
+Namespace(foo=['a', 'b'])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+usage: PROG [-h] foo [foo ...]
+PROG: error: the following arguments are required: foo
+</pre></div>
+</div>
+</li>
+</ul>
+<ul id="argparse-remainder">
+<li><p><code class="docutils">argparse.REMAINDER</code>. Remaining command-line arguments are gathered into a
+list, including strings that look like options. This is useful for forwarding
+arguments to another command. A common pattern is a final positional argument
+after a command name; options for the outer parser must precede that command:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'command'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'args'</span>, nargs=argparse.REMAINDER)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'--foo B cmd --foo C'</span>.split())
+Namespace(foo='B', command='cmd', args=['--foo', 'C'])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'cmd'</span>])
+Namespace(foo=None, command='cmd', args=[])
+</pre></div>
+</div>
+<p>When the remainder is the first positional argument, leading options are still
+parsed normally. It starts with the first positional value, or with <code class="docutils">--</code>.
+In a subparser, the subcommand name has already been consumed by the parent
+parser and does not start the remainder. Any <code class="docutils">--</code> consumed by the remainder
+is retained:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'args'</span>, nargs=argparse.REMAINDER)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--'</span>, <span class="k-txt">'--foo'</span>, <span class="k-txt">'B'</span>])
+Namespace(args=['--', '--foo', 'B'])
+</pre></div>
+</div>
+<p>For an optional argument, supply the option separately from its values:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--forward'</span>, nargs=argparse.REMAINDER)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'--forward --foo B --'</span>.split())
+Namespace(forward=['--foo', 'B', '--'])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--forward'</span>])
+Namespace(forward=[])
+</pre></div>
+</div>
+<p>An attached value such as <code class="docutils">--forward=value</code> supplies only that value;
+subsequent arguments are parsed normally.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.15: Optional arguments with <code class="docutils">nargs=argparse.REMAINDER</code> consume <code class="docutils">--</code> and
+subsequent arguments instead of stopping at <code class="docutils">--</code>.</p>
+</div>
+<p>With the default <code class="docutils">'store'</code> action, an empty positional remainder ignores
+<a href="#library/argparse#default">default</a> and produces <code class="docutils">[]</code>. The <a href="#library/argparse#choices">choices</a> restriction is not applied to the
+remainder.</p>
+</li>
+</ul>
+<p>Se o argumento nomeado <code class="docutils">nargs</code> não for fornecido, o número de argumentos consumidos é determinado por <a href="#library/argparse#action">action</a>. Geralmente, isso significa que um único argumento de linha de comando será usado e um único item (não uma lista) será produzido. Ações que não fazem uso de argumentos da linha de comando (por exemplo, <code class="docutils">'store_const'</code>) definem <code class="docutils">nargs=0</code>.</p>
+</section>
+<section id="const">
+<span id="id8"></span><h3><code class="docutils">const</code></h3>
+<p>O argumento <code class="docutils">const</code> de <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> é usado para manter valores constantes que não são lidos da linha de comando, mas são necessários para as várias ações <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>. Os dois usos mais comuns são:</p>
+<ul>
+<li><p>Quando <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> é chamado com <code class="docutils">action='store_const'</code> ou <code class="docutils">action='append_const'</code>. Essas ações adicionam o valor <code class="docutils">const</code> a um dos atributos do objeto retornado por <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a>. Consulte a descrição da <a href="#library/argparse#action">action</a> para obter exemplos. Se <code class="docutils">const</code> não for fornecido <code class="docutils">add_argument()</code>, será recebido um valor padrão de <code class="docutils">None</code>.</p></li>
+<li><p>Quando <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> é chamado com strings de opções (como <code class="docutils">-f</code> ou <code class="docutils">--foo</code>) e <code class="docutils">nargs='?'</code>. Isso cria um argumento opcional que pode ser seguido por zero ou um argumento de linha de comando. Ao analisar a linha de comando, se a string de opções for encontrada sem nenhum argumento de linha de comando seguindo, o valor de <code class="docutils">const</code> será usado. Veja a descrição de <a href="#library/argparse#nargs">nargs</a> para exemplos.</p></li>
+</ul>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: <code class="docutils">const=None</code> por padrão, incluindo quando <code class="docutils">action='append_const'</code> ou <code class="docutils">action='store_const'</code>.</p>
+</div>
+</section>
+<section id="default">
+<span id="id9"></span><h3><code class="docutils">default</code></h3>
+<p>Todos os argumentos opcionais e alguns argumentos posicionais podem ser omitidos na linha de comando. O argumento nomeado <code class="docutils">default</code> de <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> especifica qual valor deve ser usado se o argumento de linha de comando não estiver presente. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, default=<span class="k-num">42</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'2'</span>])
+Namespace(foo='2')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+Namespace(foo=42)
+</pre></div>
+</div>
+<p>Se <code class="docutils">default</code> for omitido, <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> utiliza um valor definido anteriormente para o <a href="#library/argparse#dest">dest</a> por meio de <a href="#library/argparse#argparse.ArgumentParser.set_defaults"><code class="docutils">set_defaults()</code></a>, ou, na falta deste, um <a href="#library/argparse#argument-default">argument_default</a> que não seja <code class="docutils">None</code>. Se nenhum dos dois estiver definido, utiliza-se o valor padrão da própria ação.</p>
+<p>Se o espaço de nomes de destino já tiver um atributo definido, a ação <em>default</em> não o substituirá:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, default=<span class="k-num">42</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([], namespace=argparse.Namespace(foo=<span class="k-num">101</span>))
+Namespace(foo=101)
+</pre></div>
+</div>
+<p>Se o valor <code class="docutils">default</code> for uma string, o analisador analisa o valor como se fosse um argumento de linha de comando. Em particular, o analisador aplica qualquer argumento de conversão <a href="#library/argparse#type">type</a>, se fornecido, antes de definir o atributo no valor de retorno <a href="#library/argparse#argparse.Namespace"><code class="docutils">Namespace</code></a>. Caso contrário, o analisador usa o valor como está:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--length'</span>, default=<span class="k-txt">'10'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--width'</span>, default=<span class="k-num">10.5</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args()
+Namespace(length=10, width=10.5)
+</pre></div>
+</div>
+<p>Para argumentos posicionais com <a href="#library/argparse#nargs">nargs</a> igual a <code class="docutils">?</code> ou <code class="docutils">*</code>, o valor <code class="docutils">default</code> é usado quando nenhum argumento de linha de comando estava presente:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'foo'</span>, nargs=<span class="k-txt">'?'</span>, default=<span class="k-num">42</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'a'</span>])
+Namespace(foo='a')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+Namespace(foo=42)
+</pre></div>
+</div>
+<p>Como <code class="docutils">nargs='*'</code> agrupa quaisquer valores fornecidos em uma lista, um argumento posicional ausente produz em uma lista vazia (<code class="docutils">[]</code>). Apenas um <em>default</em> com valor diferente de <code class="docutils">None</code> substitui esse comportamento (portanto, <code class="docutils">default=None</code> ainda resulta em <code class="docutils">[]</code>).</p>
+<p>Para argumentos obrigatórios, isto é, marcados com <a href="#library/argparse#required">required</a>, o valor <code class="docutils">default</code> é ignorado. Por exemplo, isso se aplica a argumentos posicionais com valores de <a href="#library/argparse#nargs">nargs</a> diferentes de <code class="docutils">?</code> ou <code class="docutils">*</code>, ou argumentos opcionais marcados como <code class="docutils">required=True</code>.</p>
+<p>Fornecer <code class="docutils">default=argparse.SUPPRESS</code> faz com que nenhum atributo seja adicionado se o argumento da linha de comando não estiver presente:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, default=argparse.SUPPRESS)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+Namespace()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'1'</span>])
+Namespace(foo='1')
+</pre></div>
+</div>
+</section>
+<section id="type">
+<span id="argparse-type"></span><h3><code class="docutils">type</code></h3>
+<p>Por padrão, o analisador sintático lê os argumentos de linha de comando como strings simples. No entanto, muitas vezes a string da linha de comando deve ser interpretada como outro tipo, como <a href="#builtins/functions#float"><code class="docutils">float</code></a> ou <a href="#builtins/functions#int"><code class="docutils">int</code></a>. O argumento nomeado <code class="docutils">type</code> para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> permite que qualquer verificação de tipo e conversões de tipo necessárias sejam realizadas.</p>
+<p>Se o argumento nomeado <a href="#library/argparse#type">type</a> for usado com <a href="#library/argparse#default">default</a>, o conversor de tipo só será aplicado se o padrão for uma string.</p>
+<p>O argumento para <code class="docutils">type</code> pode ser um chamável que aceite uma única string ou o nome de um tipo registrado (veja <a href="#library/argparse#argparse.ArgumentParser.register"><code class="docutils">register()</code></a>). Se a função levantar <a href="#library/argparse#argparse.ArgumentTypeError"><code class="docutils">ArgumentTypeError</code></a>, <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> ou <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>, a exceção será capturada e uma mensagem de erro bem formatada será exibida. Nenhum outro tipo de exceção é tratado.</p>
+<p>Tipos e funções embutidas comuns podem ser usados como conversores de tipo:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+<span class="k-chave">import</span> pathlib
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">'count'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)
+parser.add_argument(<span class="k-txt">'distance'</span>, <span class="k-func">type</span>=<span class="k-func">float</span>)
+parser.add_argument(<span class="k-txt">'street'</span>, <span class="k-func">type</span>=ascii)
+parser.add_argument(<span class="k-txt">'code_point'</span>, <span class="k-func">type</span>=<span class="k-func">ord</span>)
+parser.add_argument(<span class="k-txt">'datapath'</span>, <span class="k-func">type</span>=pathlib.Path)
+</pre></div>
+</div>
+<p>Funções definidas pelo usuário também podem ser usadas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">hyphenated</span>(string):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> <span class="k-txt">'-'</span>.join([word[:<span class="k-num">4</span>] <span class="k-chave">for</span> word <span class="k-chave">in</span> string.casefold().split()])
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>_ = parser.add_argument(<span class="k-txt">'short_title'</span>, <span class="k-func">type</span>=hyphenated)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'"Um conto de duas cidades"'</span>])
+Namespace(short_title='"um-cont-de-duas-cida')
+</pre></div>
+</div>
+<p>A função <a href="#builtins/functions#bool"><code class="docutils">bool()</code></a> não é recomendada como conversor de tipo. Tudo o que ele faz é converter strings vazias em <code class="docutils">False</code> e strings não vazias em <code class="docutils">True</code>. Geralmente não é isso que se deseja:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>_ = parser.add_argument(<span class="k-txt">'--verbose'</span>, <span class="k-func">type</span>=<span class="k-func">bool</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--verbose'</span>, <span class="k-txt">'False'</span>])
+Namespace(verbose=True)
+</pre></div>
+</div>
+<p>Consulte <a href="#library/argparse#argparse.BooleanOptionalAction"><code class="docutils">BooleanOptionalAction</code></a> ou <code class="docutils">action='store_true'</code> para alternativas comuns.</p>
+<p>Em geral, o argumento nomeado <code class="docutils">type</code> é uma conveniência a ser usada apenas para conversões simples que geram apenas uma das três exceções suportadas. Qualquer coisa com tratamento de erros ou gerenciamento de recursos mais interessante deve ser feita posteriormente, após a análise dos argumentos.</p>
+<p>Por exemplo, conversões JSON ou YAML têm casos de erros complexos que exigem relatórios melhores do que os fornecidos pelo argumento nomeado <code class="docutils">type</code>. Um <a href="#library/json#json.JSONDecodeError"><code class="docutils">JSONDecodeError</code></a> não seria bem formatado e uma exceção <a href="#builtins/exceptions#FileNotFoundError"><code class="docutils">FileNotFoundError</code></a> não seria tratada.</p>
+<p>Mesmo <a href="#library/argparse#argparse.FileType"><code class="docutils">FileType</code></a> tem suas limitações no uso com o argumento nomeado <code class="docutils">type</code>. Se um argumento usar <code class="docutils">FileType</code> e um argumento subsequente falhar, um erro será relatado, mas o arquivo não será fechado automaticamente. Neste caso, seria melhor esperar até que o analisador tenha sido executado e então usar a instrução <code class="docutils">with</code> para gerenciar os arquivos.</p>
+<p>Para verificadores de tipo que simplesmente verificam um conjunto fixo de valores, considere usar o argumento nomeado <a href="#library/argparse#choices">choices</a>.</p>
+</section>
+<section id="choices">
+<span id="id10"></span><h3><code class="docutils">choices</code></h3>
+<p>Alguns argumentos de linha de comando devem ser selecionados em um conjunto restrito de valores. Eles podem ser tratados passando um objeto sequência como o argumento nomeado <em>choices</em> para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>. Quando a linha de comando for analisada, os valores dos argumentos serão verificados e uma mensagem de erro será exibida se o argumento não for um dos valores aceitáveis:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'game.py'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'move'</span>, choices=[<span class="k-txt">'pedra'</span>, <span class="k-txt">'papel'</span>, <span class="k-txt">'tesoura'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'padra'</span>])
+Namespace(move='padr')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'fogo'</span>])
+usage: game.py [-h] {pedra,papel,tesoura}
+game.py: error: argument move: invalid choice: 'fogo' (choose from 'pedra',
+'papel', 'tesoura')
+</pre></div>
+</div>
+<p>Qualquer sequência pode ser passada como o valor <em>choices</em>, portanto objetos <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>, objetos <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple</code></a> e sequências personalizadas são todos suportados.</p>
+<p>O uso de <code class="docutils">enum.Enum</code> não é recomendado porque é difícil controlar sua aparência no uso, na ajuda e nas mensagens de erro.</p>
+<p>Observe que <em>choices</em> são verificadas após a realização de quaisquer conversões de <a href="#library/argparse#type">type</a>, portanto, os objetos em <em>choices</em> devem corresponder ao <a href="#library/argparse#type">type</a> especificado. Isso pode fazer com que <em>choices</em> pareçam estranhos no uso, na ajuda ou em mensagens de erro.</p>
+<p>Para manter <em>choices</em> fácel de usar, considere um invólucro de tipo personalizado que converta e formate valores, ou omita <a href="#library/argparse#type">type</a> e lide com a conversão no código da sua aplicação.</p>
+<p>As opções formatadas substituem o <em>metavar</em> padrão que normalmente é derivado de <em>dest</em>. Geralmente é isso que você deseja porque o usuário nunca vê o parâmetro <em>dest</em>. Se esta exibição não for desejável (talvez porque haja muitas opções), basta especificar um <a href="#library/argparse#metavar">metavar</a> explícito.</p>
+</section>
+<section id="required">
+<span id="id11"></span><h3><code class="docutils">required</code></h3>
+<p>Em geral, o módulo <code class="docutils">argparse</code> presume que sinalizadores como <code class="docutils">-f</code> e <code class="docutils">--bar</code> indicam argumentos <em>opcionais</em>, que sempre podem ser omitidos na linha de comando. Para tornar uma opção obrigatória, <code class="docutils">True</code> pode ser especificado para o argumento nomeado <code class="docutils">required=</code> para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, required=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'BAR'</span>])
+Namespace(foo='BAR')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+usage: [-h] --foo FOO
+: error: the following arguments are required: --foo
+</pre></div>
+</div>
+<p>Como mostra o exemplo, se uma opção estiver marcada como <code class="docutils">required</code>, <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> reportará um erro se essa opção não estiver presente na linha de comando.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>As opções obrigatórias são geralmente consideradas inadequadas porque os usuários esperam que as <em>opções</em> sejam <em>opcionais</em> e, portanto, devem ser evitadas quando possível.</p>
+</div>
+</section>
+<section id="help">
+<span id="id12"></span><h3><code class="docutils">help</code></h3>
+<p>O valor <code class="docutils">help</code> é uma string contendo uma breve descrição do argumento. Quando um usuário solicita ajuda (geralmente usando <code class="docutils">-h</code> ou <code class="docutils">--help</code> na linha de comando), estas descrições de <code class="docutils">help</code> serão exibidas com cada argumento.</p>
+<p>As strings <code class="docutils">help</code> podem incluir vários especificadores de formato para evitar a repetição de coisas como o nome do programa ou o argumento <a href="#library/argparse#default">default</a>. Os especificadores disponíveis incluem o nome do programa, <code class="docutils">%(prog)s</code> e a maioria dos argumentos nomeados para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>, por exemplo. <code class="docutils">%(default)s</code>, <code class="docutils">%(type)s</code>, etc.:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'frobble'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, nargs=<span class="k-txt">'?'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, default=<span class="k-num">42</span>,
+<span class="k-pr">... </span>                    help=<span class="k-txt">'the bar to </span><span class="k-txt">%(prog)s</span><span class="k-txt"> (default: </span><span class="k-txt">%(default)s</span><span class="k-txt">)'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: frobble [-h] [bar]
+
+positional arguments:
+ bar     the bar to frobble (default: 42)
+
+options:
+ -h, --help  show this help message and exit
+</pre></div>
+</div>
+<p>Como a string de ajuda oferece suporte à formatação com %, se você quiser que um literal <code class="docutils">%</code> apareça na string de ajuda, você deve escapá-lo como <code class="docutils">%%</code>.</p>
+<p><code class="docutils">argparse</code> oferece suporte a silenciar a entrada de ajuda para certas opções, definindo o valor <code class="docutils">help</code> como <code class="docutils">argparse.SUPPRESS</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'frobble'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, help=argparse.SUPPRESS)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: frobble [-h]
+
+options:
+  -h, --help  show this help message and exit
+</pre></div>
+</div>
+</section>
+<section id="metavar">
+<span id="id13"></span><h3><code class="docutils">metavar</code></h3>
+<p>Quando <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> gera mensagens de ajuda, ele precisa de alguma forma de se referir a cada argumento esperado. Por padrão, os objetos <code class="docutils">ArgumentParser</code> usam o valor <a href="#library/argparse#dest">dest</a> como o “nome” de cada objeto. Por padrão, para ações de argumentos posicionais, o valor <a href="#library/argparse#dest">dest</a> é usado diretamente, e para ações de argumentos opcionais, o valor <a href="#library/argparse#dest">dest</a> é maiúsculo. Portanto, um único argumento posicional com <code class="docutils">dest='bar'</code> será referido como <code class="docutils">bar</code>. Um único argumento opcional <code class="docutils">--foo</code> que deve ser seguido por um único argumento de linha de comando será referido como <code class="docutils">FOO</code>. Um exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'X --foo Y'</span>.split())
+Namespace(bar='X', foo='Y')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage:  [-h] [--foo FOO] bar
+
+positional arguments:
+ bar
+
+options:
+ -h, --help  show this help message and exit
+ --foo FOO
+</pre></div>
+</div>
+<p>Um nome alternativo pode ser especificado com <code class="docutils">metavar</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, metavar=<span class="k-txt">'YYY'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, metavar=<span class="k-txt">'XXX'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'X --foo Y'</span>.split())
+Namespace(bar='X', foo='Y')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage:  [-h] [--foo YYY] XXX
+
+positional arguments:
+ XXX
+
+options:
+ -h, --help  show this help message and exit
+ --foo YYY
+</pre></div>
+</div>
+<p>Observe que <code class="docutils">metavar</code> apenas altera o nome <em>exibido</em> - o nome do atributo no objeto <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> ainda é determinado pelo valor <a href="#library/argparse#dest">dest</a>.</p>
+<p>Valores diferentes de <code class="docutils">nargs</code> podem fazer com que o metavar seja usado múltiplas vezes. Fornecer uma tupla para <code class="docutils">metavar</code> especifica uma exibição diferente para cada um dos argumentos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-x'</span>, nargs=<span class="k-num">2</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, nargs=<span class="k-num">2</span>, metavar=(<span class="k-txt">'bar'</span>, <span class="k-txt">'baz'</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [-h] [-x X X] [--foo bar baz]
+
+options:
+ -h, --help     show this help message and exit
+ -x X X
+ --foo bar baz
+</pre></div>
+</div>
+</section>
+<section id="dest">
+<span id="id14"></span><h3><code class="docutils">dest</code></h3>
+<p>A maioria das ações <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> adiciona algum valor como um atributo do objeto retornado por <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a>. O nome deste atributo é determinado pelo argumento nomeado <code class="docutils">dest</code> de <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>. Para ações de argumento posicional, <code class="docutils">dest</code> é normalmente fornecido como o primeiro argumento para <code class="docutils">add_argument()</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'XXX'</span>])
+Namespace(bar='XXX')
+</pre></div>
+</div>
+<p>Para ações de argumentos opcionais, o valor de <code class="docutils">dest</code> é normalmente inferido das strings de opções. <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> gera o valor de <code class="docutils">dest</code> pegando a primeira string de opção longa e removendo a string inicial <code class="docutils">--</code>. Se nenhuma string de opção longa for fornecida, <code class="docutils">dest</code> será derivado da primeira string de opção curta removendo o caractere <code class="docutils">-</code> inicial.  Quaisquer caracteres <code class="docutils">-</code> internos serão convertidos em caracteres <code class="docutils">_</code> para garantir que a string seja um nome de atributo válido. Os exemplos abaixo ilustram esse comportamento:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-f'</span>, <span class="k-txt">'--foo-bar'</span>, <span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-x'</span>, <span class="k-txt">'-y'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'-f 1 -x 2'</span>.split())
+Namespace(foo_bar='1', x='2')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'--foo 1 -y 2'</span>.split())
+Namespace(foo_bar='1', x='2')
+</pre></div>
+</div>
+<p><code class="docutils">dest</code> permite que um nome de atributo personalizado seja fornecido:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, dest=<span class="k-txt">'bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'--foo XXX'</span>.split())
+Namespace(bar='XXX')
+</pre></div>
+</div>
+<p>Múltiplos argumentos podem compartilhar o mesmo <code class="docutils">dest</code>. Por padrão, o valor proveniente do último argumento desse tipo fornecido na linha de comando prevalece. Em vez disso, utilize <code class="docutils">action='append'</code> para coletar os valores de todos eles em uma lista. Para casos de conflito entre <em>strings</em> de opção, em vez de nomes de <code class="docutils">dest</code>, consulte <a href="#library/argparse#conflict-handler">conflict_handler</a>.</p>
+</section>
+<section id="deprecated">
+<span id="id15"></span><h3><code class="docutils">deprecated</code></h3>
+<p>Durante a vida de um projeto, alguns argumentos podem precisar ser removidos da linha de comando. Antes de removê-los, você deve informar aos seus usuários que os argumentos estão descontinuados e serão removidos. O argumento nomeado <code class="docutils">deprecated</code> de <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>, cujo padrão é <code class="docutils">False</code>, especifica se o argumento está descontinuado e será removido no futuro. Para argumentos, se <code class="docutils">deprecated</code> for <code class="docutils">True</code>, então um aviso será enviado para <a href="#library/sys#sys.stderr"><code class="docutils">sys.stderr</code></a> (saída de erro) quando o argumento for usado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> argparse
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'snake.py'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--legs'</span>, default=<span class="k-num">0</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, deprecated=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+Namespace(legs=0)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--legs'</span>, <span class="k-txt">'4'</span>])
+snake.py: warning: option '--legs' is deprecated
+Namespace(legs=4)
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</section>
+<section id="action-classes">
+<h3>Classes de ação</h3>
+<p>As classes <code class="docutils">Action</code> implementam a API de Action, um chamável que retorna um chamável que processa argumentos da linha de comando. Qualquer objeto que siga esta API pode ser passado como parâmetro <code class="docutils">action</code> para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>.</p>
+<dl>
+<dt class="sig" id="argparse.Action">
+<span class="k-chave">class</span> argparse.Action(<em>option_strings</em>, <em>dest</em>, <em>nargs=None</em>, <em>const=None</em>, <em>default=None</em>, <em>type=None</em>, <em>choices=None</em>, <em>required=False</em>, <em>help=None</em>, <em>metavar=None</em>)</dt>
+<dd><p>Objetos <code class="docutils">Action</code> são usados por um <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> para representar as informações necessárias para analisar um único argumento de uma ou mais strings da linha de comando. A classe <code class="docutils">Action</code> deve aceitar os dois argumentos posicionais mais quaisquer argumentos nomeados passados para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">ArgumentParser.add_argument()</code></a>, exceto o próprio <code class="docutils">action</code>.</p>
+<p>Instâncias de <code class="docutils">Action</code> (ou valor de retorno de qualquer chamável para o parâmetro <code class="docutils">action</code>) devem ter atributos <code class="docutils">dest</code>, <code class="docutils">option_strings</code>, <code class="docutils">default</code>, <code class="docutils">type</code>, <code class="docutils">required</code>, <code class="docutils">help</code>, etc. definidos. A maneira mais fácil de garantir que esses atributos sejam definidos é chamar <code class="docutils">Action.__init__()</code>.</p>
+<dl>
+<dt class="sig" id="argparse.Action.__call__">
+__call__(<em>parser</em>, <em>namespace</em>, <em>values</em>, <em>option_string=None</em>)</dt>
+<dd><p>As instâncias de <code class="docutils">Action</code> devem ser chamáveis, portanto, as subclasses devem substituir o método <code class="docutils">__call__()</code>, que deve aceitar quatro parâmetros:</p>
+<ul>
+<li><p><em>parser</em> - O objeto <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> que contém esta ação.</p></li>
+<li><p><em>namespace</em> - O objeto <a href="#library/argparse#argparse.Namespace"><code class="docutils">Namespace</code></a> que será retornado por <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a>. A maioria das ações adicionam um atributo a este objeto usando <a href="#builtins/functions#setattr"><code class="docutils">setattr()</code></a>.</p></li>
+<li><p><em>values</em> - Os argumentos de linha de comando associados, com qualquer conversões de tipo aplicadas. Conversões de tipo são especificadas com o argumento nomeado <a href="#library/argparse#type">type</a> para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>.</p></li>
+<li><p><em>option_string</em> - A string da opção que foi usada para invocar esta ação. O argumento <code class="docutils">option_string</code> é opcional e estará ausente se a ação estiver associada a um argumento posicional.</p></li>
+</ul>
+<p>O método <code class="docutils">__call__()</code> pode executar ações arbitrárias, mas normalmente definirá atributos em <code class="docutils">namespace</code> com base em <code class="docutils">dest</code> e <code class="docutils">values</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="argparse.Action.format_usage">
+format_usage()</dt>
+<dd><p>As subclasses de <code class="docutils">Action</code> podem definir um método <code class="docutils">format_usage()</code> que não recebe argumento e retorna uma string que será usada ao exibir a mensagem de uso do programa. Se tal método não for fornecido, um padrão sensato será usado.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="argparse.BooleanOptionalAction">
+<span class="k-chave">class</span> argparse.BooleanOptionalAction</dt>
+<dd><p>Uma subclasse de <a href="#library/argparse#argparse.Action"><code class="docutils">Action</code></a> para manipular sinalizadores booleanos com opções positivas e negativas. Adicionar um único argumento, como <code class="docutils">--foo</code>, cria automaticamente as opções <code class="docutils">--foo</code> e <code class="docutils">--no-foo</code>, armazenando <code class="docutils">True</code> e <code class="docutils">False</code> respectivamente:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> argparse
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, action=argparse.BooleanOptionalAction)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--no-foo'</span>])
+Namespace(foo=False)
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.9.</p>
+</div>
+</dd></dl>
+
+</section>
+</section>
+<section id="the-parse-args-method">
+<h2>O método parse_args()</h2>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.parse_args">
+ArgumentParser.parse_args(<em>args=None</em>, <em>namespace=None</em>)</dt>
+<dd><p>Converte strings de argumento em objetos e os atribui como atributos do espaço de nomes. Retorna o espaço de nomes preenchido.</p>
+<p>Chamadas anteriores para <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> determinam exatamente quais objetos são criados e como eles são atribuídos. Veja a documentação de <code class="docutils">add_argument()</code> para detalhes.</p>
+<ul>
+<li><p><a href="#library/argparse#args">args</a> - Lista de strings para analisar. O padrão é obtido de <a href="#library/sys#sys.argv"><code class="docutils">sys.argv</code></a>.</p></li>
+<li><p><a href="#library/argparse#namespace">namespace</a> - Um objeto para receber os atributos. O padrão é um novo objeto <a href="#library/argparse#argparse.Namespace"><code class="docutils">Namespace</code></a> vazio.</p></li>
+</ul>
+</dd></dl>
+
+<section id="option-value-syntax">
+<h3>Sintaxe de valores da opção</h3>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> provê várias maneiras de especificar o valor de uma opção (se ele pegar uma). No caso mais simples, a opção e seu valor são passados como dois argumentos separados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-x'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-x'</span>, <span class="k-txt">'X'</span>])
+Namespace(foo=None, x='X')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'FOO'</span>])
+Namespace(foo='FOO', x=None)
+</pre></div>
+</div>
+<p>Para opções longas (opções com nomes maiores que um único caractere), a opção e o valor também podem ser passados como um único argumento de linha de comando, usando <code class="docutils">=</code> para separá-los:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo=FOO'</span>])
+Namespace(foo='FOO', x=None)
+</pre></div>
+</div>
+<p>Para opções curtas (opções com apenas um caractere), a opção e seu valor podem ser concatenados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-xX'</span>])
+Namespace(foo=None, x='X')
+</pre></div>
+</div>
+<p>Várias opções curtas podem ser unidas, usando apenas um único prefixo <code class="docutils">-</code>, desde que apenas a última opção (ou nenhuma delas) exija um valor:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-x'</span>, action=<span class="k-txt">'store_true'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-y'</span>, action=<span class="k-txt">'store_true'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-z'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-xyzZ'</span>])
+Namespace(x=True, y=True, z='Z')
+</pre></div>
+</div>
+</section>
+<section id="invalid-arguments">
+<h3>Argumentos inválidos</h3>
+<p>Ao analisar a linha de comando, <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> verifica uma variedade de erros, incluindo opções ambíguas, tipos inválidos, opções inválidas, número incorreto de argumentos posicionais, etc. Quando encontra tal erro, ele sai e imprime o erro junto com uma mensagem de uso:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>, nargs=<span class="k-txt">'?'</span>)
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># tipo inválido</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'spam'</span>])
+usage: PROG [-h] [--foo FOO] [bar]
+PROG: error: argument --foo: invalid int value: 'spam'
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># opção inválida</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--bar'</span>])
+usage: PROG [-h] [--foo FOO] [bar]
+PROG: error: unrecognized arguments: --bar
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># número errado de argumentos</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'spam'</span>, <span class="k-txt">'badger'</span>])
+usage: PROG [-h] [--foo FOO] [bar]
+PROG: error: unrecognized arguments: badger
+</pre></div>
+</div>
+</section>
+<section id="arguments-containing">
+<h3>Argumentos contendo <code class="docutils">-</code></h3>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> tenta mostrar erros sempre que o usuário claramente cometeu um erro, mas algumas situações são inerentemente ambíguas. Por exemplo, o argumento de linha de comando <code class="docutils">-1</code> pode ser uma tentativa de especificar uma opção ou uma tentativa de fornecer um argumento posicional. O método <code class="docutils">parse_args()</code> é cauteloso aqui: argumentos posicionais só podem começar com <code class="docutils">-</code> se eles se parecerem com números negativos e não houver opções no analisador sintático que se pareçam com números negativos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-x'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'foo'</span>, nargs=<span class="k-txt">'?'</span>)
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># nenhuma opção de número negativo, então -1 é um argumento posicional</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-x'</span>, <span class="k-txt">'-1'</span>])
+Namespace(foo=None, x='-1')
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># nenhuma opção de número negativo, então -1 e -5 são argumentos posicionais</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-x'</span>, <span class="k-txt">'-1'</span>, <span class="k-txt">'-5'</span>])
+Namespace(foo='-5', x='-1')
+
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-1'</span>, dest=<span class="k-txt">'one'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'foo'</span>, nargs=<span class="k-txt">'?'</span>)
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># opções de número negativo presentes, então -1 é uma opção</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-1'</span>, <span class="k-txt">'X'</span>])
+Namespace(foo=None, one='X')
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># opções de número negativo presentes, então -2 é uma opção</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-2'</span>])
+usage: PROG [-h] [-1 ONE] [foo]
+PROG: error: unrecognized arguments: -2
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># opções de número negativo presentes, então ambos -1s são opções</span>
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-1'</span>, <span class="k-txt">'-1'</span>])
+usage: PROG [-h] [-1 ONE] [foo]
+PROG: error: argument -1: expected one argument
+</pre></div>
+</div>
+<p>Se você tiver argumentos posicionais que devem começar com <code class="docutils">-</code> e não se parecem com números negativos, você pode inserir o pseudoargumento <code class="docutils">'--'</code> que informa <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> que tudo depois disso é um argumento posicional:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--'</span>, <span class="k-txt">'-f'</span>])
+Namespace(foo='-f', one=None)
+</pre></div>
+</div>
+<p>See also <a href="#howto/argparse#specifying-ambiguous-arguments">the argparse guide on ambiguous arguments</a>
+for more details.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: A correspondência de números negativos foi expandida para incluir números em notação científica (<code class="docutils">-2.5e-6</code>), números que contêm sublinhados (<code class="docutils">-1_234.5</code>) e números complexos (<code class="docutils">-1.2e-3j</code>).</p>
+</div>
+</section>
+<section id="argument-abbreviations-prefix-matching">
+<span id="prefix-matching"></span><h3>Abreviações de argumento (correspondência de prefixo)</h3>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> <a href="#library/argparse#allow-abbrev">por padrão</a> permite que opções longas sejam abreviadas para um prefixo, se a abreviação não for ambígua (o prefixo corresponde a uma opção única):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-bacon'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'-badger'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'-bac MMM'</span>.split())
+Namespace(bacon='MMM', badger=None)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'-bad WOOD'</span>.split())
+Namespace(bacon=None, badger='WOOD')
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(<span class="k-txt">'-ba BA'</span>.split())
+usage: PROG [-h] [-bacon BACON] [-badger BADGER]
+PROG: error: ambiguous option: -ba could match -badger, -bacon
+</pre></div>
+</div>
+<p>Um erro é produzido para argumentos que podem produzir mais de uma opção. Este recurso pode ser desabilitado definindo <a href="#library/argparse#allow-abbrev">allow_abbrev</a> como <code class="docutils">False</code>.</p>
+</section>
+<section id="beyond-sys-argv">
+<span id="args"></span><h3>Além do <code class="docutils">sys.argv</code></h3>
+<p>Às vezes, pode ser útil ter uma instância de <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> analisando argumentos diferentes daqueles de <a href="#library/sys#sys.argv"><code class="docutils">sys.argv</code></a>. Isso pode ser feito passando uma lista de strings para <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a>. Isso é útil para testar no prompt interativo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(
+<span class="k-pr">... </span>    <span class="k-txt">'integers'</span>, metavar=<span class="k-txt">'int'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, choices=<span class="k-func">range</span>(<span class="k-num">10</span>),
+<span class="k-pr">... </span>    nargs=<span class="k-txt">'+'</span>, help=<span class="k-txt">'an integer in the range 0..9'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(
+<span class="k-pr">... </span>    <span class="k-txt">'--sum'</span>, dest=<span class="k-txt">'accumulate'</span>, action=<span class="k-txt">'store_const'</span>, const=<span class="k-func">sum</span>,
+<span class="k-pr">... </span>    default=<span class="k-func">max</span>, help=<span class="k-txt">'sum the integers (default: find the max)'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'1'</span>, <span class="k-txt">'2'</span>, <span class="k-txt">'3'</span>, <span class="k-txt">'4'</span>])
+Namespace(accumulate=&lt;built-in function max&gt;, integers=[1, 2, 3, 4])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'1'</span>, <span class="k-txt">'2'</span>, <span class="k-txt">'3'</span>, <span class="k-txt">'4'</span>, <span class="k-txt">'--sum'</span>])
+Namespace(accumulate=&lt;built-in function sum&gt;, integers=[1, 2, 3, 4])
+</pre></div>
+</div>
+</section>
+<section id="the-namespace-object">
+<span id="namespace"></span><h3>O objeto Namespace</h3>
+<dl>
+<dt class="sig" id="argparse.Namespace">
+<span class="k-chave">class</span> argparse.Namespace</dt>
+<dd><p>Classe simples usada por padrão por <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> para criar um objeto contendo atributos e retorná-lo.</p>
+<p>Esta classe é deliberadamente simples, apenas uma subclasse <a href="#builtins/functions#object"><code class="docutils">object</code></a> com uma representação de string legível. Se você preferir ter uma visão dos atributos do tipo dict, você pode usar o idioma padrão do Python, <a href="#builtins/functions#vars"><code class="docutils">vars()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>args = parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'BAR'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">vars</span>(args)
+{'foo': 'BAR'}
+</pre></div>
+</div>
+<p>Também pode ser útil ter um <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> atribuindo atributos a um objeto já existente, em vez de um novo objeto <a href="#library/argparse#argparse.Namespace"><code class="docutils">Namespace</code></a>. Isso pode ser obtido especificando o argumento nomeado <code class="docutils">namespace=</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> C:
+<span class="k-pr">... </span>    <span class="k-chave">pass</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>c = C()
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args(args=[<span class="k-txt">'--foo'</span>, <span class="k-txt">'BAR'</span>], namespace=c)
+<span class="k-pr">&gt;&gt;&gt; </span>c.foo
+'BAR'
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+</section>
+<section id="other-utilities">
+<h2>Outros utilitários</h2>
+<section id="subcommands">
+<h3>Subcomandos</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.add_subparsers">
+ArgumentParser.add_subparsers(<em>*</em>[, <em>title</em>][, <em>description</em>][, <em>prog</em>][, <em>parser_class</em>][, <em>action</em>][, <em>dest</em>][, <em>required</em>][, <em>help</em>][, <em>metavar</em>])</dt>
+<dd><p>Muitos programas dividem sua funcionalidade em vários subcomandos, por exemplo, o programa <code class="docutils">svn</code> pode invocar subcomandos como <code class="docutils">svn checkout</code>, <code class="docutils">svn update</code> e <code class="docutils">svn commit</code>. Dividir a funcionalidade dessa forma pode ser uma ideia particularmente boa quando um programa executa várias funções diferentes que exigem diferentes tipos de argumentos de linha de comando. <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> oferece suporte à criação de tais subcomandos por meio do método <code class="docutils">add_subparsers()</code>. O método <code class="docutils">add_subparsers()</code> é normalmente chamado sem argumentos e retorna um objeto de ação especial. Este objeto tem um único método, <code class="docutils">add_parser()</code>, que recebe um nome de comando e quaisquer argumentos do construtor <code class="docutils">ArgumentParser</code> e retorna um objeto <code class="docutils">ArgumentParser</code> que pode ser modificado normalmente.</p>
+<p>Descrição de parâmetros:</p>
+<ul>
+<li><p><em>title</em> - título para o grupo de subanalisadores na saída de ajuda; por padrão “subcomandos” se a descrição for fornecida, caso contrário, usa o título para argumentos posicionais</p></li>
+<li><p><em>description</em> - descrição para o grupo de subanalisadores na saída de ajuda, por padrão <code class="docutils">None</code></p></li>
+<li><p><em>prog</em> - informações de uso que serão exibidas com a ajuda do subcomando, por padrão o nome do programa e quaisquer argumentos posicionais antes do argumento do subanalisador</p></li>
+<li><p><em>parser_class</em> - classe que será usada para criar instâncias de subanalisadores, por padrão a classe do analisador atual (por exemplo, <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>)</p></li>
+<li><p><a href="#library/argparse#action">action</a> - o tipo básico de ação a ser executada quando esse argumento é encontrado na linha de comando</p></li>
+<li><p><a href="#library/argparse#dest">dest</a> - nome do atributo sob o qual o nome do subcomando será armazenado; por padrão <code class="docutils">None</code> e nenhum valor é armazenado</p></li>
+<li><p><a href="#library/argparse#required">required</a> - Se um subcomando deve ou não ser fornecido, por padrão <code class="docutils">False</code> (adicionado em 3.7)</p></li>
+<li><p><a href="#library/argparse#help">help</a> - ajuda para o grupo de subanalisadores na saída de ajuda, por padrão <code class="docutils">None</code></p></li>
+<li><p><a href="#library/argparse#metavar">metavar</a> - string que apresenta os subcomandos disponíveis na ajuda; por padrão é <code class="docutils">None</code> e apresenta os subcomandos no formato {cmd1, cmd2, ..}</p></li>
+</ul>
+<p>Alguns exemplos de uso:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># cria o analisador de nível superior&gt;&gt;&gt; parser = argparse.ArgumentParser(prog='PROG')&gt;&gt;&gt; parser.add_argument('--foo', action='store_true', help='foo help')&gt;&gt;&gt; subparsers = parser.add_subparsers(help='subcommand help')&gt;&gt;&gt;&gt;&gt;&gt; # cria o analisador para o comando "a"&gt;&gt;&gt; parser_a = subparsers.add_parser('a', help='a help')&gt;&gt;&gt; parser_a.add_argument('bar', type=int, help='bar help')&gt;&gt;&gt;&gt;&gt;&gt; # cria o analisador para o comando "b"&gt;&gt;&gt; parser_b = subparsers.add_parser('b', help='b help')&gt;&gt;&gt; parser_b.add_argument('--baz', choices=('X', 'Y', 'Z'), help='baz help')&gt;&gt;&gt;&gt;&gt;&gt; # analisa algumas listas de argumentos&gt;&gt;&gt; parser.parse_args(['a', '12'])Namespace(bar=12, foo=False)&gt;&gt;&gt; parser.parse_args(['--foo', 'b', '--baz', 'Z'])Namespace(baz='Z', foo=True)</span>
+</pre></div>
+</div>
+<p>Note que o objeto retornado por <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> conterá apenas atributos para o analisador principal e para o subanalisador selecionado pela linha de comando (e não para quaisquer outros subanalisadores). Então, no exemplo acima, quando o comando <code class="docutils">a</code> é especificado, apenas os atributos <code class="docutils">foo</code> e <code class="docutils">bar</code> estão presentes, e quando o comando <code class="docutils">b</code> é especificado, apenas os atributos <code class="docutils">foo</code> e <code class="docutils">baz</code> estão presentes.</p>
+<p>Se um sub-analisador definir um argumento com o mesmo <code class="docutils">dest</code> que o analisador pai, ambos compartilharão um único atributo no espaço de nomes; portanto, o valor do analisador pai não será preservado. Os usuários devem atribuir valores <code class="docutils">dest</code> distintos a eles para manter ambos.</p>
+<p>Similarmente, quando uma mensagem de ajuda é solicitada de um subanalisador, apenas a ajuda para aquele parser em particular será exibida. A mensagem de ajuda não incluirá mensagens do analisador sintático pai nem do analisador sintático irmão. (Uma mensagem de ajuda para cada comando do subanalisador pode, entretanto, ser fornecida passando o argumento <code class="docutils">help=</code> para <code class="docutils">add_parser()</code>, como acima.)</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--help'</span>])usage: PROG [-h] [--foo] {a,b} ...positional arguments:  {a,b}   subcommand help    a     a help    b     b helpoptions:  -h, --help  show this help message <span class="k-chave">and</span> exit  --foo   foo help&gt;&gt;&gt; parser.parse_args([<span class="k-txt">'a'</span>, <span class="k-txt">'--help'</span>])usage: PROG a [-h] barpositional arguments:  bar     bar helpoptions:  -h, --help  show this help message <span class="k-chave">and</span> exit&gt;&gt;&gt; parser.parse_args([<span class="k-txt">'b'</span>, <span class="k-txt">'--help'</span>])usage: PROG b [-h] [--baz {X,Y,Z}]options:  -h, --help     show this help message <span class="k-chave">and</span> exit  --baz {X,Y,Z}  baz help
+</pre></div>
+</div>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.add_subparsers"><code class="docutils">add_subparsers()</code></a> também aceita os argumentos nomeados <code class="docutils">title</code> e <code class="docutils">description</code>. Quando qualquer um deles estiver presente, os comandos do subanalisador aparecerão em seu próprio grupo na saída de ajuda. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()&gt;&gt;&gt; subparsers = parser.add_subparsers(title=<span class="k-txt">'subcommands'</span>,...                                    description=<span class="k-txt">'valid subcommands'</span>,...                                    help=<span class="k-txt">'additional help'</span>)&gt;&gt;&gt; subparsers.add_parser(<span class="k-txt">'foo'</span>)&gt;&gt;&gt; subparsers.add_parser(<span class="k-txt">'bar'</span>)&gt;&gt;&gt; parser.parse_args([<span class="k-txt">'-h'</span>])usage:  [-h] {foo,bar} ...options:  -h, --help  show this help message <span class="k-chave">and</span> exitsubcommands:  valid subcommands  {foo,bar}   additional help
+</pre></div>
+</div>
+<p>Além disso, <code class="docutils">add_parser()</code> oferece suporte a um argumento <em>aliases</em> adicional, que permite que múltiplas strings se refiram ao mesmo subanalisador. Este exemplo, como <code class="docutils">svn</code>, alias <code class="docutils">co</code> como uma abreviação para <code class="docutils">checkout</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()&gt;&gt;&gt; subparsers = parser.add_subparsers()&gt;&gt;&gt; checkout = subparsers.add_parser(<span class="k-txt">'checkout'</span>, aliases=[<span class="k-txt">'co'</span>])&gt;&gt;&gt; checkout.add_argument(<span class="k-txt">'foo'</span>)&gt;&gt;&gt; parser.parse_args([<span class="k-txt">'co'</span>, <span class="k-txt">'bar'</span>])Namespace(foo=<span class="k-txt">'bar'</span>)
+</pre></div>
+</div>
+<p><code class="docutils">add_parser()</code> também aceita um argumento adicional <em>deprecated</em>, que permite descontinuar o subanalisador.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> argparse
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'chicken.py'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>subparsers = parser.add_subparsers()
+<span class="k-pr">&gt;&gt;&gt; </span>run = subparsers.add_parser(<span class="k-txt">'run'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>fly = subparsers.add_parser(<span class="k-txt">'fly'</span>, deprecated=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'fly'</span>])
+chicken.py: warning: command 'fly' is deprecated
+Namespace()
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+<p>Uma maneira particularmente eficaz de lidar com subcomandos é combinar o uso do método <a href="#library/argparse#argparse.ArgumentParser.add_subparsers"><code class="docutils">add_subparsers()</code></a> com chamadas ao método <a href="#library/argparse#argparse.ArgumentParser.set_defaults"><code class="docutils">set_defaults()</code></a>, para que cada subanalisador saiba qual função Python deve executar. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># funções do subanalisador functions&gt;&gt;&gt; def foo(args):...     print(args.x * args.y)...&gt;&gt;&gt; def bar(args):...     print('((%s))' % args.z)...&gt;&gt;&gt; # cria o analisador de nível superior&gt;&gt;&gt; parser = argparse.ArgumentParser()&gt;&gt;&gt; subparsers = parser.add_subparsers(required=True)&gt;&gt;&gt;&gt;&gt;&gt; # cria o analisador do comando "foo"&gt;&gt;&gt; parser_foo = subparsers.add_parser('foo')&gt;&gt;&gt; parser_foo.add_argument('-x', type=int, default=1)&gt;&gt;&gt; parser_foo.add_argument('y', type=float)&gt;&gt;&gt; parser_foo.set_defaults(func=foo)&gt;&gt;&gt;&gt;&gt;&gt; # cria o analisador do comando "foo"&gt;&gt;&gt; parser_bar = subparsers.add_parser('bar')&gt;&gt;&gt; parser_bar.add_argument('z')&gt;&gt;&gt; parser_bar.set_defaults(func=bar)&gt;&gt;&gt;&gt;&gt;&gt; # analisa os argumentos e chama a função que for selecionada&gt;&gt;&gt; args = parser.parse_args('foo 1 -x 2'.split())&gt;&gt;&gt; args.func(args)2.0&gt;&gt;&gt;&gt;&gt;&gt; # analisa os argumentos e chama a função que foi selecionada&gt;&gt;&gt; args = parser.parse_args('bar XYZYX'.split())&gt;&gt;&gt; args.func(args)((XYZYX))</span>
+</pre></div>
+</div>
+<p>Dessa forma, você pode deixar <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> fazer o trabalho de chamar a função apropriada após a análise sintática do argumento ser concluída. Associar funções a ações como essa é, normalmente, a maneira mais fácil de lidar com as diferentes ações de cada um dos seus subanalisadores. No entanto, se for necessário verificar o nome do subanalisador que foi invocado, o argumento nomeado <code class="docutils">dest</code> para a chamada <a href="#library/argparse#argparse.ArgumentParser.add_subparsers"><code class="docutils">add_subparsers()</code></a> funcionará:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()&gt;&gt;&gt; subparsers = parser.add_subparsers(dest=<span class="k-txt">'subparser_name'</span>)&gt;&gt;&gt; subparser1 = subparsers.add_parser(<span class="k-txt">'1'</span>)&gt;&gt;&gt; subparser1.add_argument(<span class="k-txt">'-x'</span>)&gt;&gt;&gt; subparser2 = subparsers.add_parser(<span class="k-txt">'2'</span>)&gt;&gt;&gt; subparser2.add_argument(<span class="k-txt">'y'</span>)&gt;&gt;&gt; parser.parse_args([<span class="k-txt">'2'</span>, <span class="k-txt">'frobble'</span>])Namespace(subparser_name=<span class="k-txt">'2'</span>, y=<span class="k-txt">'frobble'</span>)
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Novo parâmetro somente-nomeado <em>required</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: O <em>prog</em> do subanalisador não é mais afetado por uma mensagem de uso personalizada no analisador principal.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="filetype-objects">
+<h3>Objetos FileType</h3>
+<dl>
+<dt class="sig" id="argparse.FileType">
+<span class="k-chave">class</span> argparse.FileType(<em>mode='r'</em>, <em>bufsize=-1</em>, <em>encoding=None</em>, <em>errors=None</em>)</dt>
+<dd><p>A fábrica <a href="#library/argparse#argparse.FileType"><code class="docutils">FileType</code></a> cria objetos que podem ser passados para o argumento de tipo de <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">ArgumentParser.add_argument()</code></a>. Argumentos que têm objetos <code class="docutils">FileType</code> como seu tipo abrirão argumentos de linha de comando como arquivos com os modos solicitados, tamanhos de buffer, codificações e tratamento de erros (veja a função <a href="#builtins/functions#open"><code class="docutils">open()</code></a> para mais detalhes):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--raw'</span>, <span class="k-func">type</span>=argparse.FileType(<span class="k-txt">'wb'</span>, <span class="k-num">0</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'out'</span>, <span class="k-func">type</span>=argparse.FileType(<span class="k-txt">'w'</span>, encoding=<span class="k-txt">'UTF-8'</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--raw'</span>, <span class="k-txt">'raw.dat'</span>, <span class="k-txt">'file.txt'</span>])
+Namespace(out=&lt;_io.TextIOWrapper name='file.txt' mode='w' encoding='UTF-8'&gt;, raw=&lt;_io.FileIO name='raw.dat' mode='wb'&gt;)
+</pre></div>
+</div>
+<p>Objetos FileType entendem o pseudoargumento <code class="docutils">'-'</code> e o convertem automaticamente em <a href="#library/sys#sys.stdin"><code class="docutils">sys.stdin</code></a> para objetos <a href="#library/argparse#argparse.FileType"><code class="docutils">FileType</code></a> legíveis e <a href="#library/sys#sys.stdout"><code class="docutils">sys.stdout</code></a> para objetos <code class="docutils">FileType</code> graváveis:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'infile'</span>, <span class="k-func">type</span>=argparse.FileType(<span class="k-txt">'r'</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'-'</span>])
+Namespace(infile=&lt;_io.TextIOWrapper name='&lt;stdin&gt;' encoding='UTF-8'&gt;)
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Se um argumento usar <em>FileType</em> e um argumento subsequente falhar, um erro será relatado, mas o arquivo não será fechado automaticamente. Isso também pode danificar os arquivos de saída. Neste caso, seria melhor esperar até que o analisador sintático tenha sido executado e então usar a instrução <code class="docutils">with</code> para gerenciar os arquivos.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Adicionados os parâmetros <em>encoding</em> e <em>errors</em>.</p>
+</div>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.14.</span></p>
+</div>
+</dd></dl>
+
+</section>
+<section id="argument-groups">
+<h3>Grupos de argumentos</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.add_argument_group">
+ArgumentParser.add_argument_group(<em>title=None</em>, <em>description=None</em>, <em>*</em>[, <em>argument_default</em>][, <em>conflict_handler</em>])</dt>
+<dd><p>Por padrão, <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> agrupa os argumentos de linha de comando em “argumentos posicionais” e “opções” ao exibir mensagens de ajuda. Quando há um melhor agrupamento conceitual de argumentos do que este padrão, grupos apropriados podem ser criados usando o método <code class="docutils">add_argument_group()</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>, add_help=<span class="k-chave">False</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group = parser.add_argument_group(<span class="k-txt">'grupo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group.add_argument(<span class="k-txt">'--foo'</span>, help=<span class="k-txt">'Ajuda de foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group.add_argument(<span class="k-txt">'bar'</span>, help=<span class="k-txt">'Ajuda de bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [--foo FOO] bar
+
+grupo:
+  bar    Ajuda de bar
+  --foo FOO  Ajuda de foo
+</pre></div>
+</div>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.add_argument_group"><code class="docutils">add_argument_group()</code></a> retorna um objeto de grupo de argumentos que tem o método <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> como um <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> regular. Quando um argumento é adicionado ao grupo, o analisador o trata como um argumento normal, mas o exibe em um grupo separado nas mensagens de ajuda. O método <code class="docutils">add_argument_group()</code> aceita argumentos <em>title</em> e <em>description</em> que podem ser usados para personalizar esta exibição:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>, add_help=<span class="k-chave">False</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group1 = parser.add_argument_group(<span class="k-txt">'grupo1'</span>, <span class="k-txt">'Descrição do grupo1'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group1.add_argument(<span class="k-txt">'foo'</span>, help=<span class="k-txt">'Ajuda de foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group2 = parser.add_argument_group(<span class="k-txt">'grupo2'</span>, <span class="k-txt">'Descrição do grupo2'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group2.add_argument(<span class="k-txt">'--bar'</span>, help=<span class="k-txt">'Ajuda de bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [--bar BAR] foo
+
+grupo1:
+  Descrição de grupo1
+
+  foo    Ajuda de foo
+
+grupo2:
+  Descrição de grupo2
+
+  --bar BAR  Ajuda de bar
+</pre></div>
+</div>
+<p>Os parâmetros opcionais somente-nomeados <a href="#library/argparse#argument-default">argument_default</a> e <a href="#library/argparse#conflict-handler">conflict_handler</a> permitem um controle mais refinado do comportamento do grupo de argumentos. Esses parâmetros têm o mesmo significado que no construtor <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>, mas se aplicam especificamente ao grupo de argumentos em vez do analisador sintático inteiro.</p>
+<p>Observe que quaisquer argumentos que não estejam nos grupos definidos pelo usuário serão encaminhados às seções usuais de “argumentos posicionais” e “argumentos opcionais”.</p>
+<p>Em cada grupo, os argumentos podem ser exibidos em ordem diferente da em que foram adicionados.</p>
+<div>
+<p>Descontinuado desde a versão 3.11, removido na versão 3.14: Chamar <a href="#library/argparse#argparse.ArgumentParser.add_argument_group"><code class="docutils">add_argument_group()</code></a> em um grupo de argumentos agora levanta uma exceção. Esse aninhamento nunca foi suportado, frequentemente não funcionava corretamente e era exposto involuntariamente por meio de herança.</p>
+</div>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.14: </span>Passar <a href="#library/argparse#prefix-chars">prefix_chars</a> para <a href="#library/argparse#argparse.ArgumentParser.add_argument_group"><code class="docutils">add_argument_group()</code></a> agora está descontinuado.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="mutual-exclusion">
+<h3>Exclusão mútua</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.add_mutually_exclusive_group">
+ArgumentParser.add_mutually_exclusive_group(<em>required=False</em>)</dt>
+<dd><p>Cria um grupo mutuamente exclusivo. <code class="docutils">argparse</code> garantirá que apenas um dos argumentos no grupo mutuamente exclusivo esteja presente na linha de comando:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group = parser.add_mutually_exclusive_group()
+<span class="k-pr">&gt;&gt;&gt; </span>group.add_argument(<span class="k-txt">'--foo'</span>, action=<span class="k-txt">'store_true'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group.add_argument(<span class="k-txt">'--bar'</span>, action=<span class="k-txt">'store_false'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>])
+Namespace(bar=True, foo=True)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--bar'</span>])
+Namespace(bar=False, foo=False)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'--bar'</span>])
+usage: PROG [-h] [--foo | --bar]
+PROG: error: argument --bar: not allowed with argument --foo
+</pre></div>
+</div>
+<p>O método <a href="#library/argparse#argparse.ArgumentParser.add_mutually_exclusive_group"><code class="docutils">add_mutually_exclusive_group()</code></a> também aceita um argumento <em>obrigatório</em>, para indicar que pelo menos um dos argumentos mutuamente exclusivos é necessário:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group = parser.add_mutually_exclusive_group(required=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group.add_argument(<span class="k-txt">'--foo'</span>, action=<span class="k-txt">'store_true'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group.add_argument(<span class="k-txt">'--bar'</span>, action=<span class="k-txt">'store_false'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+usage: PROG [-h] (--foo | --bar)
+PROG: error: one of the arguments --foo --bar is required
+</pre></div>
+</div>
+<p>Observe que atualmente grupos de argumentos mutuamente exclusivos não oferecem suporte aos argumentos <em>title</em> e <em>description</em> de <a href="#library/argparse#argparse.ArgumentParser.add_argument_group"><code class="docutils">add_argument_group()</code></a>. No entanto, um grupo mutuamente exclusivo pode ser adicionado a um grupo de argumentos que tenha um título e uma descrição. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser(prog=<span class="k-txt">'PROG'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>group = parser.add_argument_group(<span class="k-txt">'Título do grupo'</span>, <span class="k-txt">'Descrição do grupo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>exclusive_group = group.add_mutually_exclusive_group(required=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>exclusive_group.add_argument(<span class="k-txt">'--foo'</span>, help=<span class="k-txt">'ajuda de foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>exclusive_group.add_argument(<span class="k-txt">'--bar'</span>, help=<span class="k-txt">'ajuda de bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.print_help()
+usage: PROG [-h] (--foo FOO | --bar BAR)
+
+options:
+  -h, --help  show this help message and exit
+
+Título do grupo:
+  Descrição do grupo
+
+  --foo FOO   foo help
+  --bar BAR   bar help
+</pre></div>
+</div>
+<div>
+<p>Descontinuado desde a versão 3.11, removido na versão 3.14: Chamar <a href="#library/argparse#argparse.ArgumentParser.add_argument_group"><code class="docutils">add_argument_group()</code></a> ou <a href="#library/argparse#argparse.ArgumentParser.add_mutually_exclusive_group"><code class="docutils">add_mutually_exclusive_group()</code></a> em um grupo mutuamente exclusivo agora levanta uma exceção. Esse aninhamento nunca foi suportado, frequentemente não funcionava corretamente e era exposto involuntariamente por meio de herança.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="parser-defaults">
+<h3>Padrões do analisador sintático</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.set_defaults">
+ArgumentParser.set_defaults(<em>**kwargs</em>)</dt>
+<dd><p>Na maioria das vezes, os atributos do objeto retornado por <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> serão totalmente determinados pela inspeção dos argumentos da linha de comando e das ações dos argumentos. <a href="#library/argparse#argparse.ArgumentParser.set_defaults"><code class="docutils">set_defaults()</code></a> permite que alguns atributos adicionais que são determinados sem qualquer inspeção da linha de comando sejam adicionados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'foo'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.set_defaults(bar=<span class="k-num">42</span>, baz=<span class="k-txt">'badger'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'736'</span>])
+Namespace(bar=42, baz='badger', foo=736)
+</pre></div>
+</div>
+<p>Observe que os valores padrão podem ser definidos tanto no nível do analisador sintático usando <a href="#library/argparse#argparse.ArgumentParser.set_defaults"><code class="docutils">set_defaults()</code></a> quanto no nível do argumento usando <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a>. Se ambos forem chamados para o mesmo argumento, o último valor padrão definido para o argumento será usado.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, default=<span class="k-txt">'bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.set_defaults(foo=<span class="k-txt">'spam'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([])
+Namespace(foo='spam')
+</pre></div>
+</div>
+<p>Padrões de nível de analisador podem ser particularmente úteis ao trabalhar com vários analisadores. Veja o método <a href="#library/argparse#argparse.ArgumentParser.add_subparsers"><code class="docutils">add_subparsers()</code></a> para um exemplo desse tipo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.get_default">
+ArgumentParser.get_default(<em>dest</em>)</dt>
+<dd><p>Obtém o valor padrão para um atributo de espaço de nomes, conforme definido por <a href="#library/argparse#argparse.ArgumentParser.add_argument"><code class="docutils">add_argument()</code></a> ou por <a href="#library/argparse#argparse.ArgumentParser.set_defaults"><code class="docutils">set_defaults()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, default=<span class="k-txt">'badger'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.get_default(<span class="k-txt">'foo'</span>)
+'badger'
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<section id="printing-help">
+<h3>Imprimindo a ajuda</h3>
+<p>Na maioria das aplicações típicas, <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a> cuidará da formatação e da impressão de quaisquer mensagens de uso ou erro. No entanto, vários métodos de formatação estão disponíveis:</p>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.print_usage">
+ArgumentParser.print_usage(<em>file=None</em>)</dt>
+<dd><p>Imprime uma breve descrição de como o <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> deve ser invocado na linha de comando. Se <em>file</em> for <code class="docutils">None</code>, <a href="#library/sys#sys.stdout"><code class="docutils">sys.stdout</code></a> será presumido.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.print_help">
+ArgumentParser.print_help(<em>file=None</em>)</dt>
+<dd><p>Imprime uma mensagem de ajuda, incluindo o uso do programa e informações sobre os argumentos registrados com o <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>. Se <em>file</em> for <code class="docutils">None</code>, <a href="#library/sys#sys.stdout"><code class="docutils">sys.stdout</code></a> será presumido.</p>
+</dd></dl>
+
+<p>Também há variantes desses métodos que simplesmente retornam uma string em vez de imprimi-la:</p>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.format_usage">
+ArgumentParser.format_usage()</dt>
+<dd><p>Retorna uma string contendo uma breve descrição de como o <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a> deve ser invocado na linha de comando.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.format_help">
+ArgumentParser.format_help()</dt>
+<dd><p>Retorna uma string contendo uma mensagem de ajuda, incluindo o uso do programa e informações sobre os argumentos registrados com o <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>.</p>
+</dd></dl>
+
+</section>
+<section id="partial-parsing">
+<h3>Análise parcial</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.parse_known_args">
+ArgumentParser.parse_known_args(<em>args=None</em>, <em>namespace=None</em>)</dt>
+<dd><p>Às vezes, um script precisa manipular apenas um conjunto específico de argumentos de linha de comando, deixando quaisquer argumentos não reconhecidos para outro script ou programa. Nesses casos, o método <a href="#library/argparse#argparse.ArgumentParser.parse_known_args"><code class="docutils">parse_known_args()</code></a> pode ser útil.</p>
+<p>Este método funciona de forma semelhante a <a href="#library/argparse#argparse.ArgumentParser.parse_args"><code class="docutils">parse_args()</code></a>, mas não levanta erro para argumentos extras não reconhecidos. Em vez disso, ele analisa os argumentos conhecidos e retorna uma tupla de dois itens que contém o espaço de nomes preenchido e a lista de quaisquer argumentos não reconhecidos.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, action=<span class="k-txt">'store_true'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_known_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'--badger'</span>, <span class="k-txt">'BAR'</span>, <span class="k-txt">'spam'</span>])
+(Namespace(bar='BAR', foo=True), ['--badger', 'spam'])
+</pre></div>
+</div>
+</dd></dl>
+
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>As regras de <a href="#library/argparse#prefix-matching">correspondência de prefixo</a> se aplicam a <a href="#library/argparse#argparse.ArgumentParser.parse_known_args"><code class="docutils">parse_known_args()</code></a>. O analisador pode usar uma opção mesmo que seja apenas um prefixo de uma de suas opções conhecidas, em vez de deixá-la na lista de argumentos restantes.</p>
+</div>
+</section>
+<section id="customizing-file-parsing">
+<h3>Personalizando a análise de arquivos</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.convert_arg_line_to_args">
+ArgumentParser.convert_arg_line_to_args(<em>arg_line</em>)</dt>
+<dd><p>Argumentos lidos de um arquivo (veja o argumento nomeado <em>fromfile_prefix_chars</em> para o construtor <a href="#library/argparse#argparse.ArgumentParser"><code class="docutils">ArgumentParser</code></a>) são lidos com um argumento por linha. <a href="#library/argparse#argparse.ArgumentParser.convert_arg_line_to_args"><code class="docutils">convert_arg_line_to_args()</code></a> pode ser substituído para uma leitura mais sofisticada.</p>
+<p>Este método recebe um único argumento <em>arg_line</em> que é uma string lida do arquivo de argumentos. Ele retorna uma lista de argumentos analisados dessa string. O método é chamado uma vez por linha lida do arquivo de argumentos, em ordem.</p>
+<p>Uma substituição útil desse método é aquela que trata cada palavra separada por espaços como um argumento. O exemplo a seguir demonstra como fazer isso:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> MyArgumentParser(argparse.ArgumentParser):
+    <span class="k-chave">def</span> <span class="k-func">convert_arg_line_to_args</span>(<span class="k-func">self</span>, arg_line):
+        <span class="k-chave">return</span> arg_line.split()
+</pre></div>
+</div>
+<p>Observe que, com essa substituição, um argumento não pode mais conter espaços, uma vez que cada palavra separada por espaços passa a ser um argumento distinto.</p>
+</dd></dl>
+
+</section>
+<section id="exiting-methods">
+<h3>Métodos de saída</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.exit">
+ArgumentParser.exit(<em>status=0</em>, <em>message=None</em>)</dt>
+<dd><p>Este método encerra o programa, saindo com o <em>status</em> especificado e, se fornecido, imprime uma <em>message</em> para <a href="#library/sys#sys.stderr"><code class="docutils">sys.stderr</code></a> antes disso. O usuário pode sobrescrever este método para lidar com essas etapas de forma diferente:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> ErrorCatchingArgumentParser(argparse.ArgumentParser):
+    <span class="k-chave">def</span> <span class="k-func">exit</span>(<span class="k-func">self</span>, status=<span class="k-num">0</span>, message=<span class="k-chave">None</span>):
+        <span class="k-chave">if</span> status:
+            <span class="k-chave">raise</span> <span class="k-func">Exception</span>(<span class="k-txt">f</span><span class="k-txt">'Exiting because of an error: </span><span class="k-txt">{</span>message<span class="k-txt">}</span><span class="k-txt">'</span>)
+        exit(status)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.error">
+ArgumentParser.error(<em>message</em>)</dt>
+<dd><p>Este método imprime uma mensagem de uso, incluindo a <em>message</em>, em <a href="#library/sys#sys.stderr"><code class="docutils">sys.stderr</code></a> e encerra o programa com um código de status 2.</p>
+</dd></dl>
+
+</section>
+<section id="intermixed-parsing">
+<h3>Análise misturada</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.parse_intermixed_args">
+ArgumentParser.parse_intermixed_args(<em>args=None</em>, <em>namespace=None</em>)</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.parse_known_intermixed_args">
+ArgumentParser.parse_known_intermixed_args(<em>args=None</em>, <em>namespace=None</em>)</dt>
+<dd><p>Vários comandos Unix permitem que o usuário misture argumentos opcionais com argumentos posicionais. Os métodos <a href="#library/argparse#argparse.ArgumentParser.parse_intermixed_args"><code class="docutils">parse_intermixed_args()</code></a> e <a href="#library/argparse#argparse.ArgumentParser.parse_known_intermixed_args"><code class="docutils">parse_known_intermixed_args()</code></a> oferecem suporte a esse estilo de análise.</p>
+<p>These parsers do not support all the <code class="docutils">argparse</code> features, and will raise
+exceptions if unsupported features are used.  In particular, subparsers,
+positional arguments with
+<a href="#library/argparse#argparse-remainder">nargs=argparse.REMAINDER</a>, and mutually exclusive
+groups that include both optionals and positionals are not supported.</p>
+<p>O exemplo a seguir mostra a diferença entre <a href="#library/argparse#argparse.ArgumentParser.parse_known_args"><code class="docutils">parse_known_args()</code></a> e <a href="#library/argparse#argparse.ArgumentParser.parse_intermixed_args"><code class="docutils">parse_intermixed_args()</code></a>: o primeiro retorna <code class="docutils">['2', '3']</code> como argumentos não analisados, enquanto o último coleta todos os posicionais em <code class="docutils">rest</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'cmd'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'rest'</span>, nargs=<span class="k-txt">'*'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_known_args(<span class="k-txt">'doit 1 --foo bar 2 3'</span>.split())
+(Namespace(cmd='doit', foo='bar', rest=[1]), ['2', '3'])
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_intermixed_args(<span class="k-txt">'doit 1 --foo bar 2 3'</span>.split())
+Namespace(cmd='doit', foo='bar', rest=[1, 2, 3])
+</pre></div>
+</div>
+<p><a href="#library/argparse#argparse.ArgumentParser.parse_known_intermixed_args"><code class="docutils">parse_known_intermixed_args()</code></a> retorna uma tupla de dois itens contendo o espaço de nomes preenchido e a lista de strings de argumentos restantes. <a href="#library/argparse#argparse.ArgumentParser.parse_intermixed_args"><code class="docutils">parse_intermixed_args()</code></a> levanta um erro se houver strings de argumentos não analisadas restantes.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="registering-custom-types-or-actions">
+<h3>Registrando ações e tipos personalizados</h3>
+<dl>
+<dt class="sig" id="argparse.ArgumentParser.register">
+ArgumentParser.register(<em>registry_name</em>, <em>value</em>, <em>object</em>)</dt>
+<dd><p>Às vezes, é desejável usar uma string personalizada em mensagens de erro para fornecer uma saída mais amigável ao usuário. Nesses casos, <code class="docutils">register()</code> pode ser usado para registrar ações ou tipos personalizados com um analisador sintático e permitir que você faça referência ao tipo pelo nome registrado em vez do nome do chamável.</p>
+<p>O método <code class="docutils">register()</code> aceita três argumentos - um <em>registry_name</em>, especificando o registro interno onde o objeto será armazenado (por exemplo, <code class="docutils">action</code>, <code class="docutils">type</code>), <em>value</em>, que é a chave sob a qual o objeto será registrado, e object, o chamável a ser registrado.</p>
+<p>O exemplo a seguir mostra como registrar um tipo personalizado com um analisador:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> argparse
+<span class="k-pr">&gt;&gt;&gt; </span>parser = argparse.ArgumentParser()
+<span class="k-pr">&gt;&gt;&gt; </span>parser.register(<span class="k-txt">'type'</span>, <span class="k-txt">'hexadecimal integer'</span>, <span class="k-chave">lambda</span> s: <span class="k-func">int</span>(s, <span class="k-num">16</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>parser.add_argument(<span class="k-txt">'--foo'</span>, <span class="k-func">type</span>=<span class="k-txt">'hexadecimal integer'</span>)
+_StoreAction(option_strings=['--foo'], dest='foo', nargs=None, const=None, default=None, type='hexadecimal integer', choices=None, required=False, help=None, metavar=None, deprecated=False)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'0xFA'</span>])
+Namespace(foo=250)
+<span class="k-pr">&gt;&gt;&gt; </span>parser.parse_args([<span class="k-txt">'--foo'</span>, <span class="k-txt">'1.2'</span>])
+usage: PROG [-h] [--foo FOO]
+PROG: error: argument --foo: invalid 'hexadecimal integer' value: '1.2'
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+</section>
+<section id="exceptions">
+<h2>Exceções</h2>
+<dl>
+<dt class="sig" id="argparse.ArgumentError">
+<span class="k-chave">exception</span> argparse.ArgumentError</dt>
+<dd><p>Um erro ao criar ou usar um argumento (opcional ou posicional).</p>
+<p>O valor da string dessa exceção é a mensagem, complementada com informações sobre o argumento que a causou.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="argparse.ArgumentTypeError">
+<span class="k-chave">exception</span> argparse.ArgumentTypeError</dt>
+<dd><p>Levantada quando algo dá errado ao converter uma string de linha de comando em um tipo.</p>
+</dd></dl>
+
+<p>Guias e tutoriais</p>
+<div>
+<ul>
+<li><a href="#howto/argparse">Argparse tutorial</a></li>
+<li>Migrando código <code class="docutils">optparse</code> para <code class="docutils">argparse</code></li>
+</ul>
+</div>
+</section>
+</section>
+
+            <div></div>

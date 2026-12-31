@@ -28,6 +28,7 @@ export function para() {
   abertos.clear();
   liga();
 }
+// faz: 'roda', 'janela', 'responde' ou 'confere'
 export async function roda(dados) {
   await liga();
   return new Promise((s, f) => {
@@ -40,7 +41,8 @@ export function explica(e, cod) {
   const m = e.msg,
     q = (m.match(/'([^']*)'/) || [])[1],
     L = ((cod.split('\n')[(e.linha || 1) - 1] || '') + '').trim();
-  const on = e.linha ? `Linha ${e.linha}: ` : '';
+  const fora = e.arq && e.arq !== 'programa.py' ? `Arquivo ${e.arq}, ` : '';
+  const on = fora + (e.linha ? `${fora ? 'linha' : 'Linha'} ${e.linha}: ` : '');
   let t;
   if (e.tipo === 'IndentationError' || e.tipo === 'TabError')
     t = /expected an indented/.test(m) ? 'falta o recuo. Depois de dois pontos, a linha de baixo começa com quatro espaços.' : 'o recuo não combina com as linhas de cima. Confira os espaços do começo.';
@@ -62,8 +64,17 @@ export function explica(e, cod) {
   else if (e.tipo === 'KeyError') t = `a chave ${q ? '“' + q + '”' : ''} não existe no dicionário.`;
   else if (e.tipo === 'AttributeError') t = 'esse valor não tem essa ação. Confira o nome depois do ponto.';
   else if (e.tipo === 'ModuleNotFoundError') t = `o módulo “${q}” não está disponível aqui.`;
+  else if (e.tipo === 'FileNotFoundError') t = `o arquivo ${q && !/directory/.test(q) ? '“' + q + '”' : ''} não foi encontrado. Confira o nome e se ele já existe.`;
+  else if (e.tipo === 'AssertionError') t = 'a conferência do assert falhou: o resultado não é o esperado.';
+  else if (e.tipo === 'UnboundLocalError') t = 'a variável foi usada antes de ter valor dentro da função. Se ela é de fora, use global.';
+  else if (e.tipo === 'TypeError' && /positional argument|takes|required/.test(m)) t = 'a quantidade de valores não combina com a função. Confira o que ela recebe, e se faltou o self.';
+  else if (e.tipo === 'TypeError' && /not callable/.test(m)) t = 'isto não é uma função. Confira se sobrou um parêntese ou se o nome foi trocado.';
+  else if (e.tipo === 'TypeError' && /abstract/.test(m)) t = 'esta classe é abstrata: crie um objeto de uma classe filha que tenha todos os métodos.';
+  else if (e.tipo === 'TclError') t = m + '.';
+  else if (e.tipo === 'ImportError') t = `o nome ${q ? '“' + q + '”' : ''} não existe nesse módulo.`;
   else if (e.tipo === 'RecursionError') t = 'a função chamou a si mesma vezes demais.';
   else if (e.tipo === 'MemoryError') t = 'o programa mostrou texto demais e foi interrompido. Confira se a repetição termina.';
+  else if (e.tipo[0] === e.tipo[0].toUpperCase() && m && !/Error$/.test(e.tipo)) t = 'este erro foi levantado no seu código e ninguém tratou. Use try e except.';
   else t = 'algo deu errado aqui.';
   return { t: on + t, orig: `${e.tipo}: ${m}`, codigo: L };
 }

@@ -77,7 +77,7 @@ texto = <span class="k-txt">"# Este não é um comentário por estar entre aspas
 </pre></div>
 </div>
 <p>Essa variável especial deve ser tratada como <em>somente para leitura</em> pelo usuário. Nunca lhe atribua explicitamente um valor — do contrário, estaria criando uma outra variável (homônima) independente, que mascararia a variável especial com seu comportamento mágico.</p>
-<p>Além de <a href="#builtins/functions#int"><code class="docutils">int</code></a> e <a href="#builtins/functions#float"><code class="docutils">float</code></a>, o Python oferece suporte a outros tipos de números, tais como <code class="docutils">Decimal</code> e <code class="docutils">Fraction</code>. O Python também possui suporte embutido a <a href="#builtins/stdtypes#typesnumeric">números complexos</a>, e usa os sufixos <code class="docutils">j</code> ou <code class="docutils">J</code> para indicar a parte imaginária (por exemplo, <code class="docutils">3+5j</code>).</p>
+<p>Além de <a href="#builtins/functions#int"><code class="docutils">int</code></a> e <a href="#builtins/functions#float"><code class="docutils">float</code></a>, o Python oferece suporte a outros tipos de números, tais como <a href="#library/decimal#decimal.Decimal"><code class="docutils">Decimal</code></a> e <a href="#library/fractions#fractions.Fraction"><code class="docutils">Fraction</code></a>. O Python também possui suporte embutido a <a href="#builtins/stdtypes#typesnumeric">números complexos</a>, e usa os sufixos <code class="docutils">j</code> ou <code class="docutils">J</code> para indicar a parte imaginária (por exemplo, <code class="docutils">3+5j</code>).</p>
 </section>
 <section id="text">
 <span id="tut-strings"></span><h3>3.1.2. Texto</h3>
@@ -269,7 +269,7 @@ Usage: coisinha [OPÇÕES]
 </dd>
 <dt>f-strings</dt><dd><p>Strings literais que possuem expressões embutidas.</p>
 </dd>
-<dt>Sintaxe das strings de formato</dt><dd><p>Informações sobre formatação de string com o método <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>.</p>
+<dt><a href="#library/string#formatstrings">Sintaxe das strings de formato</a></dt><dd><p>Informações sobre formatação de string com o método <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>.</p>
 </dd>
 <dt><a href="#builtins/stdtypes#old-string-formatting">Formatação de string no estilo printf</a></dt><dd><p>As antigas operações de formatação invocadas quando as strings são o operando esquerdo do operador <code class="docutils">%</code> são descritas com mais detalhes aqui.</p>
 </dd>
@@ -324,7 +324,7 @@ True
 ['Red', 'Green', 'Blue', 'Alph']
 </pre></div>
 </div>
-<p>Todas as operações de fatiamento devolvem uma nova lista contendo os elementos solicitados. Isso significa que o seguinte fatiamento devolve uma cópia rasa da lista:</p>
+<p>Todas as operações de fatiamento devolvem uma nova lista contendo os elementos solicitados. Isso significa que o seguinte fatiamento devolve uma <a href="#library/copy#shallow-vs-deep-copy">cópia rasa</a> da lista:</p>
 <div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>correct_rgba = rgba[:]
 <span class="k-pr">&gt;&gt;&gt; </span>correct_rgba[-<span class="k-num">1</span>] = <span class="k-txt">"Alpha"</span>
 <span class="k-pr">&gt;&gt;&gt; </span>correct_rgba

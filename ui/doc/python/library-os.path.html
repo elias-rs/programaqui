@@ -1,0 +1,534 @@
+<section id="module-os.path">
+<span id="os-path-common-pathname-manipulations"></span><h1><code class="docutils">os.path</code> — Manipulações comuns de nomes de caminhos</h1>
+<p><strong>Código-fonte:</strong> Lib/genericpath.py, Lib/posixpath.py (para POSIX) e Lib/ntpath.py (para Windows).</p>
+<hr class="docutils" id="index-0">
+<p>Este módulo implementa algumas funções úteis em nomes de caminho. Para ler ou escrever arquivos veja <a href="#builtins/functions#open"><code class="docutils">open()</code></a>, e para acessar o sistema de arquivos veja o módulo <a href="#library/os#module-os"><code class="docutils">os</code></a>. Os parâmetros de caminho podem ser passados como strings, ou bytes, ou qualquer objeto que implemente o protocolo <a href="#library/os#os.PathLike"><code class="docutils">os.PathLike</code></a>.</p>
+<p>Ao contrário de um shell Unix, Python não faz nenhuma expansão <em>automática</em> de caminho. Funções como <a href="#library/os.path#os.path.expanduser"><code class="docutils">expanduser()</code></a> e <a href="#library/os.path#os.path.expandvars"><code class="docutils">expandvars()</code></a> podem ser invocadas explicitamente quando uma aplicação deseja uma expansão de caminho no estilo do shell. (Veja também o módulo <a href="#library/glob#module-glob"><code class="docutils">glob</code></a>.)</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>O módulo <a href="#library/pathlib#module-pathlib"><code class="docutils">pathlib</code></a> oferece objetos de caminho de alto nível.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Todas essas funções aceitam apenas bytes ou apenas objetos de string como seus parâmetros. O resultado é um objeto do mesmo tipo, se um caminho ou nome de arquivo for retornado.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Since different operating systems have different path name conventions, there
+are several versions of this module in the standard library.  The
+<code class="docutils">os.path</code> module is always the path module suitable for the operating
+system Python is running on, and therefore usable for local paths.  However,
+you can also import and use the individual modules if you want to manipulate
+a path that is <em>always</em> in one of the different formats.  They all have the
+same interface:</p>
+<ul>
+<li><p><code class="docutils">posixpath</code> para caminhos no estilo UNIX</p></li>
+<li><p><code class="docutils">ntpath</code> para caminhos do Windows</p></li>
+</ul>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: <a href="#library/os.path#os.path.exists"><code class="docutils">exists()</code></a>, <a href="#library/os.path#os.path.lexists"><code class="docutils">lexists()</code></a>, <a href="#library/os.path#os.path.isdir"><code class="docutils">isdir()</code></a>, <a href="#library/os.path#os.path.isfile"><code class="docutils">isfile()</code></a>, <a href="#library/os.path#os.path.islink"><code class="docutils">islink()</code></a> e <a href="#library/os.path#os.path.ismount"><code class="docutils">ismount()</code></a> agora retornam <code class="docutils">False</code> em vez de levantar uma exceção para caminhos que contêm caracteres ou bytes não representáveis no nível de sistema de operacional.</p>
+</div>
+<dl>
+<dt class="sig" id="os.path.abspath">
+os.path.abspath(<em>path</em>)</dt>
+<dd><p>Return a normalized absolutized version of the pathname <em>path</em>. On most
+platforms, this is equivalent to calling <code class="docutils">normpath(join(os.getcwd(), path))</code>.</p>
+<p>On Windows the path is normalized by the operating system,
+therefore the result can differ from <code class="docutils">normpath(join(os.getcwd(), path))</code>.
+A drive-relative path is resolved against the current directory
+of the specified drive, and the drive letter is capitalized.
+Trailing dots and spaces are stripped.
+For example:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>os.path.abspath(<span class="k-txt">'c:spam'</span>)
+'C:\\Temp\\spam'
+<span class="k-pr">&gt;&gt;&gt; </span>os.path.abspath(<span class="k-txt">'c:/temp/spam. . .'</span>)
+'c:\\temp\\spam'
+</pre></div>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p><a href="#library/os.path#os.path.join"><code class="docutils">os.path.join()</code></a> and <a href="#library/os.path#os.path.normpath"><code class="docutils">os.path.normpath()</code></a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.basename">
+os.path.basename(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o nome base do caminho <em>path</em>. Este é o segundo elemento do par retornado pela passagem de <em>path</em> para a função <a href="#library/os.path#os.path.split"><code class="docutils">split()</code></a>. Observe que o resultado desta função é diferente do programa Unix <strong>basename</strong>; onde <strong>basename</strong> para <code class="docutils">'/foo/bar/'</code> retorna <code class="docutils">'bar'</code>, a função <a href="#library/os.path#os.path.basename"><code class="docutils">basename()</code></a> retorna uma string vazia (<code class="docutils">''</code>).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.commonpath">
+os.path.commonpath(<em>paths</em>)</dt>
+<dd><p>Retorna o subcaminho comum mais longo de cada nome de caminho no iterável <em>paths</em>. Levanta <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se <em>paths</em> contiverem nomes de caminho absolutos e relativos, os <em>paths</em> estiverem em unidades diferentes ou se <em>paths</em> estiverem vazios. Ao contrário de <a href="#library/os.path#os.path.commonprefix"><code class="docutils">commonprefix()</code></a>, retorna um caminho válido.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita uma sequência de <a href="#glossary#term-path-like-object">objetos caminho ou similares</a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Qualquer iterável agora pode ser passado, em vez de apenas sequências.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.commonprefix">
+os.path.commonprefix(<em>list</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Return the longest string prefix (taken character-by-character) that is a
+prefix of all strings in <em>list</em>.  If <em>list</em> is empty, return the empty string
+(<code class="docutils">''</code>).</p>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>This function may return invalid paths because it works a
+character at a time.
+If you need a <strong>common path prefix</strong>, then the algorithm
+implemented in this function is not secure. Use
+<a href="#library/os.path#os.path.commonpath"><code class="docutils">commonpath()</code></a> for finding a common path prefix.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>os.path.commonprefix([<span class="k-txt">'/usr/lib'</span>, <span class="k-txt">'/usr/local/lib'</span>])
+'/usr/l'
+
+<span class="k-pr">&gt;&gt;&gt; </span>os.path.commonpath([<span class="k-txt">'/usr/lib'</span>, <span class="k-txt">'/usr/local/lib'</span>])
+'/usr'
+</pre></div>
+</div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.dirname">
+os.path.dirname(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o nome do diretório do nome de caminho <em>path</em>. Este é o primeiro elemento do par retornado passando <em>path</em> para a função <a href="#library/os.path#os.path.split"><code class="docutils">split()</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.exists">
+os.path.exists(<em>path</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>path</em> se referir a um caminho existente ou um descritor de arquivo aberto. Retorna <code class="docutils">False</code> para links simbólicos quebrados. Em algumas plataformas, esta função pode retornar <code class="docutils">False</code> se a permissão não for concedida para executar <a href="#library/os#os.stat"><code class="docutils">os.stat()</code></a> no arquivo solicitado, mesmo se o <em>path</em> existir fisicamente.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: <em>path</em> agora pode ser um inteiro: <code class="docutils">True</code> é retornado se for um descritor de arquivo aberto, <code class="docutils">False</code> caso contrário.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.lexists">
+os.path.lexists(<em>path</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>path</em> se referir a um caminho existente, incluindo links simbólicos quebrados. Equivalente a <a href="#library/os.path#os.path.exists"><code class="docutils">exists()</code></a> em plataformas sem <a href="#library/os#os.lstat"><code class="docutils">os.lstat()</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl id="index-1">
+<dt class="sig" id="os.path.expanduser">
+os.path.expanduser(<em>path</em>)</dt>
+<dd><p>No Unix e no Windows, retorna o argumento com um componente inicial de <code class="docutils">~</code> ou <code class="docutils">~user</code> substituído pelo diretório inicial daquele usuário <em>user</em>.</p>
+<p id="index-2">No Unix, um <code class="docutils">~</code> no início é substituído pela variável de ambiente <span id="index-16"></span><code class="docutils">HOME</code> se estiver definida; caso contrário, o diretório pessoal do usuário atual é procurado no diretório de senha através do módulo embutido <code class="docutils">pwd</code>. Um <code class="docutils">~user</code> no início é procurado diretamente no diretório de senhas.</p>
+<p>No Windows, <span id="index-17"></span><code class="docutils">USERPROFILE</code> será usada se definida; caso contrário, uma combinação de <span id="index-18"></span><code class="docutils">HOMEPATH</code> e <span id="index-19"></span><code class="docutils">HOMEDRIVE</code> será usada. Um <code class="docutils">~user</code> inicial é tratado verificando se o último componente do diretório home do usuário atual corresponde a <span id="index-20"></span><code class="docutils">USERNAME</code>, e substituindo-o se for o caso.</p>
+<p>Se a expansão falhar ou se o caminho não começar com um til, o caminho será retornado inalterado.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Não usa mais <span id="index-21"></span><code class="docutils">HOME</code> no Windows.</p>
+</div>
+</dd></dl>
+
+<dl id="index-9">
+<dt class="sig" id="os.path.expandvars">
+os.path.expandvars(<em>path</em>)</dt>
+<dd><p>Retorna o argumento com as variáveis de ambiente expandidas. Substrings da forma <code class="docutils">$name</code> ou <code class="docutils">${name}</code> são substituídas pelo valor da variável de ambiente <em>name</em>. Nomes de variáveis malformados e referências a variáveis não existentes permanecem inalterados.</p>
+<p>No Windows, expansões <code class="docutils">%name%</code> são suportadas juntamente a <code class="docutils">$name</code> e <code class="docutils">${name}</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.getatime">
+os.path.getatime(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna a hora do último acesso de <em>path</em>. O valor de retorno é um número de ponto flutuante dando o número de segundos desde a Era Unix (veja o módulo <a href="#library/time#module-time"><code class="docutils">time</code></a>). Levanta <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> se o arquivo não existe ou está inacessível.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.getmtime">
+os.path.getmtime(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna a hora da última modificação de <em>path</em>. O valor de retorno é um número de ponto flutuante dando o número de segundos desde a Era Unix (veja o módulo <a href="#library/time#module-time"><code class="docutils">time</code></a>). Levanta <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> se o arquivo não existe ou está inacessível.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.getctime">
+os.path.getctime(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o ctime do sistema que, em alguns sistemas (como Unix) é a hora da última alteração de metadados, e, em outros (como Windows), é a hora de criação de <em>path</em>. O valor de retorno é um número que fornece o número de segundos desde a Era Unix (veja o módulo <a href="#library/time#module-time"><code class="docutils">time</code></a>). Levanta <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> se o arquivo não existe ou está inacessível.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.getsize">
+os.path.getsize(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o tamanho, em bytes, de <em>path</em>. Levanta <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> se o arquivo não existe ou está inacessível.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.isabs">
+os.path.isabs(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>path</em> for um nome de caminho absoluto. No Unix, isso significa que começa com uma barra, no Windows começa com duas (contra)barras ou uma letra de unidade, caractere de dois pontos e (contra)barra juntos.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p><a href="#library/os.path#os.path.abspath"><code class="docutils">abspath()</code></a></p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: No Windows, retorna <code class="docutils">False</code> se o caminho fornecido começar com exatamente uma (contra)barra.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.isfile">
+os.path.isfile(<em>path</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>path</em> for um arquivo regular <a href="#library/os.path#os.path.exists"><code class="docutils">existente</code></a>. Isso segue links simbólicos, então <a href="#library/os.path#os.path.islink"><code class="docutils">islink()</code></a> e <a href="#library/os.path#os.path.isfile"><code class="docutils">isfile()</code></a> podem ser verdadeiros para o mesmo caminho.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.isdir">
+os.path.isdir(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>path</em> for um diretório <a href="#library/os.path#os.path.exists"><code class="docutils">existente</code></a>. Isso segue links simbólicos, então <a href="#library/os.path#os.path.islink"><code class="docutils">islink()</code></a> e <a href="#library/os.path#os.path.isdir"><code class="docutils">isdir()</code></a> podem ser verdadeiros para o mesmo caminho.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.isjunction">
+os.path.isjunction(<em>path</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>path</em> se referir a uma entrada de diretório <a href="#library/os.path#os.path.lexists"><code class="docutils">existente</code></a> que é uma junção. Sempre retorna <code class="docutils">False</code> se junções não forem suportados na plataforma atual.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.islink">
+os.path.islink(<em>path</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>path</em> se referir a uma entrada de diretório <a href="#library/os.path#os.path.exists"><code class="docutils">existente</code></a> que é um link simbólico. Sempre <code class="docutils">False</code> se links simbólicos não forem suportados pelo tempo de execução Python.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.ismount">
+os.path.ismount(<em>path</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o nome de caminho <em>path</em> for um <em>ponto de montagem</em>: um ponto em um sistema de arquivos onde um sistema de arquivos diferente foi montado. No POSIX, a função verifica se o pai de <em>path</em>, <code class="docutils"><em>path</em>/..</code>, está em um dispositivo diferente de <em>path</em>, ou se <code class="docutils"><em>path</em>/..</code> e <em>path</em> apontam para o mesmo nó-i no mesmo dispositivo – isso deve detectar pontos de montagem para todas as variantes Unix e POSIX. Não é capaz de detectar confiavelmente montagens bind no mesmo sistema de arquivos. Em sistemas Linux, sempre vai retornar <code class="docutils">True</code> para subvolumes btrfs, mesmo se eles não forem pontos de montagem. No Windows, uma raiz de letra de unidade e um UNC de compartilhamento são sempre pontos de montagem e, para qualquer outro caminho, <code class="docutils">GetVolumePathName</code> é chamado para ver se é diferente do caminho de entrada.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Adicionado suporte para detecção de pontos de montagem não raiz no Windows.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.isdevdrive">
+os.path.isdevdrive(<em>path</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o nome do caminho <em>path</em> estiver localizado em um Windows Dev Drive. Um Dev Drive é otimizado para cenários de desenvolvedor e oferece desempenho mais rápido para leitura e gravação de arquivos. É recomendado para uso em código-fonte, diretórios de construção temporários, caches de pacotes e outras operações com uso intensivo de ES.</p>
+<p>Pode levantar um erro para um caminho inválido, por exemplo, um sem uma unidade reconhecível, mas retorna <code class="docutils">False</code> em plataformas que não provêm suporte a Dev Drives. Consulte a documentação do Windows para obter informações sobre como habilitar e criar Dev Drives.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: A função já está disponível em todas as plataformas, e sempre retornará <code class="docutils">False</code> naquelas que não possuem suporte para Dev Drives</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.isreserved">
+os.path.isreserved(<em>path</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>path</em> for um caminho reservado no sistema atual.</p>
+<p>No Windows, os nomes de arquivos reservados incluem aqueles que terminam com espaço ou ponto; aqueles que contêm dois pontos (ou seja, fluxos de arquivos como “nome:fluxo”), caracteres curinga (ou seja, <code class="docutils">'*?"&lt;&gt;'</code>), encadeamento (pipe) ou caracteres de controle ASCII; bem como nomes de dispositivos DOS, como “NUL”, “CON”, “CONIN$”, “CONOUT$”, “AUX”, “PRN”, “COM1” e “LPT1”.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função aproxima regras para caminhos reservados na maioria dos sistemas Windows. Essas regras mudam com o tempo em diversas versões do Windows. Esta função pode ser atualizada em versões futuras do Python à medida que as alterações nas regras se tornarem amplamente disponíveis.</p>
+</div>
+<div class="docutils">
+<p>Disponibilidade: Windows.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.join">
+os.path.join(<em>path</em>, <em><abbr>/</abbr></em>, <em>*paths</em>)</dt>
+<dd><p>Join one or more path segments intelligently.  The return value is the
+concatenation of <em>path</em> and all members of <em>*paths</em>, with exactly one
+directory separator following each non-empty part, except the last. That is,
+the result will only end in a separator if the last part is either empty or
+ends in a separator.</p>
+<p>If a segment is an absolute path (which on Windows requires both a drive and
+a root), then all previous segments are ignored and joining continues from the
+absolute path segment. On Linux, for example:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>os.path.join(<span class="k-txt">'/home/foo'</span>, <span class="k-txt">'bar'</span>)
+'/home/foo/bar'
+<span class="k-pr">&gt;&gt;&gt; </span>os.path.join(<span class="k-txt">'/home/foo'</span>, <span class="k-txt">'/home/bar'</span>)
+'/home/bar'
+</pre></div>
+</div>
+<p>On Windows, the drive is not reset when a rooted path segment (e.g.,
+<code class="docutils">r'\foo'</code>) is encountered. If a segment is on a different drive or is an
+absolute path, all previous segments are ignored and the drive is reset. For
+example:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>os.path.join(<span class="k-txt">'c:</span><span class="k-txt">\\</span><span class="k-txt">'</span>, <span class="k-txt">'foo'</span>)
+'c:\\foo'
+<span class="k-pr">&gt;&gt;&gt; </span>os.path.join(<span class="k-txt">'c:</span><span class="k-txt">\\</span><span class="k-txt">foo'</span>, <span class="k-txt">'d:</span><span class="k-txt">\\</span><span class="k-txt">bar'</span>)
+'d:\\bar'
+</pre></div>
+</div>
+<p>Note that since there is a current directory for each drive,
+<code class="docutils">os.path.join("c:", "foo")</code> represents a path relative to the current
+directory on drive <code class="docutils">C:</code> (<code class="docutils">c:foo</code>), not <code class="docutils">c:\foo</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a> para <em>path</em> e <em>paths</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.normcase">
+os.path.normcase(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Normaliza o estado de letras maiúsculas/minúsculas de um nome de caminho. No Windows, converte todos os caracteres do nome do caminho em minúsculas e também converte barras normais em barras invertidas. Em outros sistemas operacionais, retorna o caminho inalterado.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.normpath">
+os.path.normpath(<em>path</em>)</dt>
+<dd><p>Normaliza um nome de caminho retirando separadores redundantes e referências de nível superior para que <code class="docutils">A//B</code>, <code class="docutils">A/B/</code>, <code class="docutils">A/./B</code> e <code class="docutils">A/foo/../B</code> todos se tornem <code class="docutils">A/B</code>. Essa manipulação de string pode mudar o significado de um caminho que contém links simbólicos. No Windows, ele converte barras normais em barras invertidas. Para normalizar o estado de letras maiúsculas/minúsculas, use <a href="#library/os.path#os.path.normcase"><code class="docutils">normcase()</code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Em sistemas POSIX, de acordo com IEEE Std 1003.1 2013 Edition; 4.13 Pathname Resolution, se um nome de caminho começa com exatamente duas barras, o primeiro componente após os caracteres iniciais pode ser interpretado em um forma definida pela implementação, embora mais de dois caracteres iniciais devam ser tratados como um único caractere.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.realpath">
+os.path.realpath(<em>path</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>strict=False</em>)</dt>
+<dd><p>Return the canonical path of the specified filename, eliminating any symbolic
+links encountered in the path (if they are supported by the operating
+system). On Windows, this function will also resolve MS-DOS (also called 8.3)
+style names such as <code class="docutils">C:\\PROGRA~1</code> to <code class="docutils">C:\\Program Files</code>.
+The returned path uses the case reported by the operating system,
+which can differ from the case of <em>path</em>,
+in particular the drive letter is capitalized.</p>
+<p>Por padrão, o caminho é avaliado até o primeiro componente que não existe, é um laço de link simbólico ou cuja avaliação levanta <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>. Todos esses componentes são anexados inalterados à parte existente do caminho.</p>
+<p>Alguns erros tratados dessa forma incluem “acesso negado”, “não é um diretório” ou “argumento inválido para função interna”. Assim, o caminho resultante pode estar ausente ou inacessível, ainda pode conter links ou laços e pode passar por diretórios não especificados.</p>
+<p>Esse comportamento pode ser modificado por argumentos nomeados:</p>
+<p>Se <em>strict</em> for <code class="docutils">True</code>, o primeiro erro encontrado ao avaliar o caminho será levantado novamente. Em particular, <a href="#builtins/exceptions#FileNotFoundError"><code class="docutils">FileNotFoundError</code></a> é levantada se <em>path</em> não existir, ou outro <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> se ele estiver inacessível.</p>
+<p>Se <em>strict</em> for <a href="#library/os.path#os.path.ALLOW_MISSING"><code class="docutils">os.path.ALLOW_MISSING</code></a>, erros diferentes de <a href="#builtins/exceptions#FileNotFoundError"><code class="docutils">FileNotFoundError</code></a> serão levantados novamente (como em <code class="docutils">strict=True</code>). Portanto, o caminho retornado não conterá nenhum link simbólico, mas o arquivo nomeado e alguns de seus diretórios pais podem estar ausentes.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Esta função emula o procedimento do sistema operacional para tornar um caminho canônico, que difere ligeiramente entre o Windows e o UNIX  em relação a como links e componentes de caminho subsequentes interagem.</p>
+<p>As APIs do sistema operacional tornam os caminhos canônicos conforme necessário, portanto, normalmente não é necessário chamar esta função.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Links simbólicos e junções agora são resolvidos no Windows.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: O parâmetro <em>strict</em> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: O valor <a href="#library/os.path#os.path.ALLOW_MISSING"><code class="docutils">ALLOW_MISSING</code></a> para o parâmetro <em>strict</em> foi adicionado.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.ALLOW_MISSING">
+os.path.ALLOW_MISSING</dt>
+<dd><p>Valor especial usado para o argumento <em>strict</em> em <a href="#library/os.path#os.path.realpath"><code class="docutils">realpath()</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.14.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.relpath">
+os.path.relpath(<em>path</em>, <em>start=os.curdir</em>)</dt>
+<dd><p>Retorna um caminho de arquivo relativo a <em>caminho</em> do diretório atual ou de um diretório <em>start</em> opcional. Este é um cálculo de caminho: o sistema de arquivos não é acessado para confirmar a existência ou natureza de <em>path</em> ou <em>start</em>. No Windows, <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantada quando <em>path</em> e <em>start</em> estão em unidades diferentes.</p>
+<p><em>start</em> tem como padrão <a href="#library/os#os.curdir"><code class="docutils">os.curdir</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.samefile">
+os.path.samefile(<em>path1</em>, <em>path2</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se ambos os argumentos de nome de caminho se referem ao mesmo arquivo ou diretório. Isso é determinado pelo número do dispositivo e número do nó-i e levanta uma exceção se uma chamada <a href="#library/os#os.stat"><code class="docutils">os.stat()</code></a> em qualquer um dos caminhos falhar.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Adicionado suporte ao Windows.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: O Windows agora usa a mesma implementação que todas as outras plataformas.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.sameopenfile">
+os.path.sameopenfile(<em>fp1</em>, <em>fp2</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se os descritores de arquivo <em>fp1</em> e <em>fp2</em> fazem referência ao mesmo arquivo.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Adicionado suporte ao Windows.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.samestat">
+os.path.samestat(<em>stat1</em>, <em>stat2</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se as tuplas de estatísticas <em>stat1</em> e <em>stat2</em> fazem referência ao mesmo arquivo. Essas estruturas podem ter sido retornadas por <a href="#library/os#os.fstat"><code class="docutils">os.fstat()</code></a>, <a href="#library/os#os.lstat"><code class="docutils">os.lstat()</code></a> ou <a href="#library/os#os.stat"><code class="docutils">os.stat()</code></a>. Esta função implementa a comparação subjacente usada por <a href="#library/os.path#os.path.samefile"><code class="docutils">samefile()</code></a> e <a href="#library/os.path#os.path.sameopenfile"><code class="docutils">sameopenfile()</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Adicionado suporte ao Windows.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.split">
+os.path.split(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Split the pathname <em>path</em> into a pair, <code class="docutils">(head, tail)</code> where <em>tail</em> is the
+last pathname component and <em>head</em> is everything leading up to that.  The
+<em>tail</em> part will never contain a slash; if <em>path</em> ends in a slash, <em>tail</em>
+will be empty.  If there is no slash in <em>path</em>, <em>head</em> will be empty.  If
+<em>path</em> is empty, both <em>head</em> and <em>tail</em> are empty.  Trailing slashes are
+stripped from <em>head</em> unless it is the root (one or more slashes only).  In
+all cases, <code class="docutils">join(head, tail)</code> returns a path to the same location as <em>path</em>
+(but the strings may differ).  Also see the functions <a href="#library/os.path#os.path.join"><code class="docutils">join()</code></a>,
+<a href="#library/os.path#os.path.dirname"><code class="docutils">dirname()</code></a> and <a href="#library/os.path#os.path.basename"><code class="docutils">basename()</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.splitdrive">
+os.path.splitdrive(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Divide o nome do caminho <em>path</em> em um par <code class="docutils">(unidade, rabo)</code> onde <em>unidade</em> é um ponto de montagem ou uma string vazia. Em sistemas que não usam especificações de unidade, <em>unidade</em> sempre será a string vazia. Em todos os casos, <code class="docutils">unidade + rabo</code> será o mesmo que <em>path</em>.</p>
+<p>No Windows, divide um nome de caminho em unidade/ponto de compartilhamento UNC e caminho relativo.</p>
+<p>Se o caminho contiver uma letra de unidade, a unidade conterá tudo, incluindo os dois pontos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>splitdrive(<span class="k-txt">"c:/dir"</span>)
+("c:", "/dir")
+</pre></div>
+</div>
+<p>Se o caminho contiver um caminho UNC, a unidade conterá o nome do host e o compartilhamento:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>splitdrive(<span class="k-txt">"//host/computador/diretório"</span>)
+("//host/computador", "/diretório")
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.splitroot">
+os.path.splitroot(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Divide o nome de caminho <em>path</em> em uma tupla de 3 itens <code class="docutils">(drive, root, tail)</code> onde <em>drive</em> é um nome de dispositivo ou ponto de montagem, <em>root</em> é uma string de separadores após a unidade e <em>tail</em> é tudo depois da raiz. Qualquer um desses itens pode ser uma string vazia. Em todos os casos, <code class="docutils">drive + root + tail</code> será igual a <em>path</em>.</p>
+<p>Em sistemas POSIX, <em>drive</em> está sempre vazio. A <em>root</em> pode estar vazia (se <em>path</em> for relativo), uma única barra (se <em>path</em> for absoluto) ou duas barras (definidas pela implementação de acordo com IEEE Std 1003.1-2017; 4.13 Pathname Resolution.) Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>splitroot(<span class="k-txt">'/home/sam'</span>)
+('', '/', 'home/sam')
+<span class="k-pr">&gt;&gt;&gt; </span>splitroot(<span class="k-txt">'//home/sam'</span>)
+('', '//', 'home/sam')
+<span class="k-pr">&gt;&gt;&gt; </span>splitroot(<span class="k-txt">'///home/sam'</span>)
+('', '/', '//home/sam')
+</pre></div>
+</div>
+<p>No Windows, <em>drive</em> pode estar vazio, ser um nome de letra de unidade, um compartilhamento UNC ou um nome de dispositivo. <em>root</em> pode estar vazio, ser uma barra ou uma barra invertida. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>splitroot(<span class="k-txt">'C:/Users/Sam'</span>)
+('C:', '/', 'Users/Sam')
+<span class="k-pr">&gt;&gt;&gt; </span>splitroot(<span class="k-txt">'//Server/Share/Users/Sam'</span>)
+('//Server/Share', '/', 'Users/Sam')
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.splitext">
+os.path.splitext(<em>path</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Divida o nome do caminho <em>path</em> em um par <code class="docutils">(root, ext)</code> de modo que <code class="docutils">root + ext == path</code>, e a extensão, <em>ext</em>, esteja vazia ou comece com um ponto e contenha no máximo um período.</p>
+<p>Se o caminho não contiver extensão, <em>ext</em> será <code class="docutils">''</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>splitext(<span class="k-txt">'bar'</span>)
+('bar', '')
+</pre></div>
+</div>
+<p>Se o caminho contiver uma extensão, <em>ext</em> será definido para esta extensão, incluindo o ponto inicial. Observe que os períodos anteriores serão ignorados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>splitext(<span class="k-txt">'foo.bar.exe'</span>)
+('foo.bar', '.exe')
+<span class="k-pr">&gt;&gt;&gt; </span>splitext(<span class="k-txt">'/foo/bar.exe'</span>)
+('/foo/bar', '.exe')
+</pre></div>
+</div>
+<p>Os períodos iniciais do último componente do caminho são considerados parte da raiz:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>splitext(<span class="k-txt">'.cshrc'</span>)
+('.cshrc', '')
+<span class="k-pr">&gt;&gt;&gt; </span>splitext(<span class="k-txt">'/foo/....jpg'</span>)
+('/foo/....jpg', '')
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Aceita um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="os.path.supports_unicode_filenames">
+os.path.supports_unicode_filenames</dt>
+<dd><p><code class="docutils">True</code> se strings Unicode arbitrárias podem ser usadas como nomes de arquivo (dentro das limitações impostas pelo sistema de arquivos).</p>
+</dd></dl>
+
+</section>
+
+            <div></div>

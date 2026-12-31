@@ -1,0 +1,1458 @@
+=== Movimento | guia/jogos
+# A janela do jogo | Preparar a área de desenho | jogo.py
+A: O Canvas é uma área de desenho. A posição zero, zero fica no canto de cima, à esquerda. O xis cresce para a direita, e o ípsilon, para baixo.
+import tkinter as tk
+janela = tk.Tk()
+tela = tk.Canvas(janela, width=300, height=180, bg="#10243a")
+tela.pack()
+tela.create_oval(10, 10, 40, 40, fill="gold")
+tela.create_text(150, 90, text="150, 90", fill="white")
+janela.mainloop()
+P: Crie uma janela com o título Meu jogo; Ponha um Canvas de 400 por 240, com fundo #10243a; Desenhe um círculo gold de 180, 100 até 220, 140; Escreva Pronto? em branco, no ponto 200, 40
+D: create_oval recebe o canto de cima e o canto de baixo do quadro em volta do círculo.
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Meu jogo")
+tela = tk.Canvas(janela, width=400, height=240, bg="#10243a")
+tela.pack()
+tela.create_oval(180, 100, 220, 140, fill="gold")
+tela.create_text(200, 40, text="Pronto?", fill="white")
+janela.mainloop()
+U: Canvas, create_oval, create_text
+# O laço do jogo | Repetir várias vezes por segundo | laco.py
+K: guia/jogos#laco
+A: Um jogo repete três passos sem parar: ler os controles, atualizar as posições e desenhar. O after faz essa repetição.
+import tkinter as tk
+def quadro():
+    tela.move(bola, 3, 0)
+    janela.after(30, quadro)
+janela = tk.Tk()
+tela = tk.Canvas(janela, width=300, height=100, bg="white")
+tela.pack()
+bola = tela.create_oval(0, 40, 20, 60, fill="tomato")
+quadro()
+janela.mainloop()
+A: Trinta milissegundos entre um quadro e outro dão uns trinta e três quadros por segundo. É o bastante para parecer movimento.
+for ms in [100, 30, 16]:
+    print(ms, "ms ->", round(1000 / ms), "por segundo")
+P: Crie uma janela com o título Laço e um Canvas de 300 por 200; Desenhe um quadrado de 0, 0 até 20, 20; A cada 50 milissegundos, mova o quadrado 2 para a direita e 1 para baixo; Escreva embaixo do Canvas quantos quadros já passaram, em um texto que começa em 0
+D: A função quadro move, soma 1, muda o texto e agenda ela mesma. Comece com janela.after(50, quadro).
+M:
+import tkinter as tk
+n = 0
+
+def quadro():
+    global n
+    n += 1
+    tela.move(q, 2, 1)
+    t.config(text=n)
+    janela.after(50, quadro)
+
+janela = tk.Tk()
+janela.title("Laço")
+tela = tk.Canvas(janela, width=300, height=200, bg="white")
+tela.pack()
+q = tela.create_rectangle(0, 0, 20, 20, fill="teal")
+t = tk.Label(janela, text=0)
+t.pack()
+janela.after(50, quadro)
+janela.mainloop()
+T: passa 100;passa 500
+U: after, move
+# Desenhar formas | Montar um personagem com formas | formas_jogo.py
+K: guia/jogos#desenhar
+A: Com poucas formas, você monta quase tudo. Quem é desenhado depois fica por cima.
+import tkinter as tk
+janela = tk.Tk()
+c = tk.Canvas(janela, width=200, height=150, bg="white")
+c.pack()
+c.create_oval(60, 30, 140, 110, fill="#8ecae6")
+c.create_oval(80, 55, 92, 67, fill="black")
+c.create_oval(108, 55, 120, 67, fill="black")
+c.create_arc(80, 60, 120, 95, start=200, extent=140,
+             style="arc", width=3)
+janela.mainloop()
+A: O polígono liga vários pontos. Com tag, várias formas viram um grupo e se movem juntas.
+import tkinter as tk
+janela = tk.Tk()
+c = tk.Canvas(janela, width=200, height=120, bg="white")
+c.pack()
+c.create_polygon(20, 60, 60, 20, 100, 60, fill="brown",
+                 tags="casa")
+c.create_rectangle(30, 60, 90, 100, fill="wheat", tags="casa")
+c.move("casa", 60, 0)
+janela.mainloop()
+P: Crie uma janela com o título Foguete e um Canvas de 200 por 220, com fundo #10243a; Com a tag foguete, desenhe nesta ordem: o corpo, um retângulo white de 85, 60 até 115, 140; o bico, um polígono tomato com os pontos 85, 60, 100, 30 e 115, 60; a janela, um oval skyblue de 92, 75 até 108, 91; Mova o foguete inteiro 20 para cima
+D: tela.move("foguete", 0, -20)
+M:
+import tkinter as tk
+janela = tk.Tk()
+janela.title("Foguete")
+tela = tk.Canvas(janela, width=200, height=220, bg="#10243a")
+tela.pack()
+tela.create_rectangle(85, 60, 115, 140, fill="white", tags="foguete")
+tela.create_polygon(85, 60, 100, 30, 115, 60, fill="tomato", tags="foguete")
+tela.create_oval(92, 75, 108, 91, fill="skyblue", tags="foguete")
+tela.move("foguete", 0, -20)
+janela.mainloop()
+U: create_polygon, tags, move
+# Mover com o teclado | Andar com as setas | teclado.py
+K: guia/janelas#eventos
+A: Ligue cada seta a uma função que move o personagem. O dicionário evita repetir quatro funções iguais.
+import tkinter as tk
+PASSO = {"Left": (-10, 0), "Right": (10, 0),
+         "Up": (0, -10), "Down": (0, 10)}
+def anda(ev):
+    if ev.keysym in PASSO:
+        c.move(p, *PASSO[ev.keysym])
+janela = tk.Tk()
+c = tk.Canvas(janela, width=300, height=160, bg="white")
+c.pack()
+p = c.create_rectangle(140, 70, 160, 90, fill="green")
+janela.bind("<Key>", anda)
+janela.mainloop()
+P: Crie uma janela com o título Andar e um Canvas de 300 por 200; Desenhe o jogador, um retângulo de 140, 90 até 160, 110; Cada seta anda 10 pontos na direção dela; A tecla r leva o jogador de volta ao começo
+D: tela.coords(jogador, 140, 90, 160, 110) põe em um lugar exato.
+M:
+import tkinter as tk
+PASSO = {"Left": (-10, 0), "Right": (10, 0), "Up": (0, -10), "Down": (0, 10)}
+
+def anda(ev):
+    if ev.keysym in PASSO:
+        tela.move(jogador, *PASSO[ev.keysym])
+    elif ev.keysym == "r":
+        tela.coords(jogador, 140, 90, 160, 110)
+
+janela = tk.Tk()
+janela.title("Andar")
+tela = tk.Canvas(janela, width=300, height=200, bg="white")
+tela.pack()
+jogador = tela.create_rectangle(140, 90, 160, 110, fill="green")
+janela.bind("<Key>", anda)
+janela.mainloop()
+T: tecla Right;tecla Right;tecla Down;tecla Left;tecla Up;tecla r;tecla Up
+U: bind, keysym
+# Mover com o mouse | Seguir e clicar | mouse.py
+K: guia/janelas#eventos
+A: O evento Motion acontece quando o mouse se mexe. O evento traz a posição em xis e ípsilon.
+import tkinter as tk
+def segue(ev):
+    c.coords(alvo, ev.x - 15, ev.y - 15, ev.x + 15, ev.y + 15)
+janela = tk.Tk()
+c = tk.Canvas(janela, width=300, height=160, bg="white")
+c.pack()
+alvo = c.create_oval(0, 0, 30, 30, outline="red", width=3)
+c.bind("<Motion>", segue)
+janela.mainloop()
+A: O Button um é o clique do botão esquerdo. Serve para marcar um ponto na tela.
+import tkinter as tk
+def marca(ev):
+    c.create_oval(ev.x - 4, ev.y - 4, ev.x + 4, ev.y + 4,
+                  fill="blue")
+janela = tk.Tk()
+c = tk.Canvas(janela, width=300, height=120, bg="white")
+c.pack()
+c.bind("<Button-1>", marca)
+janela.mainloop()
+P: Crie uma janela com o título Raquete e um Canvas de 300 por 200; Desenhe a raquete, um retângulo de 120, 180 até 180, 190; Quando o mouse se mexe, o centro da raquete segue o xis dele, na mesma altura; Cada clique desenha uma bola de raio 5 no ponto clicado
+D: tela.coords(raquete, ev.x - 30, 180, ev.x + 30, 190)
+M:
+import tkinter as tk
+
+def segue(ev):
+    tela.coords(raquete, ev.x - 30, 180, ev.x + 30, 190)
+
+def bola(ev):
+    tela.create_oval(ev.x - 5, ev.y - 5, ev.x + 5, ev.y + 5, fill="orange")
+
+janela = tk.Tk()
+janela.title("Raquete")
+tela = tk.Canvas(janela, width=300, height=200, bg="white")
+tela.pack()
+raquete = tela.create_rectangle(120, 180, 180, 190, fill="navy")
+tela.bind("<Motion>", segue)
+tela.bind("<Button-1>", bola)
+janela.mainloop()
+T: mouse 60 100 Motion;mouse 200 50 Motion;mouse 200 50;mouse 90 80
+U: <Motion>, <Button-1>
+# Velocidade igual em todo computador | Usar o tempo que passou | tempo.py
+K: library/time
+A: Um computador lento faz menos quadros. Se cada quadro andar sempre o mesmo tanto, o jogo fica lento nele. A saída é andar conforme o tempo que passou.
+velocidade = 100
+for quadros in [60, 20]:
+    dt = 1 / quadros
+    x = 0
+    for q in range(quadros):
+        x += velocidade * dt
+    print(quadros, "quadros:", round(x))
+A: Meça o tempo com perf counter: guarde o anterior e subtraia a cada quadro.
+import time
+antes = time.perf_counter()
+agora = time.perf_counter()
+dt = agora - antes
+print(dt >= 0)
+P: Crie anda(x, velocidade, dt), que devolve a posição nova; Crie simula(quadros), que simula 2 segundos com velocidade 150, fazendo tantos quadros por segundo, e devolve a posição final arredondada; Mostre simula(60), simula(30) e simula(10); Os três precisam dar o mesmo valor
+D: Em 2 segundos são quadros * 2 voltas, cada uma com dt = 1 / quadros.
+M:
+def anda(x, velocidade, dt):
+    return x + velocidade * dt
+
+def simula(quadros):
+    x = 0
+    for i in range(quadros * 2):
+        x = anda(x, 150, 1 / quadros)
+    return round(x)
+
+print(simula(60))
+print(simula(30))
+print(simula(10))
+U: def anda, def simula
+# Limites da tela | Não deixar sair, ou quicar | limites_tela.py
+A: Para quicar, inverta a velocidade quando a bola tocar a borda. O coords devolve os quatro lados da figura.
+import tkinter as tk
+def quadro():
+    global vx
+    c.move(b, vx, 0)
+    x1, y1, x2, y2 = c.coords(b)
+    if x1 <= 0 or x2 >= 200:
+        vx = -vx
+    janela.after(30, quadro)
+janela = tk.Tk()
+c = tk.Canvas(janela, width=200, height=80, bg="white")
+c.pack()
+b = c.create_oval(90, 30, 110, 50, fill="red")
+vx = 5
+quadro()
+janela.mainloop()
+A: Para segurar o jogador dentro da tela, use max e min.
+for x in [-20, 50, 400]:
+    print(x, "->", max(0, min(280, x)))
+P: Crie uma janela com o título Quica e um Canvas de 200 por 120; Desenhe a bola de 90, 50 até 110, 70; A cada 40 milissegundos, mova 10 na horizontal e 5 na vertical; Se tocar um lado, inverta a direção horizontal; Se tocar em cima ou embaixo, inverta a vertical; O primeiro movimento acontece logo ao abrir
+D: Mova primeiro e confira depois, com <= 0 e >= 200 ou >= 120.
+M:
+import tkinter as tk
+vx, vy = 10, 5
+
+def quadro():
+    global vx, vy
+    tela.move(bola, vx, vy)
+    x1, y1, x2, y2 = tela.coords(bola)
+    if x1 <= 0 or x2 >= 200:
+        vx = -vx
+    if y1 <= 0 or y2 >= 120:
+        vy = -vy
+    janela.after(40, quadro)
+
+janela = tk.Tk()
+janela.title("Quica")
+tela = tk.Canvas(janela, width=200, height=120, bg="white")
+tela.pack()
+bola = tela.create_oval(90, 50, 110, 70, fill="crimson")
+quadro()
+janela.mainloop()
+T: passa 400;passa 600;passa 1000
+U: coords, after
+=== Regras | guia/jogos
+# Colisão | Saber quando duas coisas se tocam | colisao.py
+K: guia/jogos#colisao
+A: Dois retângulos se tocam quando um não está inteiro à esquerda, à direita, acima nem abaixo do outro.
+def toca(a, b):
+    return (a[0] < b[2] and a[2] > b[0]
+            and a[1] < b[3] and a[3] > b[1])
+print(toca((0, 0, 10, 10), (5, 5, 20, 20)))
+print(toca((0, 0, 10, 10), (30, 0, 40, 10)))
+A: Entre dois círculos, meça a distância entre os centros. Se for menor que a soma dos raios, eles se tocam.
+import math
+d = math.dist((0, 0), (6, 8))
+print(d, d < 5 + 7)
+P: Crie toca(a, b) para retângulos no formato (x1, y1, x2, y2); Crie uma janela com o título Colisão e um Canvas de 300 por 120; Desenhe o jogador de 20, 40 até 50, 70 e o muro de 120, 20 até 140, 100; A seta para a direita, Right, anda 20, mas só se não for entrar no muro; Embaixo, um texto vazio, que mostra Bateu! quando ele é impedido
+D: Calcule a posição nova antes de mover: [x1 + 20, y1, x2 + 20, y2].
+M:
+import tkinter as tk
+
+def toca(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+def direita(ev):
+    x1, y1, x2, y2 = tela.coords(jogador)
+    novo = (x1 + 20, y1, x2 + 20, y2)
+    if toca(novo, tela.coords(muro)):
+        t.config(text="Bateu!")
+    else:
+        tela.coords(jogador, *novo)
+
+janela = tk.Tk()
+janela.title("Colisão")
+tela = tk.Canvas(janela, width=300, height=120, bg="white")
+tela.pack()
+jogador = tela.create_rectangle(20, 40, 50, 70, fill="green")
+muro = tela.create_rectangle(120, 20, 140, 100, fill="gray")
+t = tk.Label(janela, text="")
+t.pack()
+janela.bind("<Right>", direita)
+janela.mainloop()
+T: tecla Right;tecla Right;tecla Right;tecla Right;tecla Right
+U: def toca
+# Pontuação | Contar e mostrar os pontos | pontuacao.py
+K: guia/jogos#mexer
+A: Guarde os pontos em uma variável e mostre em um texto do Canvas. O itemconfig muda o texto sem desenhar outro.
+import tkinter as tk
+janela = tk.Tk()
+c = tk.Canvas(janela, width=240, height=80, bg="#222")
+c.pack()
+placar = c.create_text(120, 40, text="Pontos: 0",
+                       fill="white", font=("Arial", 18))
+pontos = 30
+c.itemconfig(placar, text=f"Pontos: {pontos}")
+janela.mainloop()
+P: Crie uma janela com o título Alvo e um Canvas de 300 por 200; Escreva Pontos: 0 no ponto 150, 15; Desenhe o alvo, um oval de 130, 80 até 170, 120; Clicar no alvo dá 10 pontos; Clicar fora dele tira 5, sem passar de zero para baixo
+D: Confira a posição do clique com tela.coords(alvo). Primeiro o texto, depois o alvo.
+M:
+import tkinter as tk
+pontos = 0
+
+def clica(ev):
+    global pontos
+    x1, y1, x2, y2 = tela.coords(alvo)
+    if x1 <= ev.x <= x2 and y1 <= ev.y <= y2:
+        pontos += 10
+    else:
+        pontos = max(0, pontos - 5)
+    tela.itemconfig(placar, text=f"Pontos: {pontos}")
+
+janela = tk.Tk()
+janela.title("Alvo")
+tela = tk.Canvas(janela, width=300, height=200, bg="white")
+tela.pack()
+placar = tela.create_text(150, 15, text="Pontos: 0")
+alvo = tela.create_oval(130, 80, 170, 120, fill="red")
+tela.bind("<Button-1>", clica)
+janela.mainloop()
+T: mouse 150 100;mouse 150 100;mouse 10 10;mouse 10 50;mouse 10 90;mouse 10 95;mouse 10 99
+U: itemconfig
+# Vidas | Perder uma vida e continuar | vidas.py
+A: Mostre as vidas com símbolos: é mais rápido de entender do que um número. Quando acabam, o jogo para.
+for vidas in [3, 2, 1, 0]:
+    print("♥" * vidas + "♡" * (3 - vidas))
+P: Crie uma janela com o título Vidas e um Canvas de 240 por 160; Escreva ♥♥♥ no ponto 40, 15; Uma pedra, retângulo de 110, 0 até 130, 20, cai 40 a cada 100 milissegundos; Quando a parte de baixo passar de 160, tira uma vida e a pedra volta ao começo; Sem vidas, apague a pedra, escreva Fim de jogo no ponto 120, 80 e pare
+D: O texto das vidas é "♥" * vidas. Para parar, não chame o after.
+M:
+import tkinter as tk
+vidas = 3
+
+def quadro():
+    global vidas
+    tela.move(pedra, 0, 40)
+    if tela.coords(pedra)[3] > 160:
+        vidas -= 1
+        tela.itemconfig(texto, text="♥" * vidas)
+        if vidas == 0:
+            tela.delete(pedra)
+            tela.create_text(120, 80, text="Fim de jogo")
+            return
+        tela.coords(pedra, 110, 0, 130, 20)
+    janela.after(100, quadro)
+
+janela = tk.Tk()
+janela.title("Vidas")
+tela = tk.Canvas(janela, width=240, height=160, bg="white")
+tela.pack()
+texto = tela.create_text(40, 15, text="♥♥♥", fill="red")
+pedra = tela.create_rectangle(110, 0, 130, 20, fill="gray")
+janela.after(100, quadro)
+janela.mainloop()
+T: passa 300;passa 200;passa 400;passa 1000
+U: vidas, itemconfig
+# Itens que aparecem | Criar itens em lugares sorteados | itens.py
+K: library/random
+A: Sorteie a posição com randint e guarde cada item em uma lista. Assim você pode mexer em todos e apagar um só.
+import random, tkinter as tk
+janela = tk.Tk()
+c = tk.Canvas(janela, width=300, height=120, bg="white")
+c.pack()
+itens = []
+for i in range(5):
+    x = random.randint(10, 270)
+    itens.append(c.create_oval(x, 50, x + 20, 70,
+                               fill="gold"))
+c.delete(itens.pop())
+print(len(itens), "moedas")
+janela.mainloop()
+P: Crie uma janela com o título Moedas e um Canvas de 300 por 200; A cada 500 milissegundos, sorteie x com randint(0, 280) e y com randint(0, 180), nessa ordem, e desenhe uma moeda, oval de x, y até x + 20, y + 20; Guarde em uma lista; Se passar de 5 moedas, apague a mais antiga; Embaixo do Canvas, mostre quantas há, começando em 0
+D: tela.delete(moedas.pop(0)) apaga a primeira.
+M:
+import random
+import tkinter as tk
+moedas = []
+
+def nova():
+    x = random.randint(0, 280)
+    y = random.randint(0, 180)
+    moedas.append(tela.create_oval(x, y, x + 20, y + 20, fill="gold"))
+    if len(moedas) > 5:
+        tela.delete(moedas.pop(0))
+    t.config(text=len(moedas))
+    janela.after(500, nova)
+
+janela = tk.Tk()
+janela.title("Moedas")
+tela = tk.Canvas(janela, width=300, height=200, bg="white")
+tela.pack()
+t = tk.Label(janela, text=0)
+t.pack()
+janela.after(500, nova)
+janela.mainloop()
+T: passa 1000;passa 2000;passa 1000
+U: random, append, delete
+# Inimigo simples | Ensinar alguém a perseguir | inimigo.py
+A: Um inimigo simples compara as posições e dá um passo na direção do jogador.
+jogador, inimigo = 100, 20
+for i in range(4):
+    if inimigo < jogador:
+        inimigo += 15
+    elif inimigo > jogador:
+        inimigo -= 15
+    print(inimigo)
+P: Crie uma janela com o título Fuja e um Canvas de 300 por 100; O jogador é um retângulo de 200, 40 até 220, 60; O inimigo é um oval de 0, 40 até 20, 60; A cada 200 milissegundos, o inimigo anda 10 na direção do jogador; As setas Left e Right movem o jogador 30; Quando o inimigo encostar, ou seja, a distância entre os lados esquerdos for menor que 20, escreva Pegou! no ponto 150, 15 e pare o inimigo
+D: dx = tela.coords(jogador)[0] - tela.coords(inimigo)[0]
+M:
+import tkinter as tk
+
+def quadro():
+    dx = tela.coords(jogador)[0] - tela.coords(inimigo)[0]
+    tela.move(inimigo, 10 if dx > 0 else -10, 0)
+    dx = tela.coords(jogador)[0] - tela.coords(inimigo)[0]
+    if abs(dx) < 20:
+        tela.create_text(150, 15, text="Pegou!")
+        return
+    janela.after(200, quadro)
+
+janela = tk.Tk()
+janela.title("Fuja")
+tela = tk.Canvas(janela, width=300, height=100, bg="white")
+tela.pack()
+jogador = tela.create_rectangle(200, 40, 220, 60, fill="green")
+inimigo = tela.create_oval(0, 40, 20, 60, fill="purple")
+janela.bind("<Left>", lambda ev: tela.move(jogador, -30, 0))
+janela.bind("<Right>", lambda ev: tela.move(jogador, 30, 0))
+janela.after(200, quadro)
+janela.mainloop()
+T: passa 1000;tecla Left;passa 1000;tecla Right;passa 3000
+U: abs, after
+# Ganhar e perder | Controlar o estado do jogo | estado.py
+A: O jogo tem estados: jogando, ganhou e perdeu. Uma variável guarda o estado, e cada parte confere antes de agir.
+estado = "jogando"
+pontos = 0
+for coletou in [1, 1, 1]:
+    if estado == "jogando":
+        pontos += coletou
+        if pontos == 3:
+            estado = "ganhou"
+print(estado)
+P: Crie uma janela com o título Corrida; Mostre dois textos: Cliques: 0 e Tempo: 5; O botão Correr soma um clique; A cada segundo, o tempo diminui 1; Com 5 cliques antes de o tempo acabar, o primeiro texto vira Você ganhou!; Se o tempo chegar a 0, vira Tempo esgotado; Depois do fim, os cliques e o relógio não mudam mais nada
+D: Comece cada função com if estado != "jogando": return
+M:
+import tkinter as tk
+estado = "jogando"
+cliques, tempo = 0, 5
+
+def corre():
+    global cliques, estado
+    if estado != "jogando":
+        return
+    cliques += 1
+    a.config(text=f"Cliques: {cliques}")
+    if cliques == 5:
+        estado = "ganhou"
+        a.config(text="Você ganhou!")
+
+def passa():
+    global tempo, estado
+    if estado != "jogando":
+        return
+    tempo -= 1
+    b.config(text=f"Tempo: {tempo}")
+    if tempo == 0:
+        estado = "perdeu"
+        a.config(text="Tempo esgotado")
+        return
+    janela.after(1000, passa)
+
+janela = tk.Tk()
+janela.title("Corrida")
+a = tk.Label(janela, text="Cliques: 0")
+a.pack()
+b = tk.Label(janela, text="Tempo: 5")
+b.pack()
+tk.Button(janela, text="Correr", command=corre).pack()
+janela.after(1000, passa)
+janela.mainloop()
+T: clica Correr;clica Correr;passa 2000;clica Correr;clica Correr;clica Correr;clica Correr;passa 5000
+U: estado
+# Desafio: pegue as frutas | Um jogo com tudo o que você aprendeu | frutas.py
+K: library/random
+A: Reúna as peças: a cesta anda com as setas, as frutas caem, a colisão dá pontos e deixar cair tira uma vida.
+partes = ["cesta", "frutas", "colisão", "pontos", "vidas"]
+for p in partes:
+    print("○", p)
+A: Este desafio é livre: escolha cores, tamanhos e velocidade. O programa confere se o jogo abre, roda sem erro e usa as peças principais.
+print("Teste cada parte antes de fazer a próxima")
+P: Faça a cesta andar com as setas, sem sair da tela; Faça frutas caírem de lugares sorteados; Pegar uma fruta dá pontos; Deixar cair tira uma vida; Mostre os pontos e as vidas; Sem vidas, mostre Fim de jogo; Experimente aumentar a velocidade aos poucos
+D: Comece com uma fruta só. Quando funcionar, ponha as outras em uma lista.
+W: aberto
+M:
+import random
+import tkinter as tk
+
+pontos, vidas = 0, 3
+frutas = []
+
+def toca(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+def move(dx):
+    x1 = tela.coords(cesta)[0]
+    novo = max(0, min(320, x1 + dx))
+    tela.coords(cesta, novo, 270, novo + 80, 285)
+
+def nova():
+    if vidas > 0:
+        x = random.randint(10, 370)
+        cor = random.choice(["#e63946", "#f4a261", "#7bc043"])
+        frutas.append(tela.create_oval(x, 0, x + 20, 20, fill=cor, outline=""))
+        janela.after(1100, nova)
+
+def quadro():
+    global pontos, vidas
+    for f in frutas.copy():
+        tela.move(f, 0, 4 + pontos // 5)
+        caixa = tela.coords(f)
+        if toca(caixa, tela.coords(cesta)):
+            pontos += 1
+        elif caixa[3] > 300:
+            vidas -= 1
+        else:
+            continue
+        frutas.remove(f)
+        tela.delete(f)
+    tela.itemconfig(placar, text=f"{pontos} pontos   " + "♥" * vidas)
+    if vidas > 0:
+        janela.after(30, quadro)
+    else:
+        tela.create_text(200, 140, text="Fim de jogo", fill="white", font=("Arial", 26))
+
+janela = tk.Tk()
+janela.title("Pegue as frutas")
+tela = tk.Canvas(janela, width=400, height=300, bg="#12324a", highlightthickness=0)
+tela.pack()
+cesta = tela.create_rectangle(160, 270, 240, 285, fill="#e9c46a", outline="")
+placar = tela.create_text(200, 16, text="", fill="white", font=("Arial", 12))
+janela.bind("<Left>", lambda ev: move(-25))
+janela.bind("<Right>", lambda ev: move(25))
+nova()
+quadro()
+janela.mainloop()
+T: tecla Left;passa 2000;tecla Right;tecla Right;passa 9000
+U: Canvas, bind, after, random, coords
+=== Vida ao jogo | guia/jogos
+# Imagens animadas | Trocar os quadros de um personagem | animacao.py
+A: Uma animação é uma sequência de desenhos trocados depressa, os quadros. O resto da divisão faz a sequência recomeçar.
+quadros = ["parado", "passo 1", "passo 2"]
+for i in range(6):
+    print(i, quadros[i % len(quadros)])
+A: No Canvas, crie um item de imagem e troque a imagem dele com itemconfig.
+import tkinter as tk
+def bola(cor, lado):
+    i = tk.PhotoImage(width=40, height=40)
+    m = (40 - lado) // 2
+    i.put(cor, to=(m, m, m + lado, m + lado))
+    return i
+def anima(n):
+    c.itemconfig(p, image=q[n % 3])
+    janela.after(200, anima, n + 1)
+janela = tk.Tk()
+c = tk.Canvas(janela, width=160, height=90, bg="white")
+q = [bola("teal", t) for t in (16, 26, 36)]
+p = c.create_image(80, 45); c.pack(); anima(0)
+P: Crie uma janela com o título Piscar e um Canvas de 200 por 120; Desenhe o olho, um oval white de 80, 40 até 120, 80; A lista quadros guarda as alturas 40, 20, 4 e 20; A cada 150 milissegundos, passe para a próxima altura, mantendo o centro do olho em y = 60; Depois da última, recomece da primeira
+D: h = quadros[n % 4] e tela.coords(olho, 80, 60 - h / 2, 120, 60 + h / 2)
+M:
+import tkinter as tk
+quadros = [40, 20, 4, 20]
+n = 0
+
+def anima():
+    global n
+    n += 1
+    h = quadros[n % len(quadros)]
+    tela.coords(olho, 80, 60 - h / 2, 120, 60 + h / 2)
+    janela.after(150, anima)
+
+janela = tk.Tk()
+janela.title("Piscar")
+tela = tk.Canvas(janela, width=200, height=120, bg="#12324a")
+tela.pack()
+olho = tela.create_oval(80, 40, 120, 80, fill="white")
+janela.after(150, anima)
+janela.mainloop()
+T: passa 150;passa 150;passa 150;passa 300
+U: quadros, after
+# Fundo que se move | Dar sensação de velocidade | fundo.py
+A: Mova o fundo para trás, e o personagem parece ir para a frente. O que está longe anda devagar; o que está perto, depressa.
+import tkinter as tk
+def quadro():
+    for tag, v in [("longe", 1), ("perto", 4)]:
+        for i in c.find_withtag(tag):
+            c.move(i, -v, 0)
+            if c.coords(i)[2] < 0:
+                c.move(i, 340, 0)
+    janela.after(30, quadro)
+janela = tk.Tk()
+c = tk.Canvas(janela, width=300, height=120, bg="#bde0fe")
+for x in range(0, 340, 85):
+    c.create_oval(x, 60, x + 90, 160, fill="tan", tag="longe")
+    c.create_line(x, 110, x + 30, 110, width=9, tag="perto")
+c.pack(); quadro()
+P: Crie uma janela com o título Estrada e um Canvas de 300 por 100; Desenhe quatro faixas, retângulos de altura 45 até 55, com 40 de largura, começando em x = 0, 80, 160 e 240; A cada 50 milissegundos, todas andam 10 para a esquerda; A faixa que sair inteira, com o lado direito em 0 ou menos, volta 320 para a direita
+D: Guarde as faixas em uma lista e use tela.coords(f)[2] para ver o lado direito.
+M:
+import tkinter as tk
+
+def quadro():
+    for f in faixas:
+        tela.move(f, -10, 0)
+        if tela.coords(f)[2] <= 0:
+            tela.move(f, 320, 0)
+    janela.after(50, quadro)
+
+janela = tk.Tk()
+janela.title("Estrada")
+tela = tk.Canvas(janela, width=300, height=100, bg="#444")
+tela.pack()
+faixas = [tela.create_rectangle(x, 45, x + 40, 55, fill="white") for x in range(0, 320, 80)]
+janela.after(50, quadro)
+janela.mainloop()
+T: passa 100;passa 200;passa 1000
+U: move, coords
+# Efeitos sonoros | Fazer um som na hora certa | efeitos.py
+K: guia/jogos#som
+A: O jeito mais simples é o bell, que toca o aviso do sistema. Toque junto com o que acontece na tela.
+import tkinter as tk
+janela = tk.Tk()
+tk.Button(janela, text="Tocar",
+          command=janela.bell).pack(padx=40, pady=20)
+janela.mainloop()
+A: Um som é uma lista de números que sobem e descem, muito rápido. Quanto mais voltas por segundo, mais agudo.
+import math
+grave = [round(math.sin(i / 2), 1) for i in range(8)]
+agudo = [round(math.sin(i), 1) for i in range(8)]
+print(grave)
+print(agudo)
+P: Crie o arquivo moeda.wav com o módulo wave: 1 canal, 2 bytes por amostra e 8000 amostras por segundo; O som dura 0.2 segundo, ou seja, 1600 amostras; A amostra i vale int(9000 * math.sin(2 * math.pi * 880 * i / 8000)); Use struct.pack("<h", valor) para cada uma; No fim, mostre 1600 amostras
+D: arq.setnchannels(1), arq.setsampwidth(2), arq.setframerate(8000) e arq.writeframes(dados)
+M:
+import math
+import struct
+import wave
+
+dados = b""
+for i in range(1600):
+    valor = int(9000 * math.sin(2 * math.pi * 880 * i / 8000))
+    dados += struct.pack("<h", valor)
+with wave.open("moeda.wav", "wb") as arq:
+    arq.setnchannels(1)
+    arq.setsampwidth(2)
+    arq.setframerate(8000)
+    arq.writeframes(dados)
+print(len(dados) // 2, "amostras")
+U: wave.open, writeframes
+# Música | Juntar notas em uma melodia | musica.py
+K: guia/jogos#som
+A: Cada nota tem uma frequência. O lá vale quatrocentos e quarenta. Subir doze teclas dobra o número.
+nomes = ["dó", "ré", "mi", "fá", "sol", "lá", "si"]
+teclas = [-9, -7, -5, -4, -2, 0, 2]
+for n, t in zip(nomes, teclas):
+    print(n, round(440 * 2 ** (t / 12)))
+A: Uma melodia é uma lista de notas com o tempo de cada uma. Deixe a música mais baixa que os efeitos.
+melodia = [("dó", 1), ("mi", 1), ("sol", 2)]
+print(sum(t for _, t in melodia), "tempos")
+P: Crie melodia.wav, com 1 canal, 2 bytes e 8000 amostras por segundo; Toque as frequências 262, 330, 392 e 523, nessa ordem; Cada nota dura 0.25 segundo, 2000 amostras; O volume de cada nota diminui até zero: 8000 * (1 - i / 2000); Mostre a duração total em segundos
+D: valor = int(8000 * (1 - i / 2000) * math.sin(2 * math.pi * f * i / 8000))
+M:
+import math
+import struct
+import wave
+
+dados = bytearray()
+for f in [262, 330, 392, 523]:
+    for i in range(2000):
+        volume = 8000 * (1 - i / 2000)
+        valor = int(volume * math.sin(2 * math.pi * f * i / 8000))
+        dados += struct.pack("<h", valor)
+with wave.open("melodia.wav", "wb") as arq:
+    arq.setnchannels(1)
+    arq.setsampwidth(2)
+    arq.setframerate(8000)
+    arq.writeframes(bytes(dados))
+print(len(dados) / 2 / 8000)
+U: wave.open, 262, 523
+# Partículas | Fazer uma explosão | particulas.py
+K: library/random
+A: Uma explosão é um monte de pontinhos, cada um com a sua direção. Eles andam, perdem força e somem.
+import math
+for i in range(4):
+    a = math.radians(i * 90)
+    print(round(math.cos(a) * 5), round(math.sin(a) * 5))
+P: Crie uma janela com o título Explosão e um Canvas de 240 por 200; Ao clicar, crie 8 partículas no ponto do clique, ovais de raio 3, com ângulos de 0, 45, 90 e assim por diante; A cada 40 milissegundos, cada uma anda 6 na direção do seu ângulo; Depois de 10 movimentos, todas somem
+D: dx = 6 * math.cos(math.radians(a)) e dy = 6 * math.sin(math.radians(a))
+M:
+import math
+import tkinter as tk
+
+def explode(ev):
+    ps = []
+    for i in range(8):
+        a = math.radians(i * 45)
+        p = tela.create_oval(ev.x - 3, ev.y - 3, ev.x + 3, ev.y + 3, fill="orange")
+        ps.append((p, 6 * math.cos(a), 6 * math.sin(a)))
+    janela.after(40, anda, ps, 1)
+
+def anda(ps, n):
+    for p, dx, dy in ps:
+        tela.move(p, dx, dy)
+    if n < 10:
+        janela.after(40, anda, ps, n + 1)
+    else:
+        for p, _, _ in ps:
+            tela.delete(p)
+
+janela = tk.Tk()
+janela.title("Explosão")
+tela = tk.Canvas(janela, width=240, height=200, bg="#10243a")
+tela.pack()
+tela.bind("<Button-1>", explode)
+janela.mainloop()
+T: mouse 120 100;passa 40;passa 200;passa 160;mouse 50 50;passa 80
+U: math, delete
+# Tela de início | Começar, jogar e recomeçar | inicio_jogo.py
+A: Antes do jogo, mostre o nome, como jogar e qual tecla começa. Cada tela apaga a anterior e desenha a sua.
+import tkinter as tk
+def jogo(ev):
+    c.delete("all")
+    c.create_text(150, 70, text="Jogando...", fill="white")
+janela = tk.Tk()
+c = tk.Canvas(janela, width=300, height=140, bg="#10243a")
+c.pack()
+c.create_text(150, 50, text="ESTRELAS", fill="gold",
+              font=("Arial", 24, "bold"))
+c.create_text(150, 90, text="Aperte espaço", fill="white")
+janela.bind("<space>", jogo)
+janela.mainloop()
+P: Crie uma janela com o título Telas e um Canvas de 300 por 200; Ao abrir, escreva CAÇA AO TESOURO em 150, 70 e Aperte espaço em 150, 120; Espaço começa o jogo: apague tudo e escreva Pontos: 0 em 150, 20; Durante o jogo, cada espaço soma 1; Com 3 pontos, apague tudo e escreva Fim! em 150, 100; Na tela final, espaço volta para a de início
+D: Uma variável tela_atual guarda inicio, jogo ou fim.
+M:
+import tkinter as tk
+tela_atual, pontos = "inicio", 0
+
+def mostra():
+    tela.delete("all")
+    if tela_atual == "inicio":
+        tela.create_text(150, 70, text="CAÇA AO TESOURO", fill="gold")
+        tela.create_text(150, 120, text="Aperte espaço", fill="white")
+    elif tela_atual == "jogo":
+        tela.create_text(150, 20, text=f"Pontos: {pontos}", fill="white")
+    else:
+        tela.create_text(150, 100, text="Fim!", fill="white")
+
+def espaco(ev):
+    global tela_atual, pontos
+    if tela_atual == "inicio":
+        tela_atual, pontos = "jogo", 0
+    elif tela_atual == "jogo":
+        pontos += 1
+        if pontos == 3:
+            tela_atual = "fim"
+    else:
+        tela_atual = "inicio"
+    mostra()
+
+janela = tk.Tk()
+janela.title("Telas")
+tela = tk.Canvas(janela, width=300, height=200, bg="#10243a")
+tela.pack()
+janela.bind("<space>", espaco)
+mostra()
+janela.mainloop()
+T: tecla space;tecla space;tecla space;tecla space;tecla space;tecla space
+U: <space>, delete("all")
+# Desafio: nave espacial | Atirar, explodir e pontuar | nave.py
+K: library/random
+A: Os tiros são uma lista: cada um sobe até sair da tela ou acertar uma pedra. Percorra uma cópia quando for apagar itens.
+tiros = [50, 12, 3]
+for t in tiros.copy():
+    if t - 10 < 0:
+        tiros.remove(t)
+print(tiros)
+A: Este desafio é livre. O programa confere se o jogo abre, roda sem erro e usa as peças principais.
+print("Setas movem, espaço atira")
+P: Faça a nave andar com as setas e atirar com espaço; Faça pedras descerem de lugares sorteados; Tiro que acerta a pedra apaga os dois e dá pontos; Pedra que encosta na nave termina o jogo; Mostre os pontos e uma tela final; Acrescente estrelas que se movem no fundo ou uma explosão
+D: Guarde os tiros e as pedras em duas listas, e compare cada tiro com cada pedra.
+W: aberto
+M:
+import random
+import tkinter as tk
+
+pontos, vivo = 0, True
+tiros, pedras = [], []
+
+def toca(a, b):
+    a, b = tela.coords(a), tela.coords(b)
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+def anda(dx):
+    x = tela.coords(nave)[0]
+    if vivo and 0 <= x + dx <= 330:
+        tela.move(nave, dx, 0)
+
+def atira(ev):
+    if vivo:
+        x1, y1, x2, _ = tela.coords(nave)
+        m = (x1 + x2) / 2
+        tiros.append(tela.create_rectangle(m - 2, y1 - 12, m + 2, y1, fill="gold"))
+
+def nova():
+    if vivo:
+        x = random.randint(0, 330)
+        pedras.append(tela.create_oval(x, -30, x + 30, 0, fill="#9a8c98"))
+        janela.after(900, nova)
+
+def quadro():
+    global pontos, vivo
+    for e in tela.find_withtag("estrela"):
+        tela.move(e, 0, 2)
+        if tela.coords(e)[1] > 300:
+            tela.move(e, 0, -302)
+    for t in tiros.copy():
+        tela.move(t, 0, -9)
+        alvo = next((p for p in pedras if toca(t, p)), None)
+        if alvo:
+            pedras.remove(alvo)
+            tela.delete(alvo)
+            pontos += 10
+        if alvo or tela.coords(t)[3] < 0:
+            tiros.remove(t)
+            tela.delete(t)
+    for p in pedras:
+        tela.move(p, 0, 3)
+        if toca(p, nave):
+            vivo = False
+    tela.itemconfig(placar, text=f"{pontos} pontos")
+    if vivo:
+        janela.after(30, quadro)
+    else:
+        tela.create_text(180, 150, text="Fim de jogo", fill="white", font=("Arial", 26))
+
+janela = tk.Tk()
+janela.title("Nave espacial")
+tela = tk.Canvas(janela, width=360, height=300, bg="#0b132b", highlightthickness=0)
+tela.pack()
+for i in range(30):
+    x, y = random.randint(0, 360), random.randint(0, 300)
+    tela.create_rectangle(x, y, x + 2, y + 2, fill="white", outline="", tags="estrela")
+nave = tela.create_rectangle(165, 262, 195, 286, fill="#5bc0be")
+placar = tela.create_text(180, 14, text="", fill="white")
+janela.bind("<Left>", lambda ev: anda(-15))
+janela.bind("<Right>", lambda ev: anda(15))
+janela.bind("<space>", atira)
+nova()
+quadro()
+janela.mainloop()
+T: tecla space;passa 900;tecla Left;tecla space;passa 3000;tecla Right;tecla space;passa 6000
+U: Canvas, bind, after, random, delete
+=== Mundo do jogo | guia/jogos
+# Pulo e gravidade | Subir depressa e cair aos poucos | pulo.py
+K: guia/jogos#pulo
+A: No pulo, a velocidade começa para cima. A gravidade soma um pouco para baixo a cada quadro, até ele cair no chão.
+y, vy = 0, -10
+while True:
+    y += vy
+    vy += 4
+    print(y, end=" ")
+    if y >= 0:
+        break
+P: Crie uma janela com o título Pulo e um Canvas de 300 por 200; O chão é um retângulo de 0, 180 até 300, 200; O jogador é um retângulo de 140, 150 até 160, 180; Espaço, só quando ele está no chão, põe a velocidade em -15; A cada 40 milissegundos, mova pela velocidade e some 3 a ela; Se a base passar de 180, encoste no chão e zere a velocidade
+D: Mova primeiro, some a gravidade depois e, por último, confira o chão.
+M:
+import tkinter as tk
+vy = 0
+no_chao = True
+
+def pula(ev):
+    global vy, no_chao
+    if no_chao:
+        vy = -15
+        no_chao = False
+
+def quadro():
+    global vy, no_chao
+    if not no_chao:
+        tela.move(jogador, 0, vy)
+        vy += 3
+        if tela.coords(jogador)[3] >= 180:
+            tela.coords(jogador, 140, 150, 160, 180)
+            vy = 0
+            no_chao = True
+    janela.after(40, quadro)
+
+janela = tk.Tk()
+janela.title("Pulo")
+tela = tk.Canvas(janela, width=300, height=200, bg="#bde0fe")
+tela.pack()
+tela.create_rectangle(0, 180, 300, 200, fill="#6a994e")
+jogador = tela.create_rectangle(140, 150, 160, 180, fill="#d62828")
+janela.bind("<space>", pula)
+quadro()
+janela.mainloop()
+T: tecla space;passa 120;tecla space;passa 120;passa 400;tecla space;passa 80
+U: <space>, after
+# Plataformas | Cair em cima, e não atravessar | plataformas.py
+A: O jogador para em uma plataforma só quando está caindo e os pés cruzam o topo dela.
+def pousa(pe_antes, pe_agora, topo):
+    return pe_antes <= topo <= pe_agora
+print(pousa(90, 104, 100))
+print(pousa(104, 90, 100))
+print(pousa(110, 120, 100))
+P: Crie a função cai(x, pe, vy, plataformas), que devolve a altura nova dos pés e a velocidade nova; Cada plataforma é (esquerda, direita, topo); A altura nova é pe + vy, e a velocidade nova é vy + 2; Se vy for maior ou igual a zero e os pés cruzarem o topo de uma plataforma que está embaixo do x, a altura vira o topo, e a velocidade, 0; Teste com o laço pronto
+D: if vy >= 0 and esq <= x <= dir and pe <= topo <= novo:
+I:
+plataformas = [(0, 100, 60), (80, 200, 120)]
+
+def testa(x):
+    pe, vy = 0, 0
+    for i in range(14):
+        pe, vy = cai(x, pe, vy, plataformas)
+    print(x, pe, vy)
+M:
+plataformas = [(0, 100, 60), (80, 200, 120)]
+
+def testa(x):
+    pe, vy = 0, 0
+    for i in range(14):
+        pe, vy = cai(x, pe, vy, plataformas)
+    print(x, pe, vy)
+
+def cai(x, pe, vy, plataformas):
+    novo = pe + vy
+    if vy >= 0:
+        for esq, dir, topo in plataformas:
+            if esq <= x <= dir and pe <= topo <= novo:
+                return topo, 0
+    return novo, vy + 2
+
+testa(50)
+testa(150)
+testa(90)
+testa(300)
+U: def cai
+# Câmera | Um mundo maior que a tela | camera.py
+A: A câmera guarda que pedaço do mundo aparece. A posição na tela é a posição no mundo menos a da câmera.
+LARGURA = 300
+for jogador in [50, 400, 980]:
+    cam = max(0, min(1000 - LARGURA, jogador - LARGURA / 2))
+    print("mundo", jogador, "tela", jogador - cam)
+P: Crie uma janela com o título Câmera e um Canvas de 300 por 120; O mundo tem 900 de largura, com árvores, retângulos verdes de 20 de largura, de y = 40 até 100, em x = 100, 300, 500 e 700; O jogador começa em x = 50 e tem 20 de largura, de y = 80 até 100; Left e Right andam 50, entre 0 e 880; A cada mudança, apague tudo e desenhe as árvores e depois o jogador, descontando a câmera, que é o x menos 140, entre 0 e 600
+D: cam = max(0, min(600, x - 140)) e desenhe cada coisa em posição - cam.
+M:
+import tkinter as tk
+x = 50
+ARVORES = [100, 300, 500, 700]
+
+def mostra():
+    cam = max(0, min(600, x - 140))
+    tela.delete("all")
+    for a in ARVORES:
+        tela.create_rectangle(a - cam, 40, a - cam + 20, 100, fill="green")
+    tela.create_rectangle(x - cam, 80, x - cam + 20, 100, fill="red")
+
+def anda(dx):
+    global x
+    x = max(0, min(880, x + dx))
+    mostra()
+
+janela = tk.Tk()
+janela.title("Câmera")
+tela = tk.Canvas(janela, width=300, height=120, bg="#bde0fe")
+tela.pack()
+janela.bind("<Left>", lambda ev: anda(-50))
+janela.bind("<Right>", lambda ev: anda(50))
+mostra()
+janela.mainloop()
+T: tecla Left;tecla Left;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right
+U: max, min, delete("all")
+# Mapa em arquivo | Desenhar a fase com letras | mapa.py
+K: tutorial/inputoutput#reading-and-writing-files
+A: Guarde a fase em um arquivo de texto. Cada letra é uma casa: sustenido é parede, o é moeda e J é o jogador.
+fase = ["#####", "#J.o#", "#####"]
+for lin, linha in enumerate(fase):
+    for col, casa in enumerate(linha):
+        if casa in "Jo":
+            print(casa, "em", col * 30, lin * 30)
+P: O arquivo fase1.txt já está na pasta; Crie uma janela com o título Mapa e um Canvas de 240 por 150; Leia o arquivo e percorra linha por linha; Cada casa tem 30 por 30; # vira um retângulo que ocupa a casa toda; o vira um oval com 8 de folga em cada lado; J vira um retângulo com 4 de folga; O ponto não desenha nada
+D: x = coluna * 30 e y = linha * 30.
+F: fase1.txt
+########
+#J..o..#
+#.##.#.#
+#...o..#
+########
+M:
+import tkinter as tk
+T = 30
+janela = tk.Tk()
+janela.title("Mapa")
+tela = tk.Canvas(janela, width=240, height=150, bg="white")
+tela.pack()
+with open("fase1.txt", encoding="utf-8") as arq:
+    for lin, linha in enumerate(arq):
+        for col, casa in enumerate(linha.strip()):
+            x, y = col * T, lin * T
+            if casa == "#":
+                tela.create_rectangle(x, y, x + T, y + T, fill="#495057")
+            elif casa == "o":
+                tela.create_oval(x + 8, y + 8, x + T - 8, y + T - 8, fill="gold")
+            elif casa == "J":
+                tela.create_rectangle(x + 4, y + 4, x + T - 4, y + T - 4, fill="green")
+janela.mainloop()
+U: open, enumerate
+# Fases | Passar de uma para a outra | fases.py
+A: As fases ficam em uma lista. Terminou uma, some um no número e carregue a próxima. Se acabou a lista, a pessoa venceu.
+fases = ["jardim", "caverna"]
+n = 0
+while n < len(fases):
+    print("fase", n + 1, fases[n])
+    n += 1
+print("Você venceu!")
+P: Crie uma janela com o título Fases e um Canvas de 300 por 100; Cada fase é a distância até a bandeira: 100, 200 e 260; Escreva Fase 1 em 40, 12; O jogador é um retângulo de 0, 60 até 20, 80; A bandeira é um retângulo com 5 de largura, de y = 40 até 80, na distância da fase; Right anda 20; Quando o lado direito do jogador alcançar a bandeira, carregue a próxima fase, com ele de volta ao começo; Depois da última, apague tudo e escreva Você venceu! em 150, 50
+D: Uma função carrega() apaga tudo e desenha texto, jogador e bandeira, nessa ordem.
+M:
+import tkinter as tk
+FASES = [100, 200, 260]
+n = 0
+
+def carrega():
+    global jogador
+    tela.delete("all")
+    if n == len(FASES):
+        tela.create_text(150, 50, text="Você venceu!")
+        return
+    tela.create_text(40, 12, text=f"Fase {n + 1}")
+    jogador = tela.create_rectangle(0, 60, 20, 80, fill="green")
+    tela.create_rectangle(FASES[n], 40, FASES[n] + 5, 80, fill="red")
+
+def direita(ev):
+    global n
+    if n == len(FASES):
+        return
+    tela.move(jogador, 20, 0)
+    if tela.coords(jogador)[2] >= FASES[n]:
+        n += 1
+        carrega()
+
+janela = tk.Tk()
+janela.title("Fases")
+tela = tk.Canvas(janela, width=300, height=100, bg="white")
+tela.pack()
+janela.bind("<Right>", direita)
+carrega()
+janela.mainloop()
+T: tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right;tecla Right
+U: FASES, def carrega
+# Guardar o recorde | Lembrar da melhor pontuação | recorde.py
+K: library/json
+A: Ao terminar, compare com o recorde guardado. Só grave se o novo for maior.
+recorde, pontos = 120, 150
+if pontos > recorde:
+    recorde = pontos
+    print("Novo recorde!", recorde)
+P: O arquivo recordes.json guarda uma lista de pares com nome e pontos; Crie registra(nome, pontos), que põe o novo par, ordena do maior para o menor, guarda só os 3 melhores no arquivo e devolve a posição, de 1 a 3, ou 0 se ficou de fora; Mostre registra("Bia", 90) e registra("Leo", 10); Mostre a lista final, uma pessoa por linha, no formato 1. Ana 120
+D: lista.sort(key=lambda p: p[1], reverse=True) e lista[:3]
+F: recordes.json
+[["Ana", 120], ["Rui", 75], ["Zeca", 40]]
+M:
+import json
+
+def le():
+    with open("recordes.json", encoding="utf-8") as arq:
+        return json.load(arq)
+
+def registra(nome, pontos):
+    lista = le()
+    novo = [nome, pontos]
+    lista.append(novo)
+    lista.sort(key=lambda p: p[1], reverse=True)
+    lista = lista[:3]
+    with open("recordes.json", "w", encoding="utf-8") as arq:
+        json.dump(lista, arq)
+    return lista.index(novo) + 1 if novo in lista else 0
+
+print(registra("Bia", 90))
+print(registra("Leo", 10))
+for i, (nome, pontos) in enumerate(le(), 1):
+    print(f"{i}. {nome} {pontos}")
+U: def registra, json.dump
+# Desafio: três fases | Um jogo de plataforma pequeno | tres_fases.py
+A: Junte o mapa com letras, a colisão com as paredes, as moedas e a troca de fase.
+fases = [["J.o", "..S"], ["JoS"]]
+print(len(fases), "fases")
+print(sum(l.count("o") for f in fases for l in f), "moedas")
+A: Este desafio é livre. O programa confere se o jogo abre, roda sem erro e usa as peças principais.
+print("J jogador, o moeda, S saída, # parede")
+P: Faça três mapas com letras; Desenhe cada casa e o jogador; As setas andam uma casa, sem atravessar parede; Passar pela moeda dá ponto; Chegar à saída carrega a próxima fase; Depois da terceira, mostre os pontos e uma mensagem de vitória; Se quiser, acrescente um inimigo ou um tempo
+D: Guarde a posição do jogador em linha e coluna. Antes de andar, veja que letra há na casa nova.
+W: aberto
+M:
+import tkinter as tk
+T = 34
+FASES = [["#########", "#J..o...#", "#.###.#.#", "#..o..#S#", "#########"],
+         ["#########", "#o.#J.o.#", "#.##.##.#", "#..S..#o#", "#########"],
+         ["#########", "#J#o..#S#", "#.#.#.#.#", "#...#...#", "#########"]]
+PASSO = {"Left": (0, -1), "Right": (0, 1), "Up": (-1, 0), "Down": (1, 0)}
+n, pontos = 0, 0
+
+def carrega():
+    global mapa, lin, col
+    mapa = [list(l) for l in FASES[n]]
+    for i, l in enumerate(mapa):
+        if "J" in l:
+            lin, col = i, l.index("J")
+            l[col] = "."
+    mostra()
+
+def mostra():
+    tela.delete("all")
+    for i, l in enumerate(mapa):
+        for j, casa in enumerate(l):
+            x, y = j * T, i * T
+            if casa == "#":
+                tela.create_rectangle(x, y, x + T, y + T, fill="#3d5a80", outline="")
+            elif casa == "o":
+                tela.create_oval(x + 10, y + 10, x + 24, y + 24, fill="gold", outline="")
+            elif casa == "S":
+                tela.create_rectangle(x + 5, y + 3, x + 29, y + T, fill="#ee6c4d")
+    x, y = col * T, lin * T
+    tela.create_oval(x + 5, y + 5, x + 29, y + 29, fill="#98c1d9", outline="")
+    janela.title(f"Fase {n + 1} - {pontos} pontos")
+
+def anda(ev):
+    global n, pontos, lin, col
+    if n == len(FASES) or ev.keysym not in PASSO:
+        return
+    a, b = PASSO[ev.keysym]
+    casa = mapa[lin + a][col + b]
+    if casa == "#":
+        return
+    lin, col = lin + a, col + b
+    if casa == "o":
+        pontos += 1
+        mapa[lin][col] = "."
+    if casa == "S":
+        n += 1
+        if n == len(FASES):
+            tela.delete("all")
+            tela.create_text(153, 85, text=f"Você venceu! {pontos} moedas", fill="white")
+            return
+        carrega()
+    mostra()
+
+janela = tk.Tk()
+tela = tk.Canvas(janela, width=9 * T, height=5 * T, bg="#14213d", highlightthickness=0)
+tela.pack()
+janela.bind("<Key>", anda)
+carrega()
+janela.mainloop()
+T: tecla Right;tecla Right;tecla Down;tecla Left;tecla Down
+U: Canvas, bind, delete
+=== Projeto final | guia/jogos
+# Escolher o jogo | Uma ideia que dá para terminar
+A: O melhor primeiro jogo é o que você consegue terminar. Escolha uma ação só e faça essa ação ser gostosa.
+ideias = {"pular obstáculos": 1, "pegar e desviar": 1,
+          "mundo aberto com missões": 40}
+for i, meses in ideias.items():
+    print(i, "-", meses, "mês" if meses == 1 else "meses")
+A: Vamos fazer o Pula Pedra: o personagem corre sozinho, e a pessoa pula na hora certa. A cada pedra, um ponto.
+print("Ação: pular")
+print("Perigo: pedras")
+print("Prêmio: ir mais longe")
+Q: O que decidir primeiro? | A ação principal do jogo | A música de abertura | A cor do botão sair | Tudo no jogo gira em volta do que a pessoa faz.
+Q: O jogo ainda está sem graça só com quadrados. O que fazer? | Ajustar a ação até ficar divertida | Desenhar tudo mais bonito | Pôr mais fases | Se com quadrados já é bom, com desenhos fica ótimo.
+O: Coloque o plano em ordem. | Escolher a ação principal | Fazer com quadrados | Ajustar até ficar divertido | Pôr desenhos e sons | Publicar
+# Personagem | Fazer quem a pessoa controla | personagem.py
+K: tutorial/classes
+A: Uma classe junta tudo do personagem: a posição, a velocidade e o que ele sabe fazer.
+class Pulador:
+    def __init__(self):
+        self.pe, self.vy = 180, 0
+    def pula(self):
+        if self.pe == 180:
+            self.vy = -18
+p = Pulador()
+p.pula()
+print(p.vy)
+P: Crie a classe Pulador, com pe valendo 180 e vy valendo 0; pula() põe vy em -18, só se estiver no chão, com pe igual a 180; quadro() soma vy ao pe e depois soma 3 a vy; se pe passar de 180, ou chegar nele caindo, vira 180, e vy, 0; Crie um, pule e mostre pe em cada um dos 14 quadros seguintes, na mesma linha, separados por espaço; No fim, mostre em outra linha a menor altura que pe alcançou
+D: Se estiver no chão e com vy igual a 0, quadro() não faz nada.
+M:
+class Pulador:
+    def __init__(self):
+        self.pe = 180
+        self.vy = 0
+
+    def pula(self):
+        if self.pe == 180:
+            self.vy = -18
+
+    def quadro(self):
+        if self.pe == 180 and self.vy == 0:
+            return
+        self.pe += self.vy
+        self.vy += 3
+        if self.pe >= 180:
+            self.pe = 180
+            self.vy = 0
+
+p = Pulador()
+p.pula()
+alturas = []
+for i in range(14):
+    p.quadro()
+    alturas.append(p.pe)
+print(*alturas)
+print(min(alturas))
+U: class Pulador
+# Primeira fase | Pôr o personagem para correr | fase_um.py
+A: O personagem fica parado na tela, e as pedras vêm até ele. Parece que ele corre.
+import tkinter as tk
+def quadro():
+    c.move(pedra, -8, 0)
+    if c.coords(pedra)[2] < 0:
+        c.move(pedra, 340, 0)
+    janela.after(40, quadro)
+janela = tk.Tk()
+c = tk.Canvas(janela, width=320, height=120, bg="#fff3e0")
+c.pack()
+c.create_rectangle(40, 70, 60, 100, fill="tomato")
+pedra = c.create_rectangle(300, 80, 320, 100, fill="gray")
+quadro()
+janela.mainloop()
+P: Use a classe Pulador do arquivo pulador.py; Crie a janela Pula Pedra com um Canvas de 400 por 200; Desenhe o jogador, retângulo de 50, 150 até 70, 180, e a pedra, retângulo de 380, 155 até 400, 180; A cada 40 milissegundos: a pedra anda 10 para a esquerda e, se o lado direito for menor que 0, volta para 380; o jogador segue p.pe; Se os dois se tocarem, escreva Fim em 200, 80 e pare; Espaço pula
+D: tela.coords(jogador, 50, p.pe - 30, 70, p.pe)
+F: pulador.py
+class Pulador:
+    def __init__(self):
+        self.pe = 180
+        self.vy = 0
+
+    def pula(self):
+        if self.pe == 180:
+            self.vy = -18
+
+    def quadro(self):
+        if self.pe == 180 and self.vy == 0:
+            return
+        self.pe += self.vy
+        self.vy += 3
+        if self.pe >= 180:
+            self.pe = 180
+            self.vy = 0
+M:
+import tkinter as tk
+from pulador import Pulador
+
+p = Pulador()
+
+def quadro():
+    tela.move(pedra, -10, 0)
+    if tela.coords(pedra)[2] < 0:
+        tela.coords(pedra, 380, 155, 400, 180)
+    p.quadro()
+    tela.coords(jogador, 50, p.pe - 30, 70, p.pe)
+    a, b = tela.coords(jogador), tela.coords(pedra)
+    if a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]:
+        tela.create_text(200, 80, text="Fim")
+        return
+    janela.after(40, quadro)
+
+janela = tk.Tk()
+janela.title("Pula Pedra")
+tela = tk.Canvas(janela, width=400, height=200, bg="#fff3e0")
+tela.pack()
+jogador = tela.create_rectangle(50, 150, 70, 180, fill="tomato")
+pedra = tela.create_rectangle(380, 155, 400, 180, fill="gray")
+janela.bind("<space>", lambda ev: p.pula())
+janela.after(40, quadro)
+janela.mainloop()
+T: passa 1120;tecla space;passa 400;passa 400;passa 3000
+U: import Pulador, <space>
+# Som e pontuação | Dar retorno para cada acerto | retorno.py
+A: Cada acerto pede um retorno: um som, um número que cresce, uma cor que pisca. Isso faz a pessoa querer continuar.
+import tkinter as tk
+def ponto():
+    global n
+    n += 1
+    t.config(text=n, fg="orange")
+    janela.bell()
+    janela.after(200, lambda: t.config(fg="black"))
+n = 0
+janela = tk.Tk()
+t = tk.Label(janela, text=0, font=("Arial", 40))
+t.pack(padx=60)
+tk.Button(janela, text="Ponto", command=ponto).pack()
+janela.mainloop()
+P: Crie a classe Pontos, com total e sequencia começando em 0; acerta() aumenta a sequência e soma 10 pontos, ou 20 quando a sequência for 3 ou mais; erra() zera a sequência; nivel() devolve 1 mais total dividido por 50, sem a parte quebrada; Simule os lances da lista, em que True é acerto e False é erro, e mostre depois de cada um o total e o nível, na mesma linha
+D: self.total += 20 if self.sequencia >= 3 else 10
+I: 1
+M:
+lances = [True, True, True, True, False, True, True]
+
+class Pontos:
+    def __init__(self):
+        self.total = 0
+        self.sequencia = 0
+
+    def acerta(self):
+        self.sequencia += 1
+        self.total += 20 if self.sequencia >= 3 else 10
+
+    def erra(self):
+        self.sequencia = 0
+
+    def nivel(self):
+        return 1 + self.total // 50
+
+p = Pontos()
+for ok in lances:
+    if ok:
+        p.acerta()
+    else:
+        p.erra()
+    print(p.total, p.nivel())
+U: class Pontos
+# Testar com amigos | Descobrir onde o jogo cansa
+A: Entregue o jogo sem explicar nada. Anote onde a pessoa ri, onde ela desiste e quantas vezes ela pede para jogar de novo.
+partidas = [12, 25, 31, 48]
+print("melhorou:", partidas == sorted(partidas))
+print("jogou", len(partidas), "vezes")
+A: Se todos perdem no mesmo lugar, está difícil demais ali. Mude um número de cada vez e teste de novo.
+velocidade = 10
+for ajuste in [0, -2]:
+    print("velocidade", velocidade + ajuste)
+Q: Três amigos perderam na primeira pedra. O que fazer? | Deixar o começo mais fácil | Dizer para treinarem mais | Tirar as pedras | O começo ensina. Deixe a primeira pedra bem distante.
+Q: Qual é o melhor sinal de que o jogo é divertido? | A pessoa quer jogar de novo | A pessoa elogia o código | O jogo tem muitas fases | Jogar de novo por vontade própria diz mais do que um elogio.
+Q: Por que mudar um número de cada vez? | Para saber qual mudança ajudou | Para demorar mais | Porque o Python só deixa um | Se mudar tudo junto, você não sabe o que melhorou ou piorou.
+# Criar o executável | Entregar o jogo com seus arquivos
+K: guia/jogos#entregar
+A: O jogo usa sons, mapas e imagens. Eles precisam ir junto. No PyInstaller, a opção add data leva uma pasta.
+print("pyinstaller --onefile --windowed")
+print("  --add-data dados:dados --icon jogo.ico jogo.py")
+A: Dentro do executável, os arquivos ficam em uma pasta temporária. Esta função acha o caminho certo nos dois casos.
+import sys
+from pathlib import Path
+def caminho(nome):
+    base = getattr(sys, "_MEIPASS", ".")
+    return Path(base) / nome
+print(caminho("dados/fase1.txt"))
+Q: O jogo abre no seu computador, mas no do amigo falta o mapa. O que esqueceu? | Levar a pasta de dados com --add-data | Instalar o Python nele | Mudar o nome do jogo | Os arquivos de fora do código precisam ser incluídos.
+Q: Para ter a versão de Windows, onde gerar? | Em um computador com Windows | Em qualquer sistema | No celular | O PyInstaller cria para o sistema em que está rodando.
+O: Coloque em ordem. | Testar o jogo inteiro | Juntar os arquivos em uma pasta de dados | Gerar o executável com --add-data | Testar em outro computador | Compactar e publicar
+# Projeto: seu jogo publicado | Terminar e mostrar | meu_jogo.py
+K: guia/jogos
+A: Chegou a hora do seu jogo. Pode continuar o Pula Pedra ou fazer outro. Termine o essencial antes de enfeitar.
+lista = ["tela de início", "ação divertida", "pontos",
+         "fim e recomeço", "recorde guardado"]
+for item in lista:
+    print("○", item)
+A: Este projeto é livre. O programa confere se ele abre, roda sem erro e usa as peças principais. O resto é com você.
+print("Parabéns por chegar até aqui!")
+P: Faça uma tela de início com o nome do jogo; Faça a ação principal com o teclado ou o mouse; Conte pontos e mostre na tela; Quando terminar, permita jogar de novo; Guarde o recorde em um arquivo; Depois, siga a jornada de Git e GitHub para publicar
+D: Comece pelo código da lição Primeira fase e acrescente uma parte por vez.
+W: aberto
+M:
+import random
+import tkinter as tk
+
+CHAO = 180
+estado, pontos, pe, vy = "inicio", 0, CHAO, 0
+pedras = []
+
+def recorde(novo=None):
+    if novo is not None:
+        with open("recorde.txt", "w") as arq:
+            arq.write(str(novo))
+        return novo
+    try:
+        with open("recorde.txt") as arq:
+            return int(arq.read())
+    except (FileNotFoundError, ValueError):
+        return 0
+
+def mensagem(a, b):
+    tela.delete("msg")
+    tela.create_text(200, 70, text=a, font=("Arial", 26, "bold"), tags="msg")
+    tela.create_text(200, 105, text=b, font=("Arial", 12), tags="msg")
+
+def espaco(ev):
+    global estado, pontos, vy
+    if estado == "jogo":
+        if pe == CHAO:
+            vy = -17
+        return
+    for p in pedras:
+        tela.delete(p)
+    pedras.clear()
+    tela.delete("msg")
+    estado, pontos = "jogo", 0
+    nova()
+    quadro()
+
+def nova():
+    if estado == "jogo":
+        h = random.randint(16, 32)
+        pedras.append(tela.create_rectangle(400, CHAO - h, 420, CHAO, fill="#8d99ae"))
+        janela.after(random.randint(1000, 1800), nova)
+
+def quadro():
+    global estado, pontos, pe, vy
+    if pe < CHAO or vy < 0:
+        pe = min(CHAO, pe + vy)
+        vy = vy + 2 if pe < CHAO else 0
+    tela.coords(jogador, 50, pe - 30, 72, pe)
+    for p in pedras.copy():
+        tela.move(p, -7 - pontos // 5, 0)
+        x1, y1, x2, _ = tela.coords(p)
+        if x2 < 0:
+            pedras.remove(p)
+            tela.delete(p)
+            pontos += 1
+            janela.bell()
+        elif x1 < 72 and x2 > 50 and pe > y1:
+            estado = "fim"
+    tela.itemconfig(placar, text=f"{pontos} pontos")
+    if estado == "jogo":
+        janela.after(33, quadro)
+    else:
+        if pontos > recorde():
+            recorde(pontos)
+        mensagem("Fim de jogo", f"Recorde: {recorde()}   Espaço joga de novo")
+
+janela = tk.Tk()
+janela.title("Pula Pedra")
+tela = tk.Canvas(janela, width=400, height=210, bg="#fefae0", highlightthickness=0)
+tela.pack()
+tela.create_rectangle(0, CHAO, 400, 210, fill="#a3b18a", outline="")
+jogador = tela.create_rectangle(50, 150, 72, CHAO, fill="#e76f51", outline="")
+placar = tela.create_text(200, 16, text="", fill="#264653")
+mensagem("PULA PEDRA", "Espaço começa e pula")
+janela.bind("<space>", espaco)
+janela.mainloop()
+T: tecla space;passa 1200;tecla space;passa 4000;tecla space;passa 1000
+U: Canvas, bind, after, open

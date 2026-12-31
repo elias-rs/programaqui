@@ -1,0 +1,34 @@
+<h1>GitHub: trabalhar com outras pessoas</h1>
+<h2 id="conta">Conta segura</h2>
+<ul><li>Use uma senha longa, que não esteja em outro site.</li><li>Ligue a verificação em duas etapas e guarde os códigos de recuperação.</li><li>Para enviar pelo Git, entre pelo navegador quando ele abrir, ou use uma chave SSH ou um token. A senha da conta não serve.</li><li>Trate o token como senha: ninguém mais pode ver.</li></ul>
+<p>O GitHub exige pelo menos 13 anos. Menores devem conversar com um responsável antes de criar a conta.</p>
+<h2 id="readme">README</h2>
+<p>O arquivo <code>README.md</code> é a capa do projeto. Diga o que é, para quem serve e como usar. Ele usa Markdown:</p>
+<pre># Título
+## Parte menor
+- item da lista
+**importante**
+[texto do link](https://exemplo.com)</pre>
+<h2 id="licenca">Licença</h2>
+<p>Sem licença, ninguém tem permissão clara para usar o projeto. As mais comuns em código aberto:</p>
+<table><thead><tr><th>Licença</th><th>Em resumo</th></tr></thead><tbody><tr><td>MIT</td><td>Pode usar para quase tudo, mantendo o aviso com o nome do autor</td></tr><tr><td>Apache 2.0</td><td>Parecida com a MIT, e trata também de patentes</td></tr><tr><td>GPL 3.0</td><td>O que for distribuído a partir dela também deve ser aberto</td></tr></tbody></table>
+<p>Leia a licença inteira antes de escolher. Isto é um resumo, e não um conselho jurídico.</p>
+<h2 id="issue">Issues</h2>
+<p>Uma issue é uma conversa sobre um erro, uma dúvida ou uma ideia. Para avisar de um erro, diga o que você fez, o que esperava, o que aconteceu e em que versão.</p>
+<h2 id="fork">Fork</h2>
+<p>O fork cria, na sua conta, uma cópia do projeto de outra pessoa. O caminho completo:</p>
+<ul><li>Clique em <strong>Fork</strong> na página do projeto.</li><li>Clone a sua cópia.</li><li>Ligue o original: <code>git remote add upstream ENDEREÇO</code></li><li>Para receber novidades: <code>git pull upstream main</code></li></ul>
+<h2 id="pull-request">Pull request</h2>
+<p>É o pedido para juntar a sua mudança.</p>
+<pre>git switch -c corrige-soma
+git commit -am "Corrige a soma do carrinho"
+git push -u origin corrige-soma</pre>
+<p>Depois, no site, clique em <strong>Compare &amp; pull request</strong>, explique a mudança e responda aos comentários.</p>
+<h2 id="revisao">Revisão</h2>
+<ul><li>Fale do código, e não da pessoa.</li><li>Pergunte antes de afirmar.</li><li>Diga também o que ficou bom.</li></ul>
+<h2 id="release">Publicar uma versão</h2>
+<p>Crie a etiqueta, envie e abra <strong>Releases</strong> no site. Escolha a etiqueta, escreva as novidades e anexe os arquivos.</p>
+<pre>git tag v1.0.0
+git push origin v1.0.0</pre>
+<h2 id="pages">Página na internet</h2>
+<p>O GitHub Pages publica um site de graça. Crie o repositório <code>usuario.github.io</code>, envie um <code>index.html</code> para o <code>main</code> e espere alguns minutos. O endereço será <code>https://usuario.github.io</code>.</p>

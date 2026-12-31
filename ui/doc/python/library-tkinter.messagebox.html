@@ -1,0 +1,200 @@
+<section id="module-tkinter.messagebox">
+<span id="tkinter-messagebox-tkinter-message-prompts"></span><h1><code class="docutils">tkinter.messagebox</code> — Prompts de mensagem do Tkinter</h1>
+<p><strong>Código-fonte:</strong> Lib/tkinter/messagebox.py</p>
+<hr class="docutils">
+<p>The <code class="docutils">tkinter.messagebox</code> module provides a template base class as well as
+a variety of convenience methods for commonly used configurations.
+The message boxes are modal: each blocks until the user responds, then returns
+a value that depends on the function.
+The <code class="docutils">show*</code> functions and <a href="#library/tkinter.messagebox#tkinter.messagebox.Message.show"><code class="docutils">Message.show()</code></a> return the symbolic name of
+the button the user pressed, as a string (such as <a href="#library/tkinter.messagebox#tkinter.messagebox.OK"><code class="docutils">OK</code></a> or <a href="#library/tkinter.messagebox#tkinter.messagebox.YES"><code class="docutils">YES</code></a>).
+Common message box styles and layouts include but are not limited to:</p>
+<figure>
+
+</figure>
+<dl>
+<dt class="sig" id="tkinter.messagebox.Message">
+<span class="k-chave">class</span> tkinter.messagebox.Message(<em>master=None</em>, <em>**options</em>)</dt>
+<dd><p>Criar uma janela de mensagem com uma mensagem específica da aplicação, um ícone e um conjunto de botões. Cada botão na janela é identificado com um nome simbólico único (veja as opções de “type”).</p>
+<p>As seguintes opções são suportadas:</p>
+<blockquote>
+<div><dl>
+<dt>“command”</dt><dd><p>Especifica a função que será invocada quando o usuário fecha a janela de diálogo. O nome do botão clicado pelo usuário para fechar a janela é passada como um argumento. Esta funcionalidade está disponível apenas no macOS.</p>
+</dd>
+<dt>“default”</dt><dd><p>Fornece o <a href="#library/tkinter.messagebox#messagebox-buttons">nome simbólico</a> do botão padrão para essa janela de mensagem (<a href="#library/tkinter.messagebox#tkinter.messagebox.OK"><code class="docutils">OK</code></a>, <a href="#library/tkinter.messagebox#tkinter.messagebox.CANCEL"><code class="docutils">CANCEL</code></a>, e assim por diante). Se essa opção não for especificada, o primeiro botão da caixa de diálogo será o padrão.</p>
+</dd>
+<dt>“detail”</dt><dd><p>Especifica uma mensagem auxiliar para a mensagem principal fornecida pela opção <em>message</em>. Esta mensagem será apresentado abaixo da mensagem principal e, quando suportado pelo sistema operacional, em uma fonte menos enfatizada do que a mensagem principal.</p>
+</dd>
+<dt>“icon”</dt><dd><p>Especifica um <a href="#library/tkinter.messagebox#messagebox-icons">icon</a> a ser apresentado. Se essa opção não for especificada, o ícone <a href="#library/tkinter.messagebox#tkinter.messagebox.INFO"><code class="docutils">INFO</code></a> será exibido.</p>
+</dd>
+<dt>“message”</dt><dd><p>Especifica a mensagem para mostrar nessa caixa de mensagem. O padrão valor é uma string vazia.</p>
+</dd>
+<dt>“parent”</dt><dd><p>Torna a janela especificada a janela pai da caixa de mensagem. A caixa de mensagem é exibida na parte superior de sua janela pai.</p>
+</dd>
+<dt>“title”</dt><dd><p>Especifica uma string para mostrar como o título da caixa de mensagem. Essa opção é ignorada no macOS, onde a plataforma proíbe o uso de um título nesse tipo de caixa de diálogo.</p>
+</dd>
+<dt>“type”</dt><dd><p>Organiza um <a href="#library/tkinter.messagebox#messagebox-types">conjunto predefinido de botões</a> a serem mostrados.</p>
+</dd>
+</dl>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Tk 8.6 added the <em>command</em> option.</p>
+</div>
+<dl>
+<dt class="sig" id="tkinter.messagebox.Message.show">
+show(<em>**options</em>)</dt>
+<dd><p>Mostra uma janela de mensagem e aguarda que o usuário selecione um dos botões. Em seguida, retorna o nome simbólico do botão selecionado. Argumentos nomeados pode substituir opções especificadas no construtor.</p>
+</dd></dl>
+
+</dd></dl>
+
+<p><strong>Caixa de mensagem de informação</strong></p>
+<dl>
+<dt class="sig" id="tkinter.messagebox.showinfo">
+tkinter.messagebox.showinfo(<em>title=None</em>, <em>message=None</em>, <em>**options</em>)</dt>
+<dd><p>Cria e exibe uma caixa de mensagem informativa com o título e a mensagem especificados.</p>
+</dd></dl>
+
+<p><strong>Caixas de mensagem de atenção</strong></p>
+<dl>
+<dt class="sig" id="tkinter.messagebox.showwarning">
+tkinter.messagebox.showwarning(<em>title=None</em>, <em>message=None</em>, <em>**options</em>)</dt>
+<dd><p>Cria e exibe uma caixa de mensagem de alerta com o título e a mensagem especificados.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.showerror">
+tkinter.messagebox.showerror(<em>title=None</em>, <em>message=None</em>, <em>**options</em>)</dt>
+<dd><p>Cria e exibe uma caixa de mensagem de erro com o título e a mensagem especificados.</p>
+</dd></dl>
+
+<p><strong>Caixas de mensagem de dúvida</strong></p>
+<dl>
+<dt class="sig" id="tkinter.messagebox.askquestion">
+tkinter.messagebox.askquestion(<em>title=None</em>, <em>message=None</em>, <em><abbr>*</abbr></em>, <em>type=YESNO</em>, <em>**options</em>)</dt>
+<dd><p>Faz uma pergunta. Por padrão mostra os botões <a href="#library/tkinter.messagebox#tkinter.messagebox.YES"><code class="docutils">YES</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.NO"><code class="docutils">NO</code></a>. Retorna o nome simbólico do botão selecionado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.askokcancel">
+tkinter.messagebox.askokcancel(<em>title=None</em>, <em>message=None</em>, <em>**options</em>)</dt>
+<dd><p>Pergunta se a operação deve prosseguir. Mostra os botões <a href="#library/tkinter.messagebox#tkinter.messagebox.OK"><code class="docutils">OK</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.CANCEL"><code class="docutils">CANCEL</code></a>. Retorna <code class="docutils">True</code> se a resposta for “OK” e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.askretrycancel">
+tkinter.messagebox.askretrycancel(<em>title=None</em>, <em>message=None</em>, <em>**options</em>)</dt>
+<dd><p>Ask if operation should be retried. Shows buttons <a href="#library/tkinter.messagebox#tkinter.messagebox.RETRY"><code class="docutils">RETRY</code></a> and <a href="#library/tkinter.messagebox#tkinter.messagebox.CANCEL"><code class="docutils">CANCEL</code></a>.
+Return <code class="docutils">True</code> if the answer is retry and <code class="docutils">False</code> otherwise.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.askyesno">
+tkinter.messagebox.askyesno(<em>title=None</em>, <em>message=None</em>, <em>**options</em>)</dt>
+<dd><p>Faz uma pergunta. Mostra os botões <a href="#library/tkinter.messagebox#tkinter.messagebox.YES"><code class="docutils">YES</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.NO"><code class="docutils">NO</code></a>. Retorna <code class="docutils">True</code> se a resposta for sim e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.askyesnocancel">
+tkinter.messagebox.askyesnocancel(<em>title=None</em>, <em>message=None</em>, <em>**options</em>)</dt>
+<dd><p>Faz uma pergunta. Mostra os botões <a href="#library/tkinter.messagebox#tkinter.messagebox.YES"><code class="docutils">YES</code></a>, <a href="#library/tkinter.messagebox#tkinter.messagebox.NO"><code class="docutils">NO</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.CANCEL"><code class="docutils">CANCEL</code></a>. Retorna <code class="docutils">True</code> se a resposta for sim, <code class="docutils">None</code> se cancelado, e <code class="docutils">False</code> caso contrário.</p>
+</dd></dl>
+
+<p id="messagebox-buttons">Nomes simbólicos dos botões:</p>
+<dl>
+<dt class="sig" id="tkinter.messagebox.ABORT">
+tkinter.messagebox.ABORT = 'abort'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.RETRY">
+tkinter.messagebox.RETRY = 'retry'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.IGNORE">
+tkinter.messagebox.IGNORE = 'ignore'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.OK">
+tkinter.messagebox.OK = 'ok'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.CANCEL">
+tkinter.messagebox.CANCEL = 'cancel'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.YES">
+tkinter.messagebox.YES = 'yes'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.NO">
+tkinter.messagebox.NO = 'no'</dt>
+<dd></dd></dl>
+
+<p id="messagebox-types">Conjunto predefinido de botões:</p>
+<dl>
+<dt class="sig" id="tkinter.messagebox.ABORTRETRYIGNORE">
+tkinter.messagebox.ABORTRETRYIGNORE = 'abortretryignore'</dt>
+<dd><p>Exibe três botões cujos nomes simbólicos são <a href="#library/tkinter.messagebox#tkinter.messagebox.ABORT"><code class="docutils">ABORT</code></a>, <a href="#library/tkinter.messagebox#tkinter.messagebox.RETRY"><code class="docutils">RETRY</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.IGNORE"><code class="docutils">IGNORE</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+tkinter.messagebox.OK = 'ok'</dt>
+<dd><p>Exibe um botão cujo nome simbólico é <a href="#library/tkinter.messagebox#tkinter.messagebox.OK"><code class="docutils">OK</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.OKCANCEL">
+tkinter.messagebox.OKCANCEL = 'okcancel'</dt>
+<dd><p>Exibe dois botões cujos nomes simbólicos são <a href="#library/tkinter.messagebox#tkinter.messagebox.OK"><code class="docutils">OK</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.CANCEL"><code class="docutils">CANCEL</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.RETRYCANCEL">
+tkinter.messagebox.RETRYCANCEL = 'retrycancel'</dt>
+<dd><p>Exibe dois botões cujos nomes simbólicos são <a href="#library/tkinter.messagebox#tkinter.messagebox.RETRY"><code class="docutils">RETRY</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.CANCEL"><code class="docutils">CANCEL</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.YESNO">
+tkinter.messagebox.YESNO = 'yesno'</dt>
+<dd><p>Exibe dois botões cujos nomes simbólicos são <a href="#library/tkinter.messagebox#tkinter.messagebox.YES"><code class="docutils">YES</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.NO"><code class="docutils">NO</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.YESNOCANCEL">
+tkinter.messagebox.YESNOCANCEL = 'yesnocancel'</dt>
+<dd><p>Exibe três botões cujos nomes simbólicos são <a href="#library/tkinter.messagebox#tkinter.messagebox.YES"><code class="docutils">YES</code></a>, <a href="#library/tkinter.messagebox#tkinter.messagebox.NO"><code class="docutils">NO</code></a> e <a href="#library/tkinter.messagebox#tkinter.messagebox.CANCEL"><code class="docutils">CANCEL</code></a>.</p>
+</dd></dl>
+
+<p id="messagebox-icons">Imagens de ícones:</p>
+<dl>
+<dt class="sig" id="tkinter.messagebox.ERROR">
+tkinter.messagebox.ERROR = 'error'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.INFO">
+tkinter.messagebox.INFO = 'info'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.QUESTION">
+tkinter.messagebox.QUESTION = 'question'</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="tkinter.messagebox.WARNING">
+tkinter.messagebox.WARNING = 'warning'</dt>
+<dd></dd></dl>
+
+</section>
+
+            <div></div>

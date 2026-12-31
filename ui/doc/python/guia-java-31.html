@@ -1,0 +1,135 @@
+<h1>Java de verdade</h1>
+<h2 id="l1">Datas</h2>
+<p>Usar java.time.</p>
+<p>As datas do Java não mudam: cada conta devolve uma data nova. O mês é contado a partir de um, e o ano bissexto já está resolvido.</p>
+<div class="lg"><pre><span class="k-chave">var</span> d = java.time.LocalDate.of(<span class="k-num">2027</span>, <span class="k-num">1</span>, <span class="k-num">30</span>);
+System.out.println(d.plusDays(<span class="k-num">3</span>));
+System.out.println(d.getDayOfWeek());
+</pre></div>
+<p>Mostra:</p>
+<pre>2027-02-02
+SATURDAY</pre>
+<div class="note"><p>Lembrete: O nome completo é java.time.temporal.ChronoUnit.</p></div>
+<p><strong>Exercício:</strong> Crie a data 28 de fevereiro de 2028; Mostre o dia seguinte; Mostre quantos dias faltam dela até 25 de dezembro de 2028, com ChronoUnit.DAYS.between; Mostre se o ano é bissexto.</p>
+<h2 id="l2">Dinheiro com exatidão</h2>
+<p>Usar BigDecimal.</p>
+<p>O double erra nas casas finais: um décimo mais dois décimos não dá exatamente três décimos. Para dinheiro, use BigDecimal, criado a partir de um texto.</p>
+<div class="lg"><pre>System.out.println(<span class="k-num">0.1</span> + <span class="k-num">0.2</span>);
+<span class="k-chave">var</span> a = <span class="k-chave">new</span> java.math.BigDecimal(<span class="k-txt">"</span><span class="k-txt">0.1</span><span class="k-txt">"</span>);
+<span class="k-chave">var</span> b = <span class="k-chave">new</span> java.math.BigDecimal(<span class="k-txt">"</span><span class="k-txt">0.2</span><span class="k-txt">"</span>);
+System.out.println(a.add(b));
+</pre></div>
+<p>Mostra:</p>
+<pre>0.30000000000000004
+0.3</pre>
+<div class="note"><p>Lembrete: O multiply também recebe um BigDecimal.</p></div>
+<p><strong>Exercício:</strong> Um lanche custa 7.35; Compre 3, com multiply; Mostre o total; Pague com 30.00 e mostre o troco, com subtract.</p>
+<h2 id="l3">Fechar sozinho</h2>
+<p>Usar try com recursos.</p>
+<p>O que é aberto precisa ser fechado. Com o try que recebe um recurso, o Java fecha no fim, mesmo se der erro. Vale para tudo que é AutoCloseable.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Porta</span> <span class="k-chave">implements</span> AutoCloseable {
+    Porta() {
+        System.out.println(<span class="k-txt">"</span><span class="k-txt">abriu</span><span class="k-txt">"</span>);
+    }
+
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">close</span>() {
+        System.out.println(<span class="k-txt">"</span><span class="k-txt">fechou</span><span class="k-txt">"</span>);
+    }
+}
+
+<span class="k-chave">try</span> (Porta p = <span class="k-chave">new</span> Porta()) {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">usando</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>abriu
+usando
+fechou</pre>
+<div class="note"><p>Lembrete: O escritor tem write e newLine. O leitor tem readLine.</p></div>
+<p><strong>Exercício:</strong> Com Files.newBufferedWriter, grave as linhas um e dois em notas.txt, dentro de um try com recurso; Depois, com Files.newBufferedReader em outro try, leia e mostre a primeira linha.</p>
+<h2 id="l4">Fazer ao mesmo tempo</h2>
+<p>Usar threads.</p>
+<p>Uma thread é uma linha de execução. Com várias, o programa faz mais de uma coisa ao mesmo tempo. O join espera a outra terminar.</p>
+<div class="lg"><pre>Thread t = <span class="k-chave">new</span> Thread(() -&gt; System.out.println(<span class="k-txt">"</span><span class="k-txt">outra</span><span class="k-txt">"</span>));
+t.start();
+t.join();
+System.out.println(<span class="k-txt">"</span><span class="k-txt">principal</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>outra
+principal</pre>
+<div class="note"><p>Lembrete: Copie o i do laço para uma variável que não muda, para usar na lambda.</p></div>
+<p><strong>Exercício:</strong> Crie um vetor de inteiros com 3 lugares; Crie 3 threads, em que cada uma guarda no seu lugar a soma de 1 até 1000 vezes o número dela mais 1; Comece todas; Espere todas; Mostre a soma dos três lugares.</p>
+<h2 id="l5">Contar sem se perder</h2>
+<p>Usar AtomicInteger.</p>
+<p>Se duas threads somam na mesma variável, uma pode apagar a conta da outra. O AtomicInteger soma sem deixar ninguém entrar no meio.</p>
+<div class="lg"><pre><span class="k-chave">var</span> c = <span class="k-chave">new</span> java.util.concurrent.atomic.AtomicInteger();
+Thread a = <span class="k-chave">new</span> Thread(() -&gt; c.addAndGet(<span class="k-num">5</span>));
+Thread b = <span class="k-chave">new</span> Thread(() -&gt; c.addAndGet(<span class="k-num">7</span>));
+a.start();
+b.start();
+a.join();
+b.join();
+System.out.println(c.get());
+</pre></div>
+<p>Mostra:</p>
+<pre>12</pre>
+<div class="note"><p>Lembrete: incrementAndGet soma um.</p></div>
+<p><strong>Exercício:</strong> Crie 4 threads, e cada uma soma 1 dez mil vezes no mesmo AtomicInteger; Espere todas; Mostre o total, que precisa ser 40000.</p>
+<h2 id="l6">Resultado que chega depois</h2>
+<p>Usar CompletableFuture.</p>
+<p>Um trabalho demorado pode ir para outra thread e devolver uma promessa de resultado. Você continua, combina promessas e, no fim, espera com join.</p>
+<div class="lg"><pre><span class="k-chave">var</span> f = java.util.concurrent.CompletableFuture
+    .supplyAsync(() -&gt; <span class="k-num">20</span>)
+    .thenApply(x -&gt; x + <span class="k-num">1</span>);
+System.out.println(f.join());
+</pre></div>
+<p>Mostra:</p>
+<pre>21</pre>
+<div class="note"><p>Lembrete: a.thenCombine(b, (x, y) -&gt; x + y)</p></div>
+<p><strong>Exercício:</strong> Crie duas promessas: uma devolve 30, a outra devolve 12; Combine as duas com thenCombine, somando; Mostre: Total: 42.</p>
+<h2 id="l7">Organizar um projeto</h2>
+<p>Entender pacotes e Maven.</p>
+<p>Um projeto grande separa as classes em pacotes, que são pastas. O nome costuma começar pelo site da equipe, ao contrário.</p>
+<ul><li>src/main/java: o código do programa</li><li>src/test/java: os testes</li><li>pom.xml: nome, versão e bibliotecas</li></ul>
+<p>O Maven e o Gradle compilam, baixam bibliotecas e rodam os testes com um comando. A maioria das empresas usa um dos dois.</p>
+<ul><li>mvn compile: compila</li><li>mvn test: roda os testes</li><li>mvn package: cria o arquivo jar</li></ul>
+<p><strong>Para que serve um pacote?</strong> Organizar as classes e evitar nomes repetidos. O pacote é uma pasta com nome próprio.</p>
+<p><strong>Onde o Maven guarda a lista de bibliotecas?</strong> No pom.xml. Ele lê o arquivo e baixa o que falta.</p>
+<h2 id="l8">Testar com JUnit</h2>
+<p>Conhecer os testes automáticos.</p>
+<p>O JUnit é a biblioteca de testes mais usada em Java. Cada teste é um método com a marca Test, e o assertEquals compara o esperado com o resultado.</p>
+<ul><li>@Test: marca um teste</li><li>assertEquals(8, dobro(4)): precisa ser igual</li><li>assertThrows: precisa dar erro</li></ul>
+<p>Um bom teste tem três partes: preparar, executar e conferir. Quando um teste falha, o nome dele já deveria dizer o que quebrou.</p>
+<ul><li>Preparar: criar os dados</li><li>Executar: chamar o método</li><li>Conferir: comparar o resultado</li></ul>
+<p><strong>O que o assertEquals compara?</strong> O esperado e o resultado. O primeiro valor é o que você espera.</p>
+<p><strong>Qual é um bom nome de teste?</strong> saqueMaiorQueSaldoDaErro. O nome conta a regra que está sendo conferida.</p>
+<h2 id="l9">Guardar em arquivo e ler de volta</h2>
+<p>Fazer um pequeno banco.</p>
+<p>Para guardar uma lista de records, escreva uma linha por item. Para ler, separe cada linha e crie os objetos de novo.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Nota</span>(String t, <span class="k-chave">int</span> n) {}
+
+Files.write(Path.of(<span class="k-txt">"</span><span class="k-txt">n.csv</span><span class="k-txt">"</span>), List.of(<span class="k-txt">"</span><span class="k-txt">ana;9</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">rui;7</span><span class="k-txt">"</span>));
+<span class="k-chave">var</span> l = Files.readAllLines(Path.of(<span class="k-txt">"</span><span class="k-txt">n.csv</span><span class="k-txt">"</span>)).stream()
+    .map(x -&gt; x.split(<span class="k-txt">"</span><span class="k-txt">;</span><span class="k-txt">"</span>))
+    .map(p -&gt; <span class="k-chave">new</span> Nota(p[<span class="k-num">0</span>], Integer.parseInt(p[<span class="k-num">1</span>])))
+    .toList();
+System.out.println(l.get(<span class="k-num">1</span>).t());
+</pre></div>
+<p>Mostra:</p>
+<pre>rui</pre>
+<div class="note"><p>Lembrete: Use um stream para criar as linhas e outro para criar os objetos.</p></div>
+<p><strong>Exercício:</strong> Crie o record Produto, com nome e preço; Grave pão 2, café 15 e bolo 9 em produtos.csv, a partir de uma lista de produtos; Leia de volta; Mostre a quantidade; Mostre a soma dos preços.</p>
+<h2 id="l10">Projeto: biblioteca em Java</h2>
+<p>Fazer um programa inteiro.</p>
+<p>O projeto junta records, mapas, exceções e um menu. O catálogo lança uma exceção quando algo não pode, e o menu mostra a mensagem.</p>
+<div class="lg"><pre>Map&lt;String, String&gt; com = <span class="k-chave">new</span> TreeMap&lt;&gt;();
+com.put(<span class="k-txt">"</span><span class="k-txt">Iracema</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>);
+System.out.println(com.containsKey(<span class="k-txt">"</span><span class="k-txt">Iracema</span><span class="k-txt">"</span>));
+System.out.println(com);
+</pre></div>
+<p>Mostra:</p>
+<pre>true
+{Iracema=Ana}</pre>
+<div class="note"><p>Lembrete: Um TreeMap com o título e quem está com ele. Texto vazio quer dizer livre.</p></div>
+<p><strong>Exercício:</strong> Leia comandos até vir sair; novo Iracema cadastra; empresta Iracema Ana registra quem levou; devolve Iracema libera; lista mostra em ordem: Iracema: Ana, ou Iracema: livre; Emprestar o que já saiu mostra Já emprestado; Livro que não existe mostra Não encontrado.</p>

@@ -81,7 +81,7 @@ def confere(U):
                                 E('a solução não mostra nada')
                     if l['ini'].strip():
                         r = roda(js=l['ini'], entradas=[])
-                        if not r.get('erro') and r['saida'].rstrip() == l.get('sai'):
+                        if not r.get('erro') and r['saida'].rstrip() == l.get('sai') and all(z in l['ini'] for z in l.get('usa') or []):
                             E('o código inicial já passa')
         b.close()
     srv.shutdown()

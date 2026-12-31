@@ -1,0 +1,198 @@
+<h1>Aplicativos com SwiftUI</h1>
+<h2 id="l1">Dividir a tela em peças</h2>
+<p>Criar suas próprias Views.</p>
+<p>Quando um pedaço se repete, faça uma View para ele. Os dados chegam pelas propriedades, e a tela principal vira um resumo fácil de ler.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Contato</span>: View {
+    <span class="k-chave">let</span> nome: <span class="k-func">String</span>
+    <span class="k-chave">let</span> fone: <span class="k-func">String</span>
+    <span class="k-chave">var</span> body: some View {
+        VStack(alignment: .leading) {
+            Text(nome).bold()
+            Text(fone)
+        }
+        .padding()
+    }
+}
+
+<span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            Contato(nome: <span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, fone: <span class="k-txt">"</span><span class="k-txt">1111</span><span class="k-txt">"</span>)
+            Contato(nome: <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>, fone: <span class="k-txt">"</span><span class="k-txt">2222</span><span class="k-txt">"</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Ana; 1111; Rui; 2222.</p>
+<div class="note"><p>Lembrete: Cada propriedade vira um nome na criação.</p></div>
+<p><strong>Exercício:</strong> Crie Preco, com nome e valor inteiro, que mostra em um HStack o nome, um Spacer e R$ 5; Na ContentView, em um VStack, use para Pastel 7, Suco 5 e Bolo 6.</p>
+<h2 id="l2">Repetir com ForEach</h2>
+<p>Criar peças de uma lista.</p>
+<p>O ForEach cria uma peça para cada item. Ele precisa saber quem é quem, para atualizar só o que mudou. Com id self, o próprio valor é a identificação.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">let</span> frutas = [<span class="k-txt">"</span><span class="k-txt">Caju</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Manga</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Umbu</span><span class="k-txt">"</span>]
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            ForEach(frutas, id: \.<span class="k-chave">self</span>) { f <span class="k-chave">in</span>
+                Text(f)
+            }
+        }
+    }
+}
+</pre></div>
+<p>No celular: Caju; Manga; Umbu.</p>
+<div class="note"><p>Lembrete: ForEach(1..&lt;5) também aceita uma faixa.</p></div>
+<p><strong>Exercício:</strong> Com os números de 1 a 4, mostre em um HStack cada um com a fonte title e espaço ao redor.</p>
+<h2 id="l3">Listas do iPhone</h2>
+<p>Usar List e Identifiable.</p>
+<p>A List tem a aparência das listas do sistema e já sabe rolar. Com um tipo que assina Identifiable, ela reconhece cada linha pelo id.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Livro</span>: Identifiable {
+    <span class="k-chave">let</span> id: <span class="k-func">Int</span>
+    <span class="k-chave">let</span> titulo: <span class="k-func">String</span>
+}
+
+<span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">let</span> livros = [Livro(id: <span class="k-num">1</span>, titulo: <span class="k-txt">"</span><span class="k-txt">Iracema</span><span class="k-txt">"</span>),
+                  Livro(id: <span class="k-num">2</span>, titulo: <span class="k-txt">"</span><span class="k-txt">Ateneu</span><span class="k-txt">"</span>)]
+    <span class="k-chave">var</span> body: some View {
+        List(livros) { l <span class="k-chave">in</span>
+            Text(l.titulo)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Iracema; Ateneu.</p>
+<div class="note"><p>Lembrete: A cor usa interrogação e dois pontos, com Color.green e Color.red.</p></div>
+<p><strong>Exercício:</strong> Crie Aluno, com id, nome e nota; Com Ana 9, Rui 6 e Bia 8, faça uma List em que cada linha é um HStack com o nome, um Spacer e a nota; Notas 7 ou mais ficam na cor green, e as outras, red.</p>
+<h2 id="l4">Lista que muda</h2>
+<p>Acrescentar e tirar.</p>
+<p>Uma lista guardada no estado redesenha a tela quando muda. O onTapGesture deixa qualquer peça responder ao toque, e o removeAll tira os que passam no teste.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> l = [<span class="k-txt">"</span><span class="k-txt">Ler</span><span class="k-txt">"</span>]
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            Button(<span class="k-txt">"</span><span class="k-txt">Pôr</span><span class="k-txt">"</span>) { l.append(<span class="k-txt">"</span><span class="k-txt">Item </span><span class="k-txt">\(</span>l.<span class="k-func">count</span> + <span class="k-num">1</span><span class="k-txt">)</span><span class="k-txt">"</span>) }
+            ForEach(l, id: \.<span class="k-chave">self</span>) { x <span class="k-chave">in</span>
+                Text(x).onTapGesture { l.<span class="k-func">removeAll</span> { $0 == x } }
+            }
+        }
+    }
+}
+</pre></div>
+<p>No celular: Pôr; Ler.</p>
+<p>Depois de tocar em Pôr, tocar em Ler: Pôr; Item 2.</p>
+<div class="note"><p>Lembrete: isEmpty responde se o texto está vazio.</p></div>
+<p><strong>Exercício:</strong> Faça um TextField com a dica Tarefa e um botão Pôr; O botão acrescenta o texto na lista e limpa a caixa; Texto vazio não entra; Tocar em uma tarefa tira ela da lista.</p>
+<h2 id="l5">Cartões</h2>
+<p>Montar um bloco bonito.</p>
+<p>Um cartão é uma coluna com espaço por dentro, um fundo com cantos redondos e a largura toda. O frame com infinity estica até a borda.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">var</span> body: some View {
+        VStack(alignment: .leading) {
+            Text(<span class="k-txt">"</span><span class="k-txt">Iracema</span><span class="k-txt">"</span>).font(.headline)
+            Text(<span class="k-txt">"</span><span class="k-txt">José de Alencar</span><span class="k-txt">"</span>)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(.yellow, <span class="k-chave">in</span>: .rect(cornerRadius: <span class="k-num">16</span>))
+        .padding()
+    }
+}
+</pre></div>
+<p>No celular: Iracema; José de Alencar.</p>
+<div class="note"><p>Lembrete: Siga a ordem da aula: frame, padding e background.</p></div>
+<p><strong>Exercício:</strong> Crie Filme, com título e nota, que é um VStack à esquerda com o título em headline e Nota 9; Estique até a borda, com espaço por dentro e fundo mint com cantos de 12; Use para Bacurau 9 e Central do Brasil 10, em um VStack.</p>
+<h2 id="l6">Emprestar o estado</h2>
+<p>Usar Binding.</p>
+<p>Uma peça menor pode mudar o estado da tela maior. Ela declara Binding, e a maior passa o valor com cifrão. O dono continua sendo um só.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Chave</span>: View {
+    @Binding <span class="k-chave">var</span> ligada: <span class="k-func">Bool</span>
+    <span class="k-chave">var</span> body: some View {
+        Button(ligada ? <span class="k-txt">"</span><span class="k-txt">Desligar</span><span class="k-txt">"</span> : <span class="k-txt">"</span><span class="k-txt">Ligar</span><span class="k-txt">"</span>) { ligada.toggle() }
+    }
+}
+
+<span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> luz = <span class="k-chave">false</span>
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            Text(luz ? <span class="k-txt">"</span><span class="k-txt">Acesa</span><span class="k-txt">"</span> : <span class="k-txt">"</span><span class="k-txt">Apagada</span><span class="k-txt">"</span>)
+            Chave(ligada: $luz)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Apagada; Ligar.</p>
+<p>Depois de tocar em Ligar: Acesa; Desligar.</p>
+<div class="note"><p>Lembrete: Passe $pao e $suco.</p></div>
+<p><strong>Exercício:</strong> Crie Item, com nome e uma quantidade em Binding, que mostra em um HStack o nome, a quantidade e um botão + seguido do nome, como + Pão; Na ContentView, guarde as quantidades de Pão e Suco; Embaixo, mostre: Itens: 3, com a soma.</p>
+<h2 id="l7">Réguas e passos</h2>
+<p>Escolher números.</p>
+<p>O Slider escolhe um número arrastando, e o Stepper, de um em um. O in diz os limites. O ProgressView mostra quanto já foi.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> volume = <span class="k-num">5.0</span>
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> pessoas = <span class="k-num">2</span>
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            Slider(value: $volume, <span class="k-chave">in</span>: <span class="k-num">0.</span>..<span class="k-num">10</span>)
+            Text(<span class="k-txt">"</span><span class="k-txt">Volume </span><span class="k-txt">\(</span><span class="k-func">Int</span><span class="k-txt">(</span>volume<span class="k-txt">)</span><span class="k-txt">)</span><span class="k-txt">"</span>)
+            Stepper(<span class="k-txt">"</span><span class="k-txt">Pessoas: </span><span class="k-txt">\(</span>pessoas<span class="k-txt">)</span><span class="k-txt">"</span>, value: $pessoas, <span class="k-chave">in</span>: <span class="k-num">1.</span>..<span class="k-num">6</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Volume 5; Pessoas: 2.</p>
+<p>Depois de mover régua: 8, tocar em +: Volume 8; Pessoas: 3.</p>
+<div class="note"><p>Lembrete: O total é 120 mais 120 vezes a gorjeta dividido por 100.</p></div>
+<p><strong>Exercício:</strong> A conta é de 120 reais; Um Stepper com Pessoas: 2 vai de 1 a 10; Um Slider de 0 a 20 escolhe a gorjeta, que começa em 10.0; Mostre: Gorjeta 10%; Mostre: Cada um paga 66, com inteiros.</p>
+<h2 id="l8">Formulários com título</h2>
+<p>Usar NavigationStack, Form e Section.</p>
+<p>O NavigationStack põe um título no alto. O Form dá a aparência das telas de ajustes, e a Section separa os assuntos.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> aviso = <span class="k-chave">true</span>
+    <span class="k-chave">var</span> body: some View {
+        NavigationStack {
+            Form {
+                Section(<span class="k-txt">"</span><span class="k-txt">Sons</span><span class="k-txt">"</span>) {
+                    Toggle(<span class="k-txt">"</span><span class="k-txt">Avisos</span><span class="k-txt">"</span>, isOn: $aviso)
+                }
+            }
+            .navigationTitle(<span class="k-txt">"</span><span class="k-txt">Ajustes</span><span class="k-txt">"</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Avisos.</p>
+<div class="note"><p>Lembrete: O resumo é um texto montado com os dois estados.</p></div>
+<p><strong>Exercício:</strong> Faça uma tela com o título Perfil; Na seção Dados, um TextField com a dica Nome; Na seção Opções, um Toggle Modo escuro; Na seção Resumo, mostre Sem nome, ou o nome digitado, seguido de (escuro) quando a chave estiver ligada.</p>
+<h2 id="l9">Do treino para o iPhone</h2>
+<p>Levar o código ao Xcode.</p>
+<p>O código das telas é o mesmo no Xcode. Muda só o começo: lá, a sua tela é chamada dentro de um App, em uma WindowGroup. O Xcode é gratuito e roda no Mac.</p>
+<ul><li>Criar um projeto do tipo App</li><li>Colar as suas Views</li><li>Ver a tela no painel de prévia</li><li>Executar no simulador ou no iPhone</li></ul>
+<p>No iPad, o aplicativo Swift Playground também cria telas e permite testar na hora. Para publicar na loja, é preciso uma conta de desenvolvedor da Apple.</p>
+<ul><li>Prévia: a tela ao lado do código</li><li>Simulador: vários modelos de iPhone e iPad</li><li>TestFlight: outras pessoas testam antes</li></ul>
+<p><strong>Onde a tela principal é chamada em um aplicativo de verdade?</strong> Em uma WindowGroup, dentro do App. O modelo do Xcode já cria essa parte.</p>
+<p><strong>O que acontece quando um State muda?</strong> O body é calculado de novo. É por isso que a tela se atualiza sozinha.</p>
+<p><strong>Para que serve o Binding?</strong> Deixar outra View mudar um estado que não é dela. O dono do valor continua sendo um só.</p>
+<h2 id="l10">Projeto: lista de tarefas</h2>
+<p>Fazer um aplicativo inteiro.</p>
+<p>Junte tudo: um tipo para os dados, uma View para cada linha e a tela com o estado. Para mudar um item, use a posição dele na lista.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Tarefa</span>: Identifiable {
+    <span class="k-chave">let</span> id: <span class="k-func">Int</span>
+    <span class="k-chave">let</span> texto: <span class="k-func">String</span>
+    <span class="k-chave">var</span> feita = <span class="k-chave">false</span>
+}
+
+<span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> l = [Tarefa(id: <span class="k-num">0</span>, texto: <span class="k-txt">"</span><span class="k-txt">Ler</span><span class="k-txt">"</span>)]
+    <span class="k-chave">var</span> body: some View {
+        Button(l[<span class="k-num">0</span>].feita ? <span class="k-txt">"</span><span class="k-txt">Feita</span><span class="k-txt">"</span> : <span class="k-txt">"</span><span class="k-txt">Fazer</span><span class="k-txt">"</span>) {
+            l[<span class="k-num">0</span>].feita.toggle()
+        }
+    }
+}
+</pre></div>
+<p>No celular: Fazer.</p>
+<p>Depois de tocar em Fazer: Feita.</p>
+<div class="note"><p>Lembrete: ForEach(tarefas.indices, id: \.self) dá as posições.</p></div>
+<p><strong>Exercício:</strong> Crie Tarefa; Com o título Tarefas, faça um VStack com um TextField de dica Nova, um botão Pôr e as tarefas; Cada uma é um HStack com um ícone, circle ou checkmark.circle.fill, e o texto, riscado quando feita; Tocar na linha marca e desmarca; Embaixo, mostre: 1 de 2 feitas.</p>

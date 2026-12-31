@@ -1,0 +1,270 @@
+<h1>Objetos na prática em Rust</h1>
+<h2 id="l1">Objetos que mudam</h2>
+<p>Atualizar dados com métodos.</p>
+<p>Um objeto junta os dados e as ações que mexem neles. O resto do programa pede a ação, sem mudar os dados por fora.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Placar</span> {
+    pontos: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Placar {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>() -&gt; <span class="k-func">Placar</span> {
+        Placar { pontos: <span class="k-num">0</span> }
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">marca</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>, n: <span class="k-chave">i32</span>) {
+        <span class="k-func">self</span>.pontos += n;
+    }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> p = Placar::novo();
+p.marca(<span class="k-num">3</span>);
+p.marca(<span class="k-num">2</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, p.pontos);
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: Trocar é guardar o contrário do valor atual.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Lampada, que começa apagada e conta quantas vezes foi trocada; O método troca acende ou apaga e soma 1 na contagem; Troque três vezes; Mostre acesa ou apagada; Mostre a contagem.</p>
+<h2 id="l2">Regras dentro do objeto</h2>
+<p>Recusar o que não pode.</p>
+<p>O método é o lugar certo para as regras. Ele confere, muda se puder e responde se deu certo.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Tanque</span> {
+    limite: <span class="k-chave">i32</span>,
+    litros: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Tanque {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>(limite: <span class="k-chave">i32</span>) -&gt; <span class="k-func">Tanque</span> {
+        Tanque { limite, litros: <span class="k-num">0</span> }
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">enche</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>, n: <span class="k-chave">i32</span>) -&gt; <span class="k-chave">bool</span> {
+        <span class="k-chave">if</span> <span class="k-func">self</span>.litros + n &gt; <span class="k-func">self</span>.limite {
+            <span class="k-chave">return</span> <span class="k-chave">false</span>;
+        }
+        <span class="k-func">self</span>.litros += n;
+        <span class="k-chave">true</span>
+    }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> t = Tanque::novo(<span class="k-num">50</span>);
+<span class="k-chave">if</span> !t.enche(<span class="k-num">80</span>) {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Não cabe</span><span class="k-txt">"</span>);
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, t.litros);
+</pre></div>
+<p>Mostra:</p>
+<pre>Não cabe
+0</pre>
+<div class="note"><p>Lembrete: Guarde os ocupados e compare com os lugares.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Onibus, com a quantidade de lugares; O método sobe recebe quantas pessoas querem entrar e só deixa se couberem todas; Com 40 lugares, tente 25, depois 20 e depois 15; Para cada um, mostre subiram ou lotado; No fim, mostre quantos lugares sobram.</p>
+<h2 id="l3">O objeto se apresenta</h2>
+<p>Montar um resumo.</p>
+<p>Um método que devolve um texto evita repetir a mesma frase pelo programa. Se o formato mudar, você mexe em um lugar só.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Musica</span> {
+    nome: <span class="k-func">String</span>,
+    segundos: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Musica {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>(nome: <span class="k-chave">&amp;</span><span class="k-chave">str</span>, segundos: <span class="k-chave">i32</span>) -&gt; <span class="k-func">Musica</span> {
+        Musica { nome: <span class="k-func">nome</span>.to_string(), segundos }
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">resumo</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-func">String</span> {
+        <span class="k-func">format!</span>(<span class="k-txt">"</span><span class="k-txt">{}: {} min</span><span class="k-txt">"</span>, <span class="k-func">self</span>.nome, <span class="k-func">self</span>.segundos / <span class="k-num">60</span>)
+    }
+}
+
+<span class="k-chave">let</span> m = Musica::novo(<span class="k-txt">"</span><span class="k-txt">Aquarela</span><span class="k-txt">"</span>, <span class="k-num">250</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, m.resumo());
+</pre></div>
+<p>Mostra:</p>
+<pre>Aquarela: 4 min</pre>
+<div class="note"><p>Lembrete: O método devolve o texto, e quem chama mostra.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Filme, com título, ano e nota; O método ficha devolve: Central do Brasil (1998), nota 9; Crie esse filme e O Auto da Compadecida, de 2000, com nota 10; Mostre as duas fichas.</p>
+<h2 id="l4">Um método usa o outro</h2>
+<p>Reaproveitar dentro do objeto.</p>
+<p>Dentro do objeto, um método pode chamar outro. Assim a regra fica escrita uma vez, e os outros métodos aproveitam.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Quadrado</span> {
+    lado: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Quadrado {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>(lado: <span class="k-chave">i32</span>) -&gt; <span class="k-func">Quadrado</span> {
+        Quadrado { lado }
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">area</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">i32</span> {
+        <span class="k-func">self</span>.lado * <span class="k-func">self</span>.lado
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">grande</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">bool</span> {
+        <span class="k-func">self</span>.area() &gt; <span class="k-num">100</span>
+    }
+}
+
+<span class="k-chave">let</span> q = Quadrado::novo(<span class="k-num">12</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, <span class="k-chave">if</span> q.grande() { <span class="k-txt">"</span><span class="k-txt">grande</span><span class="k-txt">"</span> } <span class="k-chave">else</span> { <span class="k-txt">"</span><span class="k-txt">pequeno</span><span class="k-txt">"</span> });
+</pre></div>
+<p>Mostra:</p>
+<pre>grande</pre>
+<div class="note"><p>Lembrete: Primeiro a quantidade, depois o preço.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Produto, com nome, preço e quantidade; O método total devolve preço vezes quantidade; O método linha usa total e devolve: caneta: 3 x 2 = 6; Crie caneta, preço 2, quantidade 3, e caderno, preço 15, quantidade 2; Mostre as duas linhas.</p>
+<h2 id="l5">Objeto com lista</h2>
+<p>Guardar muitos itens.</p>
+<p>Um dos dados do objeto pode ser uma lista. Ela nasce vazia, e os métodos cuidam de acrescentar e de contar.</p>
+<div class="lg"><pre><span class="k-coment">#[</span><span class="k-coment">derive(Clone)</span><span class="k-coment">]</span>
+<span class="k-chave">struct</span> <span class="k-func">Turma</span> {
+    alunos: <span class="k-func">Vec</span>&lt;<span class="k-func">String</span>&gt;,
+}
+
+<span class="k-chave">impl</span> Turma {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>() -&gt; <span class="k-func">Turma</span> {
+        Turma { alunos: <span class="k-func">Vec</span>::new() }
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">entra</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>, nome: <span class="k-chave">&amp;</span><span class="k-chave">str</span>) {
+        <span class="k-func">self</span>.alunos.push(nome.to_string());
+    }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> t = Turma::novo();
+t.entra(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>);
+t.entra(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, t.alunos.len() <span class="k-chave">as</span> <span class="k-chave">i32</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: A soma percorre a lista do próprio objeto.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Cofrinho, com uma lista de moedas em centavos; O método guarda acrescenta uma moeda; O método total devolve a soma; Guarde 50, 25, 100 e 5; Mostre quantas moedas há; Mostre o total.</p>
+<h2 id="l6">Lista de objetos</h2>
+<p>Escolher pelo que cada um tem.</p>
+<p>Percorra a lista e pergunte a cada objeto. A resposta pode vir de um dado ou de um método.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Cao</span> {
+    nome: <span class="k-func">String</span>,
+    peso: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Cao {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>(nome: <span class="k-chave">&amp;</span><span class="k-chave">str</span>, peso: <span class="k-chave">i32</span>) -&gt; <span class="k-func">Cao</span> {
+        Cao { nome: <span class="k-func">nome</span>.to_string(), peso }
+    }
+}
+
+<span class="k-chave">for</span> c <span class="k-chave">in</span> [Cao::novo(<span class="k-txt">"</span><span class="k-txt">Bob</span><span class="k-txt">"</span>, <span class="k-num">8</span>), Cao::novo(<span class="k-txt">"</span><span class="k-txt">Thor</span><span class="k-txt">"</span>, <span class="k-num">35</span>)] {
+    <span class="k-chave">if</span> c.peso &gt; <span class="k-num">20</span> {
+        <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{} é grande</span><span class="k-txt">"</span>, c.nome);
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Thor é grande</pre>
+<div class="note"><p>Lembrete: Conte dentro do mesmo se.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Planta, com nome e dias sem água; O método sede responde se passaram 3 dias ou mais; Crie samambaia 4, cacto 1 e manjericão 3 em uma lista; Mostre: Regar samambaia, só para as que precisam; Mostre quantas são.</p>
+<h2 id="l7">Mudar todos da lista</h2>
+<p>Passar uma ordem para cada um.</p>
+<p>Um laço também serve para mandar todos os objetos fazerem algo. Cada um muda os seus próprios dados.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Carro</span> {
+    km: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Carro {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>(km: <span class="k-chave">i32</span>) -&gt; <span class="k-func">Carro</span> {
+        Carro { km }
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">anda</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>, n: <span class="k-chave">i32</span>) {
+        <span class="k-func">self</span>.km += n;
+    }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> carros = <span class="k-func">vec!</span>[Carro::novo(<span class="k-num">100</span>), Carro::novo(<span class="k-num">5000</span>)];
+<span class="k-chave">for</span> c <span class="k-chave">in</span> &amp;<span class="k-chave">mut</span> carros {
+    c.anda(<span class="k-num">50</span>);
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, carros[<span class="k-num">0</span>].km);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, carros[<span class="k-num">1</span>].km);
+</pre></div>
+<p>Mostra:</p>
+<pre>150
+5050</pre>
+<div class="note"><p>Lembrete: Salário vezes a porcentagem, dividido por 100.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Funcionario, com nome e salário inteiro; O método aumenta recebe uma porcentagem inteira e soma ao salário; Crie Ana, 2000, e Rui, 3000; Dê 10% para os dois; Mostre: Ana: 2200, e o mesmo para o Rui.</p>
+<h2 id="l8">Ordenar objetos</h2>
+<p>Escolher o critério.</p>
+<p>Para ordenar objetos, diga qual dado vale na comparação. O mesmo grupo pode aparecer por nome ou por idade.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Time</span> {
+    nome: <span class="k-func">String</span>,
+    pontos: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Time {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>(nome: <span class="k-chave">&amp;</span><span class="k-chave">str</span>, pontos: <span class="k-chave">i32</span>) -&gt; <span class="k-func">Time</span> {
+        Time { nome: <span class="k-func">nome</span>.to_string(), pontos }
+    }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> times = <span class="k-func">vec!</span>[Time::novo(<span class="k-txt">"</span><span class="k-txt">Azul</span><span class="k-txt">"</span>, <span class="k-num">7</span>), Time::novo(<span class="k-txt">"</span><span class="k-txt">Verde</span><span class="k-txt">"</span>, <span class="k-num">12</span>)];
+times.sort_by(|a, b| b.pontos.cmp(&amp;a.pontos));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, times[<span class="k-num">0</span>].nome);
+</pre></div>
+<p>Mostra:</p>
+<pre>Verde</pre>
+<div class="note"><p>Lembrete: Ordene duas vezes, cada uma com o seu critério.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Corredor, com nome e tempo em segundos; Crie Lia 62, Davi 58 e Téo 71; Ordene do menor tempo para o maior; Mostre: 1. Davi 58, e assim por diante; Depois ordene por nome e mostre só o primeiro nome.</p>
+<h2 id="l9">Um objeto recebe outro</h2>
+<p>Fazer os dois conversarem.</p>
+<p>Um método pode receber outro objeto. Assim dois objetos trabalham juntos, e cada um cuida dos seus dados.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Copo</span> {
+    ml: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Copo {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>(ml: <span class="k-chave">i32</span>) -&gt; <span class="k-func">Copo</span> {
+        Copo { ml }
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">despeja</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>, outro: <span class="k-chave">&amp;</span><span class="k-func">mut</span> Copo) {
+        outro.ml += <span class="k-func">self</span>.ml;
+        <span class="k-func">self</span>.ml = <span class="k-num">0</span>;
+    }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> a = Copo::novo(<span class="k-num">200</span>);
+<span class="k-chave">let</span> <span class="k-chave">mut</span> b = Copo::novo(<span class="k-num">50</span>);
+a.despeja(&amp;<span class="k-chave">mut</span> b);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, a.ml);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, b.ml);
+</pre></div>
+<p>Mostra:</p>
+<pre>0
+250</pre>
+<div class="note"><p>Lembrete: Tire de um e ponha no outro no mesmo método.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Conta, com dono e saldo; O método transfere recebe outra conta e um valor, e só passa se houver saldo, respondendo se deu certo; Ana tem 100 e Rui tem 20; Passe 70 de Ana para Rui; Tente passar mais 50; Mostre feito ou recusado a cada vez; Mostre os dois saldos.</p>
+<h2 id="l10">Desafio: máquina de lanches</h2>
+<p>Juntar estado e regras.</p>
+<p>Uma máquina guarda o dinheiro que entrou e o que há para vender. Cada botão é um método, e ele decide se a venda acontece.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Maquina</span> {
+    credito: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">impl</span> Maquina {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>() -&gt; <span class="k-func">Maquina</span> {
+        Maquina { credito: <span class="k-num">0</span> }
+    }
+
+    <span class="k-chave">fn</span> <span class="k-func">moeda</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>, v: <span class="k-chave">i32</span>) {
+        <span class="k-func">self</span>.credito += v;
+    }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> m = Maquina::novo();
+m.moeda(<span class="k-num">100</span>);
+m.moeda(<span class="k-num">50</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, m.credito);
+</pre></div>
+<p>Mostra:</p>
+<pre>150</pre>
+<div class="note"><p>Lembrete: Confira primeiro se acabou, depois se há dinheiro.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Maquina, com crédito e a quantidade de sucos, que começa em 2; O método moeda soma o crédito; O método compra custa 150 centavos e devolve suco, sem dinheiro ou acabou; Compre sem dinheiro; Ponha 200 e compre; Ponha 100 e compre; Ponha 300 e compre; Mostre cada resposta e, no fim, o crédito.</p>

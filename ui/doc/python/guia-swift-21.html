@@ -1,0 +1,148 @@
+<h1>Ideias que resolvem problemas em Swift</h1>
+<h2 id="l1">Testar tudo</h2>
+<p>Usar a força bruta.</p>
+<p>Quando há poucas possibilidades, teste todas. O computador é rápido, e a solução fica simples de entender. É um bom primeiro passo.</p>
+<div class="lg"><pre><span class="k-chave">for</span> a <span class="k-chave">in</span> <span class="k-num">1.</span>..<span class="k-num">9</span> {
+    <span class="k-chave">if</span> a * a + a == <span class="k-num">30</span> {
+        <span class="k-func">print</span>(a)
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: Se há c coelhos, as galinhas são 20 menos c.</p></div>
+<p><strong>Exercício:</strong> Galinhas e coelhos somam 20 cabeças e 56 patas; Teste todas as quantidades de coelhos e descubra quantos há de cada; Mostre: 12 galinhas e 8 coelhos, com os números certos.</p>
+<h2 id="l2">Escolha gulosa</h2>
+<p>Pegar sempre o melhor agora.</p>
+<p>Para dar troco com poucas notas, use sempre a maior que couber. Essa ideia se chama gulosa. Funciona com o nosso dinheiro, mas não em todo problema.</p>
+<div class="lg"><pre><span class="k-chave">var</span> falta = <span class="k-num">70</span>
+<span class="k-chave">for</span> nota <span class="k-chave">in</span> [<span class="k-num">50</span>, <span class="k-num">20</span>, <span class="k-num">10</span>] {
+    <span class="k-chave">let</span> n = falta / nota
+    falta = falta % nota
+    <span class="k-chave">if</span> n &gt; <span class="k-num">0</span> {
+        <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">\(</span>n<span class="k-txt">)</span><span class="k-txt"> de </span><span class="k-txt">\(</span>nota<span class="k-txt">)</span><span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1 de 50
+1 de 20</pre>
+<div class="note"><p>Lembrete: Some quantas notas de cada valor foram usadas.</p></div>
+<p><strong>Exercício:</strong> Crie a função notas, que devolve a menor quantidade de notas para um valor, com 100, 50, 20, 10, 5, 2 e 1; Mostre para 188; Mostre para 37.</p>
+<h2 id="l3">Quando o guloso erra</h2>
+<p>Montar a resposta aos poucos.</p>
+<p>Com moedas de 1, 3 e 4, o troco de 6 pelo jeito guloso usa três moedas, e o melhor usa duas. Calcule a melhor resposta para cada valor, do menor ao maior.</p>
+<div class="lg"><pre><span class="k-chave">var</span> m = [<span class="k-num">0</span>, <span class="k-num">1</span>, <span class="k-num">2</span>]
+m.append(<span class="k-func">min</span>(m[<span class="k-num">2</span>], m[<span class="k-num">0</span>]) + <span class="k-num">1</span>)
+<span class="k-func">print</span>(m[<span class="k-num">3</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: A resposta de v é 1 mais a menor entre as respostas de v menos cada moeda.</p></div>
+<p><strong>Exercício:</strong> Crie a função moedas, que devolve a menor quantidade de moedas de 1, 3 e 4 para um valor; Para cada valor, teste tirar cada moeda e use a melhor resposta já calculada; Mostre para 6; Mostre para 10.</p>
+<h2 id="l4">Soma acumulada</h2>
+<p>Responder muitas perguntas rápido.</p>
+<p>Se você vai perguntar muitas vezes a soma de um trecho, some tudo uma vez só, guardando o total até cada ponto. Depois, basta uma subtração.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">4</span>, <span class="k-num">2</span>, <span class="k-num">5</span>, <span class="k-num">1</span>]
+<span class="k-chave">var</span> ate = [<span class="k-num">0</span>]
+<span class="k-chave">for</span> x <span class="k-chave">in</span> l {
+    ate.append(ate[ate.<span class="k-func">count</span> - <span class="k-num">1</span>] + x)
+}
+<span class="k-func">print</span>(ate[<span class="k-num">3</span>] - ate[<span class="k-num">1</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>7</pre>
+<div class="note"><p>Lembrete: A soma até o dia b, menos a soma até o dia antes de a.</p></div>
+<p><strong>Exercício:</strong> As vendas dos dias 1 a 7 foram 10, 20, 15, 5, 30, 25 e 40; Monte a soma acumulada; Crie a função trecho, que recebe a acumulada e dois dias e devolve a soma entre eles, contando os dois; Mostre de 2 a 4; Mostre de 5 a 7; Mostre de 1 a 7.</p>
+<h2 id="l5">Janela que desliza</h2>
+<p>Aproveitar a conta anterior.</p>
+<p>Para somar cada grupo de três dias seguidos, não some tudo de novo. Some o dia que entrou e tire o que saiu.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>]
+<span class="k-chave">var</span> soma = l[<span class="k-num">0</span>] + l[<span class="k-num">1</span>] + l[<span class="k-num">2</span>]
+<span class="k-func">print</span>(soma)
+soma += l[<span class="k-num">3</span>] - l[<span class="k-num">0</span>]
+<span class="k-func">print</span>(soma)
+</pre></div>
+<p>Mostra:</p>
+<pre>6
+9</pre>
+<div class="note"><p>Lembrete: Comece com a soma da primeira janela.</p></div>
+<p><strong>Exercício:</strong> As chuvas foram 2, 0, 5, 9, 7, 1 e 4; Crie a função maiorJanela, que recebe a lista e um tamanho e devolve a maior soma de dias seguidos; Mostre para 3 dias; Mostre para 2 dias.</p>
+<h2 id="l6">Dois ponteiros</h2>
+<p>Andar das pontas para o meio.</p>
+<p>Com a lista em ordem, ponha um dedo em cada ponta. Se a soma for pequena, avance o da esquerda. Se for grande, recue o da direita.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">6</span>, <span class="k-num">9</span>]
+<span class="k-chave">let</span> i = <span class="k-num">0</span>
+<span class="k-chave">var</span> j = l.<span class="k-func">count</span> - <span class="k-num">1</span>
+<span class="k-chave">while</span> l[i] + l[j] &gt; <span class="k-num">9</span> {
+    j -= <span class="k-num">1</span>
+}
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">\(</span>l[i]<span class="k-txt">)</span><span class="k-txt"> e </span><span class="k-txt">\(</span>l[j]<span class="k-txt">)</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>1 e 6</pre>
+<div class="note"><p>Lembrete: Pare quando os dedos se encontrarem.</p></div>
+<p><strong>Exercício:</strong> Crie a função par, que recebe uma lista em ordem e um alvo e devolve um texto com os dois números que somam o alvo, como 4 e 11, ou não há; Use 1, 4, 6, 8, 11 e 15; Procure 15; Procure 26; Procure 3.</p>
+<h2 id="l7">Marcar os que já foram</h2>
+<p>Crivo de números primos.</p>
+<p>Para achar todos os primos até um limite, comece com todos marcados. Pegue cada número e desmarque os múltiplos dele. Os que sobrarem são primos.</p>
+<div class="lg"><pre><span class="k-chave">var</span> primo = <span class="k-func">Array</span>(repeating: <span class="k-chave">true</span>, <span class="k-func">count</span>: <span class="k-num">10</span>)
+<span class="k-chave">for</span> m <span class="k-chave">in</span> <span class="k-func">stride</span>(from: <span class="k-num">4</span>, to: <span class="k-num">10</span>, by: <span class="k-num">2</span>) {
+    primo[m] = <span class="k-chave">false</span>
+}
+<span class="k-func">print</span>(primo[<span class="k-num">7</span>] ? <span class="k-txt">"</span><span class="k-txt">sim</span><span class="k-txt">"</span> : <span class="k-txt">"</span><span class="k-txt">não</span><span class="k-txt">"</span>)
+<span class="k-func">print</span>(primo[<span class="k-num">8</span>] ? <span class="k-txt">"</span><span class="k-txt">sim</span><span class="k-txt">"</span> : <span class="k-txt">"</span><span class="k-txt">não</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>sim
+não</pre>
+<div class="note"><p>Lembrete: Para cada número marcado, desmarque a partir do dobro dele. O passo do laço muda, então use while.</p></div>
+<p><strong>Exercício:</strong> Mostre todos os primos até 50 em uma linha, separados por espaço; Mostre quantos são.</p>
+<h2 id="l8">Mochila</h2>
+<p>Escolher o que levar.</p>
+<p>Cada item tem peso e valor, e a mochila tem um limite. Para cada item, compare levar com deixar, e fique com o melhor resultado.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">melhor</span>(<span class="k-chave">_</span> p: [<span class="k-func">Int</span>], <span class="k-chave">_</span> v: [<span class="k-func">Int</span>], <span class="k-chave">_</span> i: <span class="k-func">Int</span>, <span class="k-chave">_</span> cabe: <span class="k-func">Int</span>) -&gt; <span class="k-func">Int</span> {
+    <span class="k-chave">if</span> i == p.<span class="k-func">count</span> {
+        <span class="k-chave">return</span> <span class="k-num">0</span>
+    }
+    <span class="k-chave">let</span> deixa = melhor(p, v, i + <span class="k-num">1</span>, cabe)
+    <span class="k-chave">if</span> p[i] &gt; cabe {
+        <span class="k-chave">return</span> deixa
+    }
+    <span class="k-chave">return</span> <span class="k-func">max</span>(deixa, v[i] + melhor(p, v, i + <span class="k-num">1</span>, cabe - p[i]))
+}
+
+<span class="k-func">print</span>(melhor([<span class="k-num">3</span>, <span class="k-num">2</span>], [<span class="k-num">10</span>, <span class="k-num">7</span>], <span class="k-num">0</span>, <span class="k-num">4</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: Copie a função da aula e troque só os dados.</p></div>
+<p><strong>Exercício:</strong> Use a função para os pesos 5, 4, 3 e 1 e os valores 10, 40, 30 e 15; Mostre o melhor valor para uma mochila de 8; Mostre para uma de 4.</p>
+<h2 id="l9">Maior sequência crescente</h2>
+<p>Usar as respostas anteriores.</p>
+<p>Para cada posição, guarde o tamanho da melhor sequência que termina ali. Ela é um a mais do que a melhor de antes que termina em um número menor.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">3</span>, <span class="k-num">5</span>, <span class="k-num">4</span>]
+<span class="k-chave">var</span> t = [<span class="k-num">1</span>, <span class="k-num">1</span>, <span class="k-num">1</span>]
+<span class="k-chave">if</span> l[<span class="k-num">0</span>] &lt; l[<span class="k-num">1</span>] {
+    t[<span class="k-num">1</span>] = t[<span class="k-num">0</span>] + <span class="k-num">1</span>
+}
+<span class="k-func">print</span>(t[<span class="k-num">1</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: Compare cada posição com todas as anteriores.</p></div>
+<p><strong>Exercício:</strong> Crie a função maiorSubida, que devolve o tamanho da maior sequência crescente, sem precisar de números vizinhos; Mostre para 10, 9, 2, 5, 3, 7, 101 e 18; Mostre para 5, 4 e 3.</p>
+<h2 id="l10">Desafio: quatro rainhas</h2>
+<p>Tentar e voltar atrás.</p>
+<p>Ponha uma rainha por linha, sem que uma ataque a outra. Se não houver lugar na linha seguinte, volte e tente outra coluna na anterior.</p>
+<div class="lg"><pre><span class="k-chave">let</span> col = [<span class="k-num">1</span>, <span class="k-num">3</span>]
+<span class="k-chave">let</span> i = <span class="k-num">0</span>
+<span class="k-chave">let</span> j = <span class="k-num">1</span>
+<span class="k-chave">if</span> col[i] != col[j] &amp;&amp; <span class="k-func">abs</span>(col[i] - col[j]) != j - i {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Não se atacam</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Não se atacam</pre>
+<div class="note"><p>Lembrete: Acrescente a coluna, chame a função de novo e tire a coluna depois.</p></div>
+<p><strong>Exercício:</strong> Crie a função pode, que diz se a rainha nova combina com as anteriores; Crie a função conta, que recebe as colunas já escolhidas e o tamanho e devolve quantas soluções existem; Mostre para 4, 5 e 6 rainhas.</p>

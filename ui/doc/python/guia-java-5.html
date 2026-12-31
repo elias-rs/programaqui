@@ -15,6 +15,7 @@ System.out.println(l.titulo);
 <p>Mostra:</p>
 <pre>O Saci</pre>
 <div class="note"><p>Lembrete: São dois objetos do mesmo tipo.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Jogador, com nome e pontos; Crie um jogador Bia com 50 pontos e outro Leo com 80; Mostre: Bia 50; Mostre: Leo 80.</p>
 <h2 id="l2">Nascer completo</h2>
 <p>Dar os dados na criação.</p>
 <p>É melhor entregar os dados na hora de criar. Assim nenhum objeto nasce pela metade. Quem cuida disso é o construtor.</p>
@@ -32,6 +33,7 @@ System.out.println(p.x + p.y);
 <p>Mostra:</p>
 <pre>10</pre>
 <div class="note"><p>Lembrete: O construtor guarda cada valor recebido dentro do objeto.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Produto, que recebe nome e preço inteiro na criação; Crie pão por 2 e café por 15; Mostre os dois nomes, um por linha; Mostre a soma dos preços.</p>
 <h2 id="l3">Ações do objeto</h2>
 <p>Escrever métodos.</p>
 <p>Uma função dentro do tipo se chama método. Ela usa e muda os dados do próprio objeto. Assim, as regras ficam perto dos dados.</p>
@@ -49,6 +51,7 @@ System.out.println(c.dobro());
 <p>Mostra:</p>
 <pre>4</pre>
 <div class="note"><p>Lembrete: A exclamação inverte verdadeiro e falso.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Lampada, que começa apagada; O método aperta troca de apagada para acesa e de volta; O método estado devolve acesa ou apagada; Mostre o estado, aperte, mostre de novo, aperte e mostre outra vez.</p>
 <h2 id="l4">Quando o valor pode faltar</h2>
 <p>Cuidar da ausência.</p>
 <p>Às vezes não há resposta: o nome não está na lista, a chave não existe. O programa precisa dizer isso com clareza e ter um plano para esse caso.</p>
@@ -63,6 +66,7 @@ String f = fones.get(<span class="k-txt">"</span><span class="k-txt">Rui</span><
 <p>Mostra:</p>
 <pre>Sem telefone</pre>
 <div class="note"><p>Lembrete: Use o mesmo cuidado da aula com o valor que pode faltar.</p></div>
+<p><strong>Exercício:</strong> Crie um dicionário de capitais: Bahia é Salvador e Ceará é Fortaleza; Pergunte um estado; Mostre a capital, ou Não sei, se ele não estiver lá.</p>
 <h2 id="l5">Tratar um erro</h2>
 <p>Continuar quando algo falha.</p>
 <p>Transformar a palavra doze em número não dá certo. Em vez de deixar o programa cair, separe a tentativa e diga o que fazer se ela falhar.</p>
@@ -78,6 +82,7 @@ System.out.println(<span class="k-txt">"</span><span class="k-txt">Continuo aqui
 <pre>Isso não é um número
 Continuo aqui</pre>
 <div class="note"><p>Lembrete: Só a transformação em número precisa de cuidado.</p></div>
+<p><strong>Exercício:</strong> Pergunte um número; Mostre o dobro dele; Se não for um número, mostre Digite só números; No fim, mostre sempre Obrigado.</p>
 <h2 id="l6">Um contrato para vários tipos</h2>
 <p>Combinar o que todos sabem fazer.</p>
 <p>Um contrato diz o que um tipo precisa saber fazer, sem dizer como. Um cachorro e um gato respondem à mesma pergunta de jeitos diferentes, e o programa trata os dois igual.</p>
@@ -101,6 +106,7 @@ Continuo aqui</pre>
 <pre>miau
 quá</pre>
 <div class="note"><p>Lembrete: A área do quadrado é lado vezes lado.</p></div>
+<p><strong>Exercício:</strong> Crie o contrato Forma, com area, que devolve um inteiro; Crie Quadrado, que recebe o lado; Crie Retangulo, que recebe os dois lados; Percorra uma lista com um quadrado de lado 4 e um retângulo de 3 por 5, mostrando a área de cada um.</p>
 <h2 id="l7">Lista de objetos</h2>
 <p>Trabalhar com vários de uma vez.</p>
 <p>Uma lista pode guardar objetos. Você percorre, escolhe os que interessam e soma um dos dados de cada um.</p>
@@ -117,6 +123,7 @@ System.out.println(total);
 <p>Mostra:</p>
 <pre>13</pre>
 <div class="note"><p>Lembrete: Um if dentro do laço separa os dois grupos.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Aluno, com nome e nota inteira; Faça a lista: Ana 9, Rui 5, Bia 7, Leo 4; Mostre o nome de quem tem 6 ou mais; No fim, mostre quantos ficaram abaixo de 6.</p>
 <h2 id="l8">Ordenar</h2>
 <p>Pôr em ordem pelo que importa.</p>
 <p>Para ordenar números ou palavras, basta pedir. Para ordenar objetos, diga por qual dado comparar: pelo nome, pela nota, pelo preço.</p>
@@ -131,6 +138,7 @@ System.out.println(nomes.get(<span class="k-num">0</span>));
 <pre>Ana Leo Rui
 Rui</pre>
 <div class="note"><p>Lembrete: Para inverter a ordem, compare o segundo com o primeiro.</p></div>
+<p><strong>Exercício:</strong> Faça a lista de jogadores: Bia 50, Leo 80, Ana 65; Ordene dos pontos maiores para os menores; Mostre um por linha, assim: 1. Leo 80.</p>
 <h2 id="l9">Opções fixas</h2>
 <p>Dar nome a cada estado.</p>
 <p>Um pedido está pendente, pago ou enviado. Quando as opções são poucas e fixas, dê um nome a cada uma. Assim ninguém escreve um estado que não existe.</p>
@@ -146,6 +154,7 @@ System.out.println(Sinal.values().length);
 <pre>Siga
 3</pre>
 <div class="note"><p>Lembrete: O comando de escolher entre casos combina com as opções fixas.</p></div>
+<p><strong>Exercício:</strong> Crie as opções Pendente, Pago e Enviado para o estado de um pedido; Crie a função mensagem, que recebe o estado e devolve Aguardando pagamento, Separando ou A caminho; Mostre a mensagem dos três, na ordem.</p>
 <h2 id="l10">Desafio: conta de banco</h2>
 <p>Juntar dados, ações e regras.</p>
 <p>A conta guarda o saldo e cuida das regras: ninguém saca mais do que tem. Deixe o saldo protegido, para que só os métodos mexam nele.</p>
@@ -162,3 +171,4 @@ System.out.println(c.total());
 <p>Mostra:</p>
 <pre>5</pre>
 <div class="note"><p>Lembrete: O if do saque compara o valor pedido com o saldo.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Conta, com dono e saldo começando em 0; deposita soma ao saldo; saca mostra Saldo insuficiente se não der, ou diminui o saldo; mostra escreve: Ana: 70; Para Ana, deposite 100, saque 30, saque 500 e mostre a conta.</p>

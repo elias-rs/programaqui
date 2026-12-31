@@ -1,0 +1,979 @@
+=== Tabelas e transformações
+# Somar duas listas | Andar junto nas duas
+A: Quando duas listas têm o mesmo tamanho, a mesma posição liga um item ao outro. Um laço só percorre as duas.
+a = [1, 2, 3]
+b = [10, 20, 30]
+for i in range(len(a)):
+    print(a[i] + b[i])
+P: As quantidades são 2, 1 e 4, e os preços são 5, 12 e 3; Mostre o total de cada item, um por linha; Mostre o total geral
+D: Quantidade vezes preço, na mesma posição.
+M:
+quantidades = [2, 1, 4]
+precos = [5, 12, 3]
+geral = 0
+for i in range(len(precos)):
+    total = quantidades[i] * precos[i]
+    print(total)
+    geral += total
+print(geral)
+# Transformar cada item | Criar uma lista nova
+A: Transformar é aplicar a mesma conta a cada item e guardar o resultado em outra lista. As linguagens têm um atalho para isso, e ele cabe em uma linha.
+precos = [10, 25, 40]
+novos = [p + 2 for p in precos]
+print(junta(novos, " "))
+P: Guarde 3, 6 e 9; Crie uma lista com o quadrado de cada um; Mostre os quadrados em uma linha, separados por espaço
+D: Quadrado é o número vezes ele mesmo.
+M:
+numeros = [3, 6, 9]
+quadrados = [n * n for n in numeros]
+print(junta(quadrados, " "))
+# Filtrar | Ficar só com o que interessa
+A: Filtrar mantém os itens que passam em um teste. A lista original continua inteira.
+idades = [12, 20, 17, 33]
+adultos = [i for i in idades if i >= 18]
+print(len(adultos))
+P: Guarde os preços 15, 80, 42, 9 e 60; Fique só com os menores que 50; Mostre os que ficaram, separados por espaço; Mostre a soma deles
+D: O teste vai dentro do filtro.
+M:
+precos = [15, 80, 42, 9, 60]
+baratos = [p for p in precos if p < 50]
+print(junta(baratos, " "))
+print(sum(baratos))
+# Filtrar e transformar | Encadear as duas etapas
+A: Você pode filtrar e transformar em sequência. Leia da esquerda para a direita, como uma linha de produção.
+n = [1, 2, 3, 4, 5]
+r = [x * 10 for x in n if x % 2 == 1]
+print(junta(r, " "))
+P: Guarde as notas 4, 7, 9, 5 e 6; Das que são 6 ou mais, some 1 ponto; Mostre o resultado, separado por espaço; Mostre quantas são
+D: Primeiro o teste, depois a conta.
+M:
+notas = [4, 7, 9, 5, 6]
+boas = [n + 1 for n in notas if n >= 6]
+print(junta(boas, " "))
+print(len(boas))
+# Lista de listas | Montar uma tabela
+A: Uma tabela é uma lista em que cada item é uma linha, e cada linha é outra lista. O primeiro número escolhe a linha, e o segundo, a coluna.
+t = [[1, 2, 3], [4, 5, 6]]
+print(t[0][2])
+print(t[1][0])
+P: Monte a tabela com as linhas 5, 8 e 2, e 7, 1 e 9; Mostre o número da segunda linha, terceira coluna; Troque o primeiro da primeira linha por 6; Mostre a soma da primeira linha
+D: A contagem começa no zero nas duas direções.
+M:
+t = [[5, 8, 2], [7, 1, 9]]
+print(t[1][2])
+t[0][0] = 6
+print(sum(t[0]))
+# Mostrar uma tabela | Percorrer linhas e colunas
+A: Para mostrar uma tabela, percorra as linhas. Em cada uma, junte os números com espaços e mostre de uma vez.
+t = [[1, 2], [3, 4]]
+for linha in t:
+    print(junta(linha, " "))
+P: Monte uma tabela de 3 linhas: 1 0 0, 0 1 0 e 0 0 1; Mostre cada linha com os números separados por espaço; Mostre a soma de todos os números
+D: Some a soma de cada linha.
+M:
+t = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+total = 0
+for linha in t:
+    print(junta(linha, " "))
+    total += sum(linha)
+print(total)
+# Somar uma coluna | Fixar a coluna e andar nas linhas
+A: Somar uma linha é fácil: ela já é uma lista. Para a coluna, a posição fica parada e quem anda é a linha.
+t = [[1, 2], [3, 4], [5, 6]]
+soma = 0
+for linha in t:
+    soma += linha[1]
+print(soma)
+P: Três alunos fizeram duas provas: 7 e 8, 5 e 9, 10 e 6; Crie a função soma_coluna, que recebe a tabela e o número da coluna; Mostre a soma da primeira prova; Mostre a soma da segunda
+D: A primeira prova é a coluna 0.
+M:
+def soma_coluna(t: list[list[int]], c: int) -> int:
+    soma = 0
+    for linha in t:
+        soma += linha[c]
+    return soma
+
+notas = [[7, 8], [5, 9], [10, 6]]
+print(soma_coluna(notas, 0))
+print(soma_coluna(notas, 1))
+# Diagonal | Usar o mesmo número duas vezes
+A: Em uma tabela quadrada, a diagonal tem linha e coluna iguais. Basta um laço, com a mesma variável nas duas posições.
+t = [[5, 1], [2, 8]]
+for i in range(len(t)):
+    print(t[i][i])
+P: A tabela é 2 7 6, 9 5 1 e 4 3 8; Mostre a soma da diagonal que desce; Mostre a soma da outra diagonal; Se as duas forem iguais, mostre Combinam
+D: Na outra diagonal, a coluna é 2 menos a linha.
+M:
+t = [[2, 7, 6], [9, 5, 1], [4, 3, 8]]
+desce = 0
+sobe = 0
+for i in range(3):
+    desce += t[i][i]
+    sobe += t[i][2 - i]
+print(desce)
+print(sobe)
+if desce == sobe:
+    print("Combinam")
+# Construir com laços | Criar a tabela pelo programa
+A: Uma tabela grande não se escreve à mão. Crie cada linha em um laço e acrescente na tabela quando estiver pronta.
+t: list[list[int]] = []
+for i in range(2):
+    linha: list[int] = []
+    for j in range(3):
+        linha.append(i * 3 + j)
+    t.append(linha)
+print(t[1][2])
+P: Crie a tabuada de 1 a 4 em uma tabela: a linha 1 tem 1, 2, 3 e 4, a linha 2 tem 2, 4, 6 e 8, e assim por diante; Mostre a tabela, com os números separados por espaço
+D: O valor é a linha vezes a coluna, contando a partir de 1.
+M:
+t: list[list[int]] = []
+for i in range(1, 5):
+    linha: list[int] = []
+    for j in range(1, 5):
+        linha.append(i * j)
+    t.append(linha)
+for l in t:
+    print(junta(l, " "))
+# Desafio: campo minado | Contar vizinhos
+A: No campo minado, cada casa mostra quantas bombas há em volta. Antes de olhar um vizinho, confira se ele existe, para não sair da tabela.
+c = [[1, 0], [0, 1]]
+i = 0
+j = 1
+if i + 1 < len(c) and c[i + 1][j] == 1:
+    print("Bomba embaixo")
+P: O campo é 1 0 0, 0 0 1 e 0 0 0, e 1 é bomba; Crie a função vizinhas, que recebe o campo, a linha e a coluna e conta as bombas nas oito casas em volta; Mostre o resultado para todas as casas, linha por linha, com espaços
+D: Dois laços, de menos um a mais um. Pule a própria casa e o que estiver fora.
+M:
+def vizinhas(c: list[list[int]], li: int, co: int) -> int:
+    n = 0
+    for i in range(li - 1, li + 2):
+        for j in range(co - 1, co + 2):
+            dentro = i >= 0 and i < len(c) and j >= 0 and j < len(c[0])
+            if dentro and (i != li or j != co):
+                n += c[i][j]
+    return n
+
+campo = [[1, 0, 0], [0, 0, 1], [0, 0, 0]]
+for i in range(3):
+    linha: list[int] = []
+    for j in range(3):
+        linha.append(vizinhas(campo, i, j))
+    print(junta(linha, " "))
+=== Dicionários e conjuntos na prática
+# Agenda | Guardar e trocar pela chave
+A: No dicionário, a chave leva direto ao valor. Usar uma chave nova acrescenta. Usar uma que já existe troca o valor antigo.
+idades = {"Ana": 12, "Rui": 15}
+idades["Ana"] = 13
+idades["Bia"] = 11
+print(idades["Ana"])
+print(len(idades))
+P: Crie um estoque com pastel 5 e suco 8; Chegaram 10 pastéis: some no estoque; Acrescente bolo com 3; Mostre a quantidade de pastel; Mostre quantos produtos existem
+D: Leia o valor atual, some e guarde na mesma chave.
+M:
+estoque = {"pastel": 5, "suco": 8}
+estoque["pastel"] = estoque["pastel"] + 10
+estoque["bolo"] = 3
+print(estoque["pastel"])
+print(len(estoque))
+# A chave existe? | Evitar a busca no vazio
+A: Pedir uma chave que não existe pode parar o programa. Pergunte antes, ou use um valor reserva para esse caso.
+precos = {"pão": 2, "leite": 6}
+if "café" in precos:
+    print("Tem café")
+else:
+    print("Não tem café")
+print(precos.get("café", 0))
+P: Crie as capitais com Bahia, Salvador, e Ceará, Fortaleza; Percorra Ceará, Bahia e Acre; Mostre a capital de cada um, ou Não sei quando não existir
+D: Um valor reserva resolve em uma linha.
+M:
+capitais = {"Bahia": "Salvador", "Ceará": "Fortaleza"}
+for estado in ["Ceará", "Bahia", "Acre"]:
+    print(capitais.get(estado, "Não sei"))
+# Em ordem de chave | Percorrer um dicionário
+A: Um dicionário não promete uma ordem. Para mostrar sempre igual, ordene as chaves e busque o valor de cada uma.
+gols = {"Rui": 2, "Ana": 5}
+for nome in sorted(gols):
+    print(f"{nome}: {gols[nome]}")
+P: Guarde as notas de Leo, 7, Bia, 9, e Ana, 8; Mostre em ordem alfabética, assim: Ana 8; No fim, mostre a soma das notas
+D: Some dentro do mesmo laço.
+M:
+notas = {"Leo": 7, "Bia": 9, "Ana": 8}
+soma = 0
+for nome in sorted(notas):
+    print(f"{nome} {notas[nome]}")
+    soma += notas[nome]
+print(soma)
+# Tirar do dicionário | Remover uma chave
+A: Remover apaga a chave e o valor juntos. Depois disso, é como se ela nunca tivesse existido.
+sala = {"Ana": 1, "Rui": 2}
+del sala["Rui"]
+print(len(sala))
+if "Rui" not in sala:
+    print("Rui saiu")
+P: Comece com as tarefas ler 30, correr 20 e estudar 60; Remova correr; Mostre as que ficaram, em ordem de nome, com os minutos; Mostre o total de minutos
+D: Remova antes de começar o laço.
+M:
+tarefas = {"ler": 30, "correr": 20, "estudar": 60}
+del tarefas["correr"]
+total = 0
+for t in sorted(tarefas):
+    print(f"{t} {tarefas[t]}")
+    total += tarefas[t]
+print(total)
+# Contar palavras | Criar um contador
+A: Para contar, use a palavra como chave. Pegue o valor atual, ou zero se for a primeira vez, some um e guarde de volta.
+conta: dict[str, int] = {}
+for p in "sim não sim".split(" "):
+    conta[p] = conta.get(p, 0) + 1
+print(conta["sim"])
+P: Conte as palavras de: o rio corre e o mar espera o rio; Mostre cada palavra e a quantidade, em ordem alfabética, assim: corre 1
+D: Separe pelo espaço antes de contar.
+M:
+conta: dict[str, int] = {}
+for p in "o rio corre e o mar espera o rio".split(" "):
+    conta[p] = conta.get(p, 0) + 1
+for p in sorted(conta):
+    print(f"{p} {conta[p]}")
+# A mais votada | Achar o maior valor
+A: Para achar o campeão, percorra as chaves e compare os valores. Guarde a chave e o valor do melhor até agora.
+votos = {"azul": 3, "verde": 7}
+melhor = ""
+maior = 0
+for cor in sorted(votos):
+    if votos[cor] > maior:
+        maior = votos[cor]
+        melhor = cor
+print(melhor)
+P: Os votos foram praia, parque, praia, museu, parque e praia; Conte os votos; Mostre a opção vencedora e o total dela, assim: praia venceu com 3
+D: Primeiro conte tudo. Depois procure o maior.
+M:
+conta: dict[str, int] = {}
+for v in ["praia", "parque", "praia", "museu", "parque", "praia"]:
+    conta[v] = conta.get(v, 0) + 1
+melhor = ""
+maior = 0
+for lugar in sorted(conta):
+    if conta[lugar] > maior:
+        maior = conta[lugar]
+        melhor = lugar
+print(f"{melhor} venceu com {maior}")
+# Conjuntos | Guardar sem repetir
+A: Um conjunto guarda cada valor uma vez só. Acrescentar de novo não faz nada. Ele responde muito rápido se um valor está dentro.
+vistos: set[str] = set()
+vistos.add("Ana")
+vistos.add("Rui")
+vistos.add("Ana")
+print(len(vistos))
+if "Rui" in vistos:
+    print("Rui já veio")
+P: As placas ABC, XYZ, ABC, QWE e XYZ passaram no portão; Quando uma placa aparecer de novo, mostre: ABC repetiu; No fim, mostre quantas placas diferentes passaram
+D: Pergunte se está no conjunto antes de acrescentar.
+M:
+vistas: set[str] = set()
+for placa in ["ABC", "XYZ", "ABC", "QWE", "XYZ"]:
+    if placa in vistas:
+        print(f"{placa} repetiu")
+    vistas.add(placa)
+print(len(vistas))
+# O que há nos dois | Comparar dois grupos
+A: Para saber o que dois grupos têm em comum, ponha um deles em um conjunto e pergunte por cada item do outro.
+ana = ["bola", "livro", "corda"]
+tem: set[str] = set()
+for x in ana:
+    tem.add(x)
+for x in ["livro", "pipa"]:
+    if x in tem:
+        print(f"Os dois têm {x}")
+P: A receita pede ovo, leite, farinha e sal; Em casa há sal, ovo e arroz; Mostre o que falta comprar, na ordem da receita; Mostre quantos itens faltam
+D: Ponha o que há em casa no conjunto.
+M:
+casa: set[str] = set()
+for x in ["sal", "ovo", "arroz"]:
+    casa.add(x)
+faltam = 0
+for x in ["ovo", "leite", "farinha", "sal"]:
+    if x not in casa:
+        print(x)
+        faltam += 1
+print(faltam)
+# Traduzir com dicionário | Trocar palavra por palavra
+A: Um dicionário de verdade também é chave e valor. Percorra a frase e troque cada palavra pela tradução. Se não houver, deixe como está.
+d = {"sol": "sun", "mar": "sea"}
+for p in "sol e mar".split(" "):
+    print(d.get(p, p))
+P: Traduza a frase: eu gosto de gato; O dicionário tem eu, I, gosto, like, e gato, cat; As palavras sem tradução continuam iguais; Mostre a frase traduzida em uma linha
+D: Guarde cada palavra traduzida em uma lista e junte no fim.
+M:
+d = {"eu": "I", "gosto": "like", "gato": "cat"}
+saida: list[str] = []
+for p in "eu gosto de gato".split(" "):
+    saida.append(d.get(p, p))
+print(" ".join(saida))
+# Desafio: caixa da cantina | Juntar dicionário, lista e função
+A: Um pedido é uma lista de nomes, e o cardápio é um dicionário com os preços. Juntando os dois, sai a conta.
+cardapio = {"pastel": 7, "suco": 5}
+total = 0
+for item in ["suco", "suco"]:
+    total += cardapio[item]
+print(total)
+P: O cardápio tem pastel 7, suco 5 e bolo 6; O pedido é pastel, suco, pizza, bolo e suco; Para o que não existe, mostre: pizza não tem; No fim, mostre o total, assim: Total: R$ 23
+D: Pergunte se o item está no cardápio antes de somar.
+M:
+cardapio = {"pastel": 7, "suco": 5, "bolo": 6}
+total = 0
+for item in ["pastel", "suco", "pizza", "bolo", "suco"]:
+    if item in cardapio:
+        total += cardapio[item]
+    else:
+        print(f"{item} não tem")
+print(f"Total: R$ {total}")
+=== Pilhas e filas
+# Pilha | O último a entrar sai primeiro
+A: Pense em uma pilha de pratos: você põe em cima e tira de cima. Com uma lista, acrescentar e tirar do fim já faz uma pilha.
+pilha = ["prato 1", "prato 2"]
+pilha.append("prato 3")
+topo = pilha.pop()
+print(topo)
+print(len(pilha))
+P: Empilhe os livros A, B e C, nessa ordem; Tire todos e mostre um por linha; No fim, mostre Pilha vazia
+D: Repita enquanto o tamanho for maior que zero.
+M:
+pilha: list[str] = []
+for livro in ["A", "B", "C"]:
+    pilha.append(livro)
+while len(pilha) > 0:
+    livro = pilha.pop()
+    print(livro)
+print("Pilha vazia")
+# Desfazer | Usar a pilha no dia a dia
+A: O desfazer dos programas é uma pilha. Cada mudança guarda como estava antes. Desfazer tira o último guardado e volta.
+antes: list[int] = []
+valor = 1
+antes.append(valor)
+valor = 5
+valor = antes.pop()
+print(valor)
+P: O volume começa em 10; Faça as mudanças para 20, 35 e 50, guardando o anterior de cada vez; Desfaça duas vezes; Mostre o volume; Mostre quantas mudanças ainda dá para desfazer
+D: Guarde na pilha antes de mudar.
+M:
+antes: list[int] = []
+volume = 10
+for novo in [20, 35, 50]:
+    antes.append(volume)
+    volume = novo
+for i in range(2):
+    volume = antes.pop()
+print(volume)
+print(len(antes))
+# Parênteses que combinam | Conferir com uma pilha
+A: Para saber se os parênteses fecham direito, empilhe cada um que abre. Ao fechar, precisa haver um para tirar. No fim, a pilha tem que estar vazia.
+abertos = 0
+for c in "(a)(":
+    if c == "(":
+        abertos += 1
+    if c == ")":
+        abertos -= 1
+print(abertos)
+P: Crie a função combina, que responde se os parênteses de um texto estão certos; Fechar sem ter aberto já está errado; Mostre certo ou errado para (a+b)*(c), para (a+b e para )a(
+D: Com um tipo só de parêntese, um contador faz o papel da pilha.
+M:
+def combina(t: str) -> bool:
+    abertos = 0
+    for c in t:
+        if c == "(":
+            abertos += 1
+        if c == ")":
+            if abertos == 0:
+                return False
+            abertos -= 1
+    return abertos == 0
+
+for t in ["(a+b)*(c)", "(a+b", ")a("]:
+    print("certo" if combina(t) else "errado")
+# Fila | O primeiro a entrar sai primeiro
+A: Em uma fila, quem chega vai para o fim, e quem é atendido sai do começo. É o jeito justo, e é assim que a impressora trata os pedidos.
+fila = ["Ana", "Rui"]
+fila.append("Bia")
+vez = fila.pop(0)
+print(f"Atendendo {vez}")
+print(f"Restam {len(fila)}")
+P: Chegam Lia, Davi e Téo; Atenda todos, mostrando: Lia, pode entrar; Depois de cada um, mostre quantos esperam
+D: Tire sempre da posição 0.
+M:
+fila = ["Lia", "Davi", "Téo"]
+while len(fila) > 0:
+    nome = fila.pop(0)
+    print(f"{nome}, pode entrar")
+    print(len(fila))
+# Batata quente | Voltar para o fim da fila
+A: Em uma roda, quem sai do começo volta para o fim. Repetindo isso, a fila gira, e ninguém se perde.
+roda = ["A", "B", "C"]
+x = roda.pop(0)
+roda.append(x)
+print(" ".join(roda))
+P: Na roda estão Ana, Rui, Bia e Leo; A cada rodada, a batata passa 2 vezes e quem está no começo sai; Mostre quem sai, assim: Ana saiu; Quando sobrar um, mostre: Leo venceu, com o nome certo
+D: Passar é tirar do começo e pôr no fim.
+M:
+roda = ["Ana", "Rui", "Bia", "Leo"]
+while len(roda) > 1:
+    for i in range(2):
+        x = roda.pop(0)
+        roda.append(x)
+    fora = roda.pop(0)
+    print(f"{fora} saiu")
+print(f"{roda[0]} venceu")
+# Fila com prioridade | Escolher quem vem antes
+A: No pronto-socorro, o caso mais grave passa na frente. Procure o de maior prioridade, atenda e tire da fila.
+graus = [2, 5, 3]
+p = 0
+for i in range(1, len(graus)):
+    if graus[i] > graus[p]:
+        p = i
+print(p)
+P: As tarefas são lixo, prova e jogo, com prioridades 2, 5 e 1; Crie a função mais_urgente, que recebe as prioridades e devolve a posição da maior; Mostre as tarefas da mais para a menos urgente, tirando das duas listas
+D: Depois de mostrar, tire das duas listas a mesma posição.
+M:
+def mais_urgente(p: list[int]) -> int:
+    melhor = 0
+    for i in range(1, len(p)):
+        if p[i] > p[melhor]:
+            melhor = i
+    return melhor
+
+nomes = ["lixo", "prova", "jogo"]
+graus = [2, 5, 1]
+while len(nomes) > 0:
+    i = mais_urgente(graus)
+    print(nomes[i])
+    del nomes[i]
+    del graus[i]
+# Inverter com pilha | Aproveitar a ordem de saída
+A: Tudo o que entra em uma pilha sai ao contrário. Empilhe as palavras, desempilhe, e a frase aparece invertida.
+pilha = [1, 2, 3]
+while len(pilha) > 0:
+    n = pilha.pop()
+    print(n)
+P: Inverta a ordem das palavras de: amanhã vai chover forte; Mostre em uma linha: forte chover vai amanhã
+D: Ponha em uma lista nova o que for saindo e junte no fim.
+M:
+pilha = "amanhã vai chover forte".split(" ")
+saida: list[str] = []
+while len(pilha) > 0:
+    p = pilha.pop()
+    saida.append(p)
+print(" ".join(saida))
+# Contas de trás para a frente | Calcular com pilha
+A: Na notação polonesa inversa, o sinal vem depois dos números. Número entra na pilha. Sinal tira dois, faz a conta e devolve o resultado.
+p = [3, 4]
+b = p.pop()
+a = p.pop()
+p.append(a + b)
+print(p[0])
+P: Crie a função calcula, que recebe um texto como 3 4 + 2 * e devolve o resultado; Aceite +, - e *; Mostre o resultado de 3 4 + 2 *; Mostre o de 10 2 3 * -
+D: O primeiro a sair é o segundo da conta. Isso importa na subtração.
+M:
+def calcula(t: str) -> int:
+    p: list[int] = []
+    for x in t.split(" "):
+        if x == "+" or x == "-" or x == "*":
+            b = p.pop()
+            a = p.pop()
+            if x == "+":
+                p.append(a + b)
+            elif x == "-":
+                p.append(a - b)
+            else:
+                p.append(a * b)
+        else:
+            p.append(int(x))
+    return p[0]
+
+print(calcula("3 4 + 2 *"))
+print(calcula("10 2 3 * -"))
+# Histórico limitado | Guardar só os últimos
+A: Um histórico não pode crescer para sempre. Ao passar do limite, tire o mais antigo, que está no começo.
+h: list[int] = []
+for n in [1, 2, 3, 4]:
+    h.append(n)
+    if len(h) > 2:
+        del h[0]
+print(junta(h, " "))
+P: As páginas visitadas foram inicio, loja, blog, conta e ajuda; Guarde só as 3 últimas; Mostre-as em uma linha, separadas por espaço, da mais antiga para a mais nova
+D: Confira o tamanho depois de cada página.
+M:
+h: list[str] = []
+for p in ["inicio", "loja", "blog", "conta", "ajuda"]:
+    h.append(p)
+    if len(h) > 3:
+        del h[0]
+print(" ".join(h))
+# Desafio: navegador | Voltar e avançar com duas pilhas
+A: Um navegador tem duas pilhas: a do voltar e a do avançar. Abrir uma página nova esvazia a do avançar.
+voltar = ["a"]
+atual = "b"
+avancar: list[str] = []
+avancar.append(atual)
+atual = voltar.pop()
+print(atual)
+print(len(avancar))
+P: A página atual é inicio; Siga os comandos loja, blog, voltar, voltar, avançar; Um nome abre a página; Depois de cada comando, mostre a página atual; Se não houver para onde ir, fique onde está
+D: Antes de sair de uma página, guarde-a na pilha certa.
+M:
+voltar: list[str] = []
+avancar: list[str] = []
+atual = "inicio"
+for c in ["loja", "blog", "voltar", "voltar", "avançar"]:
+    if c == "voltar":
+        if len(voltar) > 0:
+            avancar.append(atual)
+            atual = voltar.pop()
+    elif c == "avançar":
+        if len(avancar) > 0:
+            voltar.append(atual)
+            atual = avancar.pop()
+    else:
+        voltar.append(atual)
+        avancar.clear()
+        atual = c
+    print(atual)
+=== Recursão
+# Uma função que chama a si mesma | Entender o caso final
+A: Uma função pode chamar a si mesma com um problema menor. Ela precisa de um caso final, que responde sem chamar de novo. Sem ele, nunca para.
+def conta(n: int):
+    if n == 0:
+        print("Fim")
+        return
+    print(n)
+    conta(n - 1)
+
+conta(3)
+P: Crie a função sobe, que recebe um número e mostra de 1 até ele, sem usar laço; Chame com 5
+D: Chame a função antes de mostrar o número.
+M:
+def sobe(n: int):
+    if n == 0:
+        return
+    sobe(n - 1)
+    print(n)
+
+sobe(5)
+# Somar com recursão | Confiar no problema menor
+A: A soma até cinco é cinco mais a soma até quatro. Escreva a regra e confie que a chamada menor já funciona.
+def soma(n: int) -> int:
+    if n == 0:
+        return 0
+    return n + soma(n - 1)
+
+print(soma(5))
+P: Crie a função fat, que calcula o fatorial com recursão: o fatorial de 0 é 1; Mostre o de 5; Mostre o de 0; Mostre o de 10
+D: O fatorial de n é n vezes o fatorial de n menos 1.
+M:
+def fat(n: int) -> int:
+    if n == 0:
+        return 1
+    return n * fat(n - 1)
+
+print(fat(5))
+print(fat(0))
+print(fat(10))
+# Dois caminhos | Chamar duas vezes
+A: Na sequência de Fibonacci, cada número é a soma dos dois anteriores. A função chama a si mesma duas vezes, e as chamadas formam uma árvore.
+def fib(n: int) -> int:
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(7))
+P: Uma escada pode ser subida de 1 em 1 ou de 2 em 2 degraus; Crie a função jeitos, que diz de quantos jeitos dá para subir n degraus; Com 0 ou 1 degrau, há 1 jeito; Mostre para 3, 5 e 10
+D: Os jeitos para n são os de n menos 1 mais os de n menos 2.
+M:
+def jeitos(n: int) -> int:
+    if n < 2:
+        return 1
+    return jeitos(n - 1) + jeitos(n - 2)
+
+for n in [3, 5, 10]:
+    print(jeitos(n))
+# Lembrar das respostas | Evitar contas repetidas
+A: Com duas chamadas, a mesma conta é refeita muitas vezes. Guarde cada resposta em uma lista e consulte antes de calcular.
+m = [0, 1]
+for i in range(2, 8):
+    m.append(m[i - 1] + m[i - 2])
+print(m[7])
+P: Crie a função fib, que recebe n e uma lista com as respostas já conhecidas, com menos um no que falta; Se a resposta existe, devolva; Senão, calcule, guarde e devolva; Mostre fib de 40
+D: Comece a lista com 41 vezes o menos um.
+M:
+def fib(n: int, m: list[int]) -> int:
+    if n < 2:
+        return n
+    if m[n] != -1:
+        return m[n]
+    r = fib(n - 1, m) + fib(n - 2, m)
+    m[n] = r
+    return r
+
+memoria = [-1] * 41
+print(fib(40, memoria))
+# Percorrer uma lista | Usar a posição como passo
+A: A recursão também percorre listas. O problema menor é a mesma lista a partir da próxima posição, e o caso final é quando ela acaba.
+def soma(l: list[int], i: int) -> int:
+    if i == len(l):
+        return 0
+    return l[i] + soma(l, i + 1)
+
+print(soma([4, 5, 6], 0))
+P: Crie a função conta, que recebe a lista, um valor e a posição e devolve quantas vezes o valor aparece, sem laço; Mostre quantos 3 há em 3, 7, 3, 3 e 1
+D: Some 1 quando o item da posição for igual ao valor.
+M:
+def conta(l: list[int], v: int, i: int) -> int:
+    if i == len(l):
+        return 0
+    resto = conta(l, v, i + 1)
+    if l[i] == v:
+        return resto + 1
+    return resto
+
+print(conta([3, 7, 3, 3, 1], 3, 0))
+# Inverter um texto | Tirar uma letra de cada vez
+A: O contrário de um texto é o contrário do resto, com a primeira letra no fim. O caso final é o texto vazio.
+def inverte(t: str) -> str:
+    if len(t) == 0:
+        return ""
+    return inverte(t[1:]) + t[0:1]
+
+print(inverte("amor"))
+P: Crie a função espaca, que devolve o texto com um traço entre as letras, com recursão; Um texto de uma letra volta igual; Mostre o resultado de sol; Mostre o de caju
+D: Primeira letra, traço e a função aplicada ao resto.
+M:
+def espaca(t: str) -> str:
+    if len(t) <= 1:
+        return t
+    return t[0:1] + "-" + espaca(t[1:])
+
+print(espaca("sol"))
+print(espaca("caju"))
+# Torre de Hanói | Mover uma pilha de discos
+A: Para mover três discos, mova os dois de cima para o pino de apoio, leve o maior e traga os dois de volta. A regra é a mesma para qualquer quantidade.
+def hanoi(n: int, de: str, para: str, apoio: str):
+    if n == 0:
+        return
+    hanoi(n - 1, de, apoio, para)
+    print(f"{de} para {para}")
+    hanoi(n - 1, apoio, para, de)
+
+hanoi(2, "A", "C", "B")
+P: Crie a função movimentos, que devolve quantos movimentos são precisos para n discos: duas vezes os de n menos 1, mais 1; Mostre de 1 a 6 discos, assim: 3 discos: 7
+D: Com 0 discos, são 0 movimentos.
+M:
+def movimentos(n: int) -> int:
+    if n == 0:
+        return 0
+    return 2 * movimentos(n - 1) + 1
+
+for n in range(1, 7):
+    print(f"{n} discos: {movimentos(n)}")
+# Pintar uma área | Espalhar para os vizinhos
+A: O balde de tinta pinta uma casa e chama a si mesmo nas quatro vizinhas. Ele para quando sai do desenho ou encontra uma casa que não é da cor antiga.
+def pinta(d: list[list[int]], i: int, j: int):
+    if i < 0 or i >= len(d) or j < 0 or j >= len(d[0]):
+        return
+    if d[i][j] != 0:
+        return
+    d[i][j] = 2
+    pinta(d, i + 1, j)
+    pinta(d, i, j + 1)
+
+d = [[0, 0], [1, 0]]
+pinta(d, 0, 0)
+print(junta(d[1], " "))
+P: Escreva a função pinta para as quatro direções; O desenho é 0 0 1, 1 0 1 e 0 0 0; Comece na linha 0, coluna 0, pintando com 2; Mostre o desenho pintado, linha por linha, com espaços
+D: As quatro vizinhas são a linha mais e menos um, e a coluna mais e menos um.
+M:
+def pinta(d: list[list[int]], i: int, j: int):
+    if i < 0 or i >= len(d) or j < 0 or j >= len(d[0]):
+        return
+    if d[i][j] != 0:
+        return
+    d[i][j] = 2
+    pinta(d, i + 1, j)
+    pinta(d, i - 1, j)
+    pinta(d, i, j + 1)
+    pinta(d, i, j - 1)
+
+d = [[0, 0, 1], [1, 0, 1], [0, 0, 0]]
+pinta(d, 0, 0)
+for linha in d:
+    print(junta(linha, " "))
+# Todas as combinações | Escolher pôr ou não pôr
+A: Para cada item há duas escolhas: levar ou deixar. A função experimenta as duas e, no fim da lista, mostra o que foi levado.
+def combina(n: int, feito: str):
+    if n == 0:
+        print(feito)
+        return
+    combina(n - 1, feito + "0")
+    combina(n - 1, feito + "1")
+
+combina(2, "")
+P: Crie a função senhas, que mostra todas as senhas de n letras feitas só com A e B; Mostre as de 3 letras
+D: O texto feito até agora vai junto em cada chamada.
+M:
+def senhas(n: int, feita: str):
+    if n == 0:
+        print(feita)
+        return
+    senhas(n - 1, feita + "A")
+    senhas(n - 1, feita + "B")
+
+senhas(3, "")
+# Desafio: troco exato | Testar levar ou deixar
+A: Será que dá para somar um valor usando algumas moedas da lista? Para cada moeda, tente com ela e sem ela. Basta um caminho dar certo.
+def da(l: list[int], i: int, falta: int) -> bool:
+    if falta == 0:
+        return True
+    if i == len(l) or falta < 0:
+        return False
+    return da(l, i + 1, falta - l[i]) or da(l, i + 1, falta)
+
+print("dá" if da([5, 2], 0, 7) else "não dá")
+P: Crie a função jeitos, que devolve de quantas formas dá para somar o valor, usando cada moeda no máximo uma vez; Com as moedas 1, 2, 3, 4 e 5, mostre as formas de somar 5; Mostre as de somar 20
+D: Some os jeitos com a moeda e os jeitos sem ela.
+M:
+def jeitos(l: list[int], i: int, falta: int) -> int:
+    if falta == 0:
+        return 1
+    if i == len(l) or falta < 0:
+        return 0
+    return jeitos(l, i + 1, falta - l[i]) + jeitos(l, i + 1, falta)
+
+moedas = [1, 2, 3, 4, 5]
+print(jeitos(moedas, 0, 5))
+print(jeitos(moedas, 0, 20))
+=== Procurar e ordenar
+# Busca simples | Olhar um por um
+A: A busca mais simples olha cada item, do começo ao fim. Se achar, devolve a posição. Se acabar a lista, devolve menos um, que não é uma posição.
+def busca(l: list[int], v: int) -> int:
+    for i in range(len(l)):
+        if l[i] == v:
+            return i
+    return -1
+
+print(busca([4, 9, 2], 9))
+print(busca([4, 9, 2], 5))
+P: Crie a função busca para uma lista de nomes; Com Ana, Rui, Bia e Leo, procure Bia e mostre a posição; Procure Téo; Se o resultado for -1, mostre Não achei
+D: Guarde a posição devolvida antes de decidir o que mostrar.
+M:
+def busca(l: list[str], v: str) -> int:
+    for i in range(len(l)):
+        if l[i] == v:
+            return i
+    return -1
+
+nomes = ["Ana", "Rui", "Bia", "Leo"]
+print(busca(nomes, "Bia"))
+if busca(nomes, "Téo") == -1:
+    print("Não achei")
+# Busca binária | Jogar metade fora
+A: Com a lista em ordem, olhe o do meio. Se for menor que o procurado, descarte a metade de baixo. Se for maior, a de cima. Em poucos passos, sobra um.
+l = [2, 5, 8, 12, 20]
+ini = 0
+fim = len(l) - 1
+meio = (ini + fim) // 2
+print(l[meio])
+P: Crie a função busca, que recebe a lista em ordem e o valor e devolve a posição ou -1; Use 3, 7, 11, 15, 20, 31 e 40; Mostre a posição de 31; Mostre a de 3; Mostre a de 12
+D: Repita enquanto o início for menor ou igual ao fim.
+M:
+def busca(l: list[int], v: int) -> int:
+    ini = 0
+    fim = len(l) - 1
+    while ini <= fim:
+        meio = (ini + fim) // 2
+        if l[meio] == v:
+            return meio
+        if l[meio] < v:
+            ini = meio + 1
+        else:
+            fim = meio - 1
+    return -1
+
+l = [3, 7, 11, 15, 20, 31, 40]
+print(busca(l, 31))
+print(busca(l, 3))
+print(busca(l, 12))
+# Contar os passos | Comparar dois jeitos
+A: Com mil itens, a busca simples pode dar mil passos. A binária dá uns dez. Contar os passos mostra a diferença sem precisar de relógio.
+n = 1000
+passos = 0
+while n > 1:
+    n = n // 2
+    passos += 1
+print(passos)
+P: Crie a função passos, que diz quantas vezes dá para cortar n ao meio até sobrar 1; Mostre para 16, 1000 e 1000000, assim: 16 itens: 4 passos
+D: É a divisão inteira por 2, repetida.
+M:
+def passos(tamanho: int) -> int:
+    n = tamanho
+    p = 0
+    while n > 1:
+        n = n // 2
+        p += 1
+    return p
+
+for n in [16, 1000, 1000000]:
+    print(f"{n} itens: {passos(n)} passos")
+# Ordenar trocando vizinhos | Fazer o maior subir
+A: Compare cada par de vizinhos e troque se estiver fora de ordem. A cada passada, o maior vai para o fim. Repita até ninguém trocar.
+l = [3, 1, 2]
+for j in range(len(l) - 1):
+    if l[j] > l[j + 1]:
+        l[j], l[j + 1] = l[j + 1], l[j]
+print(junta(l, " "))
+P: Crie a função bolha, que ordena a lista recebida; Use com 5, 1, 4, 2 e 8; Mostre a lista ordenada em uma linha, separada por espaço
+D: Um laço para as passadas e outro para os vizinhos.
+M:
+def bolha(l: list[int]):
+    for i in range(len(l)):
+        for j in range(len(l) - 1 - i):
+            if l[j] > l[j + 1]:
+                l[j], l[j + 1] = l[j + 1], l[j]
+
+n = [5, 1, 4, 2, 8]
+bolha(n)
+print(junta(n, " "))
+# Ordenar escolhendo o menor | Pôr um de cada vez no lugar
+A: Ache o menor de todos e troque com o primeiro. Depois ache o menor do resto e troque com o segundo. Siga até o fim.
+l = [7, 3, 5]
+m = 0
+for i in range(1, len(l)):
+    if l[i] < l[m]:
+        m = i
+l[0], l[m] = l[m], l[0]
+print(junta(l, " "))
+P: Crie a função selecao, que ordena a lista recebida desse jeito; Depois de cada troca, mostre a lista; Use com 64, 25, 12 e 22
+D: Para cada posição, procure o menor dali para a frente.
+M:
+def selecao(l: list[int]):
+    for i in range(len(l) - 1):
+        m = i
+        for j in range(i + 1, len(l)):
+            if l[j] < l[m]:
+                m = j
+        l[i], l[m] = l[m], l[i]
+        print(junta(l, " "))
+
+l = [64, 25, 12, 22]
+selecao(l)
+# Ordenar inserindo | Arrumar como cartas na mão
+A: Pegue uma carta de cada vez e ande para a esquerda até achar o lugar dela. É muito bom quando a lista já está quase em ordem.
+l = [2, 6, 4]
+j = 2
+while j > 0 and l[j - 1] > l[j]:
+    l[j - 1], l[j] = l[j], l[j - 1]
+    j -= 1
+print(junta(l, " "))
+P: Crie a função insercao, que ordena a lista recebida; Use com 9, 5, 1, 4 e 3; Mostre a lista ordenada, separada por espaço
+D: Repita o passo da aula para cada posição, a partir da segunda.
+M:
+def insercao(l: list[int]):
+    for i in range(1, len(l)):
+        j = i
+        while j > 0 and l[j - 1] > l[j]:
+            l[j - 1], l[j] = l[j], l[j - 1]
+            j -= 1
+
+n = [9, 5, 1, 4, 3]
+insercao(n)
+print(junta(n, " "))
+# Juntar duas listas em ordem | Comparar as pontas
+A: Com duas listas já ordenadas, compare só o começo de cada uma. O menor sai primeiro. Quando uma acabar, o resto da outra vai inteiro.
+a = [1, 5]
+b = [2, 9]
+if a[0] <= b[0]:
+    print(a[0])
+else:
+    print(b[0])
+P: Crie a função junta_ordenadas, que recebe duas listas em ordem e devolve uma só, em ordem; Use com 1, 4 e 9, e com 2, 3, 10 e 11; Mostre o resultado, separado por espaço
+D: Uma posição para cada lista. Avance só a de quem saiu.
+M:
+def junta_ordenadas(a: list[int], b: list[int]) -> list[int]:
+    r: list[int] = []
+    i = 0
+    j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            r.append(a[i])
+            i += 1
+        else:
+            r.append(b[j])
+            j += 1
+    while i < len(a):
+        r.append(a[i])
+        i += 1
+    while j < len(b):
+        r.append(b[j])
+        j += 1
+    return r
+
+print(junta(junta_ordenadas([1, 4, 9], [2, 3, 10, 11]), " "))
+# Dividir para ordenar | Usar recursão
+A: Corte a lista ao meio, ordene cada metade e junte as duas em ordem. Uma lista de um item já está ordenada: é o caso final.
+l = [8, 3, 5, 1]
+meio = len(l) // 2
+print(junta(l[0:meio], " "))
+print(junta(l[meio:], " "))
+P: Escreva a função ordena, que usa essa ideia e devolve uma lista nova; Use com 38, 27, 43, 3, 9, 82 e 10; Mostre o resultado, separado por espaço
+D: Aproveite a função da lição anterior para juntar.
+M:
+def junta_ordenadas(a: list[int], b: list[int]) -> list[int]:
+    r: list[int] = []
+    i = 0
+    j = 0
+    while i < len(a) or j < len(b):
+        if j == len(b) or (i < len(a) and a[i] <= b[j]):
+            r.append(a[i])
+            i += 1
+        else:
+            r.append(b[j])
+            j += 1
+    return r
+
+def ordena(l: list[int]) -> list[int]:
+    if len(l) <= 1:
+        return l
+    meio = len(l) // 2
+    return junta_ordenadas(ordena(l[0:meio]), ordena(l[meio:]))
+
+print(junta(ordena([38, 27, 43, 3, 9, 82, 10]), " "))
+# Usar o que já vem pronto | Ordenar com a linguagem
+A: Saber como funciona é importante, mas no dia a dia use a ordenação da linguagem. Ela é rápida, testada e cabe em uma linha.
+l = [3, 1, 2]
+l.sort()
+print(junta(l, " "))
+nomes = ["Rui", "Ana"]
+nomes.sort()
+print(nomes[0])
+P: Ordene os tempos 58, 49, 63 e 51; Mostre o pódio com os três menores, assim: 1. 49; Mostre a diferença entre o primeiro e o terceiro
+D: Depois de ordenar, o pódio são as três primeiras posições.
+M:
+t = [58, 49, 63, 51]
+t.sort()
+for i in range(3):
+    print(f"{i + 1}. {t[i]}")
+print(t[2] - t[0])
+# Desafio: mediana | Achar o valor do meio
+A: A mediana é o valor do meio de uma lista em ordem. Se a quantidade for par, é a média dos dois do meio. Um valor exagerado não atrapalha a mediana.
+l = [9, 1, 5]
+l.sort()
+print(l[len(l) // 2])
+P: Crie a função mediana, que recebe uma lista de inteiros e devolve um número com vírgula, sem mudar a lista original; Mostre com uma casa a de 7, 1 e 3; Mostre a de 10, 2, 8 e 4; Mostre a de 5, 5, 5 e 1000
+D: Faça uma cópia ordenada dentro da função.
+M:
+def mediana(l: list[int]) -> float:
+    o = sorted(l)
+    m = len(o) // 2
+    if len(o) % 2 == 1:
+        return float(o[m])
+    return float(o[m - 1] + o[m]) / 2.0
+
+print(f"{mediana([7, 1, 3]):.1f}")
+print(f"{mediana([10, 2, 8, 4]):.1f}")
+print(f"{mediana([5, 5, 5, 1000]):.1f}")

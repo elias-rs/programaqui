@@ -4,12 +4,13 @@ A: O Swift é a linguagem dos aplicativos de iPhone, iPad e Mac. A linguagem em 
 - Aplicativos para iPhone, iPad, Mac e Apple Watch
 - Programas de terminal no Windows e no Linux
 - Servidores
-A: As telas são feitas com SwiftUI, que só existe nos aparelhos da Apple. Para ver uma tela, você precisa de um Mac com o Xcode ou de um iPad com o Swift Playground.
+A: As telas são feitas com SwiftUI. Aqui, você treina em um iPhone simulado. Para levar a tela a um aparelho de verdade, precisa de um Mac com o Xcode ou de um iPad com o Swift Playground.
 - Linguagem Swift: aqui, no seu computador
-- Telas SwiftUI: em um Mac ou iPad
-Q: O que dá para fazer com Swift no Windows? | Aprender a linguagem e criar programas de terminal | Publicar na App Store | Abrir o Xcode | As telas da Apple precisam de um aparelho da Apple.
+- Telas com SwiftUI: no iPhone simulado daqui
+- Aplicativo de verdade: em um Mac ou iPad
+Q: O que dá para fazer com Swift no Windows? | Aprender a linguagem e treinar telas no simulador daqui | Publicar na App Store | Abrir o Xcode | Publicar pede um aparelho da Apple.
 Q: Em qual aplicativo do iPad dá para programar em Swift? | Swift Playground | Calculadora | Fotos | Ele é gratuito e já traz lições.
-O: Coloque em ordem. | Aprender a linguagem | Entender as ideias do SwiftUI | Abrir o projeto em um Mac ou iPad | Testar no aparelho
+O: Coloque em ordem. | Aprender a linguagem | Treinar as telas aqui | Abrir o projeto em um Mac ou iPad | Testar no aparelho
 # Instalar o Swift | Deixar o computador pronto
 W: instala
 A: No Windows, o Swift precisa das ferramentas de C mais mais da Microsoft, que são grandes. Separe um tempo e espaço em disco. No Linux, a instalação é mais simples.
@@ -142,7 +143,7 @@ aplica([1, 2, 3]) { $0 * 3 }
 aplica([1, 2, 3]) { $0 + 10 }
 # Pensar em SwiftUI | Entender as telas da Apple
 A: No SwiftUI, a tela é uma struct que descreve as peças. O que muda fica marcado com State. Quando ele muda, a tela se redesenha sozinha.
-struct Contador: View {
+struct ContentView: View {
     @State private var n = 0
     var body: some View {
         VStack {
@@ -151,13 +152,14 @@ struct Contador: View {
         }
     }
 }
-A: VStack põe uma peça embaixo da outra, HStack põe lado a lado, e List faz uma lista que rola. Teste este código em um iPad com o Swift Playground ou em um Mac.
+E: toca Somar;toca Somar
+A: VStack põe uma peça embaixo da outra, HStack põe lado a lado, e List faz uma lista que rola. Mais adiante, você cria telas assim no iPhone simulado.
 - VStack: uma embaixo da outra
 - HStack: lado a lado
 - List: lista que rola
 Q: O que o @State marca? | O dado que, ao mudar, redesenha a tela | Uma cor | Um arquivo | O SwiftUI observa esse valor.
 Q: Qual peça põe itens lado a lado? | HStack | VStack | Text | O H vem de horizontal.
-Q: Dá para ver esta tela no Windows? | Não, precisa de um aparelho da Apple | Sim, no navegador | Sim, no terminal | O SwiftUI só existe nos sistemas da Apple.
+Q: O que acontece quando a pessoa toca em Somar? | O n muda, e a tela é desenhada de novo | O programa fecha | Nada, até reiniciar | Quem avisa o SwiftUI é o @State.
 # Projeto: lista de compras | Fazer um programa inteiro
 A: Junte struct, lista, laço e switch em um programa que conversa com a pessoa.
 struct Item {

@@ -1,0 +1,186 @@
+<h1>Aplicativos com Compose em Kotlin</h1>
+<h2 id="l1">Dividir a tela em peças</h2>
+<p>Criar suas próprias funções.</p>
+<p>Quando um pedaço se repete, faça uma função para ele. Ela recebe os dados como parâmetros, e a tela principal vira um resumo fácil de ler.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Contato</span>(nome: <span class="k-chave">String</span>, fone: <span class="k-chave">String</span>) {
+    Column(modifier = Modifier.padding(<span class="k-num">8.</span>dp)) {
+        Text(nome, fontWeight = FontWeight.Bold)
+        Text(fone)
+    }
+}
+
+@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    Column {
+        Contato(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">1111</span><span class="k-txt">"</span>)
+        Contato(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">2222</span><span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>No celular: Ana; 1111; Rui; 2222.</p>
+<div class="note"><p>Lembrete: No texto com cifrão, escreva R$ $valor.</p></div>
+<p><strong>Exercício:</strong> Crie Preco, que recebe nome e valor inteiro e mostra em uma linha o nome e R$ 5; Na Tela, em uma coluna, use para Pastel 7, Suco 5 e Bolo 6.</p>
+<h2 id="l2">Listas que rolam</h2>
+<p>Usar LazyColumn.</p>
+<p>O LazyColumn desenha só o que cabe na tela, e por isso aguenta milhares de itens. Dentro dele, items recebe a lista e diz como é cada linha.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">val</span> frutas = listOf(<span class="k-txt">"</span><span class="k-txt">Caju</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Manga</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Umbu</span><span class="k-txt">"</span>)
+    LazyColumn {
+        items(frutas) { f -&gt;
+            Text(f, modifier = Modifier.padding(<span class="k-num">1</span><span class="k-num">2.</span>dp))
+        }
+    }
+}
+</pre></div>
+<p>No celular: Caju; Manga; Umbu.</p>
+<div class="note"><p>Lembrete: items(lista) { nome -&gt; }</p></div>
+<p><strong>Exercício:</strong> Com os alunos Ana, Rui, Bia e Leo, faça um LazyColumn; Cada linha mostra o nome, com 10.dp de espaço.</p>
+<h2 id="l3">Lista que muda</h2>
+<p>Acrescentar e tirar.</p>
+<p>O mutableStateListOf é uma lista que a tela observa. Acrescentar ou tirar um item já redesenha. O clickable deixa qualquer peça responder ao toque.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">val</span> l = remember { mutableStateListOf(<span class="k-txt">"</span><span class="k-txt">Ler</span><span class="k-txt">"</span>) }
+    Column {
+        Button(onClick = { l.add(<span class="k-txt">"</span><span class="k-txt">Item </span><span class="k-txt">${</span>l.size + <span class="k-num">1</span><span class="k-txt">}</span><span class="k-txt">"</span>) }) { Text(<span class="k-txt">"</span><span class="k-txt">Pôr</span><span class="k-txt">"</span>) }
+        <span class="k-chave">for</span> (x <span class="k-chave">in</span> l) {
+            Text(x, modifier = Modifier.clickable { l.remove(x) })
+        }
+    }
+}
+</pre></div>
+<p>No celular: Pôr; Ler.</p>
+<p>Depois de tocar em Pôr, tocar em Ler: Pôr; Item 2.</p>
+<div class="note"><p>Lembrete: Percorra uma cópia, com toList(), se for tirar durante o laço.</p></div>
+<p><strong>Exercício:</strong> Faça uma caixa com o label Tarefa e um botão Pôr; O botão acrescenta o texto na lista e limpa a caixa; Texto vazio não entra; Tocar em uma tarefa tira ela da lista.</p>
+<h2 id="l4">Cartões</h2>
+<p>Agrupar com Card.</p>
+<p>O Card junta informações em um bloco com cantos arredondados. Ponha espaço por dentro, para o texto respirar, e por fora, para separar um do outro.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    Card(modifier = Modifier.padding(<span class="k-num">1</span><span class="k-num">6.</span>dp).fillMaxWidth()) {
+        Column(modifier = Modifier.padding(<span class="k-num">1</span><span class="k-num">6.</span>dp)) {
+            Text(<span class="k-txt">"</span><span class="k-txt">Iracema</span><span class="k-txt">"</span>, fontWeight = FontWeight.Bold)
+            Text(<span class="k-txt">"</span><span class="k-txt">José de Alencar</span><span class="k-txt">"</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Iracema; José de Alencar.</p>
+<div class="note"><p>Lembrete: O primeiro padding fica no Card, e o segundo, no Column.</p></div>
+<p><strong>Exercício:</strong> Crie a função Filme, com título e nota, que mostra um Card com 8.dp por fora e toda a largura; Dentro, um Column com 12.dp de espaço, o título em negrito e Nota 9; Use para Bacurau 9 e Central do Brasil 10, em uma coluna.</p>
+<h2 id="l5">Chaves e marcas</h2>
+<p>Usar Switch e Checkbox.</p>
+<p>O Switch liga e desliga algo na hora. O Checkbox marca itens de uma lista. Os dois recebem o valor atual e avisam quando a pessoa toca.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">var</span> som <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-chave">true</span>) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(<span class="k-txt">"</span><span class="k-txt">Som</span><span class="k-txt">"</span>)
+        Switch(checked = som, onCheckedChange = { som = <span class="k-func">it</span> })
+    }
+}
+</pre></div>
+<p>No celular: Som; chave.</p>
+<p>Depois de mudar chave: Som; chave.</p>
+<div class="note"><p>Lembrete: São dois estados: aceitou e entrou.</p></div>
+<p><strong>Exercício:</strong> Em uma coluna, faça uma linha com um Checkbox e o texto Li as regras; Embaixo, um botão Entrar que só fica ligado com a marca feita; Ao tocar em Entrar, mostre Bem-vindo.</p>
+<h2 id="l6">Estado no lugar certo</h2>
+<p>Subir o estado.</p>
+<p>Se duas peças usam o mesmo valor, guarde o estado na função que contém as duas. Ela passa o valor para baixo e recebe os avisos por uma função.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Contador</span>(n: <span class="k-chave">Int</span>, aoSomar: () -&gt; <span class="k-chave">Unit</span>) {
+    Button(onClick = aoSomar) { Text(<span class="k-txt">"</span><span class="k-txt">Tocou </span><span class="k-txt">$</span>n<span class="k-txt">"</span>) }
+}
+
+@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">var</span> n <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-num">0</span>) }
+    Column {
+        Contador(n) { n++ }
+        Text(<span class="k-txt">"</span><span class="k-txt">Total: </span><span class="k-txt">$</span>n<span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>No celular: Tocou 0; Total: 0.</p>
+<p>Depois de tocar em Tocou 0: Tocou 1; Total: 1.</p>
+<div class="note"><p>Lembrete: O último parâmetro é uma função, e pode ficar fora dos parênteses.</p></div>
+<p><strong>Exercício:</strong> Crie Item, que recebe nome, quantidade e aoPor, e mostra em uma linha o nome, a quantidade e um botão + seguido do nome, como + Pão; Na Tela, guarde as quantidades de Pão e Suco; Embaixo, mostre: Itens: 3, com a soma.</p>
+<h2 id="l7">A moldura do aplicativo</h2>
+<p>Usar Scaffold.</p>
+<p>O Scaffold organiza o que todo aplicativo tem: a barra de cima, o conteúdo e o botão que flutua. O conteúdo recebe o espaço que precisa respeitar.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">var</span> n <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-num">0</span>) }
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(<span class="k-txt">"</span><span class="k-txt">Notas</span><span class="k-txt">"</span>) }) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { n++ }) { Text(<span class="k-txt">"</span><span class="k-txt">+</span><span class="k-txt">"</span>) }
+        }
+    ) { espaco -&gt;
+        Text(<span class="k-txt">"</span><span class="k-txt">$</span>n<span class="k-txt"> notas</span><span class="k-txt">"</span>, modifier = Modifier.padding(espaco))
+    }
+}
+</pre></div>
+<p>No celular: Notas; 0 notas; +.</p>
+<p>Depois de tocar em +: Notas; 1 notas; +.</p>
+<div class="note"><p>Lembrete: Uma lista observada guarda os nomes.</p></div>
+<p><strong>Exercício:</strong> Faça um Scaffold com o título Compras; O botão que flutua mostra + e acrescenta Item 1, depois Item 2, e assim por diante; O conteúdo é um Column com o espaço recebido e os itens; Sem itens, mostre Nada por aqui.</p>
+<h2 id="l8">Trocar de tela</h2>
+<p>Navegar com abas.</p>
+<p>A navegação mais simples guarda qual tela está aberta em um estado e usa o when para desenhar a certa. A barra de baixo troca esse valor.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">var</span> aba <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-txt">"</span><span class="k-txt">Início</span><span class="k-txt">"</span>) }
+    Scaffold(bottomBar = {
+        NavigationBar {
+            <span class="k-chave">for</span> (a <span class="k-chave">in</span> listOf(<span class="k-txt">"</span><span class="k-txt">Início</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Perfil</span><span class="k-txt">"</span>)) {
+                NavigationBarItem(
+                    selected = aba == a,
+                    onClick = { aba = a },
+                    icon = {},
+                    label = { Text(a) }
+                )
+            }
+        }
+    }) { espaco -&gt;
+        Text(<span class="k-txt">"</span><span class="k-txt">Tela: </span><span class="k-txt">$</span>aba<span class="k-txt">"</span>, modifier = Modifier.padding(espaco))
+    }
+}
+</pre></div>
+<p>No celular: Tela: Início; Início; Perfil.</p>
+<p>Depois de tocar em Perfil: Tela: Perfil; Início; Perfil.</p>
+<div class="note"><p>Lembrete: O when fica dentro do conteúdo do Scaffold.</p></div>
+<p><strong>Exercício:</strong> Faça três abas: Músicas, Buscar e Conta; O conteúdo usa when: Suas músicas, O que você quer ouvir? e Olá, visitante; Comece em Músicas.</p>
+<h2 id="l9">Do treino para o celular</h2>
+<p>Levar o código ao Android Studio.</p>
+<p>O código das telas é o mesmo no Android Studio. Muda só o fim: em vez de mostrar no simulador daqui, a tela vai dentro do setContent, na atividade principal.</p>
+<ul><li>Criar um projeto do tipo Empty Activity</li><li>Colar as funções de tela</li><li>Chamar a sua Tela dentro do setContent</li><li>Apertar executar e escolher o celular</li></ul>
+<p>Aqui você tem as peças mais usadas. O Compose completo tem muito mais: animações, mapas, câmera e temas. O jeito de pensar é o mesmo.</p>
+<ul><li>Preview: vê a tela sem abrir o celular</li><li>ViewModel: guarda o estado fora da tela</li><li>Material Design: guia de cores e formas</li></ul>
+<p><strong>Onde a tela é chamada em um aplicativo de verdade?</strong> Dentro do setContent. Ele fica na atividade principal.</p>
+<p><strong>Para que serve a marca Preview?</strong> Ver a tela dentro do Android Studio. Ela mostra a função sem executar o aplicativo.</p>
+<p><strong>Se o estado muda, o que o Compose faz?</strong> Chama de novo as funções que usam esse estado. É a recomposição.</p>
+<h2 id="l10">Projeto: lista de tarefas</h2>
+<p>Fazer um aplicativo inteiro.</p>
+<p>Junte tudo: uma classe para os dados, uma função para cada linha e a tela com o estado. Trocar um item da lista por uma cópia faz a tela notar a mudança.</p>
+<div class="lg"><pre><span class="k-chave">data</span> <span class="k-chave">class</span> <span class="k-func">Tarefa</span>(<span class="k-chave">val</span> texto: <span class="k-chave">String</span>, <span class="k-chave">val</span> feita: <span class="k-chave">Boolean</span> = <span class="k-chave">false</span>)
+
+@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">val</span> l = remember { mutableStateListOf(Tarefa(<span class="k-txt">"</span><span class="k-txt">Ler</span><span class="k-txt">"</span>)) }
+    Row {
+        Checkbox(
+            checked = l[<span class="k-num">0</span>].feita,
+            onCheckedChange = { l[<span class="k-num">0</span>] = l[<span class="k-num">0</span>].copy(feita = <span class="k-func">it</span>) }
+        )
+        Text(l[<span class="k-num">0</span>].texto)
+    }
+}
+</pre></div>
+<p>No celular: Ler.</p>
+<p>Depois de mudar marca: Ler.</p>
+<div class="note"><p>Lembrete: textDecoration = if (t.feita) TextDecoration.LineThrough else null</p></div>
+<p><strong>Exercício:</strong> Crie a classe Tarefa; No Scaffold, o título é Tarefas; O conteúdo tem uma caixa com o label Nova e um botão Pôr; Cada tarefa é uma linha com Checkbox e texto, e o texto feito fica riscado, com TextDecoration.LineThrough; Embaixo, mostre: 1 de 2 feitas.</p>

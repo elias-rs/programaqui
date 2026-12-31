@@ -1,0 +1,203 @@
+<h1>Recursão em C#</h1>
+<h2 id="l1">Uma função que chama a si mesma</h2>
+<p>Entender o caso final.</p>
+<p>Uma função pode chamar a si mesma com um problema menor. Ela precisa de um caso final, que responde sem chamar de novo. Sem ele, nunca para.</p>
+<div class="lg"><pre><span class="k-chave">void</span> <span class="k-func">Conta</span>(<span class="k-chave">int</span> n)
+{
+    <span class="k-chave">if</span> (n == <span class="k-num">0</span>)
+    {
+        Console.WriteLine(<span class="k-txt">"Fim"</span>);
+        <span class="k-chave">return</span>;
+    }
+    Console.WriteLine(n);
+    Conta(n - <span class="k-num">1</span>);
+}
+
+Conta(<span class="k-num">3</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+2
+1
+Fim</pre>
+<div class="note"><p>Lembrete: Chame a função antes de mostrar o número.</p></div>
+<p><strong>Exercício:</strong> Crie a função sobe, que recebe um número e mostra de 1 até ele, sem usar laço; Chame com 5.</p>
+<h2 id="l2">Somar com recursão</h2>
+<p>Confiar no problema menor.</p>
+<p>A soma até cinco é cinco mais a soma até quatro. Escreva a regra e confie que a chamada menor já funciona.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Soma</span>(<span class="k-chave">int</span> n)
+{
+    <span class="k-chave">if</span> (n == <span class="k-num">0</span>)
+    {
+        <span class="k-chave">return</span> <span class="k-num">0</span>;
+    }
+    <span class="k-chave">return</span> n + Soma(n - <span class="k-num">1</span>);
+}
+
+Console.WriteLine(Soma(<span class="k-num">5</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>15</pre>
+<div class="note"><p>Lembrete: O fatorial de n é n vezes o fatorial de n menos 1.</p></div>
+<p><strong>Exercício:</strong> Crie a função fat, que calcula o fatorial com recursão: o fatorial de 0 é 1; Mostre o de 5; Mostre o de 0; Mostre o de 10.</p>
+<h2 id="l3">Dois caminhos</h2>
+<p>Chamar duas vezes.</p>
+<p>Na sequência de Fibonacci, cada número é a soma dos dois anteriores. A função chama a si mesma duas vezes, e as chamadas formam uma árvore.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Fib</span>(<span class="k-chave">int</span> n)
+{
+    <span class="k-chave">if</span> (n &lt; <span class="k-num">2</span>)
+    {
+        <span class="k-chave">return</span> n;
+    }
+    <span class="k-chave">return</span> <span class="k-func">Fib</span>(n - <span class="k-num">1</span>) + Fib(n - <span class="k-num">2</span>);
+}
+
+Console.WriteLine(Fib(<span class="k-num">7</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>13</pre>
+<div class="note"><p>Lembrete: Os jeitos para n são os de n menos 1 mais os de n menos 2.</p></div>
+<p><strong>Exercício:</strong> Uma escada pode ser subida de 1 em 1 ou de 2 em 2 degraus; Crie a função jeitos, que diz de quantos jeitos dá para subir n degraus; Com 0 ou 1 degrau, há 1 jeito; Mostre para 3, 5 e 10.</p>
+<h2 id="l4">Lembrar das respostas</h2>
+<p>Evitar contas repetidas.</p>
+<p>Com duas chamadas, a mesma conta é refeita muitas vezes. Guarde cada resposta em uma lista e consulte antes de calcular.</p>
+<div class="lg"><pre>List&lt;<span class="k-chave">int</span>&gt; m = [<span class="k-num">0</span>, <span class="k-num">1</span>];
+<span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">2</span>; i &lt;= <span class="k-num">7</span>; i++)
+{
+    m.Add(m[i - <span class="k-num">1</span>] + m[i - <span class="k-num">2</span>]);
+}
+Console.WriteLine(m[<span class="k-num">7</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>13</pre>
+<div class="note"><p>Lembrete: Comece a lista com 41 vezes o menos um.</p></div>
+<p><strong>Exercício:</strong> Crie a função fib, que recebe n e uma lista com as respostas já conhecidas, com menos um no que falta; Se a resposta existe, devolva; Senão, calcule, guarde e devolva; Mostre fib de 40.</p>
+<h2 id="l5">Percorrer uma lista</h2>
+<p>Usar a posição como passo.</p>
+<p>A recursão também percorre listas. O problema menor é a mesma lista a partir da próxima posição, e o caso final é quando ela acaba.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Soma</span>(List&lt;<span class="k-chave">int</span>&gt; l, <span class="k-chave">int</span> i)
+{
+    <span class="k-chave">if</span> (i == l.Count)
+    {
+        <span class="k-chave">return</span> <span class="k-num">0</span>;
+    }
+    <span class="k-chave">return</span> l[i] + Soma(l, i + <span class="k-num">1</span>);
+}
+
+Console.WriteLine(Soma([<span class="k-num">4</span>, <span class="k-num">5</span>, <span class="k-num">6</span>], <span class="k-num">0</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>15</pre>
+<div class="note"><p>Lembrete: Some 1 quando o item da posição for igual ao valor.</p></div>
+<p><strong>Exercício:</strong> Crie a função conta, que recebe a lista, um valor e a posição e devolve quantas vezes o valor aparece, sem laço; Mostre quantos 3 há em 3, 7, 3, 3 e 1.</p>
+<h2 id="l6">Inverter um texto</h2>
+<p>Tirar uma letra de cada vez.</p>
+<p>O contrário de um texto é o contrário do resto, com a primeira letra no fim. O caso final é o texto vazio.</p>
+<div class="lg"><pre><span class="k-chave">string</span> <span class="k-func">Inverte</span>(<span class="k-chave">string</span> t)
+{
+    <span class="k-chave">if</span> (t.Length == <span class="k-num">0</span>)
+    {
+        <span class="k-chave">return</span> <span class="k-txt">""</span>;
+    }
+    <span class="k-chave">return</span> <span class="k-func">Inverte</span>(t[<span class="k-num">1</span>..]) + t[<span class="k-num">0</span>.<span class="k-num">.1</span>];
+}
+
+Console.WriteLine(Inverte(<span class="k-txt">"amor"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>roma</pre>
+<div class="note"><p>Lembrete: Primeira letra, traço e a função aplicada ao resto.</p></div>
+<p><strong>Exercício:</strong> Crie a função espaca, que devolve o texto com um traço entre as letras, com recursão; Um texto de uma letra volta igual; Mostre o resultado de sol; Mostre o de caju.</p>
+<h2 id="l7">Torre de Hanói</h2>
+<p>Mover uma pilha de discos.</p>
+<p>Para mover três discos, mova os dois de cima para o pino de apoio, leve o maior e traga os dois de volta. A regra é a mesma para qualquer quantidade.</p>
+<div class="lg"><pre><span class="k-chave">void</span> <span class="k-func">Hanoi</span>(<span class="k-chave">int</span> n, <span class="k-chave">string</span> de, <span class="k-chave">string</span> para, <span class="k-chave">string</span> apoio)
+{
+    <span class="k-chave">if</span> (n == <span class="k-num">0</span>)
+    {
+        <span class="k-chave">return</span>;
+    }
+    Hanoi(n - <span class="k-num">1</span>, de, apoio, para);
+    Console.WriteLine(<span class="k-txt">$"{de} para {para}"</span>);
+    Hanoi(n - <span class="k-num">1</span>, apoio, para, de);
+}
+
+Hanoi(<span class="k-num">2</span>, <span class="k-txt">"A"</span>, <span class="k-txt">"C"</span>, <span class="k-txt">"B"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>A para B
+A para C
+B para C</pre>
+<div class="note"><p>Lembrete: Com 0 discos, são 0 movimentos.</p></div>
+<p><strong>Exercício:</strong> Crie a função movimentos, que devolve quantos movimentos são precisos para n discos: duas vezes os de n menos 1, mais 1; Mostre de 1 a 6 discos, assim: 3 discos: 7.</p>
+<h2 id="l8">Pintar uma área</h2>
+<p>Espalhar para os vizinhos.</p>
+<p>O balde de tinta pinta uma casa e chama a si mesmo nas quatro vizinhas. Ele para quando sai do desenho ou encontra uma casa que não é da cor antiga.</p>
+<div class="lg"><pre><span class="k-chave">void</span> <span class="k-func">Pinta</span>(List&lt;List&lt;<span class="k-chave">int</span>&gt;&gt; d, <span class="k-chave">int</span> i, <span class="k-chave">int</span> j)
+{
+    <span class="k-chave">if</span> (i &lt; <span class="k-num">0</span> || i &gt;= d.Count || j &lt; <span class="k-num">0</span> || j &gt;= d[<span class="k-num">0</span>].Count)
+    {
+        <span class="k-chave">return</span>;
+    }
+    <span class="k-chave">if</span> (d[i][j] != <span class="k-num">0</span>)
+    {
+        <span class="k-chave">return</span>;
+    }
+    d[i][j] = <span class="k-num">2</span>;
+    Pinta(d, i + <span class="k-num">1</span>, j);
+    Pinta(d, i, j + <span class="k-num">1</span>);
+}
+
+List&lt;List&lt;<span class="k-chave">int</span>&gt;&gt; d = [[<span class="k-num">0</span>, <span class="k-num">0</span>], [<span class="k-num">1</span>, <span class="k-num">0</span>]];
+Pinta(d, <span class="k-num">0</span>, <span class="k-num">0</span>);
+Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">" "</span>, d[<span class="k-num">1</span>]));
+</pre></div>
+<p>Mostra:</p>
+<pre>1 2</pre>
+<div class="note"><p>Lembrete: As quatro vizinhas são a linha mais e menos um, e a coluna mais e menos um.</p></div>
+<p><strong>Exercício:</strong> Escreva a função pinta para as quatro direções; O desenho é 0 0 1, 1 0 1 e 0 0 0; Comece na linha 0, coluna 0, pintando com 2; Mostre o desenho pintado, linha por linha, com espaços.</p>
+<h2 id="l9">Todas as combinações</h2>
+<p>Escolher pôr ou não pôr.</p>
+<p>Para cada item há duas escolhas: levar ou deixar. A função experimenta as duas e, no fim da lista, mostra o que foi levado.</p>
+<div class="lg"><pre><span class="k-chave">void</span> <span class="k-func">Combina</span>(<span class="k-chave">int</span> n, <span class="k-chave">string</span> feito)
+{
+    <span class="k-chave">if</span> (n == <span class="k-num">0</span>)
+    {
+        Console.WriteLine(feito);
+        <span class="k-chave">return</span>;
+    }
+    Combina(n - <span class="k-num">1</span>, feito + <span class="k-txt">"0"</span>);
+    Combina(n - <span class="k-num">1</span>, feito + <span class="k-txt">"1"</span>);
+}
+
+Combina(<span class="k-num">2</span>, <span class="k-txt">""</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>00
+01
+10
+11</pre>
+<div class="note"><p>Lembrete: O texto feito até agora vai junto em cada chamada.</p></div>
+<p><strong>Exercício:</strong> Crie a função senhas, que mostra todas as senhas de n letras feitas só com A e B; Mostre as de 3 letras.</p>
+<h2 id="l10">Desafio: troco exato</h2>
+<p>Testar levar ou deixar.</p>
+<p>Será que dá para somar um valor usando algumas moedas da lista? Para cada moeda, tente com ela e sem ela. Basta um caminho dar certo.</p>
+<div class="lg"><pre><span class="k-chave">bool</span> <span class="k-func">Da</span>(List&lt;<span class="k-chave">int</span>&gt; l, <span class="k-chave">int</span> i, <span class="k-chave">int</span> falta)
+{
+    <span class="k-chave">if</span> (falta == <span class="k-num">0</span>)
+    {
+        <span class="k-chave">return</span> <span class="k-chave">true</span>;
+    }
+    <span class="k-chave">if</span> (i == l.Count || falta &lt; <span class="k-num">0</span>)
+    {
+        <span class="k-chave">return</span> <span class="k-chave">false</span>;
+    }
+    <span class="k-chave">return</span> <span class="k-func">Da</span>(l, i + <span class="k-num">1</span>, falta - l[i]) || Da(l, i + <span class="k-num">1</span>, falta);
+}
+
+Console.WriteLine(Da([<span class="k-num">5</span>, <span class="k-num">2</span>], <span class="k-num">0</span>, <span class="k-num">7</span>) ? <span class="k-txt">"dá"</span> : <span class="k-txt">"não dá"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>dá</pre>
+<div class="note"><p>Lembrete: Some os jeitos com a moeda e os jeitos sem ela.</p></div>
+<p><strong>Exercício:</strong> Crie a função jeitos, que devolve de quantas formas dá para somar o valor, usando cada moeda no máximo uma vez; Com as moedas 1, 2, 3, 4 e 5, mostre as formas de somar 5; Mostre as de somar 20.</p>

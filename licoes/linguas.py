@@ -26,7 +26,8 @@ fn pergunta(texto: &str) -> String {
     linha.trim().to_string()
 }'''
 # Exemplos que mostram uma ideia e não rodam sozinhos
-SO_LER = re.compile(r'@Composable|some View|#\[test\]|await fetch|@media')
+SO_LER = re.compile(r'#\[test\]|await fetch|@media|setContent|WindowGroup|@Preview|#Preview')
+PROPRIAS = {'java': ['java2'], 'cs': ['csharp2'], 'rs': ['rust2'], 'kt': ['kotlin2', 'telas_kt'], 'swift': ['swift2', 'telas_swift'], 'web': ['web3']}
 MARCA = re.compile(r'^@(java|kt|cs|swift|rs|js|html|css)$')
 
 
@@ -75,13 +76,33 @@ def topo_e_metodos(d):
     return '\n\n'.join(tipos), '\n\n'.join(met)
 
 
+TOPO_KT = '''import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.text.font.*
+import androidx.compose.ui.text.style.*
+import androidx.compose.ui.unit.*'''
+
+
+def tela(c):
+    return '@Composable' in c or 'some View' in c
+
+
 def embrulha(l, d, c, ref=None):
     """Monta o arquivo inteiro. `ref` é a solução, usada para o código inicial ter o mesmo começo."""
     r = ref or d + '\n' + c
+    if l == 'kt' and tela(r):
+        return '\n\n'.join(x for x in [TOPO_KT, c, 'fun main() = mostraTela { Tela() }\n'] if x)
+    if l == 'swift' and tela(r):
+        return '\n\n'.join(x for x in ['import SwiftUI', c, 'mostraTela(ContentView())\n'] if x)
     if l == 'java':
         tipos, met = topo_e_metodos(d)
         imp = '\n'.join(f'import {p};' for e, p in IMPORTA if re.search(e, r))
-        lanca = ' throws Exception' if re.search(r'\bFiles\.', c) else ''
+        lanca = ' throws Exception' if re.search(r'\bFiles\.|\bThread\b', c) else ''
         s = 'public class Main {\n' + (recua(met, 4) + '\n\n' if met else '')
         s += f'    public static void main(String[] args){lanca} {{\n' + (recua(c, 8) or '        ') + '\n    }\n}\n'
         return '\n\n'.join(x for x in [imp, tipos, s] if x)
@@ -106,9 +127,11 @@ def embrulha(l, d, c, ref=None):
 
 def inicial(l, d, c):
     """O código com que a pessoa começa: só a moldura, com um lugar vazio para cada parte."""
+    if tela(c):
+        return embrulha(l, '', '\0', c).replace('\0', '')
     if l == 'java':
         s = embrulha(l, '', '', d + '\n' + c)
-        if re.search(r'\bFiles\.', c):
+        if re.search(r'\bFiles\.|\bThread\b', c):
             s = s.replace('(String[] args) {', '(String[] args) throws Exception {')
         tipos, met = topo_e_metodos(d)
         if met:
@@ -149,7 +172,11 @@ NOVOS = {}
 
 def roda(of, l, cod, casos, extras=()):
     """Compila uma vez e executa cada caso. Devolve (erro de compilação, [saídas])."""
-    k = hashlib.sha1(json.dumps([l, cod, casos, list(extras)]).encode()).hexdigest()
+    chave = lambda c: hashlib.sha1(json.dumps([l, cod, c, list(extras)]).encode()).hexdigest()
+    k, K = chave(casos), [chave([c]) for c in casos]
+    if k not in VISTO and all(x in VISTO for x in K):
+        R = [VISTO[x] for x in K]
+        VISTO[k] = R[0] if R[0][0] else [None, [r[1][0] for r in R]]
     if k in VISTO:
         NOVOS[k] = VISTO[k]
         return VISTO[k]
@@ -176,13 +203,35 @@ def pecas(s, P):
     return None
 
 
-def cena(of, l, c, ent, E, i):
+def telas(s):
+    """As telas que o programa descreveu, uma no começo e uma depois de cada ação."""
+    return [json.loads(x[5:]) for x in s.split('\n') if x.startswith('\1TELA')]
+
+
+def comum(l, cod):
+    """Uma lição comum é escrita uma vez e traduzida. Devolve as versões possíveis, com --- entre as partes."""
+    import traduz
+    r = traduz.traduz(cod, 'js' if l == 'web' else l)
+    lim = {'java': 80, 'kt': 84, 'rs': 84}.get(l, 88)
+    dob = lambda t: '\n'.join(y for x in t.split('\n') for y in traduz.dobra(x, l, lim))
+    return [(dob(d) + '\n---\n' if d else '') + dob(b) for d, b in (r if l == 'rs' else [r])]
+
+
+def escolhe(of, l, V, casos):
+    """Em Rust pode haver mais de uma versão: vale a primeira que compila."""
+    for v in V[:-1]:
+        if not roda(of, l, embrulha(l, *partes(v)), casos)[0]:
+            return v
+    return V[-1]
+
+
+def cena(of, l, c, ent, E, i, larga=72, alta=21):
     L = c.split('\n')
     if all(x.startswith('- ') for x in L):
         return ['passos', [x[2:] for x in L]]
-    if any(len(x) > 62 for x in L):
+    if any(len(x) > larga for x in L):
         E('aula', i, 'linha longa', max(map(len, L)))
-    if len(L) > 21:
+    if len(L) > alta:
         E('aula', i, 'exemplo longo', len(L))
     d, b = partes(c)
     so = [x for x in L if x != '---']
@@ -191,6 +240,12 @@ def cena(of, l, c, ent, E, i):
     mostra = '\n'.join(so) if not d else d + '\n\n' + b
     if SO_LER.search(c):
         return ['prog', mostra.split('\n'), []]
+    if tela(c):
+        err, S = roda(of, l, embrulha(l, d, b), [ent or []])
+        if err or not S[0]['ok'] or '\1SEM' in S[0]['saida']:
+            E('aula', i, 'tela:', (err or S[0]['erro'] or S[0]['saida'])[:700])
+            return ['prog', so, []]
+        return ['tela', mostra.split('\n'), telas(S[0]['saida']), ent or [], l]
     if l == 'node' or l != 'web':
         err, S = roda(of, l, embrulha(l, d, b), [ent or []])
         if err:
@@ -207,15 +262,26 @@ def lingua(l):
     ruins, U = [], []
     tr = compila.le(AQUI / 'tronco.txt')
     pro = compila.le(AQUI / (LINGUAS[l] + '.txt'))
-    todas = [pro[0]] + tr + pro[1:] if l != 'web' else pro + tr + compila.le(AQUI / 'web2.txt')
+    py = [u for i in range(1, 6) for u in compila.le(AQUI / f'comum{i}.txt')]
+    # A ordem importa: o número da lição é o nome do arquivo de voz e a chave do progresso guardado
+    todas = ([pro[0]] + tr + pro[1:] if l != 'web' else pro + tr + compila.le(AQUI / 'web2.txt')) + py
+    todas += [u for f in PROPRIAS[l] for u in compila.le(AQUI / (f + '.txt'))]
     q = 0
     for u in todas:
         nu = {'nome': u['nome'], 'L': []}
-        comum = u in tr
+        dsl = any(u is z for z in py)
+        geral = dsl or any(u is z for z in tr)
         for x in u['L']:
             E = lambda *a: ruins.append(f"[{l}: {x['t']}] " + ' '.join(map(str, a)))
             y = {'t': x['t'], 'o': x['o']}
-            if comum:
+            if dsl and l != 'rs':
+                # O nome da função no enunciado segue o jeito de escrever da linguagem
+                import traduz
+                for k in ('p', 'd'):
+                    f = lambda t: re.sub(r'\b[a-z]+(?:_[a-z]+)+\b', lambda m: traduz.camelo(m[0]), t)
+                    if k in x:
+                        x[k] = f(x[k]) if isinstance(x[k], str) else [f(t) for t in x[k]]
+            if geral:
                 q += 1
                 y['voz'] = f't{q:02}'
             no = x.get('node')
@@ -223,6 +289,17 @@ def lingua(l):
             if any(len(a[0]) > 260 for a in x['aula']):
                 E('fala longa')
             y['aula'] = []
+            if dsl:
+                # Escrita uma vez, traduzida para cada linguagem
+                try:
+                    x['aula'] = [[a[0], a[1] if a[1].startswith('- ') else escolhe(of, l, comum(l, a[1]), [a[2] if len(a) > 2 else []]), *a[2:]] for a in x['aula']]
+                    if 'm' in x:
+                        x['m'] = escolhe(of, l, comum(l, x['m']), [e for e, _ in x['ex']] if x.get('ex') else [[]])
+                    if x.get('ini'):
+                        x['ini'] = comum(l, x['ini'])[-1]
+                except Exception as e:
+                    E('tradução:', type(e).__name__, e)
+                    continue
             for i, a in enumerate(x['aula'], 1):
                 b = blocos(a[1])
                 if 'html' in b or 'css' in b:
@@ -235,7 +312,7 @@ def lingua(l):
                 if not c:
                     E('aula', i, 'sem código para esta linguagem')
                     continue
-                y['aula'].append([a[0], cena(of if not no else Oficina('node'), ll, c, a[2] if len(a) > 2 else None, E, i)])
+                y['aula'].append([a[0], cena(of if not no else Oficina('node'), ll, c, a[2] if len(a) > 2 else None, E, i, *((88, 34) if dsl else (76, 26) if tela(c) else ()))])
             if x.get('instala'):
                 y['tipo'] = 'instala'
             elif 'm' not in x:
@@ -264,7 +341,19 @@ def lingua(l):
                     if usa:
                         y['usa'] = [z for z in usa if z in c]
                     ex = x.get('ex')
-                    if l != 'web' or no:
+                    if tela(c):
+                        ac = x.get('acoes') or []
+                        err, S = roda(of, l, y['m'], [ac])
+                        if err or not S[0]['ok'] or '\1SEM' in S[0]['saida']:
+                            E('a tela da solução:', (err or S[0]['erro'] or S[0]['saida'])[:900])
+                            continue
+                        y |= {'telas': telas(S[0]['saida']), 'acoes': ac, 'ver': x.get('ver')}
+                        if len(y['telas']) != len(ac) + 1:
+                            E('telas', len(y['telas']), 'ações', len(ac))
+                        err, S2 = roda(of, l, y['ini'], [ac])
+                        if not err and telas(S2[0]['saida']) == y['telas']:
+                            E('o código inicial já passa')
+                    elif l != 'web' or no:
                         o2 = Oficina('node') if no else of
                         ext = [[k, v] for k, v in (x.get('arquivos') or {}).items()]
                         err, S = roda(o2, ll, y['m'], [e for e, _ in ex] if ex else [[]], ext)
@@ -282,11 +371,11 @@ def lingua(l):
                         err, S2 = roda(o2, ll, y['ini'], [e for e, _ in ex] if ex else [[]], ext)
                         if i is None and err and l != 'cs':
                             E('a moldura não compila:', err[:500])
-                        if not err and all(s['ok'] for s in S2) and (all(not pecas(s['saida'], e[1]) for s, e in zip(S2, ex)) if ex else S2[0]['saida'].rstrip() == y.get('sai')):
+                        if not err and all(s['ok'] for s in S2) and (all(not pecas(s['saida'], e[1]) for s, e in zip(S2, ex)) if ex else S2[0]['saida'].rstrip() == y.get('sai')) and all(z in y['ini'] for z in y.get('usa') or []):
                             E('o código inicial já passa')
                     if ex:
                         y['ex'] = ex
-                    if any(len(z) > 88 for z in y['m'].split('\n')):
+                    if any(len(z) > 104 for z in y['m'].split('\n')):
                         E('linha longa na solução')
             nu['L'].append({k: v for k, v in y.items() if v or k == 'ini'})
         U.append(nu)

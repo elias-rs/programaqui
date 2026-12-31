@@ -1,0 +1,160 @@
+<h1>Laços na prática</h1>
+<h2 id="l1">Contagem regressiva</h2>
+<p>Andar para trás.</p>
+<p>O laço também pode diminuir. Comece no número maior e tire um a cada volta. Cuide do ponto em que ele para.</p>
+<div class="lg"><pre><span class="k-chave">for</span> (<span class="k-chave">let</span> n = <span class="k-num">3</span>; n &gt; <span class="k-num">0</span>; n--) {
+  console.log(n);
+}
+console.log(<span class="k-txt">"Já!"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+2
+1
+Já!</pre>
+<div class="note"><p>Lembrete: O laço para antes do 0.</p></div>
+<p><strong>Exercício:</strong> Conte de 10 até 1; Depois mostre Feliz 2027!.</p>
+<h2 id="l2">De três em três</h2>
+<p>Mudar o passo.</p>
+<p>Em vez de somar um, o laço pode somar qualquer passo. É útil para tabuadas, idades de vacina e preços em escala.</p>
+<div class="lg"><pre><span class="k-chave">for</span> (<span class="k-chave">let</span> n = <span class="k-num">0</span>; n &lt; <span class="k-num">10</span>; n += <span class="k-num">3</span>) {
+  console.log(n);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>0
+3
+6
+9</pre>
+<div class="note"><p>Lembrete: Conte as voltas em uma variável.</p></div>
+<p><strong>Exercício:</strong> Mostre os números de 5 até 50, de 5 em 5; No fim, mostre quantos foram.</p>
+<h2 id="l3">FizzBuzz</h2>
+<p>Escolher na ordem certa.</p>
+<p>Quando um número serve para duas regras, teste primeiro o caso das duas juntas. Se testar depois, ele nunca será alcançado.</p>
+<div class="lg"><pre><span class="k-chave">for</span> (<span class="k-chave">let</span> n = <span class="k-num">9</span>; n &lt;= <span class="k-num">12</span>; n++) {
+  <span class="k-chave">if</span> (n % <span class="k-num">3</span> === <span class="k-num">0</span> &amp;&amp; n % <span class="k-num">2</span> === <span class="k-num">0</span>) {
+    console.log(<span class="k-txt">"os dois"</span>);
+  } <span class="k-chave">else</span> <span class="k-chave">if</span> (n % <span class="k-num">3</span> === <span class="k-num">0</span>) {
+    console.log(<span class="k-txt">"três"</span>);
+  } <span class="k-chave">else</span> {
+    console.log(n);
+  }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>três
+10
+11
+os dois</pre>
+<div class="note"><p>Lembrete: Comece pelo caso de 3 e 5 ao mesmo tempo.</p></div>
+<p><strong>Exercício:</strong> De 1 a 15, mostre um por linha; Múltiplo de 3 vira Fizz; Múltiplo de 5 vira Buzz; Múltiplo dos dois vira FizzBuzz; Os outros aparecem como número.</p>
+<h2 id="l4">Escada de sinais</h2>
+<p>Repetir um texto.</p>
+<p>Repetir um texto por um número cria uma linha inteira de uma vez. Com o laço, cada linha cresce um pouco.</p>
+<div class="lg"><pre><span class="k-chave">for</span> (<span class="k-chave">let</span> n = <span class="k-num">1</span>; n &lt;= <span class="k-num">3</span>; n++) {
+  console.log(<span class="k-txt">"#"</span>.repeat(n));
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>#
+##
+###</pre>
+<div class="note"><p>Lembrete: São dois laços, um depois do outro.</p></div>
+<p><strong>Exercício:</strong> Desenhe uma escada de asteriscos com 5 linhas, de 1 até 5; Embaixo, desça: de 4 até 1.</p>
+<h2 id="l5">Moldura</h2>
+<p>Tratar as pontas de outro jeito.</p>
+<p>A primeira e a última linha de uma moldura são cheias. As do meio têm só as laterais. Decida pelo número da linha.</p>
+<div class="lg"><pre><span class="k-chave">const</span> largura = <span class="k-num">5</span>;
+console.log(<span class="k-txt">"#"</span>.repeat(largura));
+console.log(<span class="k-txt">"#"</span> + <span class="k-txt">" "</span>.repeat(largura - <span class="k-num">2</span>) + <span class="k-txt">"#"</span>);
+console.log(<span class="k-txt">"#"</span>.repeat(largura));
+</pre></div>
+<p>Mostra:</p>
+<pre>#####
+#   #
+#####</pre>
+<div class="note"><p>Lembrete: Na linha 0 e na última, repita o sinal. Nas outras, sinal, espaços e sinal.</p></div>
+<p><strong>Exercício:</strong> Crie a função moldura, que recebe a largura e a altura e desenha com #; Chame com largura 6 e altura 4.</p>
+<h2 id="l6">Somar até passar</h2>
+<p>Parar por um limite.</p>
+<p>Às vezes você não sabe quantas voltas serão. O while continua enquanto a soma não chegar ao limite.</p>
+<div class="lg"><pre><span class="k-chave">let</span> soma = <span class="k-num">0</span>;
+<span class="k-chave">let</span> n = <span class="k-num">0</span>;
+<span class="k-chave">while</span> (soma &lt; <span class="k-num">10</span>) {
+  n++;
+  soma += n;
+}
+console.log(n);
+console.log(soma);
+</pre></div>
+<p>Mostra:</p>
+<pre>4
+10</pre>
+<div class="note"><p>Lembrete: Dentro do while, some 15 e conte um mês.</p></div>
+<p><strong>Exercício:</strong> Você guarda 15 reais por mês; Descubra em quantos meses junta 200 ou mais; Mostre os meses; Mostre quanto ficou guardado.</p>
+<h2 id="l7">Dobrar e dobrar</h2>
+<p>Ver um crescimento rápido.</p>
+<p>Dobrar parece pouco no começo, e logo vira muito. Uma conta assim aparece em juros, vírus e boatos.</p>
+<div class="lg"><pre><span class="k-chave">let</span> pessoas = <span class="k-num">1</span>;
+<span class="k-chave">let</span> dia = <span class="k-num">0</span>;
+<span class="k-chave">while</span> (pessoas &lt; <span class="k-num">50</span>) {
+  pessoas *= <span class="k-num">2</span>;
+  dia++;
+}
+console.log(<span class="k-txt">`</span><span class="k-txt">Dia </span><span class="k-txt">${</span>dia<span class="k-txt">}</span><span class="k-txt">: </span><span class="k-txt">${</span>pessoas<span class="k-txt">}</span><span class="k-txt">`</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Dia 6: 64</pre>
+<div class="note"><p>Lembrete: Continue enquanto for menor ou igual a 1000.</p></div>
+<p><strong>Exercício:</strong> Um boato começa com 1 pessoa, e o número dobra a cada hora; Mostre em que hora ele passa de 1000 pessoas, assim: Hora 10: 1024 pessoas.</p>
+<h2 id="l8">A sequência do três mais um</h2>
+<p>Seguir uma regra até o fim.</p>
+<p>Escolha um número. Se for par, divida por dois. Se for ímpar, multiplique por três e some um. Até hoje ninguém achou um número que não chegasse ao um.</p>
+<div class="lg"><pre><span class="k-chave">let</span> n = <span class="k-num">6</span>;
+<span class="k-chave">while</span> (n !== <span class="k-num">1</span>) {
+  <span class="k-chave">if</span> (n % <span class="k-num">2</span> === <span class="k-num">0</span>) {
+    n = <span class="k-func">Math</span>.floor(n / <span class="k-num">2</span>);
+  } <span class="k-chave">else</span> {
+    n = n * <span class="k-num">3</span> + <span class="k-num">1</span>;
+  }
+  console.log(n);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+10
+5
+16
+8
+4
+2
+1</pre>
+<div class="note"><p>Lembrete: Copie o número recebido para uma variável e mude só a cópia.</p></div>
+<p><strong>Exercício:</strong> Crie a função passos, que recebe um número e devolve quantos passos ele leva para chegar a 1; Mostre o resultado de 6; Mostre o resultado de 27.</p>
+<h2 id="l9">Pares de números</h2>
+<p>Combinar dois laços.</p>
+<p>Um laço dentro de outro testa todas as combinações. Comece o de dentro depois do de fora, e nenhum par aparece duas vezes.</p>
+<div class="lg"><pre><span class="k-chave">for</span> (<span class="k-chave">let</span> a = <span class="k-num">1</span>; a &lt;= <span class="k-num">3</span>; a++) {
+  <span class="k-chave">for</span> (<span class="k-chave">let</span> b = a + <span class="k-num">1</span>; b &lt; <span class="k-num">5</span>; b++) {
+    <span class="k-chave">if</span> (a + b === <span class="k-num">5</span>) {
+      console.log(<span class="k-txt">`</span><span class="k-txt">${</span>a<span class="k-txt">}</span><span class="k-txt"> e </span><span class="k-txt">${</span>b<span class="k-txt">}</span><span class="k-txt">`</span>);
+    }
+  }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1 e 4
+2 e 3</pre>
+<div class="note"><p>Lembrete: O segundo laço começa em a + 1.</p></div>
+<p><strong>Exercício:</strong> Encontre todos os pares de 1 a 9 que somam 10, sem repetir; Mostre cada par assim: 1 + 9; No fim, mostre quantos são.</p>
+<h2 id="l10">Desafio: tabela de preços</h2>
+<p>Alinhar colunas.</p>
+<p>Uma tabela fica fácil de ler quando as colunas começam no mesmo lugar. Complete com espaços o que falta para a largura da coluna.</p>
+<div class="lg"><pre><span class="k-chave">const</span> nome = <span class="k-txt">"suco"</span>;
+<span class="k-chave">const</span> falta = <span class="k-num">8</span> - nome.length;
+console.log(nome + <span class="k-txt">" "</span>.repeat(falta) + <span class="k-txt">"|"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>suco    |</pre>
+<div class="note"><p>Lembrete: Transforme o número em texto para medir o tamanho.</p></div>
+<p><strong>Exercício:</strong> Mostre o preço de 1 a 5 pastéis, a 7 reais cada; A quantidade ocupa 4 espaços e o total vem depois, com R$ antes; Acima de 3, há desconto de 2 reais no total; Uma linha fica assim: 1   R$ 7.</p>

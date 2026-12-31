@@ -1,0 +1,161 @@
+<h1>Projetos</h1>
+<h2 id="l1">Planejar antes</h2>
+<p>Transformar um pedido em partes.</p>
+<p>Antes de programar, escreva o que o programa recebe, o que faz e o que mostra. Depois, divida em funções pequenas, cada uma com um trabalho.</p>
+<ul><li>Entrada: horas de estudo por dia</li><li>Trabalho: somar e comparar com a meta</li><li>Saída: quanto falta na semana</li></ul>
+<p>Comece pela versão mais simples que funciona. Uma versão pequena e pronta vale mais do que uma grande pela metade.</p>
+<div class="lg"><pre><span class="k-chave">function</span> falta(meta, feito) {
+  <span class="k-chave">return</span> <span class="k-func">Math</span>.max(<span class="k-num">0</span>, meta - feito);
+}
+
+console.log(falta(<span class="k-num">10</span>, <span class="k-num">7</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>3</pre>
+<div class="note"><p>Lembrete: Uma função para cada passo.</p></div>
+<p><strong>Exercício:</strong> Crie a função somaSemana, que recebe a lista de horas; Crie a função falta, com meta e feito; Com 2, 1, 0, 3 e 1 hora e a meta de 10, mostre: Estudou 7, falta 3.</p>
+<h2 id="l2">Projeto: conversor de moedas</h2>
+<p>Usar um dicionário de valores.</p>
+<p>Guarde quanto vale cada moeda em reais. Para converter, passe o valor para reais e depois para a outra moeda. Assim, uma moeda nova é só mais uma linha.</p>
+<div class="lg"><pre><span class="k-chave">const</span> valor = <span class="k-chave">new</span> <span class="k-func">Map</span>([[<span class="k-txt">"real"</span>, <span class="k-num">1.0</span>], [<span class="k-txt">"dolar"</span>, <span class="k-num">5.0</span>]]);
+<span class="k-chave">const</span> reais = <span class="k-num">3.0</span> * valor.get(<span class="k-txt">"dolar"</span>);
+console.log(<span class="k-txt">`</span><span class="k-txt">${</span>reais.toFixed(<span class="k-num">2</span>)<span class="k-txt">}</span><span class="k-txt">`</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>15.00</pre>
+<div class="note"><p>Lembrete: Quantia vezes o valor da origem, dividido pelo valor do destino.</p></div>
+<p><strong>Exercício:</strong> Os valores são real 1.0, dolar 5.0 e euro 6.0; Crie a função converte, que recebe a quantia, a moeda de origem, a de destino e o dicionário; Mostre 10 dolares em real; Mostre 30 reais em euro; Mostre 12 euros em dolar; Use duas casas.</p>
+<h2 id="l3">Projeto: gerador de crachás</h2>
+<p>Formatar para imprimir.</p>
+<p>Um crachá é uma moldura com texto centralizado. O espaço de cada lado é a sobra dividida por dois. Se sobrar um, ele vai para a direita.</p>
+<div class="lg"><pre><span class="k-chave">const</span> t = <span class="k-txt">"Ana"</span>;
+<span class="k-chave">const</span> sobra = <span class="k-num">10</span> - t.length;
+<span class="k-chave">const</span> e = <span class="k-func">Math</span>.floor(sobra / <span class="k-num">2</span>);
+console.log(<span class="k-txt">"|"</span> + <span class="k-txt">" "</span>.repeat(e) + t + <span class="k-txt">" "</span>.repeat(sobra - e) + <span class="k-txt">"|"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>|   Ana    |</pre>
+<div class="note"><p>Lembrete: A função do crachá chama a do centro duas vezes.</p></div>
+<p><strong>Exercício:</strong> Crie a função centro, que centraliza um texto em uma largura; Crie a função cracha, que mostra uma linha de =, o nome em maiúsculas, o cargo e outra linha de =, tudo com largura 16; As linhas do meio têm | nas pontas, fora da largura; As linhas de = têm 18 sinais; Faça para Ana Lima, Professora, e Rui, Aluno.</p>
+<h2 id="l4">Projeto: calendário</h2>
+<p>Organizar em semanas.</p>
+<p>Um calendário é uma tabela de sete colunas. Comece com espaços até o dia da semana certo e quebre a linha a cada sábado.</p>
+<div class="lg"><pre><span class="k-chave">let</span> linha = <span class="k-txt">" "</span>.repeat(<span class="k-num">6</span>);
+<span class="k-chave">for</span> (<span class="k-chave">let</span> d = <span class="k-num">1</span>; d &lt;= <span class="k-num">3</span>; d++) {
+  linha += <span class="k-txt">`</span><span class="k-txt"> </span><span class="k-txt">${</span>d<span class="k-txt">}</span><span class="k-txt"> </span><span class="k-txt">`</span>;
+}
+console.log(linha);
+</pre></div>
+<p>Mostra:</p>
+<pre>       1  2  3</pre>
+<div class="note"><p>Lembrete: Domingo é a coluna 0. O dia d fica na coluna (d + 1) com resto por 7.</p></div>
+<p><strong>Exercício:</strong> Mostre um mês de 30 dias que começa na terça; A primeira linha é: D  S  T  Q  Q  S  S; Cada dia ocupa 2 casas e um espaço, com o número à direita; Depois do sábado, comece outra linha.</p>
+<h2 id="l5">Projeto: gestor de tarefas</h2>
+<p>Marcar o que foi feito.</p>
+<p>Cada tarefa é um objeto com texto e situação. O gestor guarda a lista e oferece as ações: acrescentar, concluir e mostrar.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Tarefa {
+  <span class="k-chave">constructor</span>(texto) {
+    <span class="k-chave">this</span>.texto = texto;
+    <span class="k-chave">this</span>.feita = <span class="k-chave">false</span>;
+  }
+}
+
+<span class="k-chave">const</span> t = <span class="k-chave">new</span> Tarefa(<span class="k-txt">"Ler"</span>);
+t.feita = <span class="k-chave">true</span>;
+console.log((t.feita ? <span class="k-txt">"[x] "</span> : <span class="k-txt">"[ ] "</span>) + t.texto);
+</pre></div>
+<p>Mostra:</p>
+<pre>[x] Ler</pre>
+<div class="note"><p>Lembrete: Confira se o número está entre 1 e o tamanho.</p></div>
+<p><strong>Exercício:</strong> Crie Tarefa e Gestor; O método poe acrescenta; O método faz recebe o número da tarefa, a partir de 1, e conclui, se existir; O método mostra lista tudo: 1. [ ] Ler; Ponha Ler, Correr e Estudar; Conclua a 2 e a 9; Mostre a lista; Mostre: 1 de 3 feitas.</p>
+<h2 id="l6">Projeto: campeonato</h2>
+<p>Calcular uma classificação.</p>
+<p>Vitória vale três pontos, empate vale um. Leia cada jogo, some para os dois times e ordene no final.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Time {
+  <span class="k-chave">constructor</span>(nome) {
+    <span class="k-chave">this</span>.nome = nome;
+    <span class="k-chave">this</span>.pontos = <span class="k-num">0</span>;
+  }
+}
+
+<span class="k-chave">function</span> joga(a, b, ga, gb) {
+  <span class="k-chave">if</span> (ga &gt; gb) {
+    a.pontos += <span class="k-num">3</span>;
+  } <span class="k-chave">else</span> <span class="k-chave">if</span> (gb &gt; ga) {
+    b.pontos += <span class="k-num">3</span>;
+  } <span class="k-chave">else</span> {
+    a.pontos++;
+    b.pontos++;
+  }
+}
+
+<span class="k-chave">const</span> x = <span class="k-chave">new</span> Time(<span class="k-txt">"Azul"</span>);
+<span class="k-chave">const</span> y = <span class="k-chave">new</span> Time(<span class="k-txt">"Verde"</span>);
+joga(x, y, <span class="k-num">2</span>, <span class="k-num">2</span>);
+console.log(x.pontos);
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: Cada jogo é uma lista de quatro números: time, gols, gols e time. Mude os objetos pela posição na lista.</p></div>
+<p><strong>Exercício:</strong> Os times são Azul, Verde e Roxo, nas posições 0, 1 e 2; Os jogos foram Azul 2 x 1 Verde, Verde 1 x 2 Roxo e Roxo 0 x 0 Azul; Some os pontos; Mostre a classificação, assim: 1. Azul 4.</p>
+<h2 id="l7">Projeto: robô de tartaruga</h2>
+<p>Interpretar um programa.</p>
+<p>Você pode criar uma linguagem pequena. O robô lê um texto com letras e obedece: F anda, D vira à direita, E vira à esquerda.</p>
+<div class="lg"><pre><span class="k-chave">const</span> dx = [<span class="k-num">0</span>, <span class="k-num">1</span>, <span class="k-num">0</span>, -<span class="k-num">1</span>];
+<span class="k-chave">let</span> dir = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">const</span> c <span class="k-chave">of</span> <span class="k-txt">"DD"</span>) {
+  <span class="k-chave">if</span> (c === <span class="k-txt">"D"</span>) {
+    dir = (dir + <span class="k-num">1</span>) % <span class="k-num">4</span>;
+  }
+}
+console.log(dx[dir]);
+</pre></div>
+<p>Mostra:</p>
+<pre>0</pre>
+<div class="note"><p>Lembrete: Duas listas com o passo de cada direção. Virar à esquerda é somar 3.</p></div>
+<p><strong>Exercício:</strong> O robô começa em 0 0, olhando para cima; As direções são cima, direita, baixo e esquerda; Crie a função executa, que recebe o programa e devolve a posição final, como 2 1, com x e y; Para cima, o y aumenta; Mostre FFDF; Mostre FDFDFDF; Mostre EFFDF.</p>
+<h2 id="l8">Projeto: avaliador de senhas</h2>
+<p>Dar nota e explicar.</p>
+<p>Uma senha forte é longa e misturada. Confira cada regra, some pontos e diga o que falta. Nunca guarde senhas de verdade em um exercício.</p>
+<div class="lg"><pre><span class="k-chave">let</span> tem = <span class="k-chave">false</span>;
+<span class="k-chave">for</span> (<span class="k-chave">const</span> c <span class="k-chave">of</span> <span class="k-txt">"abc1"</span>) {
+  <span class="k-chave">if</span> (<span class="k-txt">/[0-9]/</span>.test(c)) {
+    tem = <span class="k-chave">true</span>;
+  }
+}
+console.log(tem ? <span class="k-txt">"tem número"</span> : <span class="k-txt">"falta número"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>tem número</pre>
+<div class="note"><p>Lembrete: Um laço só confere número e letra ao mesmo tempo.</p></div>
+<p><strong>Exercício:</strong> Crie a função avalia, que devolve um texto; Menos de 8 letras: curta; Sem número: falta número; Sem letra: falta letra; Senão, forte; Mostre para abc, girassol, 12345678 e mar2027azul.</p>
+<h2 id="l9">Projeto: estacionamento</h2>
+<p>Controlar vagas e cobrança.</p>
+<p>Aqui o objeto guarda quem entrou e a que horas. Na saída, ele calcula o tempo, cobra e libera a vaga.</p>
+<div class="lg"><pre><span class="k-chave">const</span> entrou = <span class="k-chave">new</span> <span class="k-func">Map</span>([[<span class="k-txt">"ABC"</span>, <span class="k-num">8</span>]]);
+<span class="k-chave">const</span> horas = <span class="k-num">11</span> - entrou.get(<span class="k-txt">"ABC"</span>);
+console.log(<span class="k-num">5</span> + (horas - <span class="k-num">1</span>) * <span class="k-num">3</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>11</pre>
+<div class="note"><p>Lembrete: Ao sair, tire a placa do dicionário depois de calcular.</p></div>
+<p><strong>Exercício:</strong> Crie Patio, com 2 vagas e um dicionário de placas e horas de entrada; O método entra recebe placa e hora e devolve entrou ou lotado; O método sai recebe placa e hora e devolve o preço: 5 na primeira hora e 3 em cada uma das outras; Entre ABC às 8, XYZ às 9 e QWE às 9; Saia ABC às 11; Entre QWE às 11; Saia XYZ às 10; Mostre cada resposta.</p>
+<h2 id="l10">Projeto final: loja completa</h2>
+<p>Juntar tudo.</p>
+<p>Este projeto usa quase tudo o que você aprendeu: objetos, listas, dicionários, funções, leitura e regras. Faça um comando de cada vez e teste antes de seguir.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Produto {
+  <span class="k-chave">constructor</span>(nome, preco, estoque) {
+    <span class="k-chave">this</span>.nome = nome;
+    <span class="k-chave">this</span>.preco = preco;
+    <span class="k-chave">this</span>.estoque = estoque;
+  }
+}
+
+<span class="k-chave">const</span> p = <span class="k-chave">new</span> Produto(<span class="k-txt">"pão"</span>, <span class="k-num">2</span>, <span class="k-num">10</span>);
+p.estoque -= <span class="k-num">3</span>;
+console.log(p.estoque);
+</pre></div>
+<p>Mostra:</p>
+<pre>7</pre>
+<div class="note"><p>Lembrete: Uma busca devolve a posição do produto, ou menos um.</p></div>
+<p><strong>Exercício:</strong> A loja tem pão, preço 2 e estoque 5, e café, preço 15 e estoque 1; Leia comandos até vir pagar: compra pão 3 tira do estoque e soma no total; Produto que não existe mostra Não vendemos; Sem estoque mostra Não tem tudo isso; Compra certa mostra: 3 x pão = 6; Ao pagar, mostre Total: 6 e, a partir de 20, tire 10% do total.</p>

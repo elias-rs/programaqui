@@ -1,0 +1,130 @@
+<h1>Códigos e dados</h1>
+<h2 id="l1">Compactar letras</h2>
+<p>Contar repetições seguidas.</p>
+<p>Uma sequência repetida ocupa menos espaço se você guardar a letra e a quantidade. É a ideia mais simples de compactação.</p>
+<div class="lg"><pre><span class="k-chave">const</span> t = <span class="k-txt">"aab"</span>;
+<span class="k-chave">let</span> n = <span class="k-num">1</span>;
+<span class="k-chave">for</span> (<span class="k-chave">let</span> i = <span class="k-num">1</span>; i &lt; t.length; i++) {
+  <span class="k-chave">if</span> (t[i] === t[i - <span class="k-num">1</span>]) {
+    n++;
+  }
+}
+console.log(n);
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: Quando a letra mudar, escreva a anterior e a contagem, e recomece do 1.</p></div>
+<p><strong>Exercício:</strong> Crie a função compacta, que transforma aaabbc em a3b2c1; Mostre o resultado de aaabbc; Mostre o de zzzz.</p>
+<h2 id="l2">Cifra de deslocamento</h2>
+<p>Trocar cada letra por outra.</p>
+<p>Uma cifra antiga troca cada letra pela que está algumas casas adiante. Use um alfabeto em texto e o resto da divisão, para o fim voltar ao começo.</p>
+<div class="lg"><pre><span class="k-chave">const</span> alfa = <span class="k-txt">"abcdefghijklmnopqrstuvwxyz"</span>;
+<span class="k-chave">const</span> p = <span class="k-num">24</span>;
+console.log(alfa[(p + <span class="k-num">3</span>) % <span class="k-num">26</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>b</pre>
+<div class="note"><p>Lembrete: Ache a posição da letra com um laço sobre o alfabeto.</p></div>
+<p><strong>Exercício:</strong> Crie a função cifra, que recebe um texto em minúsculas e um deslocamento e troca cada letra; O que não for letra fica igual; Mostre ataque ao amanhecer com 3; Mostre abc com 25.</p>
+<h2 id="l3">Números em binário</h2>
+<p>Escrever só com zero e um.</p>
+<p>O computador guarda tudo com zeros e uns. Para converter, divida por dois e anote os restos, do último para o primeiro.</p>
+<div class="lg"><pre><span class="k-chave">let</span> n = <span class="k-num">6</span>;
+<span class="k-chave">let</span> r = <span class="k-txt">""</span>;
+<span class="k-chave">while</span> (n &gt; <span class="k-num">0</span>) {
+  r = <span class="k-func">String</span>(n % <span class="k-num">2</span>) + r;
+  n = <span class="k-func">Math</span>.floor(n / <span class="k-num">2</span>);
+}
+console.log(r);
+</pre></div>
+<p>Mostra:</p>
+<pre>110</pre>
+<div class="note"><p>Lembrete: Trate o zero antes do laço.</p></div>
+<p><strong>Exercício:</strong> Crie a função binario, que devolve o número escrito em binário; Zero devolve 0; Mostre de 0 a 8, assim: 5 = 101.</p>
+<h2 id="l4">De volta para decimal</h2>
+<p>Ler zeros e uns.</p>
+<p>Leia da esquerda para a direita. A cada dígito, dobre o que já tem e some o novo. No fim, você tem o número comum.</p>
+<div class="lg"><pre><span class="k-chave">let</span> valor = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">const</span> c <span class="k-chave">of</span> <span class="k-txt">"110"</span>) {
+  valor = valor * <span class="k-num">2</span> + <span class="k-func">Number</span>(c);
+}
+console.log(valor);
+</pre></div>
+<p>Mostra:</p>
+<pre>6</pre>
+<div class="note"><p>Lembrete: O laço passa pelas letras do texto.</p></div>
+<p><strong>Exercício:</strong> Crie a função decimal, que recebe um texto em binário e devolve o número; Mostre 101; Mostre 11111111; Mostre 100000.</p>
+<h2 id="l5">Dígito que confere</h2>
+<p>Descobrir erro de digitação.</p>
+<p>Códigos de barras e documentos têm um dígito calculado a partir dos outros. Se alguém digitar errado, a conta não bate, e o sistema percebe.</p>
+<div class="lg"><pre><span class="k-chave">let</span> soma = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">const</span> c <span class="k-chave">of</span> <span class="k-txt">"123"</span>) {
+  soma += <span class="k-func">Number</span>(c);
+}
+console.log(soma % <span class="k-num">10</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>6</pre>
+<div class="note"><p>Lembrete: Some os quatro primeiros e compare com o último.</p></div>
+<p><strong>Exercício:</strong> Um código tem 4 números e um dígito no fim, que é o resto da soma dos 4 por 10; Crie a função valido, que recebe o código com 5 números; Mostre válido ou inválido para 12340, 12345 e 90816.</p>
+<h2 id="l6">Ler uma tabela em texto</h2>
+<p>Separar linhas e colunas.</p>
+<p>Planilhas podem virar texto, com uma linha para cada registro e ponto e vírgula entre as colunas. Separe duas vezes: primeiro as linhas, depois as colunas.</p>
+<div class="lg"><pre><span class="k-chave">const</span> dados = <span class="k-txt">"pão;2\nleite;6"</span>;
+<span class="k-chave">for</span> (<span class="k-chave">const</span> linha <span class="k-chave">of</span> dados.split(<span class="k-txt">"\n"</span>)) {
+  <span class="k-chave">const</span> p = linha.split(<span class="k-txt">";"</span>);
+  console.log(<span class="k-txt">`</span><span class="k-txt">${</span>p[<span class="k-num">0</span>]<span class="k-txt">}</span><span class="k-txt"> custa </span><span class="k-txt">${</span>p[<span class="k-num">1</span>]<span class="k-txt">}</span><span class="k-txt">`</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>pão custa 2
+leite custa 6</pre>
+<div class="note"><p>Lembrete: A nota é a terceira coluna, e precisa virar número.</p></div>
+<p><strong>Exercício:</strong> Os dados são Ana; Ilhéus; 9, Rui; Itabuna; 6 e Bia; Ilhéus; 8, um por linha; Mostre os nomes de quem mora em Ilhéus; Mostre a soma das notas de todos.</p>
+<h2 id="l7">Agrupar</h2>
+<p>Somar por categoria.</p>
+<p>Para saber quanto foi gasto em cada categoria, use um dicionário. A chave é a categoria, e o valor é a soma até agora.</p>
+<div class="lg"><pre><span class="k-chave">const</span> d = <span class="k-chave">new</span> <span class="k-func">Map</span>();
+<span class="k-chave">for</span> (<span class="k-chave">const</span> l <span class="k-chave">of</span> [<span class="k-txt">"feira 50"</span>, <span class="k-txt">"luz 80"</span>, <span class="k-txt">"feira 30"</span>]) {
+  <span class="k-chave">const</span> p = l.split(<span class="k-txt">" "</span>);
+  d.set(p[<span class="k-num">0</span>], (d.get(p[<span class="k-num">0</span>]) ?? <span class="k-num">0</span>) + <span class="k-func">Number</span>(p[<span class="k-num">1</span>]));
+}
+console.log(d.get(<span class="k-txt">"feira"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>80</pre>
+<div class="note"><p>Lembrete: Some o total no mesmo laço que mostra.</p></div>
+<p><strong>Exercício:</strong> Os gastos são mercado 120, ônibus 40, mercado 60, lazer 50 e ônibus 25; Some por categoria; Mostre em ordem de nome, assim: lazer: 50; Mostre o total.</p>
+<h2 id="l8">Gráfico de texto</h2>
+<p>Desenhar com repetição.</p>
+<p>Um gráfico ajuda a comparar de longe. Cada barra repete um sinal na medida do valor.</p>
+<div class="lg"><pre><span class="k-chave">for</span> (<span class="k-chave">const</span> v <span class="k-chave">of</span> [<span class="k-num">3</span>, <span class="k-num">6</span>]) {
+  console.log(<span class="k-txt">"#"</span>.repeat(v) + <span class="k-txt">`</span><span class="k-txt"> </span><span class="k-txt">${</span>v<span class="k-txt">}</span><span class="k-txt">`</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>### 3
+###### 6</pre>
+<div class="note"><p>Lembrete: Duas listas com a mesma ordem.</p></div>
+<p><strong>Exercício:</strong> As vendas foram seg 4, ter 7, qua 2 e qui 5; Mostre uma barra para cada dia, assim: seg #### 4; Mostre o dia com a maior venda, assim: Melhor: ter.</p>
+<h2 id="l9">Alinhar números</h2>
+<p>Completar com espaços.</p>
+<p>Números ficam alinhados quando os espaços vêm antes deles. Calcule quantos faltam para a largura da coluna.</p>
+<div class="lg"><pre><span class="k-chave">const</span> n = <span class="k-func">String</span>(<span class="k-num">42</span>);
+console.log(<span class="k-txt">" "</span>.repeat(<span class="k-num">5</span> - n.length) + n);
+</pre></div>
+<p>Mostra:</p>
+<pre>   42</pre>
+<div class="note"><p>Lembrete: Largura menos o tamanho do texto.</p></div>
+<p><strong>Exercício:</strong> Crie a função direita, que recebe um texto e uma largura e completa com espaços antes; Mostre os valores 7, 120 e 1500 em uma coluna de 6; Mostre uma linha com 6 traços; Mostre o total na mesma coluna.</p>
+<h2 id="l10">Desafio: relatório de vendas</h2>
+<p>Ler, agrupar e apresentar.</p>
+<p>Um relatório tem três passos: ler os dados, calcular e apresentar. Faça uma parte de cada vez e confira antes de ir para a próxima.</p>
+<div class="lg"><pre><span class="k-chave">const</span> linha = <span class="k-txt">"ana;caneta;3"</span>;
+<span class="k-chave">const</span> p = linha.split(<span class="k-txt">";"</span>);
+console.log(<span class="k-txt">`</span><span class="k-txt">${</span>p[<span class="k-num">0</span>]<span class="k-txt">}</span><span class="k-txt"> vendeu </span><span class="k-txt">${</span>p[<span class="k-num">2</span>]<span class="k-txt">}</span><span class="k-txt">`</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>ana vendeu 3</pre>
+<div class="note"><p>Lembrete: Três dicionários: preços, total por pessoa e quantidade por produto.</p></div>
+<p><strong>Exercício:</strong> As vendas são ana; caneta; 3, rui; lápis; 10, ana; lápis; 5, bia; caneta; 4 e rui; caneta; 2; Caneta custa 2 e lápis custa 1; Mostre quanto cada pessoa vendeu em dinheiro, em ordem de nome, assim: ana R$ 11; Mostre o total e o produto que mais saiu, assim: Mais vendido: lápis.</p>

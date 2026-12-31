@@ -9,6 +9,7 @@
 h1 { <span class="k-chave">color</span>: <span class="k-chave">gold</span>; }
 </pre></div>
 <div class="note"><p>Lembrete: O fundo da página fica no body.</p></div>
+<p><strong>Exercício:</strong> Deixe o fundo da página #e8f5e9; Deixe o h1 na cor darkgreen; Deixe o parágrafo na cor #333333.</p>
 <h2 id="l2">Letras</h2>
 <p>Tamanho, peso e alinhamento.</p>
 <p>O font-size muda o tamanho, o font-weight deixa mais forte, o text-align alinha e o line-height dá respiro entre as linhas.</p>
@@ -19,6 +20,7 @@ h1 { <span class="k-chave">color</span>: <span class="k-chave">gold</span>; }
 p { <span class="k-chave">font-size</span>: <span class="k-num">18</span><span class="k-chave">px</span>; <span class="k-chave">line-height</span>: <span class="k-num">1.6</span>; }
 </pre></div>
 <div class="note"><p>Lembrete: font-weight: bold;</p></div>
+<p><strong>Exercício:</strong> O h1 tem 36px e fica no centro; O parágrafo tem 20px e peso bold.</p>
 <h2 id="l3">A caixa</h2>
 <p>Espaço de dentro, borda e espaço de fora.</p>
 <p>Todo elemento é uma caixa. O padding é o espaço de dentro, a border é a borda, e a margin é o espaço de fora, que afasta dos vizinhos.</p>
@@ -34,6 +36,7 @@ p { <span class="k-chave">font-size</span>: <span class="k-num">18</span><span c
 }
 </pre></div>
 <div class="note"><p>Lembrete: border: 3px solid #1565c0; e border-radius: 12px;</p></div>
+<p><strong>Exercício:</strong> Os parágrafos têm fundo #e3f2fd; padding de 20px; borda de 3px solid #1565c0; cantos de 12px.</p>
 <h2 id="l4">Classes</h2>
 <p>Mudar só alguns elementos.</p>
 <p>Uma classe é um nome que você dá a alguns elementos. No CSS, ela começa com ponto. Vários elementos podem ter a mesma classe.</p>
@@ -46,6 +49,7 @@ p { <span class="k-chave">font-size</span>: <span class="k-num">18</span><span c
 }
 </pre></div>
 <div class="note"><p>Lembrete: class="destaque" no HTML e .destaque no CSS.</p></div>
+<p><strong>Exercício:</strong> Ponha a classe destaque só no segundo parágrafo; No CSS, a classe tem fundo gold e padding de 10px.</p>
 <h2 id="l5">Tamanho e centro</h2>
 <p>Limitar a largura.</p>
 <p>Linhas muito compridas cansam. O max-width limita a largura, e a margem automática dos lados põe o bloco no centro.</p>
@@ -62,6 +66,7 @@ p { <span class="k-chave">font-size</span>: <span class="k-num">18</span><span c
 }
 </pre></div>
 <div class="note"><p>Lembrete: margin: 0 auto; põe no centro.</p></div>
+<p><strong>Exercício:</strong> O main tem largura máxima de 300px, fica no centro, tem fundo #fff8e1 e padding de 24px.</p>
 <h2 id="l6">Lado a lado com flex</h2>
 <p>Alinhar itens em uma linha.</p>
 <p>Com display flex, os filhos ficam lado a lado. O gap dá o espaço entre eles, e o justify-content distribui a sobra.</p>
@@ -80,6 +85,7 @@ p { <span class="k-chave">font-size</span>: <span class="k-num">18</span><span c
 }
 </pre></div>
 <div class="note"><p>Lembrete: O flex vai no pai, e não nos quadros.</p></div>
+<p><strong>Exercício:</strong> A classe linha põe os três quadros lado a lado, com 16px entre eles, no centro; Cada quadro tem fundo #ffe082 e padding de 20px.</p>
 <h2 id="l7">Grade com grid</h2>
 <p>Montar linhas e colunas.</p>
 <p>O grid divide o espaço em colunas. Com repeat, você diz quantas, e um fr é uma parte igual do espaço.</p>
@@ -96,6 +102,7 @@ p { <span class="k-chave">font-size</span>: <span class="k-num">18</span><span c
 p { <span class="k-chave">background</span>: <span class="k-num">#b3e5fc</span>; <span class="k-chave">padding</span>: <span class="k-num">14</span><span class="k-chave">px</span>; <span class="k-chave">margin</span>: <span class="k-num">0</span>; }
 </pre></div>
 <div class="note"><p>Lembrete: grid-template-columns: repeat(2, 1fr);</p></div>
+<p><strong>Exercício:</strong> A classe grade tem duas colunas iguais, com 12px de espaço; Cada parágrafo tem fundo #c8e6c9, padding de 16px e margin 0.</p>
 <h2 id="l8">Reagir ao mouse</h2>
 <p>Usar hover e transition.</p>
 <p>O hover vale quando o mouse está em cima. A transition faz a mudança acontecer aos poucos. O focus-visible cuida de quem navega pelo teclado.</p>
@@ -112,6 +119,7 @@ p { <span class="k-chave">background</span>: <span class="k-num">#b3e5fc</span>;
 button:hover { <span class="k-chave">background</span>: <span class="k-num">#0d3c73</span>; }
 </pre></div>
 <div class="note"><p>Lembrete: button:hover { background: darkgreen; }</p></div>
+<p><strong>Exercício:</strong> O botão tem fundo seagreen, letra white e transition de 0.3s; Com o mouse em cima, o fundo vira darkgreen.</p>
 <h2 id="l9">Celular e computador</h2>
 <p>Adaptar com media.</p>
 <p>A regra media vale só em certos tamanhos de tela. Comece pelo celular, com uma coluna, e acrescente colunas quando houver espaço.</p>
@@ -144,3 +152,4 @@ button:hover { <span class="k-chave">background</span>: <span class="k-num">#0d3
 }
 </pre></div>
 <div class="note"><p>Lembrete: Uma regra para body, uma para .cartao, uma para h2 e uma para p.</p></div>
+<p><strong>Exercício:</strong> O cartão tem largura máxima de 260px, fundo white, padding de 24px, cantos de 20px e texto no centro; O h2 tem 28px e cor #6a1b9a; O parágrafo tem cor #555555; A página tem fundo #f3e5f5.</p>

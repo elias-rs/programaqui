@@ -1,0 +1,139 @@
+<h1>Coleções e tarefas do Kotlin</h1>
+<h2 id="l1">Filtrar e transformar</h2>
+<p>Encadear filter e map.</p>
+<p>Filter escolhe e map transforma. Quando a função tem um parâmetro só, ele se chama it. A leitura vai de cima para baixo.</p>
+<div class="lg"><pre><span class="k-chave">val</span> r = listOf(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>)
+    .filter { <span class="k-func">it</span> % <span class="k-num">2</span> == <span class="k-num">0</span> }
+    .map { <span class="k-func">it</span> * <span class="k-num">1</span><span class="k-num">0</span> }
+println(r)
+</pre></div>
+<p>Mostra:</p>
+<pre>[20, 40]</pre>
+<div class="note"><p>Lembrete: count { } já conta os que passam.</p></div>
+<p><strong>Exercício:</strong> Com ana, roberto, bia e carolina, fique com os de mais de 3 letras; Passe para maiúsculas; Mostre separados por vírgula e espaço; Mostre quantos foram, com count, a partir da lista original.</p>
+<h2 id="l2">Agrupar e associar</h2>
+<p>Criar mapas de uma lista.</p>
+<p>O groupBy junta os itens com a mesma chave. O associateWith cria um valor para cada item. Os dois devolvem um mapa pronto.</p>
+<div class="lg"><pre><span class="k-chave">val</span> p = listOf(<span class="k-txt">"</span><span class="k-txt">sol</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">mar</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">casa</span><span class="k-txt">"</span>)
+println(p.groupBy { <span class="k-func">it</span>.length })
+println(p.associateWith { <span class="k-func">it</span>.length })
+</pre></div>
+<p>Mostra:</p>
+<pre>{3=[sol, mar], 4=[casa]}
+{sol=3, mar=3, casa=4}</pre>
+<div class="note"><p>Lembrete: sumOf soma um dado de cada item. maxBy devolve o par inteiro.</p></div>
+<p><strong>Exercício:</strong> Crie a classe de dados Venda, com loja e valor; Use centro 50, praia 30, centro 20 e praia 45; Agrupe por loja e mostre: centro: 70, com a soma; Mostre a loja que mais vendeu.</p>
+<h2 id="l3">Ordenar com desempate</h2>
+<p>Usar compareBy.</p>
+<p>O sortedBy ordena por um dado. Para desempatar, use sortedWith com compareBy, que aceita vários critérios. Um sinal de menos inverte os números.</p>
+<div class="lg"><pre><span class="k-chave">val</span> p = listOf(<span class="k-txt">"</span><span class="k-txt">mar</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">casa</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">sol</span><span class="k-txt">"</span>)
+println(p.sortedWith(compareBy({ -<span class="k-func">it</span>.length }, { <span class="k-func">it</span> })))
+</pre></div>
+<p>Mostra:</p>
+<pre>[casa, mar, sol]</pre>
+<div class="note"><p>Lembrete: Dois critérios dentro do compareBy.</p></div>
+<p><strong>Exercício:</strong> Crie a classe de dados Atleta, com nome e medalhas; Use Rui 2, Ana 5, Bia 2 e Leo 5; Ordene por medalhas, da maior para a menor, e depois por nome; Mostre: Ana 5.</p>
+<h2 id="l4">Resumir</h2>
+<p>Usar fold, any e partition.</p>
+<p>O fold carrega um valor de item em item. Any, all e none respondem perguntas. O partition divide em dois grupos de uma vez.</p>
+<div class="lg"><pre><span class="k-chave">val</span> n = listOf(<span class="k-num">3</span>, <span class="k-num">8</span>, <span class="k-num">5</span>)
+println(n.fold(<span class="k-num">1</span>) { p, x -&gt; p * x })
+println(n.any { <span class="k-func">it</span> &gt; <span class="k-num">7</span> })
+<span class="k-chave">val</span> (grandes, pequenos) = n.partition { <span class="k-func">it</span> &gt; <span class="k-num">4</span> }
+println(grandes)
+println(pequenos)
+</pre></div>
+<p>Mostra:</p>
+<pre>120
+true
+[8, 5]
+[3]</pre>
+<div class="note"><p>Lembrete: Comece o fold com um texto vazio e só ponha o traço se já houver algo.</p></div>
+<p><strong>Exercício:</strong> Com as notas 7, 4, 9, 5 e 10, separe em aprovados, de 6 para cima, e o resto; Mostre as duas listas; Mostre se todas são menores que 11; Com fold, monte o texto 7-4-9-5-10 e mostre.</p>
+<h2 id="l5">Vizinhos e blocos</h2>
+<p>Usar zip, windowed e chunked.</p>
+<p>O zip junta duas listas. O windowed mostra grupos de vizinhos que deslizam. O chunked corta em blocos.</p>
+<div class="lg"><pre><span class="k-chave">val</span> n = listOf(<span class="k-num">1</span>, <span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">1</span><span class="k-num">6</span>)
+println(n.windowed(<span class="k-num">2</span>).map { (a, b) -&gt; b - a })
+println(n.chunked(<span class="k-num">3</span>))
+println(listOf(<span class="k-txt">"</span><span class="k-txt">a</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">b</span><span class="k-txt">"</span>).zip(n))
+</pre></div>
+<p>Mostra:</p>
+<pre>[3, 5, 7]
+[[1, 4, 9], [16]]
+[(a, 1), (b, 4)]</pre>
+<div class="note"><p>Lembrete: (1..7).chunked(3)</p></div>
+<p><strong>Exercício:</strong> Com Ana, Rui e Bia e as notas 9, 6 e 8, mostre com zip: Ana 9; Com as temperaturas 20, 22, 21 e 25, mostre quantas vezes subiu; Divida os números de 1 a 7 em grupos de 3 e mostre.</p>
+<h2 id="l6">Sequências sem fim</h2>
+<p>Usar generateSequence.</p>
+<p>Uma sequência calcula um item por vez, só quando alguém pede. Dá para descrever algo sem fim e pegar apenas o começo.</p>
+<div class="lg"><pre><span class="k-chave">val</span> dobros = generateSequence(<span class="k-num">1</span>) { <span class="k-func">it</span> * <span class="k-num">2</span> }
+println(dobros.take(<span class="k-num">6</span>).toList())
+println(dobros.first { <span class="k-func">it</span> &gt; <span class="k-num">1</span><span class="k-num">0</span><span class="k-num">0</span> })
+</pre></div>
+<p>Mostra:</p>
+<pre>[1, 2, 4, 8, 16, 32]
+128</pre>
+<div class="note"><p>Lembrete: Dentro de sequence { }, use while (true) e yield(a).</p></div>
+<p><strong>Exercício:</strong> Crie fib com sequence e yield, gerando 1, 1, 2, 3, 5 sem parar; Mostre os 8 primeiros; Mostre a soma dos menores que 100, com takeWhile.</p>
+<h2 id="l7">Contratos e delegação</h2>
+<p>Reaproveitar com by.</p>
+<p>Uma interface pode trazer métodos prontos. Com by, uma classe entrega o contrato para outro objeto cumprir e só troca o que quiser.</p>
+<div class="lg"><pre><span class="k-chave">interface</span> <span class="k-func">Som</span> {
+    <span class="k-chave">fun</span> <span class="k-func">nome</span>(): <span class="k-chave">String</span>
+    <span class="k-chave">fun</span> <span class="k-func">toca</span>() = <span class="k-txt">"</span><span class="k-txt">Tocando </span><span class="k-txt">${</span>nome()<span class="k-txt">}</span><span class="k-txt">"</span>
+}
+
+<span class="k-chave">class</span> <span class="k-func">Radio</span> : Som {
+    <span class="k-chave">override</span> <span class="k-chave">fun</span> <span class="k-func">nome</span>() = <span class="k-txt">"</span><span class="k-txt">rádio</span><span class="k-txt">"</span>
+}
+
+<span class="k-chave">class</span> <span class="k-func">Alarme</span>(s: Som) : Som <span class="k-chave">by</span> s {
+    <span class="k-chave">override</span> <span class="k-chave">fun</span> <span class="k-func">toca</span>() = <span class="k-txt">"</span><span class="k-txt">ACORDE!</span><span class="k-txt">"</span>
+}
+
+<span class="k-chave">val</span> a = Alarme(Radio())
+println(a.nome())
+println(a.toca())
+</pre></div>
+<p>Mostra:</p>
+<pre>rádio
+ACORDE!</pre>
+<div class="note"><p>Lembrete: Metade é a divisão inteira por 2.</p></div>
+<p><strong>Exercício:</strong> Crie a interface Conta, com preco e o método pronto comTaxa, que soma 10%; Crie Pizza, com 50; Crie Promocao, que recebe uma Conta, usa by e troca preco pela metade; Mostre o preço e a taxa da pizza; Mostre o preço da promoção de pizza.</p>
+<h2 id="l8">Tentar e recuperar</h2>
+<p>Usar runCatching e require.</p>
+<p>O require confere o que chega e lança um erro com mensagem. O runCatching guarda o resultado ou a falha, e você decide depois o que fazer.</p>
+<div class="lg"><pre><span class="k-chave">fun</span> <span class="k-func">raiz</span>(n: <span class="k-chave">Int</span>): <span class="k-chave">Int</span> {
+    require(n &gt;= <span class="k-num">0</span>) { <span class="k-txt">"</span><span class="k-txt">Não aceito </span><span class="k-txt">$</span>n<span class="k-txt">"</span> }
+    <span class="k-chave">return</span> kotlin.math.sqrt(n.toDouble()).toInt()
+}
+
+println(runCatching { raiz(<span class="k-num">1</span><span class="k-num">6</span>) }.getOrDefault(-<span class="k-num">1</span>))
+runCatching { raiz(-<span class="k-num">4</span>) }.onFailure { println(<span class="k-func">it</span>.message) }
+</pre></div>
+<p>Mostra:</p>
+<pre>4
+Não aceito -4</pre>
+<div class="note"><p>Lembrete: toIntOrNull devolve nulo quando não dá. O error lança com a sua mensagem.</p></div>
+<p><strong>Exercício:</strong> Crie idade, que transforma um texto em inteiro e, com require, recusa fora de 0 a 120, com a mensagem Idade 200 não vale; Para 12, 200 e abc, mostre a idade, ou a mensagem do require, ou Não é número.</p>
+<h2 id="l9">Tarefas leves</h2>
+<p>Entender as corrotinas.</p>
+<p>Uma corrotina é uma tarefa que pode pausar sem travar o aplicativo. É assim que o Android busca dados e continua respondendo ao toque. A biblioteca é baixada à parte.</p>
+<ul><li>launch: começa uma tarefa</li><li>async: começa e promete um resultado</li><li>await: espera o resultado</li><li>delay: pausa sem travar</li></ul>
+<p>Uma função que pode pausar leva a palavra suspend. Ela só pode ser chamada de outra igual, ou de dentro de uma corrotina.</p>
+<ul><li>suspend fun busca(): List&lt;Filme&gt;</li><li>viewModelScope.launch { estado = busca() }</li></ul>
+<p><strong>Por que não buscar dados na tarefa principal?</strong> Porque a tela trava até a resposta chegar. O toque e o desenho da tela dependem dela.</p>
+<p><strong>O que o delay faz?</strong> Pausa a corrotina sem travar o resto. Outras tarefas continuam enquanto ela espera.</p>
+<h2 id="l10">Projeto: diário de treinos</h2>
+<p>Fazer um programa inteiro.</p>
+<p>O projeto junta classe de dados, coleções, texto de várias linhas e um menu. Cada comando é um caso do when.</p>
+<div class="lg"><pre><span class="k-chave">data</span> <span class="k-chave">class</span> <span class="k-func">Treino</span>(<span class="k-chave">val</span> tipo: <span class="k-chave">String</span>, <span class="k-chave">val</span> min: <span class="k-chave">Int</span>)
+
+<span class="k-chave">val</span> l = listOf(Treino(<span class="k-txt">"</span><span class="k-txt">corrida</span><span class="k-txt">"</span>, <span class="k-num">3</span><span class="k-num">0</span>), Treino(<span class="k-txt">"</span><span class="k-txt">bike</span><span class="k-txt">"</span>, <span class="k-num">4</span><span class="k-num">5</span>))
+println(l.sumOf { <span class="k-func">it</span>.min })
+</pre></div>
+<p>Mostra:</p>
+<pre>75</pre>
+<div class="note"><p>Lembrete: Separe com split e use getOrNull para partes que podem faltar.</p></div>
+<p><strong>Exercício:</strong> Leia comandos até vir sair; treino corrida 30 guarda; total mostra os minutos; tipos mostra cada tipo e a soma, do maior para o menor: bike 45; meta 100 mostra Faltam 25 ou Meta cumprida; Minutos que não são número mostram Minutos inválidos.</p>

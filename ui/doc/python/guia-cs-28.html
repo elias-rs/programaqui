@@ -1,0 +1,143 @@
+<h1>C# no dia a dia</h1>
+<h2 id="l1">Deixar o tipo para o compilador</h2>
+<p>Usar var.</p>
+<p>Com var, o compilador descobre o tipo pelo valor. O tipo é fixo do mesmo jeito. Use quando o lado direito já conta o que é.</p>
+<div class="lg"><pre><span class="k-chave">var</span> nome = <span class="k-txt">"Ana"</span>;
+<span class="k-chave">var</span> notas = <span class="k-chave">new</span> List&lt;<span class="k-chave">int</span>&gt; { <span class="k-num">7</span>, <span class="k-num">9</span> };
+Console.WriteLine(nome.Length);
+Console.WriteLine(notas[<span class="k-num">1</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+9</pre>
+<div class="note"><p>Lembrete: O acento circunflexo com 1, entre colchetes, pega o último.</p></div>
+<p><strong>Exercício:</strong> Com var, crie cidade com Ilhéus, ano com 2027 e dias com uma lista de textos seg e ter; Mostre a cidade em maiúsculas; Mostre o ano mais 1; Mostre o último dia.</p>
+<h2 id="l2">Vetores e faixas</h2>
+<p>Pegar um pedaço.</p>
+<p>O vetor tem tamanho fixo. Com dois pontos seguidos, você pega uma faixa. O acento circunflexo conta a partir do fim.</p>
+<div class="lg"><pre><span class="k-chave">int</span>[] n = [<span class="k-num">4</span>, <span class="k-num">8</span>, <span class="k-num">15</span>, <span class="k-num">16</span>];
+<span class="k-chave">int</span>[] meio = n[<span class="k-num">1</span>.<span class="k-num">.3</span>];
+Console.WriteLine(meio.Length);
+Console.WriteLine(n[^<span class="k-num">1</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>2
+16</pre>
+<div class="note"><p>Lembrete: ^3.. vai do terceiro a partir do fim até acabar.</p></div>
+<p><strong>Exercício:</strong> Crie um vetor com 10, 20, 30, 40 e 50; Pegue os três últimos em outro vetor; Mostre a soma deles; Mostre o primeiro dos três.</p>
+<h2 id="l3">Escrever números bonitos</h2>
+<p>Formatar valores.</p>
+<p>Dentro do texto com cifrão, dois pontos escolhem o formato. F2 mostra duas casas, D3 completa com zeros, e um número depois da vírgula reserva espaço.</p>
+<div class="lg"><pre><span class="k-chave">double</span> p = <span class="k-num">7.5</span>;
+<span class="k-chave">int</span> n = <span class="k-num">7</span>;
+Console.WriteLine(<span class="k-txt">$"{p:F2}"</span>);
+Console.WriteLine(<span class="k-txt">$"{n:D3}"</span>);
+Console.WriteLine(<span class="k-txt">$"[{n,5}]"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>7.50
+007
+[    7]</pre>
+<div class="note"><p>Lembrete: Um número negativo depois da vírgula alinha à esquerda.</p></div>
+<p><strong>Exercício:</strong> Mostre o preço 12.5 com duas casas; Mostre o pedido 42 com cinco dígitos; Mostre pão e 2, alinhados: o nome em 8 espaços à esquerda e o número em 4 à direita, entre colchetes.</p>
+<h2 id="l4">Switch que devolve valor</h2>
+<p>Escolher em uma expressão.</p>
+<p>O switch moderno vem depois do valor e devolve um resultado. O traço baixo é o caso de todo o resto. Ele aceita comparações, como maior que dez.</p>
+<div class="lg"><pre><span class="k-chave">int</span> n = <span class="k-num">15</span>;
+<span class="k-chave">string</span> t = n <span class="k-chave">switch</span>
+{
+    <span class="k-num">0</span> =&gt; <span class="k-txt">"zero"</span>,
+    &gt; <span class="k-num">10</span> =&gt; <span class="k-txt">"grande"</span>,
+    _ =&gt; <span class="k-txt">"pequeno"</span>
+};
+Console.WriteLine(t);
+</pre></div>
+<p>Mostra:</p>
+<pre>grande</pre>
+<div class="note"><p>Lembrete: O primeiro caso que servir vence. Comece pelo maior.</p></div>
+<p><strong>Exercício:</strong> Crie a função Conceito, que recebe a nota e devolve A de 9 para cima, B de 7 para cima, C de 5 para cima e D no resto; Mostre para 10, 7, 5 e 2.</p>
+<h2 id="l5">Valores padrão e nomes</h2>
+<p>Chamar com clareza.</p>
+<p>Um parâmetro pode ter valor padrão, e aí ele é opcional. Na chamada, escrever o nome do parâmetro deixa claro o que é cada valor.</p>
+<div class="lg"><pre><span class="k-chave">string</span> <span class="k-func">Linha</span>(<span class="k-chave">string</span> t, <span class="k-chave">int</span> vezes = <span class="k-num">1</span>, <span class="k-chave">string</span> fim = <span class="k-txt">"!"</span>)
+{
+    <span class="k-chave">return</span> <span class="k-chave">string</span>.Concat(Enumerable.Repeat(t, vezes)) + fim;
+}
+
+Console.WriteLine(Linha(<span class="k-txt">"gol"</span>));
+Console.WriteLine(Linha(<span class="k-txt">"gol"</span>, fim: <span class="k-txt">"?"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>gol!
+gol?</pre>
+<div class="note"><p>Lembrete: borda: true na chamada.</p></div>
+<p><strong>Exercício:</strong> Crie Pizza, com sabor, tamanho padrão M e borda padrão false; Devolva: Calabresa M, ou Calabresa M com borda; Mostre Calabresa sem mais nada; Mostre Queijo G com borda; Mostre Milho só com borda, pelo nome.</p>
+<h2 id="l6">Devolver dois valores</h2>
+<p>Usar tuplas.</p>
+<p>Uma função pode devolver vários valores juntos, entre parênteses. Quem recebe pode dar um nome para cada parte.</p>
+<div class="lg"><pre>(<span class="k-chave">int</span> menor, <span class="k-chave">int</span> maior) Limites(List&lt;<span class="k-chave">int</span>&gt; l)
+{
+    <span class="k-chave">return</span> (l.Min(), l.Max());
+}
+
+<span class="k-chave">var</span> (a, b) = Limites([<span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">2</span>]);
+Console.WriteLine(a);
+Console.WriteLine(b);
+</pre></div>
+<p>Mostra:</p>
+<pre>2
+9</pre>
+<div class="note"><p>Lembrete: Separe os valores com var (q, r).</p></div>
+<p><strong>Exercício:</strong> Crie Divide, que recebe dois inteiros e devolve o quociente e o resto; Divida 17 por 5; Mostre: 3 e sobra 2.</p>
+<h2 id="l7">Quando não há valor</h2>
+<p>Usar interrogação.</p>
+<p>Um int com interrogação pode estar vazio. Duas interrogações dão um valor reserva. Interrogação e ponto só continuam se houver algo.</p>
+<div class="lg"><pre><span class="k-chave">int?</span> idade = <span class="k-chave">null</span>;
+Console.WriteLine(idade ?? <span class="k-num">0</span>);
+<span class="k-chave">string</span> nome = <span class="k-chave">null</span>;
+Console.WriteLine(nome?.Length ?? -<span class="k-num">1</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>0
+-1</pre>
+<div class="note"><p>Lembrete: O operador ?? precisa do mesmo tipo dos dois lados. Use ToString com ?. antes.</p></div>
+<p><strong>Exercício:</strong> Crie Busca, que recebe um dicionário de nomes e idades e um nome, e devolve int? com a idade ou null; Com Ana 12 e Rui 15, mostre a idade de Rui; Mostre a de Bia, com Não sei no lugar do vazio.</p>
+<h2 id="l8">Tentar converter</h2>
+<p>Usar TryParse.</p>
+<p>O TryParse tenta transformar um texto em número e responde se conseguiu. O valor sai pelo parâmetro com out. Assim, não precisa de try.</p>
+<div class="lg"><pre><span class="k-chave">if</span> (<span class="k-chave">int</span>.TryParse(<span class="k-txt">"42"</span>, <span class="k-chave">out</span> <span class="k-chave">int</span> n))
+{
+    Console.WriteLine(n + <span class="k-num">1</span>);
+}
+Console.WriteLine(<span class="k-chave">int</span>.TryParse(<span class="k-txt">"abc"</span>, <span class="k-chave">out</span> _));
+</pre></div>
+<p>Mostra:</p>
+<pre>43
+False</pre>
+<div class="note"><p>Lembrete: O TryParse vai dentro do if.</p></div>
+<p><strong>Exercício:</strong> Percorra os textos 10, sete, 5 e x; Some os que forem número; Para os outros, mostre: sete não é número; No fim, mostre a soma.</p>
+<h2 id="l9">Montar textos grandes</h2>
+<p>Usar StringBuilder.</p>
+<p>Somar textos em um laço cria um texto novo a cada volta. O StringBuilder guarda tudo em um lugar e só vira texto no final.</p>
+<div class="lg"><pre><span class="k-chave">var</span> sb = <span class="k-chave">new</span> System.Text.StringBuilder();
+<span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">1</span>; i &lt;= <span class="k-num">3</span>; i++)
+{
+    sb.Append(i).Append(<span class="k-txt">' '</span>);
+}
+Console.WriteLine(sb.ToString().Trim());
+</pre></div>
+<p>Mostra:</p>
+<pre>1 2 3</pre>
+<div class="note"><p>Lembrete: Conte com Count(c =&gt; c == '#') no texto pronto.</p></div>
+<p><strong>Exercício:</strong> Com StringBuilder, monte uma escada: a linha 1 tem um #, até a linha 4; Use AppendLine; Mostre o texto; Mostre o tamanho sem contar as quebras de linha, que é 10.</p>
+<h2 id="l10">Desafio: conversor de tempo</h2>
+<p>Juntar as ferramentas.</p>
+<p>Junte tupla, formato e função curta. Uma função com seta tem uma linha só e devolve o valor da expressão.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Minutos</span>(<span class="k-chave">int</span> s) =&gt; s / <span class="k-num">60</span>;
+
+Console.WriteLine(<span class="k-txt">$"{Minutos(130):D2}"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>02</pre>
+<div class="note"><p>Lembrete: Horas são segundos por 3600. Minutos são o resto, por 60.</p></div>
+<p><strong>Exercício:</strong> Crie Partes, que recebe segundos e devolve horas, minutos e segundos; Crie Relogio, que devolve 01:02:05; Mostre 3725; Mostre 59; Mostre 86399.</p>

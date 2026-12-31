@@ -1,0 +1,155 @@
+<h1>Coleções e contratos do Swift</h1>
+<h2 id="l1">Filtrar e transformar</h2>
+<p>Encadear filter e map.</p>
+<p>Filter escolhe e map transforma. O cifrão zero é o item da vez, quando você não quer dar um nome. O compactMap descarta os que derem nil.</p>
+<div class="lg"><pre><span class="k-chave">let</span> r = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>]
+    .<span class="k-func">filter</span> { $0 % <span class="k-num">2</span> == <span class="k-num">0</span> }
+    .<span class="k-func">map</span> { $0 * <span class="k-num">10</span> }
+<span class="k-func">print</span>(r)
+<span class="k-func">print</span>([<span class="k-txt">"</span><span class="k-txt">1</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">x</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">3</span><span class="k-txt">"</span>].compactMap { <span class="k-func">Int</span>($0) })
+</pre></div>
+<p>Mostra:</p>
+<pre>[20, 40]
+[1, 3]</pre>
+<div class="note"><p>Lembrete: reduce(0, +) soma a lista.</p></div>
+<p><strong>Exercício:</strong> Com ana, roberto, bia e carolina, fique com os de mais de 3 letras e passe para maiúsculas; Mostre separados por vírgula e espaço; Com compactMap, some os números de 10, a, 5 e b e mostre.</p>
+<h2 id="l2">Agrupar</h2>
+<p>Criar um dicionário de uma lista.</p>
+<p>O Dictionary com grouping junta os itens com a mesma chave. O mapValues transforma cada grupo. Ordene as chaves antes de mostrar, porque o dicionário não tem ordem.</p>
+<div class="lg"><pre><span class="k-chave">let</span> p = [<span class="k-txt">"</span><span class="k-txt">sol</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">mar</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">casa</span><span class="k-txt">"</span>]
+<span class="k-chave">let</span> g = <span class="k-func">Dictionary</span>(grouping: p) { $0.<span class="k-func">count</span> }
+<span class="k-chave">for</span> k <span class="k-chave">in</span> g.keys.<span class="k-func">sorted</span>() {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">\(</span>k<span class="k-txt">)</span><span class="k-txt">: </span><span class="k-txt">\(</span>g[k]!.joined<span class="k-txt">(</span>separator: <span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span><span class="k-txt">)</span><span class="k-txt">)</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>3: sol mar
+4: casa</pre>
+<div class="note"><p>Lembrete: max(by:) compara dois itens.</p></div>
+<p><strong>Exercício:</strong> Crie Venda, com loja e valor; Use centro 50, praia 30, centro 20 e praia 45; Agrupe por loja e mostre: centro: 70, em ordem de nome; Mostre a loja que mais vendeu.</p>
+<h2 id="l3">Ordenar com desempate</h2>
+<p>Comparar tuplas.</p>
+<p>Para ordenar por mais de um critério, compare tuplas. O Swift olha a primeira parte e, se empatar, olha a segunda.</p>
+<div class="lg"><pre><span class="k-chave">let</span> p = [<span class="k-txt">"</span><span class="k-txt">mar</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">casa</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">sol</span><span class="k-txt">"</span>]
+<span class="k-func">print</span>(p.<span class="k-func">sorted</span> { ($0.<span class="k-func">count</span>, $0) &lt; ($1.<span class="k-func">count</span>, $1) })
+</pre></div>
+<p>Mostra:</p>
+<pre>["mar", "sol", "casa"]</pre>
+<div class="note"><p>Lembrete: Troque os lados só das medalhas dentro das tuplas.</p></div>
+<p><strong>Exercício:</strong> Crie Atleta, com nome e medalhas; Use Rui 2, Ana 5, Bia 2 e Leo 5; Ordene por medalhas, da maior para a menor, e depois por nome; Mostre: Ana 5.</p>
+<h2 id="l4">Andar em duas listas</h2>
+<p>Usar zip e enumerated.</p>
+<p>O zip junta duas listas, item a item. O enumerated traz a posição junto com o valor. Os dois funcionam direto no laço.</p>
+<div class="lg"><pre><span class="k-chave">for</span> (i, c) <span class="k-chave">in</span> <span class="k-txt">"</span><span class="k-txt">sol</span><span class="k-txt">"</span>.enumerated() {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">\(</span>i<span class="k-txt">)</span><span class="k-txt"> </span><span class="k-txt">\(</span>c<span class="k-txt">)</span><span class="k-txt">"</span>)
+}
+<span class="k-chave">for</span> (n, p) <span class="k-chave">in</span> zip([<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>], [<span class="k-num">9</span>, <span class="k-num">7</span>]) {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">\(</span>n<span class="k-txt">)</span><span class="k-txt">: </span><span class="k-txt">\(</span>p<span class="k-txt">)</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>0 s
+1 o
+2 l
+Ana: 9
+Rui: 7</pre>
+<div class="note"><p>Lembrete: zip(t, t.dropFirst())</p></div>
+<p><strong>Exercício:</strong> Com Ana, Rui e Bia e as notas 9, 6 e 8, mostre: 1. Ana 9, com a posição começando em 1; Com as temperaturas 20, 22, 21 e 25, mostre quantas vezes subiu, com zip da lista com ela mesma sem o primeiro.</p>
+<h2 id="l5">Conjuntos</h2>
+<p>Comparar grupos.</p>
+<p>Um Set guarda cada valor uma vez. Você une, cruza e subtrai grupos com um método. Ordene antes de mostrar.</p>
+<div class="lg"><pre><span class="k-chave">let</span> a: Set = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>]
+<span class="k-chave">let</span> b: Set = [<span class="k-num">3</span>, <span class="k-num">4</span>]
+<span class="k-func">print</span>(a.union(b).<span class="k-func">sorted</span>())
+<span class="k-func">print</span>(a.intersection(b).<span class="k-func">sorted</span>())
+<span class="k-func">print</span>(a.subtracting(b).<span class="k-func">sorted</span>())
+</pre></div>
+<p>Mostra:</p>
+<pre>[1, 2, 3, 4]
+[3]
+[1, 2]</pre>
+<div class="note"><p>Lembrete: O resultado ordenado é uma lista, que tem joined.</p></div>
+<p><strong>Exercício:</strong> Ana gosta de rock, samba e forró, e Rui gosta de samba, funk e forró; Mostre do que os dois gostam; Mostre todos os estilos; Mostre só os de Ana; Em ordem, separados por espaço.</p>
+<h2 id="l6">Protocolos com método pronto</h2>
+<p>Combinar contrato e extension.</p>
+<p>Um protocolo diz o que é preciso ter. A extension do protocolo dá métodos prontos a todos que assinam, e cada tipo pode trocar o seu.</p>
+<div class="lg"><pre><span class="k-chave">protocol</span> <span class="k-func">Bicho</span> {
+    <span class="k-chave">var</span> nome: <span class="k-func">String</span> { <span class="k-chave">get</span> }
+}
+
+<span class="k-chave">extension</span> <span class="k-func">Bicho</span> {
+    <span class="k-chave">func</span> <span class="k-func">chama</span>() -&gt; <span class="k-func">String</span> { <span class="k-txt">"</span><span class="k-txt">Vem, </span><span class="k-txt">\(</span>nome<span class="k-txt">)</span><span class="k-txt">!</span><span class="k-txt">"</span> }
+}
+
+<span class="k-chave">struct</span> <span class="k-func">Gato</span>: Bicho { <span class="k-chave">let</span> nome = <span class="k-txt">"</span><span class="k-txt">Mimi</span><span class="k-txt">"</span> }
+
+<span class="k-func">print</span>(Gato().chama())
+</pre></div>
+<p>Mostra:</p>
+<pre>Vem, Mimi!</pre>
+<div class="note"><p>Lembrete: Declare comTaxa também no protocolo, para a troca valer na lista.</p></div>
+<p><strong>Exercício:</strong> Crie o protocolo Conta, com preco e comTaxa; Na extension, comTaxa soma 10%; Crie Pizza, com 50, e Agua, com 5, que troca comTaxa para não cobrar nada; Percorra uma lista com as duas e mostre comTaxa.</p>
+<h2 id="l7">Tipos genéricos</h2>
+<p>Servir para qualquer valor.</p>
+<p>Um tipo entre os sinais de menor e maior é preenchido na hora de usar. Depois de dois pontos, vem o que ele precisa saber, como comparar.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Pilha</span>&lt;T&gt; {
+    <span class="k-chave">var</span> itens: [T] = []
+    <span class="k-chave">mutating</span> <span class="k-chave">func</span> <span class="k-func">poe</span>(<span class="k-chave">_</span> x: T) { itens.append(x) }
+    <span class="k-chave">var</span> topo: T? { itens.<span class="k-func">last</span> }
+}
+
+<span class="k-chave">func</span> <span class="k-func">maior</span>&lt;T: <span class="k-func">Comparable</span>&gt;(<span class="k-chave">_</span> a: T, <span class="k-chave">_</span> b: T) -&gt; T { a &gt; b ? a : b }
+
+<span class="k-chave">var</span> p = Pilha&lt;<span class="k-func">String</span>&gt;()
+p.poe(<span class="k-txt">"</span><span class="k-txt">a</span><span class="k-txt">"</span>)
+<span class="k-func">print</span>(p.topo ?? <span class="k-txt">"</span><span class="k-txt">vazia</span><span class="k-txt">"</span>)
+<span class="k-func">print</span>(maior(<span class="k-num">3</span>, <span class="k-num">9</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>a
+9</pre>
+<div class="note"><p>Lembrete: suffix(n) pega o fim. Interpole cada item para virar texto.</p></div>
+<p><strong>Exercício:</strong> Crie Historico&lt;T&gt;, com guarda e o método ultimos, que recebe n e devolve um texto com os n últimos, separados por espaço; Use com 1, 2, 3 e 4 e mostre os 2 últimos; Use com a e b e mostre o último.</p>
+<h2 id="l8">Dados em JSON</h2>
+<p>Usar Codable.</p>
+<p>Com Codable, um struct vira texto em JSON e volta, sem você escrever a conversão. É assim que aplicativos conversam com servidores.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Ponto</span>: Codable { <span class="k-chave">let</span> x: <span class="k-func">Int</span>; <span class="k-chave">let</span> y: <span class="k-func">Int</span> }
+
+<span class="k-chave">let</span> texto = #<span class="k-txt">"</span><span class="k-txt">{</span><span class="k-txt">"</span>x<span class="k-txt">"</span><span class="k-txt">: 3, </span><span class="k-txt">"</span>y<span class="k-txt">"</span><span class="k-txt">: 7}</span><span class="k-txt">"</span>#
+<span class="k-chave">let</span> p = <span class="k-chave">try</span> JSONDecoder().decode(Ponto.<span class="k-chave">self</span>, from: Data(texto.utf8))
+<span class="k-func">print</span>(p.x + p.y)
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: encoder.outputFormatting = .sortedKeys</p></div>
+<p><strong>Exercício:</strong> Crie Aluno, com nome e nota, com Codable; Leia a lista [{"nome": "Ana", "nota": 9}, {"nome": "Rui", "nota": 6}]; Mostre o nome de cada um; Mostre a soma das notas; Transforme o primeiro em JSON, com as chaves em ordem, e mostre.</p>
+<h2 id="l9">Esperar sem travar</h2>
+<p>Usar async e await.</p>
+<p>Uma função com async pode pausar sem travar o aplicativo. Quem chama escreve await. Com async let, duas tarefas andam ao mesmo tempo.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">busca</span>(<span class="k-chave">_</span> n: <span class="k-func">Int</span>) <span class="k-chave">async</span> -&gt; <span class="k-func">Int</span> {
+    <span class="k-chave">try</span>? <span class="k-chave">await</span> Task.sleep(nanoseconds: <span class="k-num">20_000_000</span>)
+    <span class="k-chave">return</span> n * <span class="k-num">10</span>
+}
+
+<span class="k-chave">async</span> <span class="k-chave">let</span> a = busca(<span class="k-num">1</span>)
+<span class="k-chave">async</span> <span class="k-chave">let</span> b = busca(<span class="k-num">2</span>)
+<span class="k-func">print</span>(<span class="k-chave">await</span> a + b)
+</pre></div>
+<p>Mostra:</p>
+<pre>30</pre>
+<div class="note"><p>Lembrete: Milissegundos vezes um milhão dá nanossegundos.</p></div>
+<p><strong>Exercício:</strong> Crie prepara, que recebe um nome e os milissegundos, espera e devolve pão pronto; Peça pão com 60 e café com 30 ao mesmo tempo; Mostre os dois resultados, um por linha, na ordem em que foram pedidos.</p>
+<h2 id="l10">Projeto: diário de treinos</h2>
+<p>Fazer um programa inteiro.</p>
+<p>O projeto junta struct, coleções, guard e um menu. Cada comando é um caso do switch, e o valor é conferido antes de usar.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Treino</span> { <span class="k-chave">let</span> tipo: <span class="k-func">String</span>; <span class="k-chave">let</span> min: <span class="k-func">Int</span> }
+
+<span class="k-chave">let</span> l = [
+    Treino(tipo: <span class="k-txt">"</span><span class="k-txt">corrida</span><span class="k-txt">"</span>, <span class="k-func">min</span>: <span class="k-num">30</span>), Treino(tipo: <span class="k-txt">"</span><span class="k-txt">bike</span><span class="k-txt">"</span>, <span class="k-func">min</span>: <span class="k-num">45</span>)
+]
+<span class="k-func">print</span>(l.<span class="k-func">reduce</span>(<span class="k-num">0</span>) { $0 + $1.<span class="k-func">min</span> })
+</pre></div>
+<p>Mostra:</p>
+<pre>75</pre>
+<div class="note"><p>Lembrete: Agrupe com Dictionary e ordene pelo valor.</p></div>
+<p><strong>Exercício:</strong> Leia comandos até vir sair; treino corrida 30 guarda; total mostra os minutos; tipos mostra cada tipo e a soma, do maior para o menor: bike 45; meta 100 mostra Faltam 25 ou Meta cumprida; Minutos que não são número mostram Minutos inválidos.</p>

@@ -1,0 +1,149 @@
+<h1>Pilhas e filas em Kotlin</h1>
+<h2 id="l1">Pilha</h2>
+<p>O último a entrar sai primeiro.</p>
+<p>Pense em uma pilha de pratos: você põe em cima e tira de cima. Com uma lista, acrescentar e tirar do fim já faz uma pilha.</p>
+<div class="lg"><pre><span class="k-chave">val</span> pilha = mutableListOf(<span class="k-txt">"</span><span class="k-txt">prato 1</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">prato 2</span><span class="k-txt">"</span>)
+pilha.add(<span class="k-txt">"</span><span class="k-txt">prato 3</span><span class="k-txt">"</span>)
+<span class="k-chave">val</span> topo = pilha.removeAt(pilha.size - <span class="k-num">1</span>)
+println(topo)
+println(pilha.size)
+</pre></div>
+<p>Mostra:</p>
+<pre>prato 3
+2</pre>
+<div class="note"><p>Lembrete: Repita enquanto o tamanho for maior que zero.</p></div>
+<p><strong>Exercício:</strong> Empilhe os livros A, B e C, nessa ordem; Tire todos e mostre um por linha; No fim, mostre Pilha vazia.</p>
+<h2 id="l2">Desfazer</h2>
+<p>Usar a pilha no dia a dia.</p>
+<p>O desfazer dos programas é uma pilha. Cada mudança guarda como estava antes. Desfazer tira o último guardado e volta.</p>
+<div class="lg"><pre><span class="k-chave">val</span> antes = mutableListOf&lt;<span class="k-chave">Int</span>&gt;()
+<span class="k-chave">var</span> valor = <span class="k-num">1</span>
+antes.add(valor)
+valor = <span class="k-num">5</span>
+valor = antes.removeAt(antes.size - <span class="k-num">1</span>)
+println(valor)
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: Guarde na pilha antes de mudar.</p></div>
+<p><strong>Exercício:</strong> O volume começa em 10; Faça as mudanças para 20, 35 e 50, guardando o anterior de cada vez; Desfaça duas vezes; Mostre o volume; Mostre quantas mudanças ainda dá para desfazer.</p>
+<h2 id="l3">Parênteses que combinam</h2>
+<p>Conferir com uma pilha.</p>
+<p>Para saber se os parênteses fecham direito, empilhe cada um que abre. Ao fechar, precisa haver um para tirar. No fim, a pilha tem que estar vazia.</p>
+<div class="lg"><pre><span class="k-chave">var</span> abertos = <span class="k-num">0</span>
+<span class="k-chave">for</span> (c <span class="k-chave">in</span> <span class="k-txt">"</span><span class="k-txt">(a)(</span><span class="k-txt">"</span>) {
+    <span class="k-chave">if</span> (c == <span class="k-txt">'('</span>) {
+        abertos++
+    }
+    <span class="k-chave">if</span> (c == <span class="k-txt">')'</span>) {
+        abertos--
+    }
+}
+println(abertos)
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: Com um tipo só de parêntese, um contador faz o papel da pilha.</p></div>
+<p><strong>Exercício:</strong> Crie a função combina, que responde se os parênteses de um texto estão certos; Fechar sem ter aberto já está errado; Mostre certo ou errado para (a+b)×(c), para (a+b e para )a(.</p>
+<h2 id="l4">Fila</h2>
+<p>O primeiro a entrar sai primeiro.</p>
+<p>Em uma fila, quem chega vai para o fim, e quem é atendido sai do começo. É o jeito justo, e é assim que a impressora trata os pedidos.</p>
+<div class="lg"><pre><span class="k-chave">val</span> fila = mutableListOf(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>)
+fila.add(<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>)
+<span class="k-chave">val</span> vez = fila.removeAt(<span class="k-num">0</span>)
+println(<span class="k-txt">"</span><span class="k-txt">Atendendo </span><span class="k-txt">$</span>vez<span class="k-txt">"</span>)
+println(<span class="k-txt">"</span><span class="k-txt">Restam </span><span class="k-txt">${</span>fila.size<span class="k-txt">}</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Atendendo Ana
+Restam 2</pre>
+<div class="note"><p>Lembrete: Tire sempre da posição 0.</p></div>
+<p><strong>Exercício:</strong> Chegam Lia, Davi e Téo; Atenda todos, mostrando: Lia, pode entrar; Depois de cada um, mostre quantos esperam.</p>
+<h2 id="l5">Batata quente</h2>
+<p>Voltar para o fim da fila.</p>
+<p>Em uma roda, quem sai do começo volta para o fim. Repetindo isso, a fila gira, e ninguém se perde.</p>
+<div class="lg"><pre><span class="k-chave">val</span> roda = mutableListOf(<span class="k-txt">"</span><span class="k-txt">A</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">B</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">C</span><span class="k-txt">"</span>)
+<span class="k-chave">val</span> x = roda.removeAt(<span class="k-num">0</span>)
+roda.add(x)
+println(roda.joinToString(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>B C A</pre>
+<div class="note"><p>Lembrete: Passar é tirar do começo e pôr no fim.</p></div>
+<p><strong>Exercício:</strong> Na roda estão Ana, Rui, Bia e Leo; A cada rodada, a batata passa 2 vezes e quem está no começo sai; Mostre quem sai, assim: Ana saiu; Quando sobrar um, mostre: Leo venceu, com o nome certo.</p>
+<h2 id="l6">Fila com prioridade</h2>
+<p>Escolher quem vem antes.</p>
+<p>No pronto-socorro, o caso mais grave passa na frente. Procure o de maior prioridade, atenda e tire da fila.</p>
+<div class="lg"><pre><span class="k-chave">val</span> graus = listOf(<span class="k-num">2</span>, <span class="k-num">5</span>, <span class="k-num">3</span>)
+<span class="k-chave">var</span> p = <span class="k-num">0</span>
+<span class="k-chave">for</span> (i <span class="k-chave">in</span> <span class="k-num">1.</span>.&lt;graus.size) {
+    <span class="k-chave">if</span> (graus[i] &gt; graus[p]) {
+        p = i
+    }
+}
+println(p)
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: Depois de mostrar, tire das duas listas a mesma posição.</p></div>
+<p><strong>Exercício:</strong> As tarefas são lixo, prova e jogo, com prioridades 2, 5 e 1; Crie a função maisUrgente, que recebe as prioridades e devolve a posição da maior; Mostre as tarefas da mais para a menos urgente, tirando das duas listas.</p>
+<h2 id="l7">Inverter com pilha</h2>
+<p>Aproveitar a ordem de saída.</p>
+<p>Tudo o que entra em uma pilha sai ao contrário. Empilhe as palavras, desempilhe, e a frase aparece invertida.</p>
+<div class="lg"><pre><span class="k-chave">val</span> pilha = mutableListOf(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>)
+<span class="k-chave">while</span> (pilha.size &gt; <span class="k-num">0</span>) {
+    <span class="k-chave">val</span> n = pilha.removeAt(pilha.size - <span class="k-num">1</span>)
+    println(n)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+2
+1</pre>
+<div class="note"><p>Lembrete: Ponha em uma lista nova o que for saindo e junte no fim.</p></div>
+<p><strong>Exercício:</strong> Inverta a ordem das palavras de: amanhã vai chover forte; Mostre em uma linha: forte chover vai amanhã.</p>
+<h2 id="l8">Contas de trás para a frente</h2>
+<p>Calcular com pilha.</p>
+<p>Na notação polonesa inversa, o sinal vem depois dos números. Número entra na pilha. Sinal tira dois, faz a conta e devolve o resultado.</p>
+<div class="lg"><pre><span class="k-chave">val</span> p = mutableListOf(<span class="k-num">3</span>, <span class="k-num">4</span>)
+<span class="k-chave">val</span> b = p.removeAt(p.size - <span class="k-num">1</span>)
+<span class="k-chave">val</span> a = p.removeAt(p.size - <span class="k-num">1</span>)
+p.add(a + b)
+println(p[<span class="k-num">0</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>7</pre>
+<div class="note"><p>Lembrete: O primeiro a sair é o segundo da conta. Isso importa na subtração.</p></div>
+<p><strong>Exercício:</strong> Crie a função calcula, que recebe um texto como 3 4 + 2 × e devolve o resultado; Aceite +, - e ×; Mostre o resultado de 3 4 + 2 ×; Mostre o de 10 2 3 × -.</p>
+<h2 id="l9">Histórico limitado</h2>
+<p>Guardar só os últimos.</p>
+<p>Um histórico não pode crescer para sempre. Ao passar do limite, tire o mais antigo, que está no começo.</p>
+<div class="lg"><pre><span class="k-chave">val</span> h = mutableListOf&lt;<span class="k-chave">Int</span>&gt;()
+<span class="k-chave">for</span> (n <span class="k-chave">in</span> listOf(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>)) {
+    h.add(n)
+    <span class="k-chave">if</span> (h.size &gt; <span class="k-num">2</span>) {
+        h.removeAt(<span class="k-num">0</span>)
+    }
+}
+println(h.joinToString(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>3 4</pre>
+<div class="note"><p>Lembrete: Confira o tamanho depois de cada página.</p></div>
+<p><strong>Exercício:</strong> As páginas visitadas foram inicio, loja, blog, conta e ajuda; Guarde só as 3 últimas; Mostre-as em uma linha, separadas por espaço, da mais antiga para a mais nova.</p>
+<h2 id="l10">Desafio: navegador</h2>
+<p>Voltar e avançar com duas pilhas.</p>
+<p>Um navegador tem duas pilhas: a do voltar e a do avançar. Abrir uma página nova esvazia a do avançar.</p>
+<div class="lg"><pre><span class="k-chave">val</span> voltar = mutableListOf(<span class="k-txt">"</span><span class="k-txt">a</span><span class="k-txt">"</span>)
+<span class="k-chave">var</span> atual = <span class="k-txt">"</span><span class="k-txt">b</span><span class="k-txt">"</span>
+<span class="k-chave">val</span> avancar = mutableListOf&lt;<span class="k-chave">String</span>&gt;()
+avancar.add(atual)
+atual = voltar.removeAt(voltar.size - <span class="k-num">1</span>)
+println(atual)
+println(avancar.size)
+</pre></div>
+<p>Mostra:</p>
+<pre>a
+1</pre>
+<div class="note"><p>Lembrete: Antes de sair de uma página, guarde-a na pilha certa.</p></div>
+<p><strong>Exercício:</strong> A página atual é inicio; Siga os comandos loja, blog, voltar, voltar, avançar; Um nome abre a página; Depois de cada comando, mostre a página atual; Se não houver para onde ir, fique onde está.</p>

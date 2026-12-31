@@ -13,6 +13,7 @@ println(outro?.length ?: <span class="k-num">0</span>)
 0
 3</pre>
 <div class="note"><p>Lembrete: Uma linha resolve: t?.length ?: -1</p></div>
+<p><strong>Exercício:</strong> Crie a função tamanho, que recebe um texto que pode ser nulo e devolve quantas letras ele tem, ou -1 se for nulo; Mostre tamanho de Kotlin; Mostre tamanho de null.</p>
 <h2 id="l2">Classes de dados</h2>
 <p>Copiar mudando um detalhe.</p>
 <p>A data class já vem com comparação, texto para mostrar e o copy, que cria outra igual mudando só o que você disser.</p>
@@ -27,6 +28,7 @@ println(a == Pessoa(<span class="k-txt">"</span><span class="k-txt">Ana</span><s
 <pre>Pessoa(nome=Ana, idade=13)
 true</pre>
 <div class="note"><p>Lembrete: pedido.copy(quantidade = 5)</p></div>
+<p><strong>Exercício:</strong> Crie a data class Pedido, com produto e quantidade; Crie um pedido de suco com 2; Crie uma cópia com quantidade 5; Mostre os dois pedidos inteiros.</p>
 <h2 id="l3">Funções de extensão</h2>
 <p>Ensinar algo novo a um tipo.</p>
 <p>Dá para acrescentar uma função a um tipo que já existe, como o texto, sem mexer nele. Dentro dela, this é o próprio valor.</p>
@@ -39,6 +41,7 @@ println(<span class="k-txt">"</span><span class="k-txt">gol</span><span class="k
 <pre>OI!
 GOL!</pre>
 <div class="note"><p>Lembrete: fun Int.ehPar() = this % 2 == 0</p></div>
+<p><strong>Exercício:</strong> Crie uma extensão de Int chamada ehPar, que devolve verdadeiro se o número for par; Mostre 8.ehPar(); Mostre 7.ehPar().</p>
 <h2 id="l4">Funções que recebem funções</h2>
 <p>Usar lambda.</p>
 <p>Uma função pode receber outra. Quando ela é a última, o bloco entre chaves fica do lado de fora dos parênteses. É assim que o Jetpack Compose monta as telas.</p>
@@ -53,11 +56,12 @@ repete(<span class="k-num">3</span>) { println(<span class="k-txt">"</span><span
 volta 2
 volta 3</pre>
 <div class="note"><p>Lembrete: O tipo da ação é (Int) -&gt; Int.</p></div>
+<p><strong>Exercício:</strong> Crie a função aplica, que recebe uma lista de inteiros e uma ação que transforma um inteiro em outro; Ela mostra o resultado de cada item; Chame com 1, 2 e 3 para triplicar; Chame com 1, 2 e 3 para somar 10.</p>
 <h2 id="l5">Pensar em Compose</h2>
 <p>Entender as telas do Android.</p>
 <p>No Jetpack Compose, a tela é feita de funções. Cada função descreve uma peça, e quando os dados mudam, a tela se redesenha sozinha.</p>
 <div class="lg"><pre>@Composable
-<span class="k-chave">fun</span> <span class="k-func">Contador</span>() {
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
     <span class="k-chave">var</span> n <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-num">0</span>) }
     Column {
         Text(<span class="k-txt">"</span><span class="k-txt">Cliques: </span><span class="k-txt">$</span>n<span class="k-txt">"</span>)
@@ -65,11 +69,13 @@ volta 3</pre>
     }
 }
 </pre></div>
-<p>Para ver uma tela do Compose funcionando, use o Android Studio, que é gratuito e tem um celular simulado. Aqui, treinamos a ideia: o estado muda, e a tela é escrita de novo.</p>
+<p>No celular: Cliques: 0; Somar.</p>
+<p>Depois de tocar em Somar, tocar em Somar: Cliques: 2; Somar.</p>
+<p>O estado guarda os dados. O clique muda o estado, e a função é chamada de novo para desenhar a tela. Mais adiante, você cria telas assim no celular simulado.</p>
 <ul><li>Estado: os dados que mudam</li><li>Função de tela: lê o estado e descreve as peças</li><li>Clique: muda o estado</li></ul>
 <p><strong>Em Compose, o que faz a tela mudar?</strong> Mudar o estado. A função é chamada de novo com os dados novos.</p>
 <p><strong>O que o Column faz?</strong> Põe as peças uma embaixo da outra. Para pôr lado a lado, existe o Row.</p>
-<p><strong>Onde ver uma tela de Compose rodando?</strong> No Android Studio. O Android Studio tem a prévia e o celular simulado.</p>
+<p><strong>O que o remember faz?</strong> Guarda o valor entre um desenho e outro. Sem ele, o contador voltaria a zero a cada desenho.</p>
 <h2 id="l6">Projeto: contador com telas de texto</h2>
 <p>Treinar estado e tela.</p>
 <p>Vamos imitar o Compose no terminal. Uma função recebe o estado e mostra a tela. O laço lê o comando, cria o estado novo e chama a função de novo.</p>
@@ -86,3 +92,4 @@ tela(e)
 <pre>[ 0 ]
 [ 1 ]</pre>
 <div class="note"><p>Lembrete: Em mais e menos, copie o estado guardando o n antigo no historico.</p></div>
+<p><strong>Exercício:</strong> O estado guarda n e a lista historico, vazia no começo; A função tela mostra [ 0 ]; Pergunte o comando até vir sair: mais soma 1, menos tira 1 e desfaz volta ao número anterior, se houver; Depois de cada comando, mostre a tela.</p>

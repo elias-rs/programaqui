@@ -21,8 +21,10 @@ const ensaio = (() => {
     para: () => of('para', { ling: 'node' }),
     site: () => null,
     abre: async d => {
+      o.vez = d.n;
       await of('abre', d);
       const ouve = async () => {
+        if (o.vez !== d.n) return;
         const V = await of('ouve', d);
         V.forEach(x => window.__programa([d.n, ...x]));
         if (!V.some(x => x[1] !== null)) setTimeout(ouve, 40);

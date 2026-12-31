@@ -18,15 +18,29 @@ const dez = (nomes, L) => nomes.map((nome, i) => ({ nome, L: L.slice(i * 10, i *
 const docLogica = i => 'guia/logica#' + (i < 10 ? 'passos' : i < 16 ? 'decidir' : i < 20 ? 'repetir' : i < 30 ? 'variaveis' : 'plano');
 const jornada = (id, nome, ini, E) => {
   let n = ini;
-  const etapas = E.map(([nome, desc, U]) => ({ nome, desc, un: U.map(u => ({ nome: u.nome, L: u.L.map(l => ({ ...l, n: n++, j: id })) })) })),
+  const etapas = E.map(([nome, desc, U]) => ({ nome, desc, un: U.map(u => ({ nome: u.nome, L: u.L.map(l => ({ n: n++, ...l, j: id })) })) })),
     L = etapas.flatMap(e => e.un.flatMap(u => u.L));
   L.forEach((l, i) => ((l.i = i + 1), (l.prox = L[i + 1])));
   return { id, nome, etapas, L };
 };
-const ETAPA = { 'Primeiros programas': ['Primeiros programas', 'Variáveis, contas, perguntas'], 'Decidir e repetir': ['Decidir e repetir', 'Condições e laços'], 'Funções e coleções': ['Funções e coleções', 'Dividir o trabalho e guardar muitos valores'], 'Objetos e erros': ['Objetos e erros', 'Tipos próprios, contratos e exceções'], 'Páginas com HTML': ['HTML', 'O que existe na página'], 'Aparência com CSS': ['CSS', 'Cores, tamanhos e posições'], 'Página viva': ['Página viva', 'JavaScript que muda a página'] };
-// Nas linguagens novas, cada parte é uma etapa
-const outra = (id, nome, ini, U) => jornada(id, nome, ini, U.map(u => [...(ETAPA[u.nome] || [u.nome, /^Prep/.test(u.nome) ? 'Conhecer, instalar e compilar' : /Node/.test(u.nome) ? 'Arquivos e ferramentas de terminal' : 'O que esta linguagem tem de especial']), u.L.length < 7 ? [{ nome: 'Lições', L: u.L }] : [{ nome: 'Primeira parte', L: u.L.slice(0, 5) }, { nome: 'Segunda parte', L: u.L.slice(5) }]]));
-// O número da lição é também o nome do arquivo de voz. O Git começa no 401
+// As partes de cada linguagem vêm em uma ordem fixa, que dá o número da lição. Aqui elas são juntadas em etapas
+const GRUPOS = [
+  ['Começo', 'Os primeiros passos e a base da linguagem', /^(Preparar |Páginas com HTML|Aparência com CSS|Primeiros programas|Decidir e repetir|Funções e coleções|Objetos e erros|Só do )/],
+  ['A página ganha vida', 'JavaScript na página e Node.js no terminal', /^(Página viva|Fora do navegador)/],
+  ['Prática', 'Textos, números, laços, funções e listas', /^(Trabalhar com textos|Brincar com números|Laços na prática|Funções na prática|Listas na prática)/],
+  ['Coleções e algoritmos', 'Tabelas, dicionários, pilhas, recursão e ordenação', /^(Tabelas e|Dicionários e|Pilhas e|Recursão|Procurar e)/],
+  ['Objetos e estruturas', 'Classes que trabalham juntas, árvores e grafos', /^(Objetos na prática|Objetos que|Árvores|Grafos)/],
+  ['Programas completos', 'Resolver problemas, testar, jogar e montar projetos', /^(Ideias que|Programas que|Testar e|Códigos e|Jogos de|Projetos$|Tempo, medidas)/],
+  ['Telas', 'Aplicativos no celular simulado', /^(Telas com|Aplicativos com)/],
+  ['Mais da linguagem', 'Recursos próprios e projetos maiores', /./]
+];
+const outra = (id, nome, ini, U) => {
+  let q = 0;
+  const N = U.map(u => ({ ...u, L: u.L.map(l => ({ ...l, n: ini + q++ })) })),
+    G = GRUPOS.map(([t, d], i) => [t, d, N.filter(u => GRUPOS.findIndex(g => g[2].test(u.nome)) === i)]);
+  return jornada(id, nome, 0, G.filter(g => g[2].length));
+};
+// O número da lição é também o nome do arquivo de voz. O Git começa no 401 e cada linguagem, em um milhar
 export const CAMINHOS = {
   py: jornada('py', 'Python', 1, [
     ['Lógica', 'Pensar em passos, sem código', dez(UNIDADES_LOGICA, LOGICA.map(([t, o, aula, at], i) => ({ t, o, aula, at, tipo: 'logica', doc: docLogica(i) })))],
@@ -38,12 +52,12 @@ export const CAMINHOS = {
     ['Jogos', 'Movimento, regras, sons e fases', jogos]
   ]),
   git: jornada('git', 'Git e GitHub', 401, [['Git e GitHub', 'Versões, ramos e publicação', git]]),
-  web: outra('web', 'Web', 501, web),
-  java: outra('java', 'Java', 601, java),
-  kt: outra('kt', 'Kotlin', 701, kt),
-  cs: outra('cs', 'C#', 801, cs),
-  swift: outra('swift', 'Swift', 901, swift),
-  rs: outra('rs', 'Rust', 1001, rs)
+  web: outra('web', 'Web', 2001, web),
+  java: outra('java', 'Java', 3001, java),
+  kt: outra('kt', 'Kotlin', 4001, kt),
+  cs: outra('cs', 'C#', 5001, cs),
+  swift: outra('swift', 'Swift', 6001, swift),
+  rs: outra('rs', 'Rust', 7001, rs)
 };
 const TODAS = new Map(Object.values(CAMINHOS).flatMap(j => j.L.map(l => [l.n, l])));
 export const licao = n => TODAS.get(n);

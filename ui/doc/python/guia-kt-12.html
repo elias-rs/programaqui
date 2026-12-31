@@ -1,0 +1,132 @@
+<h1>Tabelas e transformações em Kotlin</h1>
+<h2 id="l1">Somar duas listas</h2>
+<p>Andar junto nas duas.</p>
+<p>Quando duas listas têm o mesmo tamanho, a mesma posição liga um item ao outro. Um laço só percorre as duas.</p>
+<div class="lg"><pre><span class="k-chave">val</span> a = listOf(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>)
+<span class="k-chave">val</span> b = listOf(<span class="k-num">1</span><span class="k-num">0</span>, <span class="k-num">2</span><span class="k-num">0</span>, <span class="k-num">3</span><span class="k-num">0</span>)
+<span class="k-chave">for</span> (i <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;a.size) {
+    println(a[i] + b[i])
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>11
+22
+33</pre>
+<div class="note"><p>Lembrete: Quantidade vezes preço, na mesma posição.</p></div>
+<p><strong>Exercício:</strong> As quantidades são 2, 1 e 4, e os preços são 5, 12 e 3; Mostre o total de cada item, um por linha; Mostre o total geral.</p>
+<h2 id="l2">Transformar cada item</h2>
+<p>Criar uma lista nova.</p>
+<p>Transformar é aplicar a mesma conta a cada item e guardar o resultado em outra lista. As linguagens têm um atalho para isso, e ele cabe em uma linha.</p>
+<div class="lg"><pre><span class="k-chave">val</span> precos = listOf(<span class="k-num">1</span><span class="k-num">0</span>, <span class="k-num">2</span><span class="k-num">5</span>, <span class="k-num">4</span><span class="k-num">0</span>)
+<span class="k-chave">val</span> novos = precos.map { p -&gt; p + <span class="k-num">2</span> }
+println(novos.joinToString(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>12 27 42</pre>
+<div class="note"><p>Lembrete: Quadrado é o número vezes ele mesmo.</p></div>
+<p><strong>Exercício:</strong> Guarde 3, 6 e 9; Crie uma lista com o quadrado de cada um; Mostre os quadrados em uma linha, separados por espaço.</p>
+<h2 id="l3">Filtrar</h2>
+<p>Ficar só com o que interessa.</p>
+<p>Filtrar mantém os itens que passam em um teste. A lista original continua inteira.</p>
+<div class="lg"><pre><span class="k-chave">val</span> idades = listOf(<span class="k-num">1</span><span class="k-num">2</span>, <span class="k-num">2</span><span class="k-num">0</span>, <span class="k-num">1</span><span class="k-num">7</span>, <span class="k-num">3</span><span class="k-num">3</span>)
+<span class="k-chave">val</span> adultos = idades.filter { i -&gt; i &gt;= <span class="k-num">1</span><span class="k-num">8</span> }
+println(adultos.size)
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: O teste vai dentro do filtro.</p></div>
+<p><strong>Exercício:</strong> Guarde os preços 15, 80, 42, 9 e 60; Fique só com os menores que 50; Mostre os que ficaram, separados por espaço; Mostre a soma deles.</p>
+<h2 id="l4">Filtrar e transformar</h2>
+<p>Encadear as duas etapas.</p>
+<p>Você pode filtrar e transformar em sequência. Leia da esquerda para a direita, como uma linha de produção.</p>
+<div class="lg"><pre><span class="k-chave">val</span> n = listOf(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">5</span>)
+<span class="k-chave">val</span> r = n.filter { x -&gt; x % <span class="k-num">2</span> == <span class="k-num">1</span> }.map { x -&gt; x * <span class="k-num">1</span><span class="k-num">0</span> }
+println(r.joinToString(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>10 30 50</pre>
+<div class="note"><p>Lembrete: Primeiro o teste, depois a conta.</p></div>
+<p><strong>Exercício:</strong> Guarde as notas 4, 7, 9, 5 e 6; Das que são 6 ou mais, some 1 ponto; Mostre o resultado, separado por espaço; Mostre quantas são.</p>
+<h2 id="l5">Lista de listas</h2>
+<p>Montar uma tabela.</p>
+<p>Uma tabela é uma lista em que cada item é uma linha, e cada linha é outra lista. O primeiro número escolhe a linha, e o segundo, a coluna.</p>
+<div class="lg"><pre><span class="k-chave">val</span> t = listOf(listOf(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>), listOf(<span class="k-num">4</span>, <span class="k-num">5</span>, <span class="k-num">6</span>))
+println(t[<span class="k-num">0</span>][<span class="k-num">2</span>])
+println(t[<span class="k-num">1</span>][<span class="k-num">0</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+4</pre>
+<div class="note"><p>Lembrete: A contagem começa no zero nas duas direções.</p></div>
+<p><strong>Exercício:</strong> Monte a tabela com as linhas 5, 8 e 2, e 7, 1 e 9; Mostre o número da segunda linha, terceira coluna; Troque o primeiro da primeira linha por 6; Mostre a soma da primeira linha.</p>
+<h2 id="l6">Mostrar uma tabela</h2>
+<p>Percorrer linhas e colunas.</p>
+<p>Para mostrar uma tabela, percorra as linhas. Em cada uma, junte os números com espaços e mostre de uma vez.</p>
+<div class="lg"><pre><span class="k-chave">val</span> t = listOf(listOf(<span class="k-num">1</span>, <span class="k-num">2</span>), listOf(<span class="k-num">3</span>, <span class="k-num">4</span>))
+<span class="k-chave">for</span> (linha <span class="k-chave">in</span> t) {
+    println(linha.joinToString(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1 2
+3 4</pre>
+<div class="note"><p>Lembrete: Some a soma de cada linha.</p></div>
+<p><strong>Exercício:</strong> Monte uma tabela de 3 linhas: 1 0 0, 0 1 0 e 0 0 1; Mostre cada linha com os números separados por espaço; Mostre a soma de todos os números.</p>
+<h2 id="l7">Somar uma coluna</h2>
+<p>Fixar a coluna e andar nas linhas.</p>
+<p>Somar uma linha é fácil: ela já é uma lista. Para a coluna, a posição fica parada e quem anda é a linha.</p>
+<div class="lg"><pre><span class="k-chave">val</span> t = listOf(listOf(<span class="k-num">1</span>, <span class="k-num">2</span>), listOf(<span class="k-num">3</span>, <span class="k-num">4</span>), listOf(<span class="k-num">5</span>, <span class="k-num">6</span>))
+<span class="k-chave">var</span> soma = <span class="k-num">0</span>
+<span class="k-chave">for</span> (linha <span class="k-chave">in</span> t) {
+    soma += linha[<span class="k-num">1</span>]
+}
+println(soma)
+</pre></div>
+<p>Mostra:</p>
+<pre>12</pre>
+<div class="note"><p>Lembrete: A primeira prova é a coluna 0.</p></div>
+<p><strong>Exercício:</strong> Três alunos fizeram duas provas: 7 e 8, 5 e 9, 10 e 6; Crie a função somaColuna, que recebe a tabela e o número da coluna; Mostre a soma da primeira prova; Mostre a soma da segunda.</p>
+<h2 id="l8">Diagonal</h2>
+<p>Usar o mesmo número duas vezes.</p>
+<p>Em uma tabela quadrada, a diagonal tem linha e coluna iguais. Basta um laço, com a mesma variável nas duas posições.</p>
+<div class="lg"><pre><span class="k-chave">val</span> t = listOf(listOf(<span class="k-num">5</span>, <span class="k-num">1</span>), listOf(<span class="k-num">2</span>, <span class="k-num">8</span>))
+<span class="k-chave">for</span> (i <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;t.size) {
+    println(t[i][i])
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>5
+8</pre>
+<div class="note"><p>Lembrete: Na outra diagonal, a coluna é 2 menos a linha.</p></div>
+<p><strong>Exercício:</strong> A tabela é 2 7 6, 9 5 1 e 4 3 8; Mostre a soma da diagonal que desce; Mostre a soma da outra diagonal; Se as duas forem iguais, mostre Combinam.</p>
+<h2 id="l9">Construir com laços</h2>
+<p>Criar a tabela pelo programa.</p>
+<p>Uma tabela grande não se escreve à mão. Crie cada linha em um laço e acrescente na tabela quando estiver pronta.</p>
+<div class="lg"><pre><span class="k-chave">val</span> t = mutableListOf&lt;MutableList&lt;<span class="k-chave">Int</span>&gt;&gt;()
+<span class="k-chave">for</span> (i <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;<span class="k-num">2</span>) {
+    <span class="k-chave">val</span> linha = mutableListOf&lt;<span class="k-chave">Int</span>&gt;()
+    <span class="k-chave">for</span> (j <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;<span class="k-num">3</span>) {
+        linha.add(i * <span class="k-num">3</span> + j)
+    }
+    t.add(linha)
+}
+println(t[<span class="k-num">1</span>][<span class="k-num">2</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: O valor é a linha vezes a coluna, contando a partir de 1.</p></div>
+<p><strong>Exercício:</strong> Crie a tabuada de 1 a 4 em uma tabela: a linha 1 tem 1, 2, 3 e 4, a linha 2 tem 2, 4, 6 e 8, e assim por diante; Mostre a tabela, com os números separados por espaço.</p>
+<h2 id="l10">Desafio: campo minado</h2>
+<p>Contar vizinhos.</p>
+<p>No campo minado, cada casa mostra quantas bombas há em volta. Antes de olhar um vizinho, confira se ele existe, para não sair da tabela.</p>
+<div class="lg"><pre><span class="k-chave">val</span> c = listOf(listOf(<span class="k-num">1</span>, <span class="k-num">0</span>), listOf(<span class="k-num">0</span>, <span class="k-num">1</span>))
+<span class="k-chave">val</span> i = <span class="k-num">0</span>
+<span class="k-chave">val</span> j = <span class="k-num">1</span>
+<span class="k-chave">if</span> (i + <span class="k-num">1</span> &lt; c.size &amp;&amp; c[i + <span class="k-num">1</span>][j] == <span class="k-num">1</span>) {
+    println(<span class="k-txt">"</span><span class="k-txt">Bomba embaixo</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Bomba embaixo</pre>
+<div class="note"><p>Lembrete: Dois laços, de menos um a mais um. Pule a própria casa e o que estiver fora.</p></div>
+<p><strong>Exercício:</strong> O campo é 1 0 0, 0 0 1 e 0 0 0, e 1 é bomba; Crie a função vizinhas, que recebe o campo, a linha e a coluna e conta as bombas nas oito casas em volta; Mostre o resultado para todas as casas, linha por linha, com espaços.</p>

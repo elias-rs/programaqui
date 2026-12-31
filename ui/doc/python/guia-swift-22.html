@@ -1,0 +1,198 @@
+<h1>Programas que conversam em Swift</h1>
+<h2 id="l1">Repetir até ser válido</h2>
+<p>Conferir a resposta.</p>
+<p>A pessoa pode errar. Pergunte de novo até a resposta servir, e diga o que esperava. O programa só segue com um valor bom.</p>
+<div class="lg"><pre><span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Nota? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+<span class="k-chave">var</span> nota = <span class="k-func">Int</span>(readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>)!
+<span class="k-chave">while</span> nota &lt; <span class="k-num">0</span> || nota &gt; <span class="k-num">10</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">De 0 a 10</span><span class="k-txt">"</span>)
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Nota? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+    nota = <span class="k-func">Int</span>(readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>)!
+}
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Nota </span><span class="k-txt">\(</span>nota<span class="k-txt">)</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Nota? 15
+De 0 a 10
+Nota? 8
+Nota 8</pre>
+<div class="note"><p>Lembrete: O ano é 2027 mais o que falta para 100.</p></div>
+<p><strong>Exercício:</strong> Pergunte a idade; Enquanto for menor que 0 ou maior que 120, mostre Idade inválida e pergunte de novo; No fim, mostre em que ano a pessoa faz 100, contando de 2027.</p>
+<h2 id="l2">Somar até o zero</h2>
+<p>Ler sem saber quantos vêm.</p>
+<p>Quando não se sabe quantos valores virão, combine um sinal de parada. Aqui, o zero termina a leitura.</p>
+<div class="lg"><pre><span class="k-chave">var</span> soma = <span class="k-num">0</span>
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Número? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+<span class="k-chave">var</span> n = <span class="k-func">Int</span>(readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>)!
+<span class="k-chave">while</span> n != <span class="k-num">0</span> {
+    soma += n
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Número? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+    n = <span class="k-func">Int</span>(readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>)!
+}
+<span class="k-func">print</span>(soma)
+</pre></div>
+<p>Mostra:</p>
+<pre>Número? 5
+Número? 7
+Número? 0
+12</pre>
+<div class="note"><p>Lembrete: Leia uma vez antes do laço e de novo no fim de cada volta.</p></div>
+<p><strong>Exercício:</strong> Leia os preços de uma compra, até vir 0; Mostre quantos produtos foram; Mostre o total; Se passar de 100, mostre Ganhou brinde.</p>
+<h2 id="l3">Menu</h2>
+<p>Escolher o que fazer.</p>
+<p>Um menu mostra as opções, lê a escolha e faz o que foi pedido. O laço traz a pessoa de volta até ela sair.</p>
+<div class="lg"><pre><span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Opção? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+<span class="k-chave">var</span> opcao = readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>
+<span class="k-chave">while</span> opcao != <span class="k-txt">"</span><span class="k-txt">sair</span><span class="k-txt">"</span> {
+    <span class="k-chave">if</span> opcao == <span class="k-txt">"</span><span class="k-txt">oi</span><span class="k-txt">"</span> {
+        <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Olá!</span><span class="k-txt">"</span>)
+    } <span class="k-chave">else</span> {
+        <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Não conheço</span><span class="k-txt">"</span>)
+    }
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Opção? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+    opcao = readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>
+}
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Até logo</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Opção? oi
+Olá!
+Opção? abc
+Não conheço
+Opção? sair
+Até logo</pre>
+<div class="note"><p>Lembrete: Uma variável guarda o saldo durante todo o laço.</p></div>
+<p><strong>Exercício:</strong> O saldo começa em 100; Leia a opção: saldo mostra o saldo, ganho soma 50, gasto tira 30 e sair termina; Outra coisa mostra Opção inválida; Ao sair, mostre Fim.</p>
+<h2 id="l4">Perguntas e respostas</h2>
+<p>Montar um jogo de quiz.</p>
+<p>Guarde as perguntas em uma lista e as respostas em outra. O mesmo laço serve para três ou para trezentas perguntas.</p>
+<div class="lg"><pre><span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Capital da Bahia? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+<span class="k-chave">let</span> r = readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>
+<span class="k-chave">if</span> r.lowercased() == <span class="k-txt">"</span><span class="k-txt">salvador</span><span class="k-txt">"</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Certo</span><span class="k-txt">"</span>)
+} <span class="k-chave">else</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Errado</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Capital da Bahia? SALVADOR
+Certo</pre>
+<div class="note"><p>Lembrete: Mostre a pergunta com um espaço depois, para a resposta ficar na mesma linha.</p></div>
+<p><strong>Exercício:</strong> As perguntas são 2 + 2?, 3 x 3? e 10 - 4?; As respostas são 4, 9 e 6; Para cada uma, mostre Certo ou Era 9, com a resposta certa; No fim, mostre: Acertos: 2 de 3.</p>
+<h2 id="l5">Lista de compras</h2>
+<p>Acrescentar e mostrar.</p>
+<p>Leia os itens até vir a palavra fim. Cada um entra na lista, e no final você mostra tudo numerado.</p>
+<div class="lg"><pre><span class="k-chave">var</span> itens: [<span class="k-func">String</span>] = []
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Item? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+<span class="k-chave">var</span> x = readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>
+<span class="k-chave">while</span> x != <span class="k-txt">"</span><span class="k-txt">fim</span><span class="k-txt">"</span> {
+    itens.append(x)
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Item? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+    x = readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>
+}
+<span class="k-func">print</span>(itens.joined(separator: <span class="k-txt">"</span><span class="k-txt">, </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>Item? pão
+Item? leite
+Item? fim
+pão, leite</pre>
+<div class="note"><p>Lembrete: Pergunte se está na lista antes de acrescentar.</p></div>
+<p><strong>Exercício:</strong> Leia itens até vir fim; Se o item já estiver na lista, mostre Já tem; No fim, mostre a lista numerada, assim: 1. pão; Se nada foi digitado, mostre Lista vazia.</p>
+<h2 id="l6">Senha</h2>
+<p>Limitar as tentativas.</p>
+<p>Conte as tentativas e pare quando acertar ou quando elas acabarem. Duas condições no mesmo while cuidam disso.</p>
+<div class="lg"><pre><span class="k-chave">var</span> tentativas = <span class="k-num">0</span>
+<span class="k-chave">var</span> senha = <span class="k-txt">"</span><span class="k-txt">"</span>
+<span class="k-chave">while</span> senha != <span class="k-txt">"</span><span class="k-txt">mar</span><span class="k-txt">"</span> &amp;&amp; tentativas &lt; <span class="k-num">3</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Senha? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+    senha = readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>
+    tentativas += <span class="k-num">1</span>
+}
+<span class="k-func">print</span>(tentativas)
+</pre></div>
+<p>Mostra:</p>
+<pre>Senha? sol
+Senha? mar
+2</pre>
+<div class="note"><p>Lembrete: Depois do laço, compare a última senha digitada.</p></div>
+<p><strong>Exercício:</strong> A senha é girassol; A pessoa tem 3 tentativas; A cada erro, mostre: Errada. Restam 2; Se acertar, mostre Bem-vindo; Se acabar, mostre Bloqueado.</p>
+<h2 id="l7">Comandos com partes</h2>
+<p>Entender o que foi digitado.</p>
+<p>Um comando como somar 5 tem duas partes. Separe pelo espaço: a primeira é a ação, e a segunda é o valor.</p>
+<div class="lg"><pre><span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Comando? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+<span class="k-chave">let</span> linha = readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>
+<span class="k-chave">let</span> p = linha.components(separatedBy: <span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>)
+<span class="k-func">print</span>(p[<span class="k-num">0</span>])
+<span class="k-func">print</span>(<span class="k-func">Int</span>(p[<span class="k-num">1</span>])! * <span class="k-num">2</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Comando? somar 5
+somar
+10</pre>
+<div class="note"><p>Lembrete: Confira quantas partes vieram antes de usar a segunda.</p></div>
+<p><strong>Exercício:</strong> O total começa em 0; Leia comandos como somar 5, tirar 2 e zerar, até vir sair; Depois de cada um, mostre o total; Comando sem valor, como somar, mostra Falta o número.</p>
+<h2 id="l8">Calculadora</h2>
+<p>Escolher a conta pelo sinal.</p>
+<p>Leia os dois números e o sinal. Uma função recebe os três e devolve o resultado como texto, porque a divisão por zero precisa de uma mensagem.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">conta</span>(<span class="k-chave">_</span> a: <span class="k-func">Int</span>, <span class="k-chave">_</span> s: <span class="k-func">String</span>, <span class="k-chave">_</span> b: <span class="k-func">Int</span>) -&gt; <span class="k-func">String</span> {
+    <span class="k-chave">if</span> s == <span class="k-txt">"</span><span class="k-txt">+</span><span class="k-txt">"</span> {
+        <span class="k-chave">return</span> <span class="k-func">String</span>(a + b)
+    }
+    <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">não sei</span><span class="k-txt">"</span>
+}
+
+<span class="k-func">print</span>(conta(<span class="k-num">2</span>, <span class="k-txt">"</span><span class="k-txt">+</span><span class="k-txt">"</span>, <span class="k-num">3</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: A divisão é inteira, com números inteiros.</p></div>
+<p><strong>Exercício:</strong> Complete a função com +, -, × e /; Divisão por zero devolve: não dá para dividir por zero; Leia o primeiro número, o sinal e o segundo número; Mostre o resultado.</p>
+<h2 id="l9">Cadastro</h2>
+<p>Criar objetos com o que foi digitado.</p>
+<p>Leia os dados, crie um objeto com eles e guarde na lista. Depois da leitura, o programa trabalha só com os objetos.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Pessoa</span> {
+    <span class="k-chave">let</span> nome: <span class="k-func">String</span>
+    <span class="k-chave">let</span> idade: <span class="k-func">Int</span>
+
+    <span class="k-chave">init</span>(nome: <span class="k-func">String</span>, idade: <span class="k-func">Int</span>) {
+        <span class="k-chave">self</span>.nome = nome
+        <span class="k-chave">self</span>.idade = idade
+    }
+}
+
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Nome? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+<span class="k-chave">let</span> nome = readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Idade? </span><span class="k-txt">"</span>, terminator: <span class="k-txt">"</span><span class="k-txt">"</span>)
+<span class="k-chave">let</span> idade = <span class="k-func">Int</span>(readLine() ?? <span class="k-txt">"</span><span class="k-txt">"</span>)!
+<span class="k-chave">let</span> p = Pessoa(nome: nome, idade: idade)
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">\(</span>p.nome<span class="k-txt">)</span><span class="k-txt"> tem </span><span class="k-txt">\(</span>p.idade<span class="k-txt">)</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Nome? Lia
+Idade? 14
+Lia tem 14</pre>
+<div class="note"><p>Lembrete: Pergunte o nome primeiro. Se for fim, não pergunte a nota.</p></div>
+<p><strong>Exercício:</strong> Crie Aluno, com nome e nota; Leia o nome e a nota até o nome ser fim; Mostre os aprovados, com nota 6 ou mais, um por linha; Mostre a média da turma com uma casa.</p>
+<h2 id="l10">Desafio: caixa eletrônico</h2>
+<p>Juntar menu, regras e objeto.</p>
+<p>O objeto cuida do dinheiro e das regras. O menu cuida da conversa. Separados, cada um fica pequeno e fácil de consertar.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Conta</span> {
+    <span class="k-chave">var</span> saldo = <span class="k-num">0</span>
+
+    <span class="k-chave">func</span> <span class="k-func">saca</span>(<span class="k-chave">_</span> v: <span class="k-func">Int</span>) -&gt; <span class="k-func">Bool</span> {
+        <span class="k-chave">if</span> v &gt; saldo {
+            <span class="k-chave">return</span> <span class="k-chave">false</span>
+        }
+        saldo -= v
+        <span class="k-chave">return</span> <span class="k-chave">true</span>
+    }
+}
+
+<span class="k-chave">let</span> c = Conta()
+<span class="k-func">print</span>(c.saca(<span class="k-num">10</span>) ? <span class="k-txt">"</span><span class="k-txt">feito</span><span class="k-txt">"</span> : <span class="k-txt">"</span><span class="k-txt">sem saldo</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>sem saldo</pre>
+<div class="note"><p>Lembrete: O método de saque devolve o texto da resposta.</p></div>
+<p><strong>Exercício:</strong> Crie Conta, com saldo inicial 200 e limite de 3 saques; Leia as opções: saldo, saque, depósito e sair; Saque e depósito pedem o valor; Responda Feito, Sem saldo ou Limite de saques; Ao sair, mostre Obrigado.</p>

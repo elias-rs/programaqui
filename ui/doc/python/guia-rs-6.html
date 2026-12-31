@@ -12,6 +12,7 @@
 <pre>oi oi
 oi</pre>
 <div class="note"><p>Lembrete: let copia = nome.clone();</p></div>
+<p><strong>Exercício:</strong> O código não compila porque o texto mudou de dono; Conserte com clone, para as duas variáveis continuarem valendo; O resultado é Ana e Ana.</p>
 <h2 id="l2">Emprestar</h2>
 <p>Usar sem ficar com o valor.</p>
 <p>Copiar tudo seria um desperdício. Com o e comercial, você empresta: a função usa o valor, e o dono continua sendo você. Para mudar, empreste com mut.</p>
@@ -32,6 +33,7 @@ grita(&amp;<span class="k-chave">mut</span> s);
 <pre>3
 gol!</pre>
 <div class="note"><p>Lembrete: for x in l.iter_mut() { <em>x </em>= 2; }</p></div>
+<p><strong>Exercício:</strong> Crie soma, que recebe uma lista emprestada e devolve a soma; Crie dobra, que recebe a lista emprestada para mudar e dobra cada item; Com 1, 2 e 3, mostre a soma, dobre e mostre a soma de novo.</p>
 <h2 id="l3">Result e o sinal de interrogação</h2>
 <p>Passar o erro adiante.</p>
 <p>Uma função que pode falhar devolve Result: Ok com o valor ou Err com o motivo. O sinal de interrogação passa o erro para quem chamou, sem escrever um match.</p>
@@ -50,6 +52,7 @@ gol!</pre>
 <pre>Ok(5)
 true</pre>
 <div class="note"><p>Lembrete: O tipo é Result&lt;i32, String&gt;. Use match para mostrar.</p></div>
+<p><strong>Exercício:</strong> Crie divide, que recebe dois inteiros e devolve Result com o inteiro ou com o texto Não divido por zero; Mostre o resultado de 10 por 2; Mostre a mensagem de erro de 10 por 0.</p>
 <h2 id="l4">Enum com dados</h2>
 <p>Guardar algo em cada opção.</p>
 <p>Cada opção do enum pode levar dados junto. O match separa os casos, pega o que veio dentro e obriga você a tratar todos.</p>
@@ -72,6 +75,7 @@ true</pre>
 <pre>12
 25</pre>
 <div class="note"><p>Lembrete: Fala(String) e String::from("oi")</p></div>
+<p><strong>Exercício:</strong> Crie o enum Comando, com Anda, que leva um inteiro, Fala, que leva um texto, e Para; Crie a função faz, que recebe o comando e mostra Andei 3, Disse oi ou Parei; Chame com os três.</p>
 <h2 id="l5">Projetos com cargo</h2>
 <p>Organizar, testar e usar bibliotecas.</p>
 <p>Um arquivo só basta para treinar. Um projeto de verdade usa o cargo, que cria a pasta, compila, roda os testes e baixa bibliotecas.</p>
@@ -99,3 +103,4 @@ true</pre>
 <pre>3 partes
 +</pre>
 <div class="note"><p>Lembrete: Uma função calcula devolve Result&lt;i32, String&gt;.</p></div>
+<p><strong>Exercício:</strong> Pergunte uma conta, como 8 + 2, até vir sair; Aceite +, -, × e /; Mostre = 10; Se a conta não tiver três partes ou tiver letra, mostre Não entendi; Divisão por zero mostra Não divido por zero; No fim, mostre Tchau.</p>

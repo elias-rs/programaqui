@@ -1,0 +1,233 @@
+<h1>Objetos na prática em C#</h1>
+<h2 id="l1">Objetos que mudam</h2>
+<p>Atualizar dados com métodos.</p>
+<p>Um objeto junta os dados e as ações que mexem neles. O resto do programa pede a ação, sem mudar os dados por fora.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Placar</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Pontos = <span class="k-num">0</span>;
+
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Marca</span>(<span class="k-chave">int</span> n)
+    {
+        Pontos += n;
+    }
+}
+
+Placar p = <span class="k-chave">new</span> Placar();
+p.Marca(<span class="k-num">3</span>);
+p.Marca(<span class="k-num">2</span>);
+Console.WriteLine(p.Pontos);
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: Trocar é guardar o contrário do valor atual.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Lampada, que começa apagada e conta quantas vezes foi trocada; O método troca acende ou apaga e soma 1 na contagem; Troque três vezes; Mostre acesa ou apagada; Mostre a contagem.</p>
+<h2 id="l2">Regras dentro do objeto</h2>
+<p>Recusar o que não pode.</p>
+<p>O método é o lugar certo para as regras. Ele confere, muda se puder e responde se deu certo.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Tanque</span>(<span class="k-chave">int</span> limite)
+{
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Limite = limite;
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Litros = <span class="k-num">0</span>;
+
+    <span class="k-chave">public</span> <span class="k-chave">bool</span> <span class="k-func">Enche</span>(<span class="k-chave">int</span> n)
+    {
+        <span class="k-chave">if</span> (Litros + n &gt; Limite)
+        {
+            <span class="k-chave">return</span> <span class="k-chave">false</span>;
+        }
+        Litros += n;
+        <span class="k-chave">return</span> <span class="k-chave">true</span>;
+    }
+}
+
+Tanque t = <span class="k-chave">new</span> Tanque(<span class="k-num">50</span>);
+<span class="k-chave">if</span> (!t.Enche(<span class="k-num">80</span>))
+{
+    Console.WriteLine(<span class="k-txt">"Não cabe"</span>);
+}
+Console.WriteLine(t.Litros);
+</pre></div>
+<p>Mostra:</p>
+<pre>Não cabe
+0</pre>
+<div class="note"><p>Lembrete: Guarde os ocupados e compare com os lugares.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Onibus, com a quantidade de lugares; O método sobe recebe quantas pessoas querem entrar e só deixa se couberem todas; Com 40 lugares, tente 25, depois 20 e depois 15; Para cada um, mostre subiram ou lotado; No fim, mostre quantos lugares sobram.</p>
+<h2 id="l3">O objeto se apresenta</h2>
+<p>Montar um resumo.</p>
+<p>Um método que devolve um texto evita repetir a mesma frase pelo programa. Se o formato mudar, você mexe em um lugar só.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Musica</span>(<span class="k-chave">string</span> nome, <span class="k-chave">int</span> segundos)
+{
+    <span class="k-chave">public</span> <span class="k-chave">string</span> Nome = nome;
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Segundos = segundos;
+
+    <span class="k-chave">public</span> <span class="k-chave">string</span> <span class="k-func">Resumo</span>()
+    {
+        <span class="k-chave">return</span> <span class="k-txt">$"{Nome}: {Segundos / 60} min"</span>;
+    }
+}
+
+Musica m = <span class="k-chave">new</span> Musica(<span class="k-txt">"Aquarela"</span>, <span class="k-num">250</span>);
+Console.WriteLine(m.Resumo());
+</pre></div>
+<p>Mostra:</p>
+<pre>Aquarela: 4 min</pre>
+<div class="note"><p>Lembrete: O método devolve o texto, e quem chama mostra.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Filme, com título, ano e nota; O método ficha devolve: Central do Brasil (1998), nota 9; Crie esse filme e O Auto da Compadecida, de 2000, com nota 10; Mostre as duas fichas.</p>
+<h2 id="l4">Um método usa o outro</h2>
+<p>Reaproveitar dentro do objeto.</p>
+<p>Dentro do objeto, um método pode chamar outro. Assim a regra fica escrita uma vez, e os outros métodos aproveitam.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Quadrado</span>(<span class="k-chave">int</span> lado)
+{
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Lado = lado;
+
+    <span class="k-chave">public</span> <span class="k-chave">int</span> <span class="k-func">Area</span>()
+    {
+        <span class="k-chave">return</span> Lado * Lado;
+    }
+
+    <span class="k-chave">public</span> <span class="k-chave">bool</span> <span class="k-func">Grande</span>()
+    {
+        <span class="k-chave">return</span> <span class="k-func">Area</span>() &gt; <span class="k-num">100</span>;
+    }
+}
+
+Quadrado q = <span class="k-chave">new</span> Quadrado(<span class="k-num">12</span>);
+Console.WriteLine(q.Grande() ? <span class="k-txt">"grande"</span> : <span class="k-txt">"pequeno"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>grande</pre>
+<div class="note"><p>Lembrete: Primeiro a quantidade, depois o preço.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Produto, com nome, preço e quantidade; O método total devolve preço vezes quantidade; O método linha usa total e devolve: caneta: 3 x 2 = 6; Crie caneta, preço 2, quantidade 3, e caderno, preço 15, quantidade 2; Mostre as duas linhas.</p>
+<h2 id="l5">Objeto com lista</h2>
+<p>Guardar muitos itens.</p>
+<p>Um dos dados do objeto pode ser uma lista. Ela nasce vazia, e os métodos cuidam de acrescentar e de contar.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Turma</span>
+{
+    <span class="k-chave">public</span> List&lt;<span class="k-chave">string</span>&gt; Alunos = [];
+
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Entra</span>(<span class="k-chave">string</span> nome)
+    {
+        Alunos.Add(nome);
+    }
+}
+
+Turma t = <span class="k-chave">new</span> Turma();
+t.Entra(<span class="k-txt">"Ana"</span>);
+t.Entra(<span class="k-txt">"Rui"</span>);
+Console.WriteLine(t.Alunos.Count);
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: A soma percorre a lista do próprio objeto.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Cofrinho, com uma lista de moedas em centavos; O método guarda acrescenta uma moeda; O método total devolve a soma; Guarde 50, 25, 100 e 5; Mostre quantas moedas há; Mostre o total.</p>
+<h2 id="l6">Lista de objetos</h2>
+<p>Escolher pelo que cada um tem.</p>
+<p>Percorra a lista e pergunte a cada objeto. A resposta pode vir de um dado ou de um método.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Cao</span>(<span class="k-chave">string</span> nome, <span class="k-chave">int</span> peso)
+{
+    <span class="k-chave">public</span> <span class="k-chave">string</span> Nome = nome;
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Peso = peso;
+}
+
+<span class="k-chave">foreach</span> (Cao c <span class="k-chave">in</span> <span class="k-chave">new</span>[] { <span class="k-chave">new</span> Cao(<span class="k-txt">"Bob"</span>, <span class="k-num">8</span>), <span class="k-chave">new</span> Cao(<span class="k-txt">"Thor"</span>, <span class="k-num">35</span>) })
+{
+    <span class="k-chave">if</span> (c.Peso &gt; <span class="k-num">20</span>)
+    {
+        Console.WriteLine(<span class="k-txt">$"{c.Nome} é grande"</span>);
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Thor é grande</pre>
+<div class="note"><p>Lembrete: Conte dentro do mesmo se.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Planta, com nome e dias sem água; O método sede responde se passaram 3 dias ou mais; Crie samambaia 4, cacto 1 e manjericão 3 em uma lista; Mostre: Regar samambaia, só para as que precisam; Mostre quantas são.</p>
+<h2 id="l7">Mudar todos da lista</h2>
+<p>Passar uma ordem para cada um.</p>
+<p>Um laço também serve para mandar todos os objetos fazerem algo. Cada um muda os seus próprios dados.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Carro</span>(<span class="k-chave">int</span> km)
+{
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Km = km;
+
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Anda</span>(<span class="k-chave">int</span> n)
+    {
+        Km += n;
+    }
+}
+
+List&lt;Carro&gt; carros = [<span class="k-chave">new</span> Carro(<span class="k-num">100</span>), <span class="k-chave">new</span> Carro(<span class="k-num">5000</span>)];
+<span class="k-chave">foreach</span> (Carro c <span class="k-chave">in</span> carros)
+{
+    c.Anda(<span class="k-num">50</span>);
+}
+Console.WriteLine(carros[<span class="k-num">0</span>].Km);
+Console.WriteLine(carros[<span class="k-num">1</span>].Km);
+</pre></div>
+<p>Mostra:</p>
+<pre>150
+5050</pre>
+<div class="note"><p>Lembrete: Salário vezes a porcentagem, dividido por 100.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Funcionario, com nome e salário inteiro; O método aumenta recebe uma porcentagem inteira e soma ao salário; Crie Ana, 2000, e Rui, 3000; Dê 10% para os dois; Mostre: Ana: 2200, e o mesmo para o Rui.</p>
+<h2 id="l8">Ordenar objetos</h2>
+<p>Escolher o critério.</p>
+<p>Para ordenar objetos, diga qual dado vale na comparação. O mesmo grupo pode aparecer por nome ou por idade.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Time</span>(<span class="k-chave">string</span> nome, <span class="k-chave">int</span> pontos)
+{
+    <span class="k-chave">public</span> <span class="k-chave">string</span> Nome = nome;
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Pontos = pontos;
+}
+
+List&lt;Time&gt; times = [<span class="k-chave">new</span> Time(<span class="k-txt">"Azul"</span>, <span class="k-num">7</span>), <span class="k-chave">new</span> Time(<span class="k-txt">"Verde"</span>, <span class="k-num">12</span>)];
+times = times.OrderByDescending(t =&gt; t.Pontos).ToList();
+Console.WriteLine(times[<span class="k-num">0</span>].Nome);
+</pre></div>
+<p>Mostra:</p>
+<pre>Verde</pre>
+<div class="note"><p>Lembrete: Ordene duas vezes, cada uma com o seu critério.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Corredor, com nome e tempo em segundos; Crie Lia 62, Davi 58 e Téo 71; Ordene do menor tempo para o maior; Mostre: 1. Davi 58, e assim por diante; Depois ordene por nome e mostre só o primeiro nome.</p>
+<h2 id="l9">Um objeto recebe outro</h2>
+<p>Fazer os dois conversarem.</p>
+<p>Um método pode receber outro objeto. Assim dois objetos trabalham juntos, e cada um cuida dos seus dados.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Copo</span>(<span class="k-chave">int</span> ml)
+{
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Ml = ml;
+
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Despeja</span>(Copo outro)
+    {
+        outro.Ml += Ml;
+        Ml = <span class="k-num">0</span>;
+    }
+}
+
+Copo a = <span class="k-chave">new</span> Copo(<span class="k-num">200</span>);
+Copo b = <span class="k-chave">new</span> Copo(<span class="k-num">50</span>);
+a.Despeja(b);
+Console.WriteLine(a.Ml);
+Console.WriteLine(b.Ml);
+</pre></div>
+<p>Mostra:</p>
+<pre>0
+250</pre>
+<div class="note"><p>Lembrete: Tire de um e ponha no outro no mesmo método.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Conta, com dono e saldo; O método transfere recebe outra conta e um valor, e só passa se houver saldo, respondendo se deu certo; Ana tem 100 e Rui tem 20; Passe 70 de Ana para Rui; Tente passar mais 50; Mostre feito ou recusado a cada vez; Mostre os dois saldos.</p>
+<h2 id="l10">Desafio: máquina de lanches</h2>
+<p>Juntar estado e regras.</p>
+<p>Uma máquina guarda o dinheiro que entrou e o que há para vender. Cada botão é um método, e ele decide se a venda acontece.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Maquina</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Credito = <span class="k-num">0</span>;
+
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Moeda</span>(<span class="k-chave">int</span> v)
+    {
+        Credito += v;
+    }
+}
+
+Maquina m = <span class="k-chave">new</span> Maquina();
+m.Moeda(<span class="k-num">100</span>);
+m.Moeda(<span class="k-num">50</span>);
+Console.WriteLine(m.Credito);
+</pre></div>
+<p>Mostra:</p>
+<pre>150</pre>
+<div class="note"><p>Lembrete: Confira primeiro se acabou, depois se há dinheiro.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo Maquina, com crédito e a quantidade de sucos, que começa em 2; O método moeda soma o crédito; O método compra custa 150 centavos e devolve suco, sem dinheiro ou acabou; Compre sem dinheiro; Ponha 200 e compre; Ponha 100 e compre; Ponha 300 e compre; Mostre cada resposta e, no fim, o crédito.</p>

@@ -22,6 +22,7 @@ console.log(<span class="k-chave">typeof</span> process.version);
 <pre>Oi do Node
 string</pre>
 <div class="note"><p>Lembrete: typeof document não dá erro, mesmo que ele não exista.</p></div>
+<p><strong>Exercício:</strong> Mostre Rodando fora do navegador; Mostre o tipo de document, que deve ser undefined.</p>
 <h2 id="l4">Arquivos no Node</h2>
 <p>Gravar e ler.</p>
 <p>O módulo fs lê e grava arquivos. O import traz as funções que você vai usar.</p>
@@ -34,6 +35,7 @@ console.log(linhas.length);
 <p>Mostra:</p>
 <pre>2</pre>
 <div class="note"><p>Lembrete: Junte com join("\n") para gravar e separe com split("\n") para ler.</p></div>
+<p><strong>Exercício:</strong> Grave em lista.txt as linhas pão, leite e café; Leia de volta; Mostre cada linha com um traço na frente, assim: - pão.</p>
 <h2 id="l5">Projeto: contador de palavras</h2>
 <p>Uma ferramenta de terminal.</p>
 <p>Uma ferramenta útil faz uma coisa bem feita. Vamos contar as palavras de um arquivo e mostrar as que mais aparecem.</p>
@@ -47,3 +49,4 @@ console.log(conta.get(<span class="k-txt">"o"</span>));
 <p>Mostra:</p>
 <pre>2</pre>
 <div class="note"><p>Lembrete: toLowerCase, split(/\s+/), Map e sort com b[1] - a[1].</p></div>
+<p><strong>Exercício:</strong> Leia o arquivo texto.txt, que já está na pasta; Separe as palavras, sem ligar para maiúsculas; Mostre Total: e a quantidade; Mostre as três que mais aparecem, da maior para a menor, assim: mar 3.</p>

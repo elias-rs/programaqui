@@ -1,0 +1,188 @@
+<h1>Tipos e contratos em Java</h1>
+<h2 id="l1">Classe abstrata</h2>
+<p>Deixar uma parte para os filhos.</p>
+<p>A classe abstrata não vira objeto. Ela reúne o que é comum e deixa métodos sem corpo, que cada filha é obrigada a escrever.</p>
+<div class="lg"><pre><span class="k-chave">abstract</span> <span class="k-chave">class</span> <span class="k-func">Forma</span> {
+    <span class="k-chave">abstract</span> <span class="k-chave">double</span> <span class="k-func">area</span>();
+
+    String <span class="k-func">texto</span>() {
+        <span class="k-chave">return</span> String.format(<span class="k-txt">"</span><span class="k-txt">Área: %.1f</span><span class="k-txt">"</span>, area());
+    }
+}
+
+<span class="k-chave">class</span> <span class="k-func">Quadrado</span> <span class="k-chave">extends</span> Forma {
+    <span class="k-chave">double</span> <span class="k-func">area</span>() {
+        <span class="k-chave">return</span> <span class="k-num">9</span>;
+    }
+}
+
+System.out.println(<span class="k-chave">new</span> Quadrado().texto());
+</pre></div>
+<p>Mostra:</p>
+<pre>Área: 9.0</pre>
+<div class="note"><p>Lembrete: O tempo usa velocidade(), sem saber qual filha é.</p></div>
+<p><strong>Exercício:</strong> Crie a classe abstrata Transporte, com o método abstrato velocidade e o método tempo, que recebe os quilômetros e devolve quilômetros divididos pela velocidade; Crie Carro, com 80, e Bicicleta, com 20; Mostre o tempo de cada um para 160 km.</p>
+<h2 id="l2">Interface com método pronto</h2>
+<p>Usar default.</p>
+<p>Uma interface pode trazer um método já escrito, com default. Quem assina o contrato ganha esse método, e pode trocar se quiser.</p>
+<div class="lg"><pre><span class="k-chave">interface</span> <span class="k-func">Fala</span> {
+    String <span class="k-func">nome</span>();
+
+    <span class="k-chave">default</span> String <span class="k-func">oi</span>() {
+        <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">Oi, sou </span><span class="k-txt">"</span> + nome();
+    }
+}
+
+<span class="k-chave">record</span> <span class="k-func">Robo</span>(String nome) <span class="k-chave">implements</span> Fala {}
+
+System.out.println(<span class="k-chave">new</span> Robo(<span class="k-txt">"</span><span class="k-txt">R1</span><span class="k-txt">"</span>).oi());
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, sou R1</pre>
+<div class="note"><p>Lembrete: No record, o campo valor já cumpre o contrato.</p></div>
+<p><strong>Exercício:</strong> Crie a interface Preco, com valor e o método pronto etiqueta, que devolve R$ 5; Crie os records Pastel e Suco, que assinam Preco, com valor inteiro; Em Suco, troque a etiqueta por: Suco: R$ 7; Mostre as etiquetas de Pastel 5 e Suco 7.</p>
+<h2 id="l3">Enum com dados</h2>
+<p>Guardar valores em cada opção.</p>
+<p>Cada opção do enum pode ter dados e métodos. O construtor recebe os valores, e o ponto e vírgula separa as opções do resto.</p>
+<div class="lg"><pre><span class="k-chave">enum</span> Planeta {
+    TERRA(<span class="k-num">1</span>), MARTE(<span class="k-num">2</span>);
+
+    <span class="k-chave">final</span> <span class="k-chave">int</span> luas;
+
+    Planeta(<span class="k-chave">int</span> luas) {
+        <span class="k-chave">this</span>.luas = luas;
+    }
+}
+
+System.out.println(Planeta.MARTE.luas);
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: Tamanho.values() devolve todas.</p></div>
+<p><strong>Exercício:</strong> Crie o enum Tamanho, com P 20, M 25 e G 32, em que o número é o preço; Crie o método comBorda, que devolve o preço mais 5; Percorra todas as opções e mostre: P 25.</p>
+<h2 id="l4">Tipos fechados</h2>
+<p>Usar sealed e switch.</p>
+<p>Com sealed, você diz quais são os únicos tipos possíveis. O switch reconhece cada um e abre os dados, e o compilador avisa se faltar algum.</p>
+<div class="lg"><pre><span class="k-chave">sealed</span> <span class="k-chave">interface</span> <span class="k-func">Forma</span> <span class="k-chave">permits</span> Circulo, Quadrado {}
+<span class="k-chave">record</span> <span class="k-func">Circulo</span>(<span class="k-chave">int</span> raio) <span class="k-chave">implements</span> Forma {}
+<span class="k-chave">record</span> <span class="k-func">Quadrado</span>(<span class="k-chave">int</span> lado) <span class="k-chave">implements</span> Forma {}
+
+Forma f = <span class="k-chave">new</span> Quadrado(<span class="k-num">4</span>);
+<span class="k-chave">int</span> area = <span class="k-chave">switch</span> (f) {
+    <span class="k-chave">case</span> Circulo c -&gt; <span class="k-num">3</span> * c.raio() * c.raio();
+    <span class="k-chave">case</span> Quadrado q -&gt; q.lado() * q.lado();
+};
+System.out.println(area);
+</pre></div>
+<p>Mostra:</p>
+<pre>16</pre>
+<div class="note"><p>Lembrete: Divida o valor pelas parcelas.</p></div>
+<p><strong>Exercício:</strong> Crie a interface fechada Pagamento, com os records Dinheiro, com valor, e Cartao, com valor e parcelas; Crie o método descreve, com switch: Dinheiro: 30 e Cartão: 3 x 20; Mostre Dinheiro 30 e Cartao de 60 em 3.</p>
+<h2 id="l5">Tipos genéricos</h2>
+<p>Servir para qualquer valor.</p>
+<p>Um tipo entre os sinais de menor e maior é um lugar vazio, preenchido na hora de usar. A mesma classe guarda textos, números ou objetos.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Caixa</span>&lt;T&gt; {
+    T conteudo;
+
+    Caixa(T c) {
+        conteudo = c;
+    }
+}
+
+Caixa&lt;String&gt; a = <span class="k-chave">new</span> Caixa&lt;&gt;(<span class="k-txt">"</span><span class="k-txt">oi</span><span class="k-txt">"</span>);
+Caixa&lt;Integer&gt; b = <span class="k-chave">new</span> Caixa&lt;&gt;(<span class="k-num">7</span>);
+System.out.println(a.conteudo.length() + b.conteudo);
+</pre></div>
+<p>Mostra:</p>
+<pre>9</pre>
+<div class="note"><p>Lembrete: O invertido é um Par&lt;B, A&gt;.</p></div>
+<p><strong>Exercício:</strong> Crie Par, com dois tipos genéricos, A e B; O método inverte devolve um Par com os lados trocados; O toString devolve (Ana, 9); Mostre o par Ana e 9; Mostre o par invertido.</p>
+<h2 id="l6">Criar a sua exceção</h2>
+<p>Dar nome ao problema.</p>
+<p>Uma exceção sua explica melhor o que aconteceu. Ela herda de RuntimeException e recebe a mensagem. O throw interrompe e avisa.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">SemSaldo</span> <span class="k-chave">extends</span> RuntimeException {
+    SemSaldo(String m) {
+        <span class="k-chave">super</span>(m);
+    }
+}
+
+<span class="k-chave">try</span> {
+    <span class="k-chave">throw</span> <span class="k-chave">new</span> SemSaldo(<span class="k-txt">"</span><span class="k-txt">Faltam 5 reais</span><span class="k-txt">"</span>);
+} <span class="k-chave">catch</span> (SemSaldo e) {
+    System.out.println(e.getMessage());
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Faltam 5 reais</pre>
+<div class="note"><p>Lembrete: Ponha as duas chamadas no mesmo try.</p></div>
+<p><strong>Exercício:</strong> Crie IdadeInvalida; Crie o método confere, que recebe a idade e lança a exceção com a mensagem Idade não pode ser -3, com o número recebido, se for negativa; Confira 10 e mostre Tudo certo; Confira -3 e mostre a mensagem.</p>
+<h2 id="l7">Vários erros e o finally</h2>
+<p>Limpar no fim.</p>
+<p>Um try pode ter vários catch, do mais específico ao mais geral. O finally roda sempre, com erro ou sem erro.</p>
+<div class="lg"><pre><span class="k-chave">try</span> {
+    <span class="k-chave">int</span>[] v = <span class="k-chave">new</span> <span class="k-chave">int</span>[<span class="k-num">2</span>];
+    v[<span class="k-num">5</span>] = <span class="k-num">1</span>;
+} <span class="k-chave">catch</span> (ArrayIndexOutOfBoundsException e) {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">Posição errada</span><span class="k-txt">"</span>);
+} <span class="k-chave">finally</span> {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">Fim</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Posição errada
+Fim</pre>
+<div class="note"><p>Lembrete: As exceções são NumberFormatException e ArithmeticException.</p></div>
+<p><strong>Exercício:</strong> Crie o método conta, que recebe dois textos, transforma em inteiros e mostra a divisão; Texto inválido mostra Não é número; Divisão por zero mostra Não divido por zero; Sempre mostre um traço no fim; Chame com 8 e 2, com 8 e 0 e com x e 2.</p>
+<h2 id="l8">Guardar uma função</h2>
+<p>Usar lambdas.</p>
+<p>Uma lambda é uma função sem nome, guardada em uma variável. Function recebe um valor e devolve outro. O apply executa.</p>
+<div class="lg"><pre>java.util.function.Function&lt;Integer, Integer&gt; dobro = x -&gt; x * <span class="k-num">2</span>;
+System.out.println(dobro.apply(<span class="k-num">4</span>));
+System.out.println(dobro.andThen(x -&gt; x + <span class="k-num">1</span>).apply(<span class="k-num">4</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>8
+9</pre>
+<div class="note"><p>Lembrete: O tipo é java.util.function.Function&lt;Integer, Integer&gt;.</p></div>
+<p><strong>Exercício:</strong> Crie o método aplica, que recebe uma lista de inteiros e uma Function de inteiro para inteiro, e mostra cada resultado; Use com 1, 2 e 3 para triplicar; Use com a mesma lista para somar 100.</p>
+<h2 id="l9">Objetos iguais</h2>
+<p>Escrever equals e hashCode.</p>
+<p>Dois objetos com os mesmos dados são diferentes para o Java, até você dizer o contrário com equals. Quem escreve equals também escreve hashCode, que os conjuntos usam.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Moeda</span> {
+    <span class="k-chave">int</span> valor;
+
+    Moeda(<span class="k-chave">int</span> v) {
+        valor = v;
+    }
+
+    @Override
+    <span class="k-chave">public</span> <span class="k-chave">boolean</span> <span class="k-func">equals</span>(Object o) {
+        <span class="k-chave">return</span> o <span class="k-chave">instanceof</span> Moeda m &amp;&amp; m.valor == valor;
+    }
+
+    @Override
+    <span class="k-chave">public</span> <span class="k-chave">int</span> <span class="k-func">hashCode</span>() {
+        <span class="k-chave">return</span> valor;
+    }
+}
+
+System.out.println(<span class="k-chave">new</span> Moeda(<span class="k-num">5</span>).equals(<span class="k-chave">new</span> Moeda(<span class="k-num">5</span>)));
+</pre></div>
+<p>Mostra:</p>
+<pre>true</pre>
+<div class="note"><p>Lembrete: Compare o número com == e o naipe com equals.</p></div>
+<p><strong>Exercício:</strong> Crie Carta, com número e naipe, equals e hashCode com Objects.hash; Mostre se 7 de copas é igual a 7 de copas; Ponha 7 de copas, 7 de paus e 7 de copas em um HashSet e mostre o tamanho.</p>
+<h2 id="l10">Desafio: folha de pagamento</h2>
+<p>Juntar contrato, tipos e streams.</p>
+<p>Cada tipo de funcionário calcula o próprio salário. O programa principal só conhece o contrato e soma tudo com um stream.</p>
+<div class="lg"><pre><span class="k-chave">interface</span> <span class="k-func">Pago</span> {
+    <span class="k-chave">int</span> <span class="k-func">salario</span>();
+}
+
+Pago p = () -&gt; <span class="k-num">2000</span>;
+System.out.println(p.salario());
+</pre></div>
+<p>Mostra:</p>
+<pre>2000</pre>
+<div class="note"><p>Lembrete: Os records assinam a interface e escrevem o método salario.</p></div>
+<p><strong>Exercício:</strong> Crie a interface Funcionario, com nome e salario; Crie os records Fixo, com nome e valor, e Horista, com nome, horas e preço da hora; Com Ana fixo 3000, Rui 100 horas a 20 e Bia fixo 2500, mostre cada um: Ana 3000; Mostre o total; Mostre quem ganha mais.</p>

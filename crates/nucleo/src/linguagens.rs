@@ -284,7 +284,19 @@ pub fn confere(l: Ling) -> Vec<Parte> {
 }
 
 /// O número do pedido, o processo e por onde ele ouve
-type Vivo = (u64, Child, Option<ChildStdin>);
+type Vivo = (u64, Child, Option<ChildStdin>, Arc<Mutex<usize>>);
+
+static TELAS_KT: include_dir::Dir =
+    include_dir::include_dir!("$CARGO_MANIFEST_DIR/../../telas/compose");
+const TELAS_SWIFT: &str = include_str!("../../../telas/Telas.swift");
+
+fn tem_telas(l: Ling, cod: &str) -> bool {
+    match l {
+        Ling::Swift => cod.contains("import SwiftUI"),
+        Ling::Kt => cod.contains("import androidx.compose"),
+        _ => false,
+    }
+}
 
 pub struct Oficina {
     raiz: PathBuf,
@@ -322,6 +334,13 @@ impl Oficina {
 
     fn pasta(&self, l: Ling) -> PathBuf {
         self.raiz.join(format!("{l:?}").to_lowercase())
+    }
+
+    /// As peças de Compose, compiladas uma vez por versão do programa
+    fn pecas_kt(&self) -> PathBuf {
+        self.raiz
+            .join("telas")
+            .join(concat!("telas-", env!("CARGO_PKG_VERSION"), ".jar"))
     }
 
     fn principal(l: Ling) -> &'static str {
@@ -371,10 +390,12 @@ impl Oficina {
             }
             std::fs::write(p.join(n), t).map_err(io)?;
         }
+        let telas = tem_telas(l, cod);
         let junto;
         let cod = if l == Ling::Swift {
             // Na mesma linha, para os números das linhas não mudarem: as perguntas aparecem na hora
-            junto = format!("import Foundation; setvbuf(stdout, nil, _IONBF, 0); {cod}");
+            junto = format!("import Foundation; setvbuf(stdout, nil, _IONBF, 0); {cod}")
+                .replace("import SwiftUI", "");
             &junto
         } else {
             cod
@@ -382,6 +403,32 @@ impl Oficina {
         std::fs::write(p.join(Self::principal(l)), cod).map_err(io)?;
         let falta = |n: &str| format!("falta:{n}");
         let prog = |n: &str| acha(n).ok_or_else(|| falta(n));
+        // Telas de SwiftUI e de Compose usam as peças de treino que vêm com o programa
+        let peca_kt = self.pecas_kt();
+        if telas && l == Ling::Swift {
+            std::fs::write(p.join("Telas.swift"), TELAS_SWIFT).map_err(io)?;
+        }
+        if telas && l == Ling::Kt {
+            std::fs::write(p.join("telas"), "").map_err(io)?;
+            if !peca_kt.is_file() {
+                prog("javac")?;
+                let d = self.raiz.join("telas");
+                std::fs::create_dir_all(&d).map_err(io)?;
+                let mut a = Vec::new();
+                for f in TELAS_KT.files() {
+                    let n = f.path().display().to_string();
+                    std::fs::write(d.join(&n), f.contents()).map_err(io)?;
+                    a.push(n);
+                }
+                let mut a: Vec<&str> = a.iter().map(String::as_str).collect();
+                a.extend(["-nowarn", "-d", "novo.jar"]);
+                let r = ate_o_fim(comando(&prog("kotlinc")?, &a, &d), "", COMPILA)?;
+                if !r.ok {
+                    return Ok(r);
+                }
+                std::fs::rename(d.join("novo.jar"), &peca_kt).map_err(io)?;
+            }
+        }
         let c = match l {
             Ling::Java => comando(
                 &prog("javac")?,
@@ -390,7 +437,7 @@ impl Oficina {
             ),
             Ling::Kt => {
                 prog("javac")?;
-                comando(
+                let mut c = comando(
                     &prog("kotlinc")?,
                     &[
                         "Main.kt",
@@ -400,7 +447,11 @@ impl Oficina {
                         "saida/programa.jar",
                     ],
                     &p,
-                )
+                );
+                if telas {
+                    c.arg("-cp").arg(&peca_kt);
+                }
+                c
             }
             Ling::Rs => comando(
                 &prog("rustc")?,
@@ -415,16 +466,22 @@ impl Oficina {
                 ],
                 &p,
             ),
-            Ling::Swift => comando(
-                &prog("swiftc")?,
-                &[
-                    "-suppress-warnings",
-                    "main.swift",
-                    "-o",
-                    "saida/programa.exe",
-                ],
-                &p,
-            ),
+            Ling::Swift => {
+                let mut c = comando(
+                    &prog("swiftc")?,
+                    &[
+                        "-suppress-warnings",
+                        "main.swift",
+                        "-o",
+                        "saida/programa.exe",
+                    ],
+                    &p,
+                );
+                if telas {
+                    c.arg("Telas.swift");
+                }
+                c
+            }
             Ling::Cs => {
                 let d = prog("dotnet")?;
                 let v = ate_o_fim(comando(&d, &["--version"], &p), "", Duration::from_secs(30))?;
@@ -484,6 +541,14 @@ impl Oficina {
         };
         Ok(match l {
             Ling::Java => java(&["-cp", "saida", "Main"])?,
+            Ling::Kt if p.join("telas").is_file() => {
+                let mut c = java(&[])?;
+                let v = [p.join("saida").join("programa.jar"), self.pecas_kt()];
+                c.arg("-cp")
+                    .arg(std::env::join_paths(v).map_err(|e| e.to_string())?)
+                    .arg("MainKt");
+                c
+            }
             Ling::Kt => java(&["-jar", "saida/programa.jar"])?,
             Ling::Cs => comando(&prog("dotnet")?, &["saida/programa.dll"], &p),
             Ling::Node => comando(&prog("node")?, &["programa.mjs"], &p),
@@ -541,12 +606,14 @@ impl Oficina {
             }));
         }
         let i = f.stdin.take();
-        *self.vivo.lock().unwrap() = Some((n, f, i));
+        *self.vivo.lock().unwrap() = Some((n, f, i, Arc::clone(&total)));
         let vivo = Arc::clone(&self.vivo);
         std::thread::spawn(move || loop {
             std::thread::sleep(Duration::from_millis(15));
             let mut v = vivo.lock().unwrap();
-            let Some((m, f, _)) = v.as_mut() else { return };
+            let Some((m, f, _, _)) = v.as_mut() else {
+                return;
+            };
             if *m != n {
                 return;
             }
@@ -573,14 +640,16 @@ impl Oficina {
     }
 
     pub fn responde(&self, t: &str) {
-        if let Some((_, _, Some(i))) = self.vivo.lock().unwrap().as_mut() {
+        if let Some((_, _, Some(i), total)) = self.vivo.lock().unwrap().as_mut() {
+            // O limite de texto vale para cada resposta: uma tela redesenhada muitas vezes não é um laço sem fim
+            *total.lock().unwrap() = 0;
             let _ = i.write_all(format!("{t}\n").as_bytes());
             let _ = i.flush();
         }
     }
 
     pub fn para(&self) {
-        if let Some((_, mut f, _)) = self.vivo.lock().unwrap().take() {
+        if let Some((_, mut f, _, _)) = self.vivo.lock().unwrap().take() {
             let _ = f.kill();
             let _ = f.wait();
         }

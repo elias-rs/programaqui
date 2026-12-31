@@ -15,6 +15,7 @@
 <p>Mostra:</p>
 <pre>Menor de idade</pre>
 <div class="note"><p>Lembrete: Para comparar se é igual, use dois ou três sinais de igual, conforme a linguagem. Veja a aula de resto.</p></div>
+<p><strong>Exercício:</strong> Pergunte um número inteiro; Se o resto por 2 for zero, mostre par; Se não, mostre ímpar.</p>
 <h2 id="l2">Várias opções</h2>
 <p>Encadear decisões.</p>
 <p>Quando há mais de dois caminhos, encadeie as perguntas. O programa testa uma de cada vez e para na primeira verdadeira. Por isso a ordem importa.</p>
@@ -29,6 +30,7 @@
 <p>Mostra:</p>
 <pre>Aprovado</pre>
 <div class="note"><p>Lembrete: Comece pela maior.</p></div>
+<p><strong>Exercício:</strong> Pergunte a temperatura, um número inteiro; Com 30 ou mais, mostre Quente; De 18 a 29, mostre Agradável; Abaixo disso, mostre Frio.</p>
 <h2 id="l3">Juntar condições</h2>
 <p>Usar e, ou e não.</p>
 <p>Dois sinais de e comercial querem dizer e: as duas precisam ser verdadeiras. Duas barras em pé querem dizer ou: basta uma. A exclamação inverte a resposta.</p>
@@ -43,6 +45,7 @@ Console.WriteLine(!comAdulto);
 False
 False</pre>
 <div class="note"><p>Lembrete: Junte as duas condições em um if só.</p></div>
+<p><strong>Exercício:</strong> Pergunte a idade; Pergunte se tem ingresso, com sim ou não; Quem tem 12 anos ou mais e respondeu sim vê Pode entrar; Os outros veem Não pode entrar.</p>
 <h2 id="l4">Escolher entre casos</h2>
 <p>Comparar com uma lista de opções.</p>
 <p>Para comparar um valor com várias opções, existe um jeito mais limpo do que muitos ses. Cada caso tem a sua resposta, e há um caminho para todos os outros.</p>
@@ -58,6 +61,7 @@ Console.WriteLine(tipo);
 <p>Mostra:</p>
 <pre>quase lá</pre>
 <div class="note"><p>Lembrete: Use o comando da aula, com um caso para cada cor.</p></div>
+<p><strong>Exercício:</strong> Pergunte a cor do semáforo; Para verde, mostre Siga; Para amarelo, mostre Atenção; Para vermelho, mostre Pare; Para outra coisa, mostre Cor inválida.</p>
 <h2 id="l5">Repetir um número de vezes</h2>
 <p>Usar o laço for.</p>
 <p>O laço for repete enquanto conta. Você diz onde começa, onde termina, e uma variável acompanha cada volta.</p>
@@ -71,6 +75,7 @@ Console.WriteLine(tipo);
 Volta 2
 Volta 3</pre>
 <div class="note"><p>Lembrete: Dentro do laço, multiplique 7 pela variável que conta.</p></div>
+<p><strong>Exercício:</strong> Mostre a tabuada do 7, de 1 a 10; Cada linha fica assim: 7 x 1 = 7.</p>
 <h2 id="l6">Repetir enquanto</h2>
 <p>Usar o laço while.</p>
 <p>O while repete enquanto a condição for verdadeira. Algo dentro dele precisa mudar, senão o programa nunca termina.</p>
@@ -88,6 +93,7 @@ Console.WriteLine(<span class="k-txt">"Já!"</span>);
 1
 Já!</pre>
 <div class="note"><p>Lembrete: A divisão inteira por 2 faz 100 virar 50, e 25 virar 12.</p></div>
+<p><strong>Exercício:</strong> Comece com 100; Enquanto for maior que 10, mostre o número e divida por 2, sem vírgula; No fim, mostre Fim.</p>
 <h2 id="l7">Parar e pular</h2>
 <p>Usar break e continue.</p>
 <p>O break sai do laço na hora. O continue pula só aquela volta e segue para a próxima.</p>
@@ -103,6 +109,7 @@ Já!</pre>
 3
 4</pre>
 <div class="note"><p>Lembrete: Múltiplo de 3 tem resto zero na divisão por 3.</p></div>
+<p><strong>Exercício:</strong> Conte de 1 a 20; Pule os múltiplos de 3; Pare quando chegar no 11, sem mostrar.</p>
 <h2 id="l8">Somar aos poucos</h2>
 <p>Usar um acumulador.</p>
 <p>Um acumulador começa em zero, fora do laço, e recebe um pouco a cada volta. O sinal de mais com igual soma no próprio valor.</p>
@@ -116,6 +123,7 @@ Console.WriteLine(soma);
 <p>Mostra:</p>
 <pre>10</pre>
 <div class="note"><p>Lembrete: Dois acumuladores: um soma o número, e o outro soma 1.</p></div>
+<p><strong>Exercício:</strong> Some todos os números pares de 1 a 100; Conte quantos são; Mostre a soma e, embaixo, a quantidade.</p>
 <h2 id="l9">Laço dentro de laço</h2>
 <p>Desenhar com repetições.</p>
 <p>Um laço pode ficar dentro de outro. Para cada volta do de fora, o de dentro dá todas as suas voltas. É assim que se percorre uma tabela.</p>
@@ -131,6 +139,7 @@ Console.WriteLine(soma);
 <pre>****
 ****</pre>
 <div class="note"><p>Lembrete: O laço de dentro vai de 1 até o número da linha.</p></div>
+<p><strong>Exercício:</strong> Desenhe uma escada com 5 degraus; O primeiro degrau tem um sustenido, o segundo tem dois, e assim por diante.</p>
 <h2 id="l10">Desafio: adivinhe o número</h2>
 <p>Repetir até acertar.</p>
 <p>O jogo pergunta até a pessoa acertar e dá uma dica a cada erro. O laço sem fim com um break no acerto resolve bem.</p>
@@ -146,3 +155,4 @@ Console.WriteLine(<span class="k-txt">"Acertou!"</span>);
 <p>Mostra:</p>
 <pre>Acertou!</pre>
 <div class="note"><p>Lembrete: Um contador soma 1 a cada palpite.</p></div>
+<p><strong>Exercício:</strong> O número secreto é 42; Pergunte um palpite; Se for menor, mostre Mais alto; Se for maior, mostre Mais baixo; Repita até acertar; No acerto, mostre Acertou em 3 tentativas, com o número certo.</p>

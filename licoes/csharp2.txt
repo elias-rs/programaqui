@@ -1,0 +1,932 @@
+=== C# no dia a dia
+# Deixar o tipo para o compilador | Usar var
+A: Com var, o compilador descobre o tipo pelo valor. O tipo é fixo do mesmo jeito. Use quando o lado direito já conta o que é.
+var nome = "Ana";
+var notas = new List<int> { 7, 9 };
+Console.WriteLine(nome.Length);
+Console.WriteLine(notas[1]);
+P: Com var, crie cidade com Ilhéus, ano com 2027 e dias com uma lista de textos seg e ter; Mostre a cidade em maiúsculas; Mostre o ano mais 1; Mostre o último dia
+D: O acento circunflexo com 1, entre colchetes, pega o último.
+U: var
+M:
+var cidade = "Ilhéus";
+var ano = 2027;
+var dias = new List<string> { "seg", "ter" };
+Console.WriteLine(cidade.ToUpper());
+Console.WriteLine(ano + 1);
+Console.WriteLine(dias[^1]);
+# Vetores e faixas | Pegar um pedaço
+A: O vetor tem tamanho fixo. Com dois pontos seguidos, você pega uma faixa. O acento circunflexo conta a partir do fim.
+int[] n = [4, 8, 15, 16];
+int[] meio = n[1..3];
+Console.WriteLine(meio.Length);
+Console.WriteLine(n[^1]);
+P: Crie um vetor com 10, 20, 30, 40 e 50; Pegue os três últimos em outro vetor; Mostre a soma deles; Mostre o primeiro dos três
+D: ^3.. vai do terceiro a partir do fim até acabar.
+U: ..
+M:
+int[] n = [10, 20, 30, 40, 50];
+int[] fim = n[^3..];
+Console.WriteLine(fim.Sum());
+Console.WriteLine(fim[0]);
+# Escrever números bonitos | Formatar valores
+A: Dentro do texto com cifrão, dois pontos escolhem o formato. F2 mostra duas casas, D3 completa com zeros, e um número depois da vírgula reserva espaço.
+double p = 7.5;
+int n = 7;
+Console.WriteLine($"{p:F2}");
+Console.WriteLine($"{n:D3}");
+Console.WriteLine($"[{n,5}]");
+P: Mostre o preço 12.5 com duas casas; Mostre o pedido 42 com cinco dígitos; Mostre pão e 2, alinhados: o nome em 8 espaços à esquerda e o número em 4 à direita, entre colchetes
+D: Um número negativo depois da vírgula alinha à esquerda.
+M:
+double preco = 12.5;
+int pedido = 42;
+string nome = "pão";
+int q = 2;
+Console.WriteLine($"{preco:F2}");
+Console.WriteLine($"{pedido:D5}");
+Console.WriteLine($"[{nome,-8}{q,4}]");
+# Switch que devolve valor | Escolher em uma expressão
+A: O switch moderno vem depois do valor e devolve um resultado. O traço baixo é o caso de todo o resto. Ele aceita comparações, como maior que dez.
+int n = 15;
+string t = n switch
+{
+    0 => "zero",
+    > 10 => "grande",
+    _ => "pequeno"
+};
+Console.WriteLine(t);
+P: Crie a função Conceito, que recebe a nota e devolve A de 9 para cima, B de 7 para cima, C de 5 para cima e D no resto; Mostre para 10, 7, 5 e 2
+D: O primeiro caso que servir vence. Comece pelo maior.
+U: switch, =>
+M:
+string Conceito(int nota) => nota switch
+{
+    >= 9 => "A",
+    >= 7 => "B",
+    >= 5 => "C",
+    _ => "D"
+};
+---
+foreach (int n in new[] { 10, 7, 5, 2 })
+{
+    Console.WriteLine(Conceito(n));
+}
+# Valores padrão e nomes | Chamar com clareza
+A: Um parâmetro pode ter valor padrão, e aí ele é opcional. Na chamada, escrever o nome do parâmetro deixa claro o que é cada valor.
+string Linha(string t, int vezes = 1, string fim = "!")
+{
+    return string.Concat(Enumerable.Repeat(t, vezes)) + fim;
+}
+---
+Console.WriteLine(Linha("gol"));
+Console.WriteLine(Linha("gol", fim: "?"));
+P: Crie Pizza, com sabor, tamanho padrão M e borda padrão false; Devolva: Calabresa M, ou Calabresa M com borda; Mostre Calabresa sem mais nada; Mostre Queijo G com borda; Mostre Milho só com borda, pelo nome
+D: borda: true na chamada.
+M:
+string Pizza(string sabor, string tamanho = "M", bool borda = false)
+{
+    string t = $"{sabor} {tamanho}";
+    return borda ? t + " com borda" : t;
+}
+---
+Console.WriteLine(Pizza("Calabresa"));
+Console.WriteLine(Pizza("Queijo", "G", true));
+Console.WriteLine(Pizza("Milho", borda: true));
+# Devolver dois valores | Usar tuplas
+A: Uma função pode devolver vários valores juntos, entre parênteses. Quem recebe pode dar um nome para cada parte.
+(int menor, int maior) Limites(List<int> l)
+{
+    return (l.Min(), l.Max());
+}
+---
+var (a, b) = Limites([4, 9, 2]);
+Console.WriteLine(a);
+Console.WriteLine(b);
+P: Crie Divide, que recebe dois inteiros e devolve o quociente e o resto; Divida 17 por 5; Mostre: 3 e sobra 2
+D: Separe os valores com var (q, r).
+M:
+(int q, int r) Divide(int a, int b)
+{
+    return (a / b, a % b);
+}
+---
+var (q, r) = Divide(17, 5);
+Console.WriteLine($"{q} e sobra {r}");
+# Quando não há valor | Usar interrogação
+A: Um int com interrogação pode estar vazio. Duas interrogações dão um valor reserva. Interrogação e ponto só continuam se houver algo.
+int? idade = null;
+Console.WriteLine(idade ?? 0);
+string nome = null;
+Console.WriteLine(nome?.Length ?? -1);
+P: Crie Busca, que recebe um dicionário de nomes e idades e um nome, e devolve int? com a idade ou null; Com Ana 12 e Rui 15, mostre a idade de Rui; Mostre a de Bia, com Não sei no lugar do vazio
+D: O operador ?? precisa do mesmo tipo dos dois lados. Use ToString com ?. antes.
+U: int?, ??
+M:
+int? Busca(Dictionary<string, int> d, string nome)
+{
+    return d.ContainsKey(nome) ? d[nome] : null;
+}
+---
+var d = new Dictionary<string, int> { ["Ana"] = 12, ["Rui"] = 15 };
+Console.WriteLine(Busca(d, "Rui")?.ToString() ?? "Não sei");
+Console.WriteLine(Busca(d, "Bia")?.ToString() ?? "Não sei");
+# Tentar converter | Usar TryParse
+A: O TryParse tenta transformar um texto em número e responde se conseguiu. O valor sai pelo parâmetro com out. Assim, não precisa de try.
+if (int.TryParse("42", out int n))
+{
+    Console.WriteLine(n + 1);
+}
+Console.WriteLine(int.TryParse("abc", out _));
+P: Percorra os textos 10, sete, 5 e x; Some os que forem número; Para os outros, mostre: sete não é número; No fim, mostre a soma
+D: O TryParse vai dentro do if.
+U: TryParse
+M:
+int soma = 0;
+foreach (string t in new[] { "10", "sete", "5", "x" })
+{
+    if (int.TryParse(t, out int n))
+    {
+        soma += n;
+    }
+    else
+    {
+        Console.WriteLine($"{t} não é número");
+    }
+}
+Console.WriteLine(soma);
+# Montar textos grandes | Usar StringBuilder
+A: Somar textos em um laço cria um texto novo a cada volta. O StringBuilder guarda tudo em um lugar e só vira texto no final.
+var sb = new System.Text.StringBuilder();
+for (int i = 1; i <= 3; i++)
+{
+    sb.Append(i).Append(' ');
+}
+Console.WriteLine(sb.ToString().Trim());
+P: Com StringBuilder, monte uma escada: a linha 1 tem um #, até a linha 4; Use AppendLine; Mostre o texto; Mostre o tamanho sem contar as quebras de linha, que é 10
+D: Conte com Count(c => c == '#') no texto pronto.
+U: StringBuilder
+M:
+var sb = new System.Text.StringBuilder();
+for (int i = 1; i <= 4; i++)
+{
+    sb.AppendLine(new string('#', i));
+}
+string t = sb.ToString();
+Console.Write(t);
+Console.WriteLine(t.Count(c => c == '#'));
+# Desafio: conversor de tempo | Juntar as ferramentas
+A: Junte tupla, formato e função curta. Uma função com seta tem uma linha só e devolve o valor da expressão.
+int Minutos(int s) => s / 60;
+---
+Console.WriteLine($"{Minutos(130):D2}");
+P: Crie Partes, que recebe segundos e devolve horas, minutos e segundos; Crie Relogio, que devolve 01:02:05; Mostre 3725; Mostre 59; Mostre 86399
+D: Horas são segundos por 3600. Minutos são o resto, por 60.
+M:
+(int h, int m, int s) Partes(int t) => (t / 3600, t % 3600 / 60, t % 60);
+
+string Relogio(int t)
+{
+    var (h, m, s) = Partes(t);
+    return $"{h:D2}:{m:D2}:{s:D2}";
+}
+---
+foreach (int t in new[] { 3725, 59, 86399 })
+{
+    Console.WriteLine(Relogio(t));
+}
+=== LINQ e coleções
+# Filtrar e transformar | Encadear Where e Select
+A: O LINQ trabalha com qualquer coleção. Where escolhe, e Select transforma. Nada é calculado até você pedir o resultado, com ToList ou em um laço.
+var n = new List<int> { 1, 2, 3, 4 };
+var r = n.Where(x => x % 2 == 0)
+    .Select(x => x * 10)
+    .ToList();
+Console.WriteLine(string.Join(" ", r));
+P: Com os nomes Ana, Roberto, Bia e Carolina, fique com os de mais de 3 letras; Passe para maiúsculas; Mostre em uma linha, separados por vírgula e espaço
+D: string.Join junta o resultado.
+U: Where, Select
+M:
+string[] nomes = ["Ana", "Roberto", "Bia", "Carolina"];
+var r = nomes.Where(n => n.Length > 3).Select(n => n.ToUpper());
+Console.WriteLine(string.Join(", ", r));
+# Ordenar com desempate | Usar ThenBy
+A: O OrderBy ordena por um critério. O ThenBy resolve o empate. Os dois têm a versão Descending, do maior para o menor.
+string[] p = ["mar", "casa", "sol"];
+var r = p.OrderBy(x => x.Length).ThenBy(x => x);
+Console.WriteLine(string.Join(" ", r));
+P: Crie o record Atleta, com nome e medalhas; Use Rui 2, Ana 5, Bia 2 e Leo 5; Ordene por medalhas, da maior para a menor, e depois por nome; Mostre cada um: Ana 5
+D: OrderByDescending primeiro, ThenBy depois.
+U: OrderByDescending, ThenBy
+M:
+record Atleta(string Nome, int Medalhas);
+---
+Atleta[] l = [new("Rui", 2), new("Ana", 5), new("Bia", 2), new("Leo", 5)];
+foreach (var a in l.OrderByDescending(a => a.Medalhas).ThenBy(a => a.Nome))
+{
+    Console.WriteLine($"{a.Nome} {a.Medalhas}");
+}
+# Perguntar ao grupo | Usar Any, All e Count
+A: Any responde se existe algum. All responde se todos passam. Count conta os que passam. First pega o primeiro, e FirstOrDefault aceita não achar.
+int[] n = [4, 7, 10];
+Console.WriteLine(n.Any(x => x > 9));
+Console.WriteLine(n.All(x => x > 5));
+Console.WriteLine(n.Count(x => x > 5));
+P: Com as temperaturas 22, 35, 28 e 31, mostre se algum dia passou de 34; Mostre se todos passaram de 20; Mostre quantos passaram de 30; Mostre o primeiro acima de 25
+D: First também aceita um teste.
+U: Any, All, Count, First
+M:
+int[] t = [22, 35, 28, 31];
+Console.WriteLine(t.Any(x => x > 34));
+Console.WriteLine(t.All(x => x > 20));
+Console.WriteLine(t.Count(x => x > 30));
+Console.WriteLine(t.First(x => x > 25));
+# Agrupar | Usar GroupBy
+A: O GroupBy junta os itens que têm a mesma chave. Cada grupo tem a chave, em Key, e os itens dentro.
+string[] p = ["sol", "mar", "casa"];
+foreach (var g in p.GroupBy(x => x.Length))
+{
+    Console.WriteLine($"{g.Key}: {string.Join(" ", g)}");
+}
+P: Crie o record Venda, com loja e valor; Use centro 50, praia 30, centro 20 e praia 45; Agrupe por loja; Mostre: centro: 70, em ordem de nome, com a soma
+D: O grupo também tem Sum.
+U: GroupBy, Sum
+M:
+record Venda(string Loja, int Valor);
+---
+Venda[] v = [new("centro", 50), new("praia", 30), new("centro", 20), new("praia", 45)];
+foreach (var g in v.GroupBy(x => x.Loja).OrderBy(g => g.Key))
+{
+    Console.WriteLine($"{g.Key}: {g.Sum(x => x.Valor)}");
+}
+# Médias e extremos | Resumir uma lista
+A: Sum, Average, Min e Max aceitam uma função que diz qual dado usar. O MaxBy devolve o objeto inteiro, e não só o valor.
+string[] p = ["mar", "abacaxi", "sol"];
+Console.WriteLine(p.Max(x => x.Length));
+Console.WriteLine(p.MaxBy(x => x.Length));
+P: Crie o record Jogo, com nome e nota; Use Xadrez 9, Dama 7 e Ludo 8; Mostre a média das notas; Mostre o nome do melhor; Mostre o nome do pior
+D: MinBy funciona como MaxBy.
+U: Average, MaxBy, MinBy
+M:
+record Jogo(string Nome, int Nota);
+---
+List<Jogo> l = [new("Xadrez", 9), new("Dama", 7), new("Ludo", 8)];
+Console.WriteLine(l.Average(j => j.Nota));
+Console.WriteLine(l.MaxBy(j => j.Nota).Nome);
+Console.WriteLine(l.MinBy(j => j.Nota).Nome);
+# Juntar duas listas | Usar Zip e Join
+A: O Zip anda nas duas listas ao mesmo tempo. O Join liga itens que têm a mesma chave, como a cidade de uma pessoa com o nome da cidade.
+string[] n = ["Ana", "Rui"];
+int[] p = [9, 7];
+foreach (var (nome, nota) in n.Zip(p))
+{
+    Console.WriteLine($"{nome}: {nota}");
+}
+P: Crie os records Aluno, com nome e turma, e Turma, com código e sala; Use Ana 1, Rui 2 e Bia 1; Use as turmas 1, sala azul, e 2, sala verde; Ligue com Join e mostre: Ana na sala azul
+D: Join(outra, chave daqui, chave de lá, resultado)
+U: Join
+M:
+record Aluno(string Nome, int Turma);
+record Turma(int Codigo, string Sala);
+---
+Aluno[] a = [new("Ana", 1), new("Rui", 2), new("Bia", 1)];
+Turma[] t = [new(1, "azul"), new(2, "verde")];
+var r = a.Join(t, x => x.Turma, y => y.Codigo, (x, y) => $"{x.Nome} na sala {y.Sala}");
+foreach (string s in r)
+{
+    Console.WriteLine(s);
+}
+# Conjuntos e repetidos | Usar Distinct, Except e Union
+A: Distinct tira os repetidos. Union junta dois grupos sem repetir. Intersect fica com o que há nos dois, e Except, com o que só há no primeiro.
+int[] a = [1, 2, 2, 3];
+int[] b = [3, 4];
+Console.WriteLine(string.Join(" ", a.Distinct()));
+Console.WriteLine(string.Join(" ", a.Except(b)));
+P: Ana gosta de rock, samba e forró, e Rui gosta de samba, funk e forró; Mostre do que os dois gostam; Mostre todos os estilos sem repetir; Mostre só os de Ana; Separe por espaço
+D: São três operações diferentes.
+U: Intersect, Union, Except
+M:
+string[] ana = ["rock", "samba", "forró"];
+string[] rui = ["samba", "funk", "forró"];
+Console.WriteLine(string.Join(" ", ana.Intersect(rui)));
+Console.WriteLine(string.Join(" ", ana.Union(rui)));
+Console.WriteLine(string.Join(" ", ana.Except(rui)));
+# Pilha e fila prontas | Usar Stack e Queue
+A: O C# já traz a pilha, com Push e Pop, e a fila, com Enqueue e Dequeue. A PriorityQueue tira sempre o de menor número primeiro.
+var f = new Queue<string>();
+f.Enqueue("Ana");
+f.Enqueue("Rui");
+Console.WriteLine(f.Dequeue());
+Console.WriteLine(f.Count);
+P: Em uma PriorityQueue de texto e inteiro, ponha prova 1, jogo 3 e lição 2; Tire todos e mostre um por linha; Depois, empilhe a, b e c em uma Stack e mostre o que sai primeiro
+D: Enqueue recebe o item e a prioridade.
+U: PriorityQueue, Stack
+M:
+var p = new PriorityQueue<string, int>();
+p.Enqueue("prova", 1);
+p.Enqueue("jogo", 3);
+p.Enqueue("lição", 2);
+while (p.Count > 0)
+{
+    Console.WriteLine(p.Dequeue());
+}
+var s = new Stack<string>(["a", "b", "c"]);
+Console.WriteLine(s.Pop());
+# Gerar valores aos poucos | Usar yield
+A: Com yield return, a função entrega um valor de cada vez e continua de onde parou. Dá para descrever uma sequência sem fim e pegar só o começo.
+IEnumerable<int> Pares()
+{
+    int n = 0;
+    while (true)
+    {
+        yield return n;
+        n += 2;
+    }
+}
+---
+Console.WriteLine(string.Join(" ", Pares().Take(4)));
+P: Crie Fibonacci, que gera a sequência 1, 1, 2, 3, 5 sem parar; Mostre os 8 primeiros, separados por espaço; Mostre a soma dos menores que 100, com TakeWhile
+D: Guarde os dois últimos números.
+U: yield
+M:
+IEnumerable<int> Fibonacci()
+{
+    int a = 1, b = 1;
+    while (true)
+    {
+        yield return a;
+        (a, b) = (b, a + b);
+    }
+}
+---
+Console.WriteLine(string.Join(" ", Fibonacci().Take(8)));
+Console.WriteLine(Fibonacci().TakeWhile(x => x < 100).Sum());
+# Desafio: painel da livraria | Fazer tudo com LINQ
+A: Um painel é uma lista de perguntas. Escreva cada pergunta em português e depois traduza para uma sequência do LINQ.
+int[] v = [5, 8, 3];
+Console.WriteLine(v.OrderDescending().Take(2).Sum());
+P: Crie o record Livro, com título, gênero, preço e vendidos; Use Lua, ficção, 30, 4; Mar, poesia, 20, 10; Sol, ficção, 50, 2; e Rio, poesia, 25, 1; Mostre o total em dinheiro; Mostre o mais vendido; Mostre o gênero e o total de cada um, do maior para o menor; Mostre os títulos com preço até 25
+D: Dinheiro é preço vezes vendidos.
+U: GroupBy, Where
+M:
+record Livro(string Titulo, string Genero, int Preco, int Vendidos);
+---
+Livro[] l =
+[
+    new("Lua", "ficção", 30, 4), new("Mar", "poesia", 20, 10),
+    new("Sol", "ficção", 50, 2), new("Rio", "poesia", 25, 1)
+];
+Console.WriteLine(l.Sum(x => x.Preco * x.Vendidos));
+Console.WriteLine(l.MaxBy(x => x.Vendidos).Titulo);
+var grupos = l.GroupBy(x => x.Genero)
+    .Select(g => new { g.Key, Total = g.Sum(x => x.Preco * x.Vendidos) })
+    .OrderByDescending(g => g.Total);
+foreach (var g in grupos)
+{
+    Console.WriteLine($"{g.Key} {g.Total}");
+}
+Console.WriteLine(string.Join(", ", l.Where(x => x.Preco <= 25).Select(x => x.Titulo)));
+=== Tipos e contratos
+# Herança | Trocar um comportamento
+A: Uma classe pode partir de outra, com dois pontos. O método com virtual pode ser trocado, e a filha troca com override.
+class Animal
+{
+    public virtual string Som() => "...";
+}
+
+class Gato : Animal
+{
+    public override string Som() => "miau";
+}
+---
+Animal a = new Gato();
+Console.WriteLine(a.Som());
+P: Crie Veiculo, com o método virtual Rodas, que devolve 4, e o método Descreve, que devolve Tenho 4 rodas; Crie Moto, que troca para 2, e Carro, que não troca nada; Mostre a descrição dos dois
+D: Descreve chama Rodas, e cada um responde do seu jeito.
+U: virtual, override
+M:
+class Veiculo
+{
+    public virtual int Rodas() => 4;
+    public string Descreve() => $"Tenho {Rodas()} rodas";
+}
+
+class Moto : Veiculo
+{
+    public override int Rodas() => 2;
+}
+
+class Carro : Veiculo { }
+---
+Console.WriteLine(new Moto().Descreve());
+Console.WriteLine(new Carro().Descreve());
+# Classe abstrata | Obrigar os filhos a completar
+A: A classe abstrata não vira objeto. Ela tem partes prontas e partes em branco, marcadas com abstract, que cada filha precisa escrever.
+abstract class Forma
+{
+    public abstract double Area();
+    public string Texto() => $"{Area():F1}";
+}
+
+class Quadrado(double lado) : Forma
+{
+    public override double Area() => lado * lado;
+}
+---
+Console.WriteLine(new Quadrado(3).Texto());
+P: Crie a classe abstrata Bebida, com o preço abstrato Base e o método Final, que soma 1 de taxa; Crie Suco, com base 6, e Cafe, com base 4; Mostre o preço final de cada um
+D: Base pode ser um método que devolve int.
+U: abstract
+M:
+abstract class Bebida
+{
+    public abstract int Base();
+    public int Final() => Base() + 1;
+}
+
+class Suco : Bebida
+{
+    public override int Base() => 6;
+}
+
+class Cafe : Bebida
+{
+    public override int Base() => 4;
+}
+---
+Console.WriteLine(new Suco().Final());
+Console.WriteLine(new Cafe().Final());
+# Interfaces | Assinar vários contratos
+A: Uma classe herda de uma só, mas pode assinar várias interfaces. O nome de uma interface começa com I maiúsculo.
+interface INada { string Nada(); }
+interface IVoa { string Voa(); }
+
+class Pato : INada, IVoa
+{
+    public string Nada() => "nadando";
+    public string Voa() => "voando";
+}
+---
+IVoa v = new Pato();
+Console.WriteLine(v.Voa());
+P: Crie ILiga, com Liga, e ICarrega, com Carrega; Celular assina as duas, e Lampada só a primeira; Liga devolve celular ligado ou lâmpada acesa, e Carrega devolve carregando; Percorra uma lista de ILiga com os dois; Mostre Liga e, se também for ICarrega, mostre Carrega
+D: if (x is ICarrega c)
+U: interface, is
+M:
+interface ILiga { string Liga(); }
+interface ICarrega { string Carrega(); }
+
+class Celular : ILiga, ICarrega
+{
+    public string Liga() => "celular ligado";
+    public string Carrega() => "carregando";
+}
+
+class Lampada : ILiga
+{
+    public string Liga() => "lâmpada acesa";
+}
+---
+foreach (ILiga x in new List<ILiga> { new Celular(), new Lampada() })
+{
+    Console.WriteLine(x.Liga());
+    if (x is ICarrega c)
+    {
+        Console.WriteLine(c.Carrega());
+    }
+}
+# Reconhecer o formato | Usar padrões
+A: O switch reconhece o tipo e olha dentro do objeto. Dá para combinar o tipo com uma condição nos dados.
+record Bolo(int Fatias);
+record Suco(bool Gelado);
+
+string Diz(object o) => o switch
+{
+    Bolo { Fatias: 0 } => "acabou o bolo",
+    Bolo b => $"{b.Fatias} fatias",
+    Suco { Gelado: true } => "suco gelado",
+    _ => "não sei"
+};
+---
+Console.WriteLine(Diz(new Bolo(0)));
+Console.WriteLine(Diz(new Suco(true)));
+P: Crie os records Circulo, com raio, e Retangulo, com largura e altura; Crie Descreve: quadrado de 4, quando os lados são iguais, retângulo 2 x 5, círculo pequeno, com raio até 3, e círculo grande; Mostre para Retangulo 4 4, Retangulo 2 5, Circulo 2 e Circulo 9
+D: Use when para comparar largura e altura.
+U: switch, when
+M:
+record Circulo(int Raio);
+record Retangulo(int Largura, int Altura);
+
+string Descreve(object o) => o switch
+{
+    Retangulo r when r.Largura == r.Altura => $"quadrado de {r.Largura}",
+    Retangulo r => $"retângulo {r.Largura} x {r.Altura}",
+    Circulo { Raio: <= 3 } => "círculo pequeno",
+    Circulo => "círculo grande",
+    _ => "não sei"
+};
+---
+object[] l = [new Retangulo(4, 4), new Retangulo(2, 5), new Circulo(2), new Circulo(9)];
+foreach (object o in l)
+{
+    Console.WriteLine(Descreve(o));
+}
+# Tipos genéricos | Servir para qualquer valor
+A: Um tipo entre os sinais de menor e maior é preenchido na hora de usar. Uma restrição, com where, garante que o tipo sabe fazer algo, como comparar.
+T Maior<T>(T a, T b) where T : IComparable<T>
+{
+    return a.CompareTo(b) > 0 ? a : b;
+}
+---
+Console.WriteLine(Maior(3, 9));
+Console.WriteLine(Maior("uva", "caju"));
+P: Crie a classe Historico<T>, com os métodos Guarda, que acrescenta, e Ultimos, que recebe n e devolve um texto com os n últimos, separados por espaço; Use com os números 1, 2, 3 e 4 e mostre os 2 últimos; Use com os textos a e b e mostre o último
+D: TakeLast(n) pega os últimos.
+U: <T>
+M:
+class Historico<T>
+{
+    readonly List<T> itens = [];
+    public void Guarda(T x) => itens.Add(x);
+    public string Ultimos(int n) => string.Join(" ", itens.TakeLast(n));
+}
+---
+var n = new Historico<int>();
+for (int i = 1; i <= 4; i++)
+{
+    n.Guarda(i);
+}
+Console.WriteLine(n.Ultimos(2));
+var t = new Historico<string>();
+t.Guarda("a");
+t.Guarda("b");
+Console.WriteLine(t.Ultimos(1));
+# Guardar uma função | Usar Func e Action
+A: Uma variável pode guardar uma função. Func devolve um valor, e o último tipo é o da resposta. Action só executa.
+Func<int, int> dobro = x => x * 2;
+Action<string> grita = t => Console.WriteLine(t.ToUpper());
+Console.WriteLine(dobro(4));
+grita("oi");
+P: Crie Aplica, que recebe uma lista de inteiros e uma Func de int para int e mostra os resultados em uma linha, separados por espaço; Use com 1, 2 e 3 para o quadrado; Use com a mesma lista para somar 10
+D: O parâmetro é Func<int, int> f.
+U: Func
+M:
+void Aplica(List<int> l, Func<int, int> f)
+{
+    Console.WriteLine(string.Join(" ", l.Select(f)));
+}
+---
+List<int> n = [1, 2, 3];
+Aplica(n, x => x * x);
+Aplica(n, x => x + 10);
+# Acrescentar a um tipo pronto | Criar extensões
+A: Um método de extensão parece fazer parte de um tipo que não é seu. Ele fica em uma classe static, e o primeiro parâmetro leva this.
+static class Textos
+{
+    public static string Grita(this string t) => t.ToUpper() + "!";
+}
+---
+Console.WriteLine("gol".Grita());
+P: Crie as extensões EhPar, para int, que responde se é par, e Palavras, para string, que devolve quantas palavras há; Mostre sim ou não para 7 e para 10, usando EhPar; Mostre quantas palavras há em o mar está calmo
+D: Separe pelo espaço e olhe o Length.
+U: this
+M:
+static class Extras
+{
+    public static bool EhPar(this int n) => n % 2 == 0;
+    public static int Palavras(this string t) => t.Split(' ').Length;
+}
+---
+Console.WriteLine(7.EhPar() ? "sim" : "não");
+Console.WriteLine(10.EhPar() ? "sim" : "não");
+Console.WriteLine("o mar está calmo".Palavras());
+# Criar a sua exceção | Dar nome ao problema
+A: Uma exceção sua explica melhor o que aconteceu. Ela herda de Exception. O throw interrompe, e o catch escolhe qual problema vai tratar.
+class SemEstoque(string m) : Exception(m);
+---
+try
+{
+    throw new SemEstoque("Faltam 3 pães");
+}
+catch (SemEstoque e)
+{
+    Console.WriteLine(e.Message);
+}
+P: Crie SaldoInsuficiente; Crie Conta, com saldo 50 e o método Saca, que lança a exceção com Faltam 30 reais, com o valor certo; Saque 20 e mostre o saldo; Tente sacar 60 e mostre a mensagem; No finally, mostre Fim
+D: O que falta é o valor menos o saldo.
+U: throw, finally
+M:
+class SaldoInsuficiente(string m) : Exception(m);
+
+class Conta
+{
+    public int Saldo { get; private set; } = 50;
+    public void Saca(int v)
+    {
+        if (v > Saldo)
+        {
+            throw new SaldoInsuficiente($"Faltam {v - Saldo} reais");
+        }
+        Saldo -= v;
+    }
+}
+---
+var c = new Conta();
+try
+{
+    c.Saca(20);
+    Console.WriteLine(c.Saldo);
+    c.Saca(60);
+}
+catch (SaldoInsuficiente e)
+{
+    Console.WriteLine(e.Message);
+}
+finally
+{
+    Console.WriteLine("Fim");
+}
+# Struct ou classe | Copiar ou compartilhar
+A: Um struct é copiado quando você guarda em outra variável. Uma classe é compartilhada: as duas variáveis apontam para o mesmo objeto.
+struct Ponto { public int X; }
+class Caixa { public int X; }
+---
+var a = new Ponto { X = 1 };
+var b = a;
+b.X = 9;
+Console.WriteLine(a.X);
+var c = new Caixa { X = 1 };
+var d = c;
+d.X = 9;
+Console.WriteLine(c.X);
+P: Crie o record Cor, com R, G e B; Crie vermelho com 255 0 0; Crie rosa a partir dele, com G e B em 180, usando with; Mostre os dois; Mostre se vermelho é igual a um novo record com os mesmos valores
+D: O record compara pelos dados, e o with faz uma cópia com mudanças.
+U: record, with
+M:
+record Cor(int R, int G, int B);
+---
+var vermelho = new Cor(255, 0, 0);
+var rosa = vermelho with { G = 180, B = 180 };
+Console.WriteLine(vermelho);
+Console.WriteLine(rosa);
+Console.WriteLine(vermelho == new Cor(255, 0, 0));
+# Desafio: zoológico | Juntar herança, contrato e padrões
+A: O programa principal não precisa conhecer cada bicho. Ele usa a classe de cima e os contratos, e cada tipo responde do seu jeito.
+abstract class Bicho
+{
+    public abstract int Comida();
+}
+---
+List<Bicho> l = [];
+Console.WriteLine(l.Sum(b => b.Comida()));
+P: Crie a classe abstrata Bicho, com nome e Comida em quilos; Crie a interface IPerigoso, com Aviso; Leao come 8 e avisa Não chegue perto; Girafa come 30; Crie os dois com nome Simba e Mel; Mostre: Simba come 8; Mostre o aviso de quem for perigoso; Mostre o total de comida
+D: O construtor principal da filha passa o nome para a de cima.
+U: abstract, interface
+M:
+abstract class Bicho(string nome)
+{
+    public string Nome => nome;
+    public abstract int Comida();
+}
+
+interface IPerigoso { string Aviso(); }
+
+class Leao(string nome) : Bicho(nome), IPerigoso
+{
+    public override int Comida() => 8;
+    public string Aviso() => "Não chegue perto";
+}
+
+class Girafa(string nome) : Bicho(nome)
+{
+    public override int Comida() => 30;
+}
+---
+List<Bicho> l = [new Leao("Simba"), new Girafa("Mel")];
+foreach (Bicho b in l)
+{
+    Console.WriteLine($"{b.Nome} come {b.Comida()}");
+    if (b is IPerigoso p)
+    {
+        Console.WriteLine(p.Aviso());
+    }
+}
+Console.WriteLine(l.Sum(b => b.Comida()));
+=== C# de verdade
+# Datas | Usar DateOnly e TimeSpan
+A: DateOnly guarda só o dia. As contas devolvem uma data nova. Subtrair os números de dia mostra a distância entre duas datas.
+var d = new DateOnly(2027, 1, 30);
+Console.WriteLine(d.AddDays(3).ToString("dd/MM/yyyy"));
+Console.WriteLine(d.DayOfWeek);
+P: Crie 28 de fevereiro de 2028; Mostre o dia seguinte no formato dd/MM/yyyy; Mostre quantos dias faltam até 25 de dezembro de 2028, com DayNumber; Mostre se o ano é bissexto, com DateTime.IsLeapYear
+D: Natal.DayNumber menos o DayNumber da outra data.
+U: DateOnly
+M:
+var d = new DateOnly(2028, 2, 28);
+Console.WriteLine(d.AddDays(1).ToString("dd/MM/yyyy"));
+var natal = new DateOnly(2028, 12, 25);
+Console.WriteLine(natal.DayNumber - d.DayNumber);
+Console.WriteLine(DateTime.IsLeapYear(2028));
+# Dinheiro com exatidão | Usar decimal
+A: O double erra nas casas finais. O decimal foi feito para dinheiro: a conta sai exata. O número leva a letra m no fim.
+Console.WriteLine(0.1 + 0.2 == 0.3);
+Console.WriteLine(0.1m + 0.2m == 0.3m);
+P: Um lanche custa 7.35; Compre 3 e mostre o total com duas casas; Pague com 30 e mostre o troco com duas casas; Divida o total por 2 pessoas e mostre com duas casas, arredondando com Math.Round
+D: Escreva 7.35m.
+U: decimal
+M:
+decimal preco = 7.35m;
+decimal total = preco * 3;
+Console.WriteLine($"{total:F2}");
+Console.WriteLine($"{30 - total:F2}");
+Console.WriteLine($"{Math.Round(total / 2, 2):F2}");
+# Fechar sozinho | Usar using
+A: O que é aberto precisa ser fechado. Com using, o objeto é liberado no fim do bloco, mesmo se der erro. Vale para tudo que é IDisposable.
+class Porta : IDisposable
+{
+    public Porta() => Console.WriteLine("abriu");
+    public void Dispose() => Console.WriteLine("fechou");
+}
+---
+using (var p = new Porta())
+{
+    Console.WriteLine("usando");
+}
+P: Com File.CreateText e using, grave um e dois em notas.txt, uma por linha; Depois, com File.OpenText e using, leia e mostre a primeira linha
+D: O escritor tem WriteLine, e o leitor tem ReadLine.
+U: using
+M:
+using (var w = File.CreateText("notas.txt"))
+{
+    w.WriteLine("um");
+    w.WriteLine("dois");
+}
+using (var r = File.OpenText("notas.txt"))
+{
+    Console.WriteLine(r.ReadLine());
+}
+# Guardar em JSON | Trocar dados com outros programas
+A: O JSON é o formato mais usado para trocar dados. O JsonSerializer transforma um objeto em texto e o texto em objeto.
+record Ponto(int X, int Y);
+---
+string t = System.Text.Json.JsonSerializer.Serialize(new Ponto(3, 7));
+Console.WriteLine(t);
+P: Crie o record Aluno, com Nome e Nota; Transforme uma lista com Lia 9 e Davi 7 em JSON e mostre; Leia o texto de volta com Deserialize para List<Aluno>; Mostre a soma das notas
+D: Deserialize recebe o tipo entre os sinais de menor e maior.
+U: Serialize, Deserialize
+M:
+record Aluno(string Nome, int Nota);
+---
+List<Aluno> l = [new("Lia", 9), new("Davi", 7)];
+string t = System.Text.Json.JsonSerializer.Serialize(l);
+Console.WriteLine(t);
+var lidos = System.Text.Json.JsonSerializer.Deserialize<List<Aluno>>(t);
+Console.WriteLine(lidos.Sum(a => a.Nota));
+# Esperar sem travar | Usar async e await
+A: Uma tarefa demorada, como baixar um arquivo, não deve travar o programa. Um método com async pode usar await, que espera e deixa o resto continuar.
+async Task<int> Busca()
+{
+    await Task.Delay(50);
+    return 42;
+}
+---
+Console.WriteLine("pedindo");
+int n = await Busca();
+Console.WriteLine(n);
+P: Crie Prepara, que recebe um nome e os milissegundos, espera e devolve: pão pronto; Peça pão com 80 e café com 40; Espere os dois com Task.WhenAll; Mostre os resultados, um por linha, na ordem em que foram pedidos
+D: WhenAll devolve um vetor com os resultados, na ordem dos pedidos.
+U: async, await, WhenAll
+M:
+async Task<string> Prepara(string nome, int ms)
+{
+    await Task.Delay(ms);
+    return $"{nome} pronto";
+}
+---
+var r = await Task.WhenAll(Prepara("pão", 80), Prepara("café", 40));
+foreach (string s in r)
+{
+    Console.WriteLine(s);
+}
+# Trabalho em paralelo | Contar sem se perder
+A: Se várias tarefas somam na mesma variável, uma pode apagar a conta da outra. O Interlocked soma sem deixar ninguém entrar no meio.
+int total = 0;
+Parallel.For(0, 1000, i => Interlocked.Increment(ref total));
+Console.WriteLine(total);
+P: Some os números de 1 a 10000 com Parallel.For e Interlocked.Add; Mostre a soma; Faça a mesma conta com Enumerable.Range e Sum; Mostre se as duas são iguais
+D: O fim do Parallel.For não entra na conta.
+U: Parallel.For, Interlocked
+M:
+int soma = 0;
+Parallel.For(1, 10001, i => Interlocked.Add(ref soma, i));
+Console.WriteLine(soma);
+int outra = Enumerable.Range(1, 10000).Sum();
+Console.WriteLine(soma == outra);
+# Organizar um projeto | Entender o dotnet e o NuGet
+A: Um projeto tem um arquivo com o final csproj, que guarda a versão e as bibliotecas. Vários projetos juntos formam uma solução.
+- dotnet new console: cria um projeto
+- dotnet run: compila e executa
+- dotnet add package Nome: baixa uma biblioteca
+A: O NuGet é o lugar das bibliotecas do .NET. Antes de usar uma, veja se ela é mantida, quem fez e qual é a licença.
+- Muita gente usa?
+- Recebeu correções este ano?
+- A licença permite o seu uso?
+Q: Qual comando cria um projeto de terminal? | dotnet new console | dotnet run | csc novo | Ele cria a pasta com o csproj e o Program.cs.
+Q: Onde fica a lista de bibliotecas do projeto? | No arquivo csproj | No Program.cs | No NuGet | Ao compilar, o que falta é baixado.
+O: Coloque em ordem. | Criar o projeto | Acrescentar bibliotecas | Escrever o código | Rodar os testes | Publicar
+# Testar com xUnit | Conhecer os testes automáticos
+A: O xUnit é uma biblioteca de testes. Cada teste é um método marcado com Fact. O Assert Equal compara o esperado com o resultado.
+- [Fact]: marca um teste
+- Assert.Equal(8, Dobro(4)): precisa ser igual
+- Assert.Throws: precisa dar erro
+A: Um bom teste prepara, executa e confere uma regra só. O nome dele diz a regra, e assim a falha já explica o que quebrou.
+- Preparar: criar os dados
+- Executar: chamar o método
+- Conferir: comparar
+Q: O que é o Fact? | A marca de um método de teste | Um tipo de número | Um comando do terminal | O dotnet test procura os métodos com essa marca.
+Q: Quantas regras um teste deve conferir? | Uma | Todas | Nenhuma | Assim, quando falha, você sabe qual regra quebrou.
+O: Coloque as partes do teste em ordem. | Preparar | Executar | Conferir
+# Eventos com dados | Avisar quem quiser ouvir
+A: Um objeto pode avisar que algo aconteceu, sem saber quem está ouvindo. O evento é uma lista de funções, e a interrogação evita erro quando ninguém ouve.
+class Sino
+{
+    public event Action<string> Tocou;
+    public void Toca(string m) => Tocou?.Invoke(m);
+}
+---
+var s = new Sino();
+s.Tocou += m => Console.WriteLine($"Ouvi: {m}");
+s.Toca("recreio");
+P: Crie Tanque, com nível 0 e capacidade 100; O método Enche soma e avisa Cheio quando chegar a 100 ou mais, sem passar de 100, e Mudou com o nível novo; Ligue os dois eventos a mensagens: Nível: 60 e Transbordou; Encha 60 e depois 70
+D: Avise Mudou primeiro e Cheio depois.
+U: event
+M:
+class Tanque
+{
+    int nivel = 0;
+    public event Action<int> Mudou;
+    public event Action Cheio;
+    public void Enche(int n)
+    {
+        nivel = Math.Min(100, nivel + n);
+        Mudou?.Invoke(nivel);
+        if (nivel == 100)
+        {
+            Cheio?.Invoke();
+        }
+    }
+}
+---
+var t = new Tanque();
+t.Mudou += n => Console.WriteLine($"Nível: {n}");
+t.Cheio += () => Console.WriteLine("Transbordou");
+t.Enche(60);
+t.Enche(70);
+# Projeto: controle de gastos | Fazer um programa inteiro
+A: O projeto junta records, LINQ, arquivo JSON e um menu. Os dados ficam em uma lista, e cada comando é um caso do switch.
+record Gasto(string Tipo, decimal Valor);
+---
+List<Gasto> l = [new("feira", 50m), new("luz", 80m)];
+Console.WriteLine($"{l.Sum(g => g.Valor):F2}");
+P: Leia comandos até vir sair; gasta feira 50 guarda um gasto; total mostra a soma com duas casas; tipos mostra cada tipo e a soma, em ordem de nome: feira 70.00; maior mostra o tipo do maior gasto; Valor que não é número mostra Valor inválido
+D: decimal.TryParse confere o valor.
+E: gasta feira 50;gasta luz 80;gasta feira 20;total;tipos;maior;sair => 150.00 | feira 70.00 | luz 80.00 | luz
+E: gasta feira abc;total;sair => Valor inválido | 0.00
+U: record, switch
+M:
+record Gasto(string Tipo, decimal Valor);
+---
+List<Gasto> l = [];
+while (true)
+{
+    Console.Write("Comando? ");
+    string[] p = Console.ReadLine().Split(' ');
+    if (p[0] == "sair")
+    {
+        break;
+    }
+    switch (p[0])
+    {
+        case "gasta" when decimal.TryParse(p[2], out decimal v):
+            l.Add(new(p[1], v));
+            break;
+        case "gasta":
+            Console.WriteLine("Valor inválido");
+            break;
+        case "total":
+            Console.WriteLine($"{l.Sum(g => g.Valor):F2}");
+            break;
+        case "tipos":
+            foreach (var g in l.GroupBy(g => g.Tipo).OrderBy(g => g.Key))
+            {
+                Console.WriteLine($"{g.Key} {g.Sum(x => x.Valor):F2}");
+            }
+            break;
+        case "maior":
+            Console.WriteLine(l.MaxBy(g => g.Valor)?.Tipo ?? "nenhum");
+            break;
+        default:
+            Console.WriteLine("Não conheço");
+            break;
+    }
+}

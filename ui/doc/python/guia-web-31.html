@@ -1,0 +1,140 @@
+<h1>Aplicativos na página</h1>
+<h2 id="l1">Um ouvinte para muitos</h2>
+<p>Usar delegação.</p>
+<p>Em vez de ligar um evento em cada item, ligue um só no pai. O target diz onde foi o clique, e o closest sobe até o elemento que interessa.</p>
+<div class="lg"><pre>&lt;ul&gt;&lt;li&gt;Ana&lt;/li&gt;&lt;li&gt;Rui&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-func">document</span>.querySelector(<span class="k-txt">"ul"</span>).addEventListener(<span class="k-txt">"click"</span>, (e) =&gt; {
+  <span class="k-chave">const</span> li = e.target.closest(<span class="k-txt">"li"</span>);
+  <span class="k-chave">if</span> (li) <span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>).textContent = li.textContent;
+});
+</pre></div>
+<div class="note"><p>Lembrete: li.remove() tira da página.</p></div>
+<p><strong>Exercício:</strong> Um clique em qualquer li tira ele da lista; O parágrafo mostra quantos sobraram, assim: Restam 2.</p>
+<h2 id="l2">Dados no elemento</h2>
+<p>Usar data e dataset.</p>
+<p>Um atributo que começa com data guarda um valor seu na tag. No JavaScript, ele aparece em dataset. É bom para preço, código e situação.</p>
+<div class="lg"><pre>&lt;button data-preco=<span class="k-txt">"7"</span>&gt;Pastel&lt;/button&gt;
+&lt;p&gt;&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">const</span> b = <span class="k-func">document</span>.querySelector(<span class="k-txt">"button"</span>);
+b.addEventListener(<span class="k-txt">"click"</span>, () =&gt; {
+  <span class="k-chave">const</span> p = <span class="k-func">Number</span>(b.dataset.preco);
+  <span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>).textContent = p * <span class="k-num">2</span>;
+});
+</pre></div>
+<div class="note"><p>Lembrete: Um laço em querySelectorAll liga todos os botões.</p></div>
+<p><strong>Exercício:</strong> Cada botão tem o preço em data-preco; Ao clicar, some no total; O parágrafo mostra: Total: 12.</p>
+<h2 id="l3">Escolhas e marcas</h2>
+<p>Ler select e checkbox.</p>
+<p>O select guarda a opção escolhida em value. A caixa de marcar guarda verdadeiro ou falso em checked. Os dois avisam a mudança com o evento change.</p>
+<div class="lg"><pre>&lt;label&gt;&lt;input type=<span class="k-txt">"checkbox"</span>&gt; Com gelo&lt;/label&gt;
+&lt;p&gt;Sem gelo&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">const</span> c = <span class="k-func">document</span>.querySelector(<span class="k-txt">"input"</span>);
+c.addEventListener(<span class="k-txt">"change"</span>, () =&gt; {
+  <span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>).textContent =
+    c.checked ? <span class="k-txt">"Com gelo"</span> : <span class="k-txt">"Sem gelo"</span>;
+});
+</pre></div>
+<div class="note"><p>Lembrete: Uma função calcula e mostra. Os dois eventos chamam a mesma função.</p></div>
+<p><strong>Exercício:</strong> Escolher o tamanho ou marcar a borda atualiza o parágrafo; Os preços são P 20, M 30 e G 40, e a borda soma 5; Mostre: R$ 35.</p>
+<h2 id="l4">Conferir um formulário</h2>
+<p>Avisar perto do erro.</p>
+<p>Confira os campos no envio. Se algo estiver errado, diga o que fazer, perto do campo, e não apague o que a pessoa escreveu.</p>
+<div class="lg"><pre>&lt;form&gt;&lt;input&gt;&lt;button&gt;Enviar&lt;/button&gt;&lt;/form&gt;
+&lt;p&gt;&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-func">document</span>.querySelector(<span class="k-txt">"form"</span>).addEventListener(<span class="k-txt">"submit"</span>, (e) =&gt; {
+  e.preventDefault();
+  <span class="k-chave">const</span> v = <span class="k-func">document</span>.querySelector(<span class="k-txt">"input"</span>).value.trim();
+  <span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>).textContent =
+    v.length &lt; <span class="k-num">3</span> ? <span class="k-txt">"Escreva pelo menos 3 letras"</span> : <span class="k-txt">"Enviado"</span>;
+});
+</pre></div>
+<div class="note"><p>Lembrete: includes responde se um texto contém outro.</p></div>
+<p><strong>Exercício:</strong> No envio, confira o nome, com 2 letras ou mais, e o e-mail, que precisa ter @; Mostre Nome curto demais, Falta o @ no e-mail ou Cadastro feito; Mostre um problema de cada vez, começando pelo nome.</p>
+<h2 id="l5">Procurar enquanto digita</h2>
+<p>Filtrar uma lista na tela.</p>
+<p>A cada letra, filtre os dados e desenhe a lista de novo. Guarde os dados no código, e não na página: a tela é só um retrato deles.</p>
+<div class="lg"><pre>&lt;input&gt;
+&lt;ul&gt;&lt;/ul&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">const</span> nomes = [<span class="k-txt">"Ana"</span>, <span class="k-txt">"Mariana"</span>, <span class="k-txt">"Rui"</span>];
+<span class="k-func">document</span>.querySelector(<span class="k-txt">"input"</span>).addEventListener(<span class="k-txt">"input"</span>, (e) =&gt; {
+  <span class="k-chave">const</span> t = e.target.value.toLowerCase();
+  <span class="k-chave">const</span> achados = nomes.filter((n) =&gt; n.toLowerCase().includes(t));
+  <span class="k-func">document</span>.querySelector(<span class="k-txt">"ul"</span>).textContent = achados.join(<span class="k-txt">", "</span>);
+});
+</pre></div>
+<div class="note"><p>Lembrete: Uma função mostra(lista) limpa o ul e cria os li.</p></div>
+<p><strong>Exercício:</strong> No começo, mostre todas as cidades, uma em cada li; Ao digitar, mostre só as que têm o texto, sem ligar para maiúsculas; Se nenhuma servir, mostre um li com Nada encontrado.</p>
+<h2 id="l6">Abas</h2>
+<p>Mostrar uma parte de cada vez.</p>
+<p>O atributo hidden esconde um elemento de verdade, até do leitor de tela. Em abas, mostre uma parte, esconda as outras e marque o botão escolhido.</p>
+<div class="lg"><pre>&lt;button&gt;Ver resposta&lt;/button&gt;
+&lt;p hidden&gt;É 42&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-func">document</span>.querySelector(<span class="k-txt">"button"</span>).addEventListener(<span class="k-txt">"click"</span>, () =&gt; {
+  <span class="k-chave">const</span> p = <span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>);
+  p.hidden = !p.hidden;
+});
+</pre></div>
+<div class="note"><p>Lembrete: O segundo parâmetro do forEach é a posição.</p></div>
+<p><strong>Exercício:</strong> Cada botão mostra a seção com o mesmo número e esconde as outras; Escreva no h1 o texto do botão escolhido.</p>
+<h2 id="l7">Cronômetro</h2>
+<p>Controlar o tempo.</p>
+<p>Guarde o número que o setInterval devolve. Com ele, você para e recomeça. Uma variável vazia quer dizer que o relógio está parado.</p>
+<div class="lg"><pre>&lt;h1&gt;0&lt;/h1&gt;
+&lt;button&gt;Começar&lt;/button&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">let</span> n = <span class="k-num">0</span>;
+<span class="k-chave">let</span> id = <span class="k-chave">null</span>;
+<span class="k-func">document</span>.querySelector(<span class="k-txt">"button"</span>).addEventListener(<span class="k-txt">"click"</span>, () =&gt; {
+  <span class="k-chave">if</span> (id) <span class="k-chave">return</span>;
+  id = setInterval(() =&gt; {
+    n++;
+    <span class="k-func">document</span>.querySelector(<span class="k-txt">"h1"</span>).textContent = n;
+  }, <span class="k-num">1000</span>);
+});
+</pre></div>
+<div class="note"><p>Lembrete: clearInterval(id) e depois id = null.</p></div>
+<p><strong>Exercício:</strong> O botão começa e para: o texto dele alterna entre Começar e Parar; Enquanto anda, o h1 soma 1 a cada 100 milissegundos; Zerar para tudo, volta a 0 e mostra Começar.</p>
+<h2 id="l8">Desenhar com canvas</h2>
+<p>Pintar pela página.</p>
+<p>O canvas é uma folha em branco. Peça o contexto, escolha a cor e desenhe. O x cresce para a direita, e o y, para baixo.</p>
+<div class="lg"><pre>&lt;canvas width=<span class="k-txt">"260"</span> height=<span class="k-txt">"140"</span>&gt;&lt;/canvas&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">const</span> c = <span class="k-func">document</span>.querySelector(<span class="k-txt">"canvas"</span>).getContext(<span class="k-txt">"2d"</span>);
+c.fillStyle = <span class="k-txt">"skyblue"</span>;
+c.fillRect(<span class="k-num">0</span>, <span class="k-num">0</span>, <span class="k-num">260</span>, <span class="k-num">140</span>);
+c.fillStyle = <span class="k-txt">"gold"</span>;
+c.beginPath();
+c.arc(<span class="k-num">200</span>, <span class="k-num">40</span>, <span class="k-num">24</span>, <span class="k-num">0</span>, <span class="k-func">Math</span>.PI * <span class="k-num">2</span>);
+c.fill();
+</pre></div>
+<div class="note"><p>Lembrete: Um laço com o passo de 50.</p></div>
+<p><strong>Exercício:</strong> Pinte o fundo todo de navy; Desenhe 5 estrelas brancas, que são quadrados de 6 por 6, em x de 30, 80, 130, 180 e 230 e y 40; Escreva no parágrafo: 5 estrelas, contando no laço.</p>
+<h2 id="l9">Organizar em módulos</h2>
+<p>Dividir o código da página.</p>
+<p>Um site grande divide o JavaScript em arquivos. O export oferece uma função, e o import pega em outro arquivo. Cada módulo cuida de um assunto.</p>
+<ul><li>dados.js: busca e guarda</li><li>tela.js: desenha na página</li><li>programa.js: liga os dois</li></ul>
+<p>Bibliotecas como React, Vue e Svelte seguem a ideia que você já usa: os dados mudam, e a tela é desenhada de novo a partir deles.</p>
+<ul><li>Aprenda bem o JavaScript primeiro</li><li>Escolha uma biblioteca por vez</li><li>Leia o código de projetos abertos</li></ul>
+<p><strong>O que o export faz?</strong> Oferece algo para outro arquivo usar. Quem quiser usar escreve import.</p>
+<p><strong>Por que separar dados e tela?</strong> Porque cada parte fica menor e mais fácil de testar. Também dá para trocar a tela sem mexer nos dados.</p>
+<h2 id="l10">Projeto: jogo da velha</h2>
+<p>Fazer um jogo inteiro.</p>
+<p>Guarde o tabuleiro em uma lista de nove lugares e desenhe a partir dela. Depois de cada jogada, confira as oito linhas e troque a vez.</p>
+<div class="lg"><pre>&lt;div&gt;&lt;button&gt;&lt;/button&gt;&lt;button&gt;&lt;/button&gt;&lt;/div&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">const</span> t = [<span class="k-txt">""</span>, <span class="k-txt">""</span>];
+<span class="k-chave">const</span> b = <span class="k-func">document</span>.querySelectorAll(<span class="k-txt">"button"</span>);
+b.forEach((x, i) =&gt; x.addEventListener(<span class="k-txt">"click"</span>, () =&gt; {
+  t[i] = <span class="k-txt">"X"</span>;
+  x.textContent = t[i];
+}));
+</pre></div>
+<div class="note"><p>Lembrete: Uma lista com as oito linhas, e some para ver se as três casas são iguais e não vazias.</p></div>
+<p><strong>Exercício:</strong> São 9 botões; X começa, e a vez alterna; Casa ocupada não muda; O parágrafo mostra Vez de O, e, no fim, X venceu ou Empate; Depois do fim, os cliques não fazem nada.</p>

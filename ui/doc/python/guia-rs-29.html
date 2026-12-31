@@ -1,0 +1,178 @@
+<h1>Dono e empréstimo a fundo em Rust</h1>
+<h2 id="l1">Quando o valor sai de cena</h2>
+<p>Entender o escopo.</p>
+<p>Cada valor vive até o fim do bloco em que o dono está. Nessa hora ele é liberado sozinho. O Drop mostra o momento exato.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Balao</span>(&amp;'<span class="k-func">static</span> <span class="k-chave">str</span>);
+
+<span class="k-chave">impl</span> <span class="k-func">Drop</span> <span class="k-chave">for</span> Balao {
+    <span class="k-chave">fn</span> <span class="k-func">drop</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>) {
+        <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{} estourou</span><span class="k-txt">"</span>, <span class="k-func">self</span>.<span class="k-num">0</span>);
+    }
+}
+
+<span class="k-chave">let</span> _a = Balao(<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>);
+{
+    <span class="k-chave">let</span> _b = Balao(<span class="k-txt">"</span><span class="k-txt">verde</span><span class="k-txt">"</span>);
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">dentro</span><span class="k-txt">"</span>);
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">fora</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>dentro
+verde estourou
+fora
+azul estourou</pre>
+<div class="note"><p>Lembrete: A ordem mostra quem vive mais.</p></div>
+<p><strong>Exercício:</strong> Crie Luz, com um nome, que mostra: sala apagou quando é liberada; Crie sala no main; Crie cozinha dentro de um bloco; Mostre jantar dentro do bloco; Mostre dormir depois dele.</p>
+<h2 id="l2">Entregar para uma função</h2>
+<p>Perder e receber de volta.</p>
+<p>Passar uma String para uma função entrega a posse. Quem chamou não pode mais usar. A função pode devolver o valor, ou só pegar emprestado, que é melhor.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">enfeita</span>(<span class="k-chave">mut</span> t: <span class="k-func">String</span>) -&gt; <span class="k-func">String</span> {
+    t.push(<span class="k-txt">'*'</span>);
+    t
+}
+
+<span class="k-chave">let</span> a = <span class="k-func">String</span>::from(<span class="k-txt">"</span><span class="k-txt">oi</span><span class="k-txt">"</span>);
+<span class="k-chave">let</span> b = enfeita(a);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{b}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>oi*</pre>
+<div class="note"><p>Lembrete: O parâmetro vira &amp;str, e a chamada usa &amp;nome.</p></div>
+<p><strong>Exercício:</strong> O código não compila, porque mostra fica com o texto; Mude mostra para pegar emprestado; As duas linhas aparecem: Ana e Ana de novo.</p>
+<h2 id="l3">Um muda ou muitos leem</h2>
+<p>A regra dos empréstimos.</p>
+<p>Em cada momento, ou uma pessoa muda, ou várias leem. Nunca as duas coisas. Essa regra evita defeitos que em outras linguagens só aparecem com o programa rodando.</p>
+<div class="lg"><pre><span class="k-chave">let</span> <span class="k-chave">mut</span> l = <span class="k-func">vec!</span>[<span class="k-num">1</span>, <span class="k-num">2</span>];
+<span class="k-chave">let</span> primeiro = l[<span class="k-num">0</span>];
+l.push(<span class="k-num">3</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{primeiro} {}</span><span class="k-txt">"</span>, l.len());
+</pre></div>
+<p>Mostra:</p>
+<pre>1 3</pre>
+<div class="note"><p>Lembrete: Tire o &amp; e o empréstimo acaba na mesma linha.</p></div>
+<p><strong>Exercício:</strong> O código não compila, porque lê a lista emprestada enquanto acrescenta; Conserte copiando o número antes de acrescentar; Mostre 10; Mostre 4.</p>
+<h2 id="l4">Copiar é de graça às vezes</h2>
+<p>Diferenciar Copy e Clone.</p>
+<p>Números, letras e verdadeiro ou falso são copiados sozinhos. Textos e listas não. Um tipo seu pode pedir as duas coisas, se só tiver dados simples.</p>
+<div class="lg"><pre><span class="k-coment">#[</span><span class="k-coment">derive(Clone, Copy)</span><span class="k-coment">]</span>
+<span class="k-chave">struct</span> <span class="k-func">Ponto</span> { x: <span class="k-chave">i32</span>, y: <span class="k-chave">i32</span> }
+
+<span class="k-chave">let</span> a = Ponto { x: <span class="k-num">1</span>, y: <span class="k-num">2</span> };
+<span class="k-chave">let</span> <span class="k-chave">mut</span> b = a;
+b.x = <span class="k-num">9</span>;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{} {} {}</span><span class="k-txt">"</span>, a.x, b.x, a.y);
+</pre></div>
+<p>Mostra:</p>
+<pre>1 9 2</pre>
+<div class="note"><p>Lembrete: O derive vai na linha de cima do struct.</p></div>
+<p><strong>Exercício:</strong> Crie Cor, com r, g e b do tipo u8, que pode ser copiada; Crie preto com 0 0 0; Copie para cinza e mude os três para 128; Mostre o r de cada um.</p>
+<h2 id="l5">Guardar algo emprestado</h2>
+<p>Usar tempos de vida.</p>
+<p>Se um struct guarda um texto emprestado, o Rust precisa saber que o texto vive pelo menos o mesmo tempo. A marca com apóstrofo e uma letra diz isso.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Trecho</span>&lt;'a&gt; {
+    texto: <span class="k-chave">&amp;</span>'a <span class="k-chave">str</span>,
+}
+
+<span class="k-chave">let</span> livro = <span class="k-func">String</span>::from(<span class="k-txt">"</span><span class="k-txt">Era uma vez. Fim.</span><span class="k-txt">"</span>);
+<span class="k-chave">let</span> t = Trecho { texto: <span class="k-func">livro</span>.split(<span class="k-txt">'.'</span>).next().unwrap() };
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, t.texto);
+</pre></div>
+<p>Mostra:</p>
+<pre>Era uma vez</pre>
+<div class="note"><p>Lembrete: fn maior&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str</p></div>
+<p><strong>Exercício:</strong> Crie maior, que recebe dois textos emprestados e devolve o mais comprido, também emprestado, com o tempo de vida 'a; Mostre o maior entre casa e apartamento; Mostre o maior entre lua e sol grande.</p>
+<h2 id="l6">Mudar o que foi emprestado</h2>
+<p>Usar referências que mudam.</p>
+<p>Com uma referência que muda, o asterisco acessa o valor de verdade. Em uma lista, o iter mut entrega cada item pronto para ser alterado.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">soma_um</span>(n: <span class="k-chave">&amp;</span><span class="k-func">mut</span> <span class="k-chave">i32</span>) {
+    *n += <span class="k-num">1</span>;
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> x = <span class="k-num">5</span>;
+soma_um(&amp;<span class="k-chave">mut</span> x);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{x}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>6</pre>
+<div class="note"><p>Lembrete: Guarde um dos valores antes de trocar.</p></div>
+<p><strong>Exercício:</strong> Crie troca, que recebe duas referências de i32 que mudam e troca os valores; Com a 1 e b 2, troque e mostre os dois; Com a lista 1, 2 e 3, some 10 em cada item com iter_mut e mostre com {:?}.</p>
+<h2 id="l7">Guardar em outro lugar</h2>
+<p>Usar Box.</p>
+<p>O Box guarda o valor em outra parte da memória e fica só com o endereço. É assim que um tipo pode conter ele mesmo, como em uma lista ligada.</p>
+<div class="lg"><pre><span class="k-chave">enum</span> <span class="k-func">Lista</span> {
+    Item(<span class="k-chave">i32</span>, <span class="k-func">Box</span>&lt;Lista&gt;),
+    Fim,
+}
+
+<span class="k-chave">fn</span> <span class="k-func">soma</span>(l: <span class="k-chave">&amp;</span><span class="k-func">Lista</span>) -&gt; <span class="k-chave">i32</span> {
+    <span class="k-chave">match</span> l {
+        Lista::Item(v, resto) =&gt; v + soma(resto),
+        Lista::Fim =&gt; <span class="k-num">0</span>,
+    }
+}
+
+<span class="k-chave">let</span> l = Lista::Item(<span class="k-num">1</span>, <span class="k-func">Box</span>::new(Lista::Item(<span class="k-num">2</span>, <span class="k-func">Box</span>::new(Lista::Fim))));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, soma(&amp;l));
+</pre></div>
+<p>Mostra:</p>
+<pre>3</pre>
+<div class="note"><p>Lembrete: O tamanho é 1 mais o tamanho do resto.</p></div>
+<p><strong>Exercício:</strong> Use a mesma Lista; Crie tamanho, que conta os itens com recursão; Monte a lista 5, 6 e 7; Mostre o tamanho; Mostre a soma.</p>
+<h2 id="l8">Mais de um dono</h2>
+<p>Usar Rc e RefCell.</p>
+<p>Às vezes duas partes precisam do mesmo valor. O Rc conta quantos donos há. O RefCell deixa mudar por dentro, conferindo a regra com o programa rodando.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::cell::RefCell;
+<span class="k-chave">use</span> std::rc::Rc;
+
+<span class="k-chave">let</span> conta = Rc::new(RefCell::new(<span class="k-num">10</span>));
+<span class="k-chave">let</span> outra = Rc::clone(&amp;conta);
+*outra.borrow_mut() += <span class="k-num">5</span>;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, conta.borrow());
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, Rc::strong_count(&amp;conta));
+</pre></div>
+<p>Mostra:</p>
+<pre>15
+2</pre>
+<div class="note"><p>Lembrete: borrow_mut para mudar e borrow para ler.</p></div>
+<p><strong>Exercício:</strong> Crie um cofre compartilhado, com 100; Crie os clones ana e rui; Ana põe 50 e Rui tira 30; Mostre o valor do cofre; Mostre quantos donos existem.</p>
+<h2 id="l9">Uma árvore de verdade</h2>
+<p>Usar Option e Box juntos.</p>
+<p>Cada nó pode ter ou não ter um filho de cada lado. Option diz que pode faltar, e Box guarda o filho. O match cuida dos dois casos.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">No</span> {
+    v: <span class="k-chave">i32</span>,
+    esq: <span class="k-func">Option</span>&lt;<span class="k-func">Box</span>&lt;No&gt;&gt;,
+    dir: <span class="k-func">Option</span>&lt;<span class="k-func">Box</span>&lt;No&gt;&gt;,
+}
+
+<span class="k-chave">let</span> folha = No { v: <span class="k-num">1</span>, esq: <span class="k-func">None</span>, dir: <span class="k-func">None</span> };
+<span class="k-chave">let</span> raiz = No { v: <span class="k-num">5</span>, esq: <span class="k-func">Some</span>(<span class="k-func">Box</span>::new(folha)), dir: <span class="k-func">None</span> };
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, raiz.v);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, raiz.esq.unwrap().v);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, raiz.dir.is_none());
+</pre></div>
+<p>Mostra:</p>
+<pre>5
+1
+true</pre>
+<div class="note"><p>Lembrete: No caso None, troque o conteúdo por Some de um nó novo.</p></div>
+<p><strong>Exercício:</strong> Use o mesmo No; Crie insere, que recebe &amp;mut Option&lt;Box&lt;No&gt;&gt; e um valor e põe no lugar certo: menores à esquerda; Crie mostra, que mostra em ordem; Insira 50, 30, 70 e 40; Mostre tudo.</p>
+<h2 id="l10">Desafio: pilha com regras</h2>
+<p>Juntar posse e empréstimo.</p>
+<p>Decida para cada método se ele lê, muda ou consome. O primeiro parâmetro conta isso: emprestado, emprestado para mudar, ou o valor inteiro.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Caixa</span> { itens: <span class="k-func">Vec</span>&lt;<span class="k-func">String</span>&gt; }
+
+<span class="k-chave">impl</span> Caixa {
+    <span class="k-chave">fn</span> <span class="k-func">abre</span>(<span class="k-func">self</span>) -&gt; <span class="k-func">Vec</span>&lt;<span class="k-func">String</span>&gt; {
+        <span class="k-func">self</span>.itens
+    }
+}
+
+<span class="k-chave">let</span> c = Caixa { itens: <span class="k-func">vec</span>![<span class="k-txt">"</span><span class="k-txt">livro</span><span class="k-txt">"</span>.to_string()] };
+<span class="k-chave">let</span> dentro = c.abre();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, dentro[<span class="k-num">0</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>livro</pre>
+<div class="note"><p>Lembrete: last devolve um Option com o último, emprestado.</p></div>
+<p><strong>Exercício:</strong> Crie Pilha, com uma lista de String; O método poe recebe um texto emprestado; O método topo devolve Option&lt;&amp;String&gt;, sem tirar; O método tira devolve Option&lt;String&gt;; O método esvazia consome a pilha e devolve a quantidade; Ponha a, b e c; Mostre o topo; Tire um; Mostre o topo; Mostre quantos havia ao esvaziar.</p>

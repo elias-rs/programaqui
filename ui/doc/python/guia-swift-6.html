@@ -14,6 +14,7 @@
 <pre>Olá, Ana
 Olá, visitante</pre>
 <div class="note"><p>Lembrete: Int(texto) já devolve um opcional. Use guard let.</p></div>
+<p><strong>Exercício:</strong> Crie a função dobro, que recebe um texto e devolve o dobro do número, ou nil se o texto não for número; Mostre o dobro de 21, ou 0; Mostre o dobro de abc, ou 0.</p>
 <h2 id="l2">Struct e class</h2>
 <p>Copiar ou dividir.</p>
 <p>Uma struct é copiada quando vai para outra variável. Uma class é dividida: as duas variáveis apontam para o mesmo objeto. Comece sempre com struct.</p>
@@ -34,6 +35,7 @@ q.gols = <span class="k-num">3</span>
 <pre>0 9
 3 3</pre>
 <div class="note"><p>Lembrete: print aceita vários valores, separados por vírgula.</p></div>
+<p><strong>Exercício:</strong> Crie a struct Cor, com o texto nome valendo azul; Copie para outra variável e mude a cópia para verde; Mostre as duas na mesma linha; Crie a class Conta, com saldo 10; Aponte outra constante para ela e mude o saldo para 50; Mostre os dois saldos na mesma linha.</p>
 <h2 id="l3">Enum com dados</h2>
 <p>Guardar algo em cada opção.</p>
 <p>Em Swift, cada opção do enum pode levar dados junto. O switch separa os casos e pega o que veio dentro.</p>
@@ -51,6 +53,7 @@ q.gols = <span class="k-num">3</span>
 <p>Mostra:</p>
 <pre>+10</pre>
 <div class="note"><p>Lembrete: case pix(String) e case parcelado(Int)</p></div>
+<p><strong>Exercício:</strong> Crie o enum Pagamento, com pix, que leva uma chave em texto, e parcelado, que leva o número de vezes; Crie a função descreve, que devolve Pix para ana@x ou Em 3 vezes; Mostre os dois.</p>
 <h2 id="l4">Closures</h2>
 <p>Passar um bloco de código.</p>
 <p>Uma closure é um bloco de código que você guarda ou entrega a uma função. O SwiftUI usa closures em quase tudo: no botão, na lista, na pilha.</p>
@@ -67,10 +70,11 @@ repete(<span class="k-num">3</span>) { n <span class="k-chave">in</span>
 volta 2
 volta 3</pre>
 <div class="note"><p>Lembrete: O tipo da closure é (Int) -&gt; Int.</p></div>
+<p><strong>Exercício:</strong> Crie a função aplica, que recebe uma lista de inteiros e uma closure que transforma um inteiro em outro; Ela mostra o resultado de cada item; Chame com 1, 2 e 3 para triplicar; Chame com 1, 2 e 3 para somar 10.</p>
 <h2 id="l5">Pensar em SwiftUI</h2>
 <p>Entender as telas da Apple.</p>
 <p>No SwiftUI, a tela é uma struct que descreve as peças. O que muda fica marcado com State. Quando ele muda, a tela se redesenha sozinha.</p>
-<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Contador</span>: View {
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
     @State <span class="k-chave">private</span> <span class="k-chave">var</span> n = <span class="k-num">0</span>
     <span class="k-chave">var</span> body: some View {
         VStack {
@@ -80,11 +84,13 @@ volta 3</pre>
     }
 }
 </pre></div>
-<p>VStack põe uma peça embaixo da outra, HStack põe lado a lado, e List faz uma lista que rola. Teste este código em um iPad com o Swift Playground ou em um Mac.</p>
+<p>No celular: Cliques: 0; Somar.</p>
+<p>Depois de tocar em Somar, tocar em Somar: Cliques: 2; Somar.</p>
+<p>VStack põe uma peça embaixo da outra, HStack põe lado a lado, e List faz uma lista que rola. Mais adiante, você cria telas assim no iPhone simulado.</p>
 <ul><li>VStack: uma embaixo da outra</li><li>HStack: lado a lado</li><li>List: lista que rola</li></ul>
 <p><strong>O que o @State marca?</strong> O dado que, ao mudar, redesenha a tela. O SwiftUI observa esse valor.</p>
 <p><strong>Qual peça põe itens lado a lado?</strong> HStack. O H vem de horizontal.</p>
-<p><strong>Dá para ver esta tela no Windows?</strong> Não, precisa de um aparelho da Apple. O SwiftUI só existe nos sistemas da Apple.</p>
+<p><strong>O que acontece quando a pessoa toca em Somar?</strong> O n muda, e a tela é desenhada de novo. Quem avisa o SwiftUI é o @State.</p>
 <h2 id="l6">Projeto: lista de compras</h2>
 <p>Fazer um programa inteiro.</p>
 <p>Junte struct, lista, laço e switch em um programa que conversa com a pessoa.</p>
@@ -100,3 +106,4 @@ itens[<span class="k-num">0</span>].pego = <span class="k-chave">true</span>
 <p>Mostra:</p>
 <pre>x pão</pre>
 <div class="note"><p>Lembrete: enumerated() dá a posição junto com o item.</p></div>
+<p><strong>Exercício:</strong> Pergunte o comando até vir sair; add pergunta o nome e guarda; pega pergunta o número e marca; ver mostra cada item assim: 1. [ ] pão, ou [x] quando já foi pego; No fim, mostre Faltam 1, com quantos ainda não foram pegos.</p>

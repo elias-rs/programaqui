@@ -1,0 +1,176 @@
+<h1>Swift no dia a dia</h1>
+<h2 id="l1">Escolher com switch</h2>
+<p>Usar faixas e condições.</p>
+<p>O switch compara com valores, faixas e vários casos juntos. Cada caso para sozinho, sem break. O where acrescenta uma condição.</p>
+<div class="lg"><pre><span class="k-chave">let</span> nota = <span class="k-num">8</span>
+<span class="k-chave">switch</span> nota {
+<span class="k-chave">case</span> <span class="k-num">10</span>:
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">perfeito</span><span class="k-txt">"</span>)
+<span class="k-chave">case</span> <span class="k-num">7.</span>..<span class="k-num">9</span>:
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">bom</span><span class="k-txt">"</span>)
+<span class="k-chave">default</span>:
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">estude mais</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>bom</pre>
+<div class="note"><p>Lembrete: case 4, 6, 9, 11</p></div>
+<p><strong>Exercício:</strong> Crie dias, que recebe o mês e devolve 28, 30 ou 31, com switch; Fora de 1 a 12, devolva 0; Mostre para 2, 4, 12 e 15.</p>
+<h2 id="l2">Nomes de fora e de dentro</h2>
+<p>Deixar a chamada legível.</p>
+<p>Em Swift, cada parâmetro pode ter um nome para quem chama e outro para dentro. O traço baixo tira o nome da chamada. Um valor padrão torna o parâmetro opcional.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">viaja</span>(de origem: <span class="k-func">String</span>, para destino: <span class="k-func">String</span>, dias: <span class="k-func">Int</span> = <span class="k-num">1</span>) {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">\(</span>origem<span class="k-txt">)</span><span class="k-txt"> a </span><span class="k-txt">\(</span>destino<span class="k-txt">)</span><span class="k-txt">, </span><span class="k-txt">\(</span>dias<span class="k-txt">)</span><span class="k-txt"> dia</span><span class="k-txt">"</span>)
+}
+
+viaja(de: <span class="k-txt">"</span><span class="k-txt">Ilhéus</span><span class="k-txt">"</span>, para: <span class="k-txt">"</span><span class="k-txt">Salvador</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Ilhéus a Salvador, 1 dia</pre>
+<div class="note"><p>Lembrete: pizza("Milho", comBorda: true)</p></div>
+<p><strong>Exercício:</strong> Crie pizza, em que o sabor não tem nome na chamada, tamanho tem padrão M e comBorda tem padrão false; Devolva Calabresa M, ou Calabresa M com borda; Mostre Calabresa; Mostre Queijo no tamanho G com borda; Mostre Milho só com borda.</p>
+<h2 id="l3">Texto em várias linhas</h2>
+<p>Usar três aspas.</p>
+<p>Três aspas abrem um texto com várias linhas. O recuo é medido pelas aspas que fecham. A interpolação continua valendo lá dentro.</p>
+<div class="lg"><pre><span class="k-chave">let</span> nome = <span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>
+<span class="k-chave">let</span> carta = <span class="k-txt">"""</span><span class="k-txt">
+Oi, </span><span class="k-txt">\(</span>nome<span class="k-txt">)</span><span class="k-txt">!
+Até sábado.
+</span><span class="k-txt">"""</span>
+<span class="k-func">print</span>(carta)
+<span class="k-func">print</span>(carta.<span class="k-func">split</span>(separator: <span class="k-txt">"</span><span class="k-txt">\n</span><span class="k-txt">"</span>).<span class="k-func">count</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Bia!
+Até sábado.
+2</pre>
+<div class="note"><p>Lembrete: split devolve pedaços, e last devolve um opcional.</p></div>
+<p><strong>Exercício:</strong> Crie uma receita com três linhas: Receita, 2 ovos e 1 banana, em que o 2 vem de uma variável; Mostre o texto; Mostre a última linha em maiúsculas.</p>
+<h2 id="l4">Sair cedo com guard</h2>
+<p>Tratar o que falta no começo.</p>
+<p>O guard confere uma condição e, se falhar, sai da função. O valor que ele abre continua disponível depois. O caminho principal fica sem recuo.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">dobro</span>(<span class="k-chave">_</span> t: <span class="k-func">String</span>) -&gt; <span class="k-func">String</span> {
+    <span class="k-chave">guard</span> <span class="k-chave">let</span> n = <span class="k-func">Int</span>(t) <span class="k-chave">else</span> { <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">não é número</span><span class="k-txt">"</span> }
+    <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">\(</span>n * <span class="k-num">2</span><span class="k-txt">)</span><span class="k-txt">"</span>
+}
+
+<span class="k-func">print</span>(dobro(<span class="k-txt">"</span><span class="k-txt">21</span><span class="k-txt">"</span>))
+<span class="k-func">print</span>(dobro(<span class="k-txt">"</span><span class="k-txt">x</span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>42
+não é número</pre>
+<div class="note"><p>Lembrete: Dois guards, um para cada problema.</p></div>
+<p><strong>Exercício:</strong> Crie saca, que recebe o saldo e um texto com o valor; Se não for número, devolva valor inválido; Se for maior que o saldo, devolva saldo insuficiente; Senão, devolva sobrou 70; Mostre com saldo 100 para 30, abc e 500.</p>
+<h2 id="l5">Tuplas</h2>
+<p>Devolver vários valores.</p>
+<p>Uma tupla junta valores, e cada parte pode ter nome. Você abre em várias variáveis ou usa o nome com ponto.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">limites</span>(<span class="k-chave">_</span> l: [<span class="k-func">Int</span>]) -&gt; (menor: <span class="k-func">Int</span>, maior: <span class="k-func">Int</span>) {
+    (l.<span class="k-func">min</span>()!, l.<span class="k-func">max</span>()!)
+}
+
+<span class="k-chave">let</span> r = limites([<span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">2</span>])
+<span class="k-func">print</span>(r.menor)
+<span class="k-chave">let</span> (<span class="k-chave">_</span>, b) = r
+<span class="k-func">print</span>(b)
+</pre></div>
+<p>Mostra:</p>
+<pre>2
+9</pre>
+<div class="note"><p>Lembrete: O tipo de volta é (q: Int, r: Int).</p></div>
+<p><strong>Exercício:</strong> Crie divide, que devolve quociente e resto com nome; Divida 17 por 5; Mostre: 3 e sobra 2, usando os nomes.</p>
+<h2 id="l6">Propriedades com regra</h2>
+<p>Calcular e observar.</p>
+<p>Uma propriedade pode ser calculada na hora. Outra pode avisar quando muda, com didSet, que é um bom lugar para limitar o valor.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Sala</span> {
+    <span class="k-chave">let</span> largura: <span class="k-func">Int</span>
+    <span class="k-chave">let</span> fundo: <span class="k-func">Int</span>
+    <span class="k-chave">var</span> area: <span class="k-func">Int</span> { largura * fundo }
+    <span class="k-chave">var</span> pessoas = <span class="k-num">0</span> {
+        <span class="k-chave">didSet</span> { pessoas = <span class="k-func">min</span>(pessoas, <span class="k-num">30</span>) }
+    }
+}
+
+<span class="k-chave">var</span> s = Sala(largura: <span class="k-num">5</span>, fundo: <span class="k-num">4</span>)
+s.pessoas = <span class="k-num">99</span>
+<span class="k-func">print</span>(s.area)
+<span class="k-func">print</span>(s.pessoas)
+</pre></div>
+<p>Mostra:</p>
+<pre>20
+30</pre>
+<div class="note"><p>Lembrete: Dentro do didSet, use max.</p></div>
+<p><strong>Exercício:</strong> Crie Termometro, com celsius, que não fica abaixo de -273, e fahrenheit, calculado com celsius vezes 1.8 mais 32; Ponha 25 e mostre os dois; Ponha -500 e mostre celsius.</p>
+<h2 id="l7">Mudar um struct</h2>
+<p>Usar mutating.</p>
+<p>Um struct é copiado, e os métodos dele não mudam os dados, a não ser que tenham mutating. Assim fica claro, na leitura, quem altera e quem só consulta.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Placar</span> {
+    <span class="k-chave">var</span> pontos = <span class="k-num">0</span>
+    <span class="k-chave">mutating</span> <span class="k-chave">func</span> <span class="k-func">marca</span>(<span class="k-chave">_</span> n: <span class="k-func">Int</span>) { pontos += n }
+}
+
+<span class="k-chave">var</span> a = Placar()
+a.marca(<span class="k-num">3</span>)
+<span class="k-chave">var</span> b = a
+b.marca(<span class="k-num">10</span>)
+<span class="k-func">print</span>(a.pontos)
+<span class="k-func">print</span>(b.pontos)
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+13</pre>
+<div class="note"><p>Lembrete: isEmpty ajuda a devolver nil.</p></div>
+<p><strong>Exercício:</strong> Crie Fila, com uma lista de nomes; entra acrescenta; atende tira o primeiro e devolve um opcional; Ponha Ana e Rui; Copie para outra variável; Atenda um na original e mostre o nome; Mostre quantos há em cada uma.</p>
+<h2 id="l8">Acrescentar a um tipo pronto</h2>
+<p>Usar extension.</p>
+<p>Com extension, você dá novos poderes a um tipo que já existe, até aos da linguagem. Cuidado com o exagero: use quando o nome fizer sentido em todo o projeto.</p>
+<div class="lg"><pre><span class="k-chave">extension</span> <span class="k-func">String</span> {
+    <span class="k-chave">var</span> gritado: <span class="k-func">String</span> { uppercased() + <span class="k-txt">"</span><span class="k-txt">!</span><span class="k-txt">"</span> }
+}
+
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">gol</span><span class="k-txt">"</span>.gritado)
+</pre></div>
+<p>Mostra:</p>
+<pre>GOL!</pre>
+<div class="note"><p>Lembrete: O bloco é do tipo () -&gt; Void.</p></div>
+<p><strong>Exercício:</strong> Crie em Int a propriedade par, que responde se é par, e o método vezes, que executa um bloco essa quantidade de vezes; Mostre sim ou não para 7 e 10; Com 3.vezes, mostre oi três vezes.</p>
+<h2 id="l9">Tratar erros</h2>
+<p>Usar throws, try e catch.</p>
+<p>Uma função que pode falhar leva throws. Quem chama escreve try, dentro de um do, e o catch recebe o erro. Um enum descreve o que pode dar errado.</p>
+<div class="lg"><pre><span class="k-chave">enum</span> <span class="k-func">Falha</span>: Error { <span class="k-chave">case</span> vazio, longo(<span class="k-func">Int</span>) }
+
+<span class="k-chave">func</span> <span class="k-func">confere</span>(<span class="k-chave">_</span> t: <span class="k-func">String</span>) <span class="k-chave">throws</span> -&gt; <span class="k-func">String</span> {
+    <span class="k-chave">if</span> t.<span class="k-func">isEmpty</span> { <span class="k-chave">throw</span> Falha.vazio }
+    <span class="k-chave">if</span> t.<span class="k-func">count</span> &gt; <span class="k-num">5</span> { <span class="k-chave">throw</span> Falha.longo(t.<span class="k-func">count</span>) }
+    <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">ok</span><span class="k-txt">"</span>
+}
+
+<span class="k-chave">do</span> {
+    <span class="k-func">print</span>(<span class="k-chave">try</span> confere(<span class="k-txt">"</span><span class="k-txt">oi</span><span class="k-txt">"</span>))
+    <span class="k-func">print</span>(<span class="k-chave">try</span> confere(<span class="k-txt">"</span><span class="k-txt">computador</span><span class="k-txt">"</span>))
+} <span class="k-chave">catch</span> Falha.longo(<span class="k-chave">let</span> n) {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">\(</span>n<span class="k-txt">)</span><span class="k-txt"> letras é demais</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>ok
+10 letras é demais</pre>
+<div class="note"><p>Lembrete: Um do para cada valor, dentro do laço.</p></div>
+<p><strong>Exercício:</strong> Crie ErroConta, com semSaldo, que leva o que falta, e valorInvalido; Crie saca, que recebe saldo e valor; Para 30, 150 e 0, com saldo 100, mostre: Sobrou 70, Faltam 50 e Valor inválido.</p>
+<h2 id="l10">Desafio: relógio</h2>
+<p>Juntar as ferramentas.</p>
+<p>Um tipo pode ensinar o sinal de mais e dizer como aparece na tela, com CustomStringConvertible. Ele passa a parecer um tipo da linguagem.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Metros</span>: CustomStringConvertible {
+    <span class="k-chave">let</span> v: <span class="k-func">Int</span>
+    <span class="k-chave">var</span> description: <span class="k-func">String</span> { <span class="k-txt">"</span><span class="k-txt">\(</span>v<span class="k-txt">)</span><span class="k-txt"> m</span><span class="k-txt">"</span> }
+    <span class="k-chave">static</span> <span class="k-chave">func</span> + (a: Metros, b: Metros) -&gt; Metros {
+        Metros(v: a.v + b.v)
+    }
+}
+
+<span class="k-func">print</span>(Metros(v: <span class="k-num">3</span>) + Metros(v: <span class="k-num">4</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>7 m</pre>
+<div class="note"><p>Lembrete: String(format: "%02d:%02d", h, m)</p></div>
+<p><strong>Exercício:</strong> Crie Hora, guardada em minutos; O sinal + recebe minutos e volta a 0 depois de 23:59; Ela aparece como 08:05; Mostre 23:50; Mostre 23:50 mais 15; Mostre 7:55 mais 130.</p>

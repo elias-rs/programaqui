@@ -1,0 +1,451 @@
+=== Kotlin no dia a dia
+# Escolher com when | Usar faixas e condições
+A: O when compara com valores, listas e faixas, e devolve um resultado. Sem valor entre parênteses, cada linha é uma condição, no lugar de vários se.
+val nota = 8
+val t = when (nota) {
+    10 -> "perfeito"
+    in 7..9 -> "bom"
+    else -> "estude mais"
+}
+println(t)
+P: Crie dias, que recebe o mês e devolve 28, 30 ou 31, com when; Fora de 1 a 12, devolva 0; Mostre para 2, 4, 12 e 15
+D: 4, 6, 9, 11 -> 30
+U: when
+M:
+fun dias(mes: Int) = when (mes) {
+    2 -> 28
+    4, 6, 9, 11 -> 30
+    in 1..12 -> 31
+    else -> 0
+}
+---
+for (m in listOf(2, 4, 12, 15)) println(dias(m))
+# Valores padrão e nomes | Chamar com clareza
+A: Um parâmetro pode ter valor padrão, e aí ele é opcional. Escrever o nome na chamada deixa claro o que é cada valor e permite pular os outros.
+fun linha(t: String, vezes: Int = 1, fim: String = "!") =
+    t.repeat(vezes) + fim
+---
+println(linha("gol"))
+println(linha("gol", fim = "?"))
+println(linha("la", 3))
+P: Crie pizza, com sabor, tamanho padrão M e borda padrão false; Devolva Calabresa M, ou Calabresa M com borda; Mostre Calabresa sem mais nada; Mostre Queijo G com borda; Mostre Milho só com borda, pelo nome
+D: O if devolve um valor em Kotlin.
+M:
+fun pizza(sabor: String, tamanho: String = "M", borda: Boolean = false): String {
+    val fim = if (borda) " com borda" else ""
+    return "$sabor $tamanho$fim"
+}
+---
+println(pizza("Calabresa"))
+println(pizza("Queijo", "G", true))
+println(pizza("Milho", borda = true))
+# Texto em várias linhas | Usar três aspas
+A: Três aspas abrem um texto livre, com quantas linhas você quiser. O trimIndent tira o recuo que sobra. Os cifrões continuam valendo.
+val nome = "Bia"
+val carta = """
+    Oi, $nome!
+    Até sábado.
+""".trimIndent()
+println(carta)
+println(carta.lines().size)
+P: Crie uma receita com três linhas: Receita, 2 ovos e 1 banana, em que o 2 vem de uma variável; Mostre o texto; Mostre a última linha em maiúsculas
+D: lines().last()
+U: trimIndent
+M:
+val ovos = 2
+val receita = """
+    Receita
+    $ovos ovos
+    1 banana
+""".trimIndent()
+println(receita)
+println(receita.lines().last().uppercase())
+# Cuidar da ausência | Encadear com interrogação
+A: Interrogação e ponto só continuam se houver valor. O operador com dois pontos, chamado Elvis, dá um reserva. O let executa um bloco só quando existe algo.
+val cidade: String? = null
+println(cidade?.length ?: 0)
+val pais: String? = "Brasil"
+pais?.let { println("Moro no $it") }
+P: Crie o mapa de telefones com Ana 1111; Crie fone, que recebe o mapa e um nome e devolve o telefone, ou sem telefone; Mostre o de Ana; Mostre o de Rui; Com let, mostre Ligando para 1111 só se Ana tiver telefone
+D: O mapa devolve nulo quando não acha.
+U: ?:, ?.let
+M:
+fun fone(m: Map<String, String>, n: String) = m[n] ?: "sem telefone"
+---
+val m = mapOf("Ana" to "1111")
+println(fone(m, "Ana"))
+println(fone(m, "Rui"))
+m["Ana"]?.let { println("Ligando para $it") }
+m["Rui"]?.let { println("Ligando para $it") }
+# Arrumar com apply e also | Usar funções de escopo
+A: O apply configura um objeto e devolve ele mesmo. O also faz algo extra no caminho. O run executa um bloco e devolve o último valor.
+class Janela(var titulo: String = "", var largura: Int = 0)
+---
+val j = Janela().apply {
+    titulo = "Jogo"
+    largura = 800
+}
+println(j.titulo)
+println(j.run { largura / 2 })
+P: Crie Perfil, com nome vazio e uma lista de gostos que muda; Com apply, ponha Lia e acrescente mar e música; Mostre o nome e os gostos separados por vírgula e espaço; Com also, mostre Perfil criado logo depois do apply
+D: Encadeie: Perfil().apply { }.also { }
+U: apply, also
+M:
+class Perfil(var nome: String = "", val gostos: MutableList<String> = mutableListOf())
+---
+val p = Perfil().apply {
+    nome = "Lia"
+    gostos.add("mar")
+    gostos.add("música")
+}.also { println("Perfil criado") }
+println(p.nome)
+println(p.gostos.joinToString(", "))
+# Separar em variáveis | Usar desestruturação
+A: Uma classe de dados, um par ou uma lista podem ser abertos em várias variáveis de uma vez. O traço baixo pula o que não interessa.
+data class Ponto(val x: Int, val y: Int)
+---
+val (x, y) = Ponto(3, 7)
+println(x + y)
+val (nome, _, nota) = listOf("Ana", "BA", "9")
+println("$nome $nota")
+P: Crie divide, que devolve um Pair com quociente e resto; Divida 17 por 5 e mostre: 3 e sobra 2; Percorra o mapa pão 2 e café 15 com chave e valor separados, mostrando: pão custa 2
+D: for ((nome, preco) in mapa)
+U: Pair
+M:
+fun divide(a: Int, b: Int) = Pair(a / b, a % b)
+---
+val (q, r) = divide(17, 5)
+println("$q e sobra $r")
+for ((nome, preco) in mapOf("pão" to 2, "café" to 15)) {
+    println("$nome custa $preco")
+}
+# Tipos fechados | Usar sealed e when
+A: Com sealed, todos os tipos possíveis são conhecidos. O when abre cada caso, e o compilador avisa se faltar algum. É muito usado para estados de tela.
+sealed interface Estado
+data object Carregando : Estado
+data class Pronto(val itens: Int) : Estado
+data class Erro(val motivo: String) : Estado
+
+fun mostra(e: Estado) = when (e) {
+    Carregando -> "Carregando..."
+    is Pronto -> "${e.itens} itens"
+    is Erro -> "Ops: ${e.motivo}"
+}
+---
+println(mostra(Pronto(3)))
+println(mostra(Erro("sem rede")))
+P: Crie o tipo fechado Pagamento, com Dinheiro, com valor, Cartao, com valor e vezes, e Gratis; Crie descreve: Dinheiro: 30, Cartão: 3 x 20 e De graça; Mostre os três, com o cartão de 60 em 3 vezes
+D: Dentro do is, os dados já ficam disponíveis.
+U: sealed, when
+M:
+sealed interface Pagamento
+data class Dinheiro(val valor: Int) : Pagamento
+data class Cartao(val valor: Int, val vezes: Int) : Pagamento
+data object Gratis : Pagamento
+
+fun descreve(p: Pagamento) = when (p) {
+    is Dinheiro -> "Dinheiro: ${p.valor}"
+    is Cartao -> "Cartão: ${p.vezes} x ${p.valor / p.vezes}"
+    Gratis -> "De graça"
+}
+---
+for (p in listOf(Dinheiro(30), Cartao(60, 3), Gratis)) println(descreve(p))
+# Um objeto só | Usar object e companion
+A: Object cria um objeto único, útil para configurações. O companion object guarda o que é da classe toda, como uma fábrica ou uma constante.
+object Som {
+    var volume = 5
+}
+
+class Conta private constructor(val numero: Int) {
+    companion object {
+        private var proximo = 1
+        fun abre() = Conta(proximo++)
+    }
+}
+---
+Som.volume += 2
+println(Som.volume)
+Conta.abre()
+println(Conta.abre().numero)
+P: Crie o objeto Placar, com pontos e o método marca, que recebe quantos; Marque 3 e 2 e mostre; Crie Aluno, com nome e matrícula, em que o companion tem a fábrica matricula, que começa em 100 e sobe sozinha; Matricule Ana e Rui e mostre: Rui 101
+D: O construtor private obriga a usar a fábrica.
+U: object, companion
+M:
+object Placar {
+    var pontos = 0
+    fun marca(n: Int) { pontos += n }
+}
+
+class Aluno private constructor(val nome: String, val numero: Int) {
+    companion object {
+        private var proximo = 100
+        fun matricula(nome: String) = Aluno(nome, proximo++)
+    }
+}
+---
+Placar.marca(3)
+Placar.marca(2)
+println(Placar.pontos)
+Aluno.matricula("Ana")
+val r = Aluno.matricula("Rui")
+println("${r.nome} ${r.numero}")
+# Propriedades com regra | Calcular e conferir
+A: Uma propriedade pode ser calculada na hora, com get, ou conferir o valor que chega, com set. Quem usa nem percebe a diferença.
+class Sala(val largura: Int, val fundo: Int) {
+    val area get() = largura * fundo
+    var pessoas = 0
+        set(v) { field = v.coerceIn(0, 30) }
+}
+---
+val s = Sala(5, 4)
+s.pessoas = 99
+println(s.area)
+println(s.pessoas)
+P: Crie Termometro, com celsius em Double, que não aceita menos que -273.0, e fahrenheit, calculado com celsius vezes 1.8 mais 32; Ponha 25.0 e mostre os dois; Ponha -500.0 e mostre celsius
+D: coerceAtLeast limita por baixo.
+U: get(), field
+M:
+class Termometro {
+    var celsius = 0.0
+        set(v) { field = v.coerceAtLeast(-273.0) }
+    val fahrenheit get() = celsius * 1.8 + 32
+}
+---
+val t = Termometro()
+t.celsius = 25.0
+println(t.celsius)
+println(t.fahrenheit)
+t.celsius = -500.0
+println(t.celsius)
+# Desafio: relógio | Juntar as ferramentas
+A: Uma classe pode ensinar o sinal de mais, com operator, e dizer como aparece na tela, com toString. Ela passa a parecer um tipo da linguagem.
+data class Metros(val v: Int) {
+    operator fun plus(o: Metros) = Metros(v + o.v)
+    override fun toString() = "$v m"
+}
+---
+println(Metros(3) + Metros(4))
+P: Crie Hora, guardada em minutos, com horas e minutos calculados; O operador + recebe minutos e volta a 0 depois de 23:59; O toString devolve 08:05; Mostre 23:50; Mostre 23:50 mais 15; Mostre 7:55 mais 130
+D: padStart(2, '0') completa com zero.
+U: operator, toString
+M:
+class Hora(val total: Int) {
+    constructor(h: Int, m: Int) : this(h * 60 + m)
+    val h get() = total / 60
+    val m get() = total % 60
+    operator fun plus(min: Int) = Hora((total + min) % 1440)
+    override fun toString() =
+        "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}"
+}
+---
+println(Hora(23, 50))
+println(Hora(23, 50) + 15)
+println(Hora(7, 55) + 130)
+=== Coleções e tarefas do Kotlin
+# Filtrar e transformar | Encadear filter e map
+A: Filter escolhe e map transforma. Quando a função tem um parâmetro só, ele se chama it. A leitura vai de cima para baixo.
+val r = listOf(1, 2, 3, 4)
+    .filter { it % 2 == 0 }
+    .map { it * 10 }
+println(r)
+P: Com ana, roberto, bia e carolina, fique com os de mais de 3 letras; Passe para maiúsculas; Mostre separados por vírgula e espaço; Mostre quantos foram, com count, a partir da lista original
+D: count { } já conta os que passam.
+U: filter, map, count
+M:
+val n = listOf("ana", "roberto", "bia", "carolina")
+println(n.filter { it.length > 3 }.map { it.uppercase() }.joinToString(", "))
+println(n.count { it.length > 3 })
+# Agrupar e associar | Criar mapas de uma lista
+A: O groupBy junta os itens com a mesma chave. O associateWith cria um valor para cada item. Os dois devolvem um mapa pronto.
+val p = listOf("sol", "mar", "casa")
+println(p.groupBy { it.length })
+println(p.associateWith { it.length })
+P: Crie a classe de dados Venda, com loja e valor; Use centro 50, praia 30, centro 20 e praia 45; Agrupe por loja e mostre: centro: 70, com a soma; Mostre a loja que mais vendeu
+D: sumOf soma um dado de cada item. maxBy devolve o par inteiro.
+U: groupBy, sumOf
+M:
+data class Venda(val loja: String, val valor: Int)
+---
+val v = listOf(
+    Venda("centro", 50), Venda("praia", 30),
+    Venda("centro", 20), Venda("praia", 45)
+)
+val t = v.groupBy { it.loja }.mapValues { (_, l) -> l.sumOf { it.valor } }
+for ((loja, soma) in t) println("$loja: $soma")
+println(t.maxBy { it.value }.key)
+# Ordenar com desempate | Usar compareBy
+A: O sortedBy ordena por um dado. Para desempatar, use sortedWith com compareBy, que aceita vários critérios. Um sinal de menos inverte os números.
+val p = listOf("mar", "casa", "sol")
+println(p.sortedWith(compareBy({ -it.length }, { it })))
+P: Crie a classe de dados Atleta, com nome e medalhas; Use Rui 2, Ana 5, Bia 2 e Leo 5; Ordene por medalhas, da maior para a menor, e depois por nome; Mostre: Ana 5
+D: Dois critérios dentro do compareBy.
+U: compareBy
+M:
+data class Atleta(val nome: String, val medalhas: Int)
+---
+val l = listOf(Atleta("Rui", 2), Atleta("Ana", 5), Atleta("Bia", 2), Atleta("Leo", 5))
+for (a in l.sortedWith(compareBy({ -it.medalhas }, { it.nome }))) {
+    println("${a.nome} ${a.medalhas}")
+}
+# Resumir | Usar fold, any e partition
+A: O fold carrega um valor de item em item. Any, all e none respondem perguntas. O partition divide em dois grupos de uma vez.
+val n = listOf(3, 8, 5)
+println(n.fold(1) { p, x -> p * x })
+println(n.any { it > 7 })
+val (grandes, pequenos) = n.partition { it > 4 }
+println(grandes)
+println(pequenos)
+P: Com as notas 7, 4, 9, 5 e 10, separe em aprovados, de 6 para cima, e o resto; Mostre as duas listas; Mostre se todas são menores que 11; Com fold, monte o texto 7-4-9-5-10 e mostre
+D: Comece o fold com um texto vazio e só ponha o traço se já houver algo.
+U: partition, all, fold
+M:
+val n = listOf(7, 4, 9, 5, 10)
+val (sim, nao) = n.partition { it >= 6 }
+println(sim)
+println(nao)
+println(n.all { it < 11 })
+println(n.fold("") { t, x -> if (t == "") "$x" else "$t-$x" })
+# Vizinhos e blocos | Usar zip, windowed e chunked
+A: O zip junta duas listas. O windowed mostra grupos de vizinhos que deslizam. O chunked corta em blocos.
+val n = listOf(1, 4, 9, 16)
+println(n.windowed(2).map { (a, b) -> b - a })
+println(n.chunked(3))
+println(listOf("a", "b").zip(n))
+P: Com Ana, Rui e Bia e as notas 9, 6 e 8, mostre com zip: Ana 9; Com as temperaturas 20, 22, 21 e 25, mostre quantas vezes subiu; Divida os números de 1 a 7 em grupos de 3 e mostre
+D: (1..7).chunked(3)
+U: zip, windowed, chunked
+M:
+val nomes = listOf("Ana", "Rui", "Bia")
+for ((nome, nota) in nomes.zip(listOf(9, 6, 8))) println("$nome $nota")
+println(listOf(20, 22, 21, 25).windowed(2).count { (a, b) -> b > a })
+println((1..7).chunked(3))
+# Sequências sem fim | Usar generateSequence
+A: Uma sequência calcula um item por vez, só quando alguém pede. Dá para descrever algo sem fim e pegar apenas o começo.
+val dobros = generateSequence(1) { it * 2 }
+println(dobros.take(6).toList())
+println(dobros.first { it > 100 })
+P: Crie fib com sequence e yield, gerando 1, 1, 2, 3, 5 sem parar; Mostre os 8 primeiros; Mostre a soma dos menores que 100, com takeWhile
+D: Dentro de sequence { }, use while (true) e yield(a).
+U: sequence, yield
+M:
+val fib = sequence {
+    var a = 1
+    var b = 1
+    while (true) {
+        yield(a)
+        val c = a + b
+        a = b
+        b = c
+    }
+}
+println(fib.take(8).toList())
+println(fib.takeWhile { it < 100 }.sum())
+# Contratos e delegação | Reaproveitar com by
+A: Uma interface pode trazer métodos prontos. Com by, uma classe entrega o contrato para outro objeto cumprir e só troca o que quiser.
+interface Som {
+    fun nome(): String
+    fun toca() = "Tocando ${nome()}"
+}
+
+class Radio : Som {
+    override fun nome() = "rádio"
+}
+
+class Alarme(s: Som) : Som by s {
+    override fun toca() = "ACORDE!"
+}
+---
+val a = Alarme(Radio())
+println(a.nome())
+println(a.toca())
+P: Crie a interface Conta, com preco e o método pronto comTaxa, que soma 10%; Crie Pizza, com 50; Crie Promocao, que recebe uma Conta, usa by e troca preco pela metade; Mostre o preço e a taxa da pizza; Mostre o preço da promoção de pizza
+D: Metade é a divisão inteira por 2.
+U: interface, by
+M:
+interface Conta {
+    fun preco(): Int
+    fun comTaxa() = preco() + preco() / 10
+}
+
+class Pizza : Conta {
+    override fun preco() = 50
+}
+
+class Promocao(val c: Conta) : Conta by c {
+    override fun preco() = c.preco() / 2
+}
+---
+val p = Pizza()
+println(p.preco())
+println(p.comTaxa())
+println(Promocao(p).preco())
+# Tentar e recuperar | Usar runCatching e require
+A: O require confere o que chega e lança um erro com mensagem. O runCatching guarda o resultado ou a falha, e você decide depois o que fazer.
+fun raiz(n: Int): Int {
+    require(n >= 0) { "Não aceito $n" }
+    return kotlin.math.sqrt(n.toDouble()).toInt()
+}
+---
+println(runCatching { raiz(16) }.getOrDefault(-1))
+runCatching { raiz(-4) }.onFailure { println(it.message) }
+P: Crie idade, que transforma um texto em inteiro e, com require, recusa fora de 0 a 120, com a mensagem Idade 200 não vale; Para 12, 200 e abc, mostre a idade, ou a mensagem do require, ou Não é número
+D: toIntOrNull devolve nulo quando não dá. O error lança com a sua mensagem.
+U: require, runCatching
+M:
+fun idade(t: String): Int {
+    val n = t.toIntOrNull() ?: error("Não é número")
+    require(n in 0..120) { "Idade $n não vale" }
+    return n
+}
+---
+for (t in listOf("12", "200", "abc")) {
+    println(runCatching { idade(t) }.fold({ "$it" }, { it.message }))
+}
+# Tarefas leves | Entender as corrotinas
+A: Uma corrotina é uma tarefa que pode pausar sem travar o aplicativo. É assim que o Android busca dados e continua respondendo ao toque. A biblioteca é baixada à parte.
+- launch: começa uma tarefa
+- async: começa e promete um resultado
+- await: espera o resultado
+- delay: pausa sem travar
+A: Uma função que pode pausar leva a palavra suspend. Ela só pode ser chamada de outra igual, ou de dentro de uma corrotina.
+- suspend fun busca(): List<Filme>
+- viewModelScope.launch { estado = busca() }
+Q: Por que não buscar dados na tarefa principal? | Porque a tela trava até a resposta chegar | Porque gasta mais internet | Porque é proibido usar listas | O toque e o desenho da tela dependem dela.
+Q: O que o delay faz? | Pausa a corrotina sem travar o resto | Trava o celular | Apaga a tarefa | Outras tarefas continuam enquanto ela espera.
+O: Coloque em ordem, ao abrir uma lista. | Mostrar Carregando | Começar a corrotina | Esperar os dados | Mudar o estado | A tela mostra a lista
+# Projeto: diário de treinos | Fazer um programa inteiro
+A: O projeto junta classe de dados, coleções, texto de várias linhas e um menu. Cada comando é um caso do when.
+data class Treino(val tipo: String, val min: Int)
+---
+val l = listOf(Treino("corrida", 30), Treino("bike", 45))
+println(l.sumOf { it.min })
+P: Leia comandos até vir sair; treino corrida 30 guarda; total mostra os minutos; tipos mostra cada tipo e a soma, do maior para o menor: bike 45; meta 100 mostra Faltam 25 ou Meta cumprida; Minutos que não são número mostram Minutos inválidos
+D: Separe com split e use getOrNull para partes que podem faltar.
+E: treino corrida 30;treino bike 45;treino corrida 10;total;tipos;meta 100;sair => 85 | bike 45 | corrida 40 | Faltam 15
+E: treino bike x;treino bike 60;meta 50;sair => Minutos inválidos | Meta cumprida
+U: data class, when
+M:
+data class Treino(val tipo: String, val min: Int)
+---
+val l = mutableListOf<Treino>()
+while (true) {
+    print("Comando? ")
+    val p = readln().split(" ")
+    val n = p.last().toIntOrNull()
+    when (p[0]) {
+        "sair" -> break
+        "treino" ->
+            if (n == null) println("Minutos inválidos")
+            else l.add(Treino(p[1], n))
+        "total" -> println(l.sumOf { it.min })
+        "tipos" -> l.groupBy { it.tipo }
+            .map { (t, x) -> t to x.sumOf { it.min } }
+            .sortedByDescending { it.second }
+            .forEach { (t, m) -> println("$t $m") }
+        "meta" -> {
+            val falta = (n ?: 0) - l.sumOf { it.min }
+            println(if (falta > 0) "Faltam $falta" else "Meta cumprida")
+        }
+        else -> println("Não conheço")
+    }
+}

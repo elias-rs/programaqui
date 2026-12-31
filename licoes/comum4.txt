@@ -1,0 +1,1576 @@
+=== Ideias que resolvem problemas
+# Testar tudo | Usar a força bruta
+A: Quando há poucas possibilidades, teste todas. O computador é rápido, e a solução fica simples de entender. É um bom primeiro passo.
+for a in range(1, 10):
+    if a * a + a == 30:
+        print(a)
+P: Galinhas e coelhos somam 20 cabeças e 56 patas; Teste todas as quantidades de coelhos e descubra quantos há de cada; Mostre: 12 galinhas e 8 coelhos, com os números certos
+D: Se há c coelhos, as galinhas são 20 menos c.
+M:
+for c in range(21):
+    g = 20 - c
+    if g * 2 + c * 4 == 56:
+        print(f"{g} galinhas e {c} coelhos")
+# Escolha gulosa | Pegar sempre o melhor agora
+A: Para dar troco com poucas notas, use sempre a maior que couber. Essa ideia se chama gulosa. Funciona com o nosso dinheiro, mas não em todo problema.
+falta = 70
+for nota in [50, 20, 10]:
+    n = falta // nota
+    falta = falta % nota
+    if n > 0:
+        print(f"{n} de {nota}")
+P: Crie a função notas, que devolve a menor quantidade de notas para um valor, com 100, 50, 20, 10, 5, 2 e 1; Mostre para 188; Mostre para 37
+D: Some quantas notas de cada valor foram usadas.
+M:
+def notas(valor: int) -> int:
+    falta = valor
+    total = 0
+    for n in [100, 50, 20, 10, 5, 2, 1]:
+        total += falta // n
+        falta = falta % n
+    return total
+
+print(notas(188))
+print(notas(37))
+# Quando o guloso erra | Montar a resposta aos poucos
+A: Com moedas de 1, 3 e 4, o troco de 6 pelo jeito guloso usa três moedas, e o melhor usa duas. Calcule a melhor resposta para cada valor, do menor ao maior.
+m = [0, 1, 2]
+m.append(min(m[2], m[0]) + 1)
+print(m[3])
+P: Crie a função moedas, que devolve a menor quantidade de moedas de 1, 3 e 4 para um valor; Para cada valor, teste tirar cada moeda e use a melhor resposta já calculada; Mostre para 6; Mostre para 10
+D: A resposta de v é 1 mais a menor entre as respostas de v menos cada moeda.
+M:
+def moedas(valor: int) -> int:
+    m = [0]
+    for v in range(1, valor + 1):
+        melhor = 999
+        for c in [1, 3, 4]:
+            if c <= v and m[v - c] + 1 < melhor:
+                melhor = m[v - c] + 1
+        m.append(melhor)
+    return m[valor]
+
+print(moedas(6))
+print(moedas(10))
+# Soma acumulada | Responder muitas perguntas rápido
+A: Se você vai perguntar muitas vezes a soma de um trecho, some tudo uma vez só, guardando o total até cada ponto. Depois, basta uma subtração.
+l = [4, 2, 5, 1]
+ate = [0]
+for x in l:
+    ate.append(ate[len(ate) - 1] + x)
+print(ate[3] - ate[1])
+P: As vendas dos dias 1 a 7 foram 10, 20, 15, 5, 30, 25 e 40; Monte a soma acumulada; Crie a função trecho, que recebe a acumulada e dois dias e devolve a soma entre eles, contando os dois; Mostre de 2 a 4; Mostre de 5 a 7; Mostre de 1 a 7
+D: A soma até o dia b, menos a soma até o dia antes de a.
+M:
+def trecho(ate: list[int], a: int, b: int) -> int:
+    return ate[b] - ate[a - 1]
+
+ate = [0]
+for v in [10, 20, 15, 5, 30, 25, 40]:
+    ate.append(ate[len(ate) - 1] + v)
+print(trecho(ate, 2, 4))
+print(trecho(ate, 5, 7))
+print(trecho(ate, 1, 7))
+# Janela que desliza | Aproveitar a conta anterior
+A: Para somar cada grupo de três dias seguidos, não some tudo de novo. Some o dia que entrou e tire o que saiu.
+l = [1, 2, 3, 4]
+soma = l[0] + l[1] + l[2]
+print(soma)
+soma += l[3] - l[0]
+print(soma)
+P: As chuvas foram 2, 0, 5, 9, 7, 1 e 4; Crie a função maior_janela, que recebe a lista e um tamanho e devolve a maior soma de dias seguidos; Mostre para 3 dias; Mostre para 2 dias
+D: Comece com a soma da primeira janela.
+M:
+def maior_janela(l: list[int], k: int) -> int:
+    soma = 0
+    for i in range(k):
+        soma += l[i]
+    melhor = soma
+    for i in range(k, len(l)):
+        soma += l[i] - l[i - k]
+        if soma > melhor:
+            melhor = soma
+    return melhor
+
+chuva = [2, 0, 5, 9, 7, 1, 4]
+print(maior_janela(chuva, 3))
+print(maior_janela(chuva, 2))
+# Dois ponteiros | Andar das pontas para o meio
+A: Com a lista em ordem, ponha um dedo em cada ponta. Se a soma for pequena, avance o da esquerda. Se for grande, recue o da direita.
+l = [1, 3, 6, 9]
+i = 0
+j = len(l) - 1
+while l[i] + l[j] > 9:
+    j -= 1
+print(f"{l[i]} e {l[j]}")
+P: Crie a função par, que recebe uma lista em ordem e um alvo e devolve um texto com os dois números que somam o alvo, como 4 e 11, ou não há; Use 1, 4, 6, 8, 11 e 15; Procure 15; Procure 26; Procure 3
+D: Pare quando os dedos se encontrarem.
+M:
+def par(l: list[int], alvo: int) -> str:
+    i = 0
+    j = len(l) - 1
+    while i < j:
+        soma = l[i] + l[j]
+        if soma == alvo:
+            return f"{l[i]} e {l[j]}"
+        if soma < alvo:
+            i += 1
+        else:
+            j -= 1
+    return "não há"
+
+l = [1, 4, 6, 8, 11, 15]
+for alvo in [15, 26, 3]:
+    print(par(l, alvo))
+# Marcar os que já foram | Crivo de números primos
+A: Para achar todos os primos até um limite, comece com todos marcados. Pegue cada número e desmarque os múltiplos dele. Os que sobrarem são primos.
+primo = [True] * 10
+for m in range(4, 10, 2):
+    primo[m] = False
+print("sim" if primo[7] else "não")
+print("sim" if primo[8] else "não")
+P: Mostre todos os primos até 50 em uma linha, separados por espaço; Mostre quantos são
+D: Para cada número marcado, desmarque a partir do dobro dele. O passo do laço muda, então use while.
+M:
+primo = [True] * 51
+achados: list[int] = []
+for n in range(2, 51):
+    if primo[n]:
+        achados.append(n)
+        m = n * 2
+        while m <= 50:
+            primo[m] = False
+            m += n
+print(junta(achados, " "))
+print(len(achados))
+# Mochila | Escolher o que levar
+A: Cada item tem peso e valor, e a mochila tem um limite. Para cada item, compare levar com deixar, e fique com o melhor resultado.
+def melhor(p: list[int], v: list[int], i: int, cabe: int) -> int:
+    if i == len(p):
+        return 0
+    deixa = melhor(p, v, i + 1, cabe)
+    if p[i] > cabe:
+        return deixa
+    return max(deixa, v[i] + melhor(p, v, i + 1, cabe - p[i]))
+
+print(melhor([3, 2], [10, 7], 0, 4))
+P: Use a função para os pesos 5, 4, 3 e 1 e os valores 10, 40, 30 e 15; Mostre o melhor valor para uma mochila de 8; Mostre para uma de 4
+D: Copie a função da aula e troque só os dados.
+M:
+def melhor(p: list[int], v: list[int], i: int, cabe: int) -> int:
+    if i == len(p):
+        return 0
+    deixa = melhor(p, v, i + 1, cabe)
+    if p[i] > cabe:
+        return deixa
+    return max(deixa, v[i] + melhor(p, v, i + 1, cabe - p[i]))
+
+pesos = [5, 4, 3, 1]
+valores = [10, 40, 30, 15]
+print(melhor(pesos, valores, 0, 8))
+print(melhor(pesos, valores, 0, 4))
+# Maior sequência crescente | Usar as respostas anteriores
+A: Para cada posição, guarde o tamanho da melhor sequência que termina ali. Ela é um a mais do que a melhor de antes que termina em um número menor.
+l = [3, 5, 4]
+t = [1, 1, 1]
+if l[0] < l[1]:
+    t[1] = t[0] + 1
+print(t[1])
+P: Crie a função maior_subida, que devolve o tamanho da maior sequência crescente, sem precisar de números vizinhos; Mostre para 10, 9, 2, 5, 3, 7, 101 e 18; Mostre para 5, 4 e 3
+D: Compare cada posição com todas as anteriores.
+M:
+def maior_subida(l: list[int]) -> int:
+    t = [1] * len(l)
+    for i in range(len(l)):
+        for j in range(i):
+            if l[j] < l[i] and t[j] + 1 > t[i]:
+                t[i] = t[j] + 1
+    return max(t)
+
+print(maior_subida([10, 9, 2, 5, 3, 7, 101, 18]))
+print(maior_subida([5, 4, 3]))
+# Desafio: quatro rainhas | Tentar e voltar atrás
+A: Ponha uma rainha por linha, sem que uma ataque a outra. Se não houver lugar na linha seguinte, volte e tente outra coluna na anterior.
+col = [1, 3]
+i = 0
+j = 1
+if col[i] != col[j] and abs(col[i] - col[j]) != j - i:
+    print("Não se atacam")
+P: Crie a função pode, que diz se a rainha nova combina com as anteriores; Crie a função conta, que recebe as colunas já escolhidas e o tamanho e devolve quantas soluções existem; Mostre para 4, 5 e 6 rainhas
+D: Acrescente a coluna, chame a função de novo e tire a coluna depois.
+M:
+def pode(col: list[int], c: int) -> bool:
+    n = len(col)
+    for i in range(n):
+        if col[i] == c or abs(col[i] - c) == n - i:
+            return False
+    return True
+
+def conta(col: list[int], n: int) -> int:
+    if len(col) == n:
+        return 1
+    total = 0
+    for c in range(n):
+        if pode(col, c):
+            col.append(c)
+            total += conta(col, n)
+            col.pop()
+    return total
+
+for n in [4, 5, 6]:
+    col: list[int] = []
+    print(conta(col, n))
+=== Programas que conversam
+# Repetir até ser válido | Conferir a resposta
+A: A pessoa pode errar. Pergunte de novo até a resposta servir, e diga o que esperava. O programa só segue com um valor bom.
+nota = int(input("Nota? "))
+while nota < 0 or nota > 10:
+    print("De 0 a 10")
+    nota = int(input("Nota? "))
+print(f"Nota {nota}")
+E: 15;8
+P: Pergunte a idade; Enquanto for menor que 0 ou maior que 120, mostre Idade inválida e pergunte de novo; No fim, mostre em que ano a pessoa faz 100, contando de 2027
+D: O ano é 2027 mais o que falta para 100.
+E: 200;-5;30 => Idade inválida | Idade inválida | 2097
+E: 12 => 2115
+M:
+idade = int(input("Idade? "))
+while idade < 0 or idade > 120:
+    print("Idade inválida")
+    idade = int(input("Idade? "))
+print(2027 + 100 - idade)
+# Somar até o zero | Ler sem saber quantos vêm
+A: Quando não se sabe quantos valores virão, combine um sinal de parada. Aqui, o zero termina a leitura.
+soma = 0
+n = int(input("Número? "))
+while n != 0:
+    soma += n
+    n = int(input("Número? "))
+print(soma)
+E: 5;7;0
+P: Leia os preços de uma compra, até vir 0; Mostre quantos produtos foram; Mostre o total; Se passar de 100, mostre Ganhou brinde
+D: Leia uma vez antes do laço e de novo no fim de cada volta.
+E: 40;35;50;0 => 3 | 125 | Ganhou brinde
+E: 10;0 => 1 | 10
+M:
+total = 0
+n = 0
+preco = int(input("Preço? "))
+while preco != 0:
+    total += preco
+    n += 1
+    preco = int(input("Preço? "))
+print(n)
+print(total)
+if total > 100:
+    print("Ganhou brinde")
+# Menu | Escolher o que fazer
+A: Um menu mostra as opções, lê a escolha e faz o que foi pedido. O laço traz a pessoa de volta até ela sair.
+opcao = input("Opção? ")
+while opcao != "sair":
+    if opcao == "oi":
+        print("Olá!")
+    else:
+        print("Não conheço")
+    opcao = input("Opção? ")
+print("Até logo")
+E: oi;abc;sair
+P: O saldo começa em 100; Leia a opção: saldo mostra o saldo, ganho soma 50, gasto tira 30 e sair termina; Outra coisa mostra Opção inválida; Ao sair, mostre Fim
+D: Uma variável guarda o saldo durante todo o laço.
+E: saldo;ganho;gasto;saldo;sair => 100 | 120 | Fim
+E: comprar;sair => Opção inválida | Fim
+M:
+saldo = 100
+opcao = input("Opção? ")
+while opcao != "sair":
+    if opcao == "saldo":
+        print(saldo)
+    elif opcao == "ganho":
+        saldo += 50
+    elif opcao == "gasto":
+        saldo -= 30
+    else:
+        print("Opção inválida")
+    opcao = input("Opção? ")
+print("Fim")
+# Perguntas e respostas | Montar um jogo de quiz
+A: Guarde as perguntas em uma lista e as respostas em outra. O mesmo laço serve para três ou para trezentas perguntas.
+r = input("Capital da Bahia? ")
+if r.lower() == "salvador":
+    print("Certo")
+else:
+    print("Errado")
+E: SALVADOR
+P: As perguntas são 2 + 2?, 3 x 3? e 10 - 4?; As respostas são 4, 9 e 6; Para cada uma, mostre Certo ou Era 9, com a resposta certa; No fim, mostre: Acertos: 2 de 3
+D: Mostre a pergunta com um espaço depois, para a resposta ficar na mesma linha.
+E: 4;8;6 => Certo | Era 9 | Certo | Acertos: 2 de 3
+E: 4;9;6 => Acertos: 3 de 3
+M:
+perguntas = ["2 + 2? ", "3 x 3? ", "10 - 4? "]
+respostas = ["4", "9", "6"]
+acertos = 0
+for i in range(3):
+    r = input(perguntas[i])
+    if r == respostas[i]:
+        print("Certo")
+        acertos += 1
+    else:
+        print(f"Era {respostas[i]}")
+print(f"Acertos: {acertos} de 3")
+# Lista de compras | Acrescentar e mostrar
+A: Leia os itens até vir a palavra fim. Cada um entra na lista, e no final você mostra tudo numerado.
+itens: list[str] = []
+x = input("Item? ")
+while x != "fim":
+    itens.append(x)
+    x = input("Item? ")
+print(", ".join(itens))
+E: pão;leite;fim
+P: Leia itens até vir fim; Se o item já estiver na lista, mostre Já tem; No fim, mostre a lista numerada, assim: 1. pão; Se nada foi digitado, mostre Lista vazia
+D: Pergunte se está na lista antes de acrescentar.
+E: pão;leite;pão;fim => Já tem | 1. pão | 2. leite
+E: fim => Lista vazia
+M:
+itens: list[str] = []
+x = input("Item? ")
+while x != "fim":
+    if x in itens:
+        print("Já tem")
+    else:
+        itens.append(x)
+    x = input("Item? ")
+if len(itens) == 0:
+    print("Lista vazia")
+for i in range(len(itens)):
+    print(f"{i + 1}. {itens[i]}")
+# Senha | Limitar as tentativas
+A: Conte as tentativas e pare quando acertar ou quando elas acabarem. Duas condições no mesmo while cuidam disso.
+tentativas = 0
+senha = ""
+while senha != "mar" and tentativas < 3:
+    senha = input("Senha? ")
+    tentativas += 1
+print(tentativas)
+E: sol;mar
+P: A senha é girassol; A pessoa tem 3 tentativas; A cada erro, mostre: Errada. Restam 2; Se acertar, mostre Bem-vindo; Se acabar, mostre Bloqueado
+D: Depois do laço, compare a última senha digitada.
+E: abc;girassol => Errada. Restam 2 | Bem-vindo
+E: a;b;c => Restam 2 | Restam 1 | Restam 0 | Bloqueado
+M:
+restam = 3
+senha = ""
+while senha != "girassol" and restam > 0:
+    senha = input("Senha? ")
+    if senha != "girassol":
+        restam -= 1
+        print(f"Errada. Restam {restam}")
+if senha == "girassol":
+    print("Bem-vindo")
+else:
+    print("Bloqueado")
+# Comandos com partes | Entender o que foi digitado
+A: Um comando como somar 5 tem duas partes. Separe pelo espaço: a primeira é a ação, e a segunda é o valor.
+linha = input("Comando? ")
+p = linha.split(" ")
+print(p[0])
+print(int(p[1]) * 2)
+E: somar 5
+P: O total começa em 0; Leia comandos como somar 5, tirar 2 e zerar, até vir sair; Depois de cada um, mostre o total; Comando sem valor, como somar, mostra Falta o número
+D: Confira quantas partes vieram antes de usar a segunda.
+E: somar 5;tirar 2;somar;sair => 5 | 3 | Falta o número
+E: somar 9;zerar;sair => 9 | 0
+M:
+total = 0
+linha = input("Comando? ")
+while linha != "sair":
+    p = linha.split(" ")
+    if p[0] == "zerar":
+        total = 0
+        print(total)
+    elif len(p) < 2:
+        print("Falta o número")
+    else:
+        n = int(p[1])
+        if p[0] == "somar":
+            total += n
+        else:
+            total -= n
+        print(total)
+    linha = input("Comando? ")
+# Calculadora | Escolher a conta pelo sinal
+A: Leia os dois números e o sinal. Uma função recebe os três e devolve o resultado como texto, porque a divisão por zero precisa de uma mensagem.
+def conta(a: int, s: str, b: int) -> str:
+    if s == "+":
+        return str(a + b)
+    return "não sei"
+
+print(conta(2, "+", 3))
+P: Complete a função com +, -, * e /; Divisão por zero devolve: não dá para dividir por zero; Leia o primeiro número, o sinal e o segundo número; Mostre o resultado
+D: A divisão é inteira, com números inteiros.
+E: 8;*;7 => 56
+E: 9;/;0 => não dá para dividir por zero
+E: 20;/;6 => 3
+M:
+def conta(a: int, s: str, b: int) -> str:
+    if s == "+":
+        return str(a + b)
+    if s == "-":
+        return str(a - b)
+    if s == "*":
+        return str(a * b)
+    if s == "/":
+        if b == 0:
+            return "não dá para dividir por zero"
+        return str(a // b)
+    return "não conheço esse sinal"
+
+a = int(input("Primeiro? "))
+s = input("Sinal? ")
+b = int(input("Segundo? "))
+print(conta(a, s, b))
+# Cadastro | Criar objetos com o que foi digitado
+A: Leia os dados, crie um objeto com eles e guarde na lista. Depois da leitura, o programa trabalha só com os objetos.
+class Pessoa:
+    nome: str
+    idade: int
+
+nome = input("Nome? ")
+idade = int(input("Idade? "))
+p = Pessoa(nome, idade)
+print(f"{p.nome} tem {p.idade}")
+E: Lia;14
+P: Crie Aluno, com nome e nota; Leia o nome e a nota até o nome ser fim; Mostre os aprovados, com nota 6 ou mais, um por linha; Mostre a média da turma com uma casa
+D: Pergunte o nome primeiro. Se for fim, não pergunte a nota.
+E: Ana;9;Rui;4;Bia;8;fim => Ana | Bia | 7.0
+E: Leo;5;fim => 5.0
+M:
+class Aluno:
+    nome: str
+    nota: int
+
+turma: list[Aluno] = []
+nome = input("Nome? ")
+while nome != "fim":
+    nota = int(input("Nota? "))
+    turma.append(Aluno(nome, nota))
+    nome = input("Nome? ")
+soma = 0
+for a in turma:
+    soma += a.nota
+    if a.nota >= 6:
+        print(a.nome)
+print(f"{float(soma) / float(len(turma)):.1f}")
+# Desafio: caixa eletrônico | Juntar menu, regras e objeto
+A: O objeto cuida do dinheiro e das regras. O menu cuida da conversa. Separados, cada um fica pequeno e fácil de consertar.
+class Conta:
+    saldo: int = 0
+    def saca(self, v: int) -> bool:
+        if v > self.saldo:
+            return False
+        self.saldo -= v
+        return True
+
+c = Conta()
+print("feito" if c.saca(10) else "sem saldo")
+P: Crie Conta, com saldo inicial 200 e limite de 3 saques; Leia as opções: saldo, saque, depósito e sair; Saque e depósito pedem o valor; Responda Feito, Sem saldo ou Limite de saques; Ao sair, mostre Obrigado
+D: O método de saque devolve o texto da resposta.
+E: saque;50;saldo;saque;500;sair => Feito | 150 | Sem saldo | Obrigado
+E: saque;10;saque;10;saque;10;saque;10;depósito;30;saldo;sair => Limite de saques | Feito | 200
+M:
+class Conta:
+    saldo: int = 200
+    saques: int = 0
+    def saca(self, v: int) -> str:
+        if self.saques == 3:
+            return "Limite de saques"
+        if v > self.saldo:
+            return "Sem saldo"
+        self.saldo -= v
+        self.saques += 1
+        return "Feito"
+
+c = Conta()
+op = input("Opção? ")
+while op != "sair":
+    if op == "saldo":
+        print(c.saldo)
+    elif op == "saque":
+        v = int(input("Valor? "))
+        print(c.saca(v))
+    elif op == "depósito":
+        v = int(input("Valor? "))
+        c.saldo += v
+        print("Feito")
+    else:
+        print("Não entendi")
+    op = input("Opção? ")
+print("Obrigado")
+=== Testar e consertar
+# Escrever o teste primeiro | Dizer o que se espera
+A: Um teste compara o resultado com o que você esperava. Escreva o esperado antes de rodar, e o computador avisa quando algo quebrar.
+def dobro(n: int) -> int:
+    return n * 2
+
+def confere(nome: str, veio: int, esperado: int):
+    if veio == esperado:
+        print(f"ok {nome}")
+    else:
+        print(f"FALHOU {nome}: veio {veio}")
+
+confere("dobro de 4", dobro(4), 8)
+P: Crie a função confere, igual à da aula; Crie a função triplo; Confira o triplo de 2, que é 6, o de 0, que é 0, e o de -3, que é -9; Os nomes são dois, zero e negativo
+D: Teste sempre um caso comum, o zero e um negativo.
+M:
+def triplo(n: int) -> int:
+    return n * 3
+
+def confere(nome: str, veio: int, esperado: int):
+    if veio == esperado:
+        print(f"ok {nome}")
+    else:
+        print(f"FALHOU {nome}: veio {veio}")
+
+confere("dois", triplo(2), 6)
+confere("zero", triplo(0), 0)
+confere("negativo", triplo(-3), -9)
+# Achar o defeito | Seguir os valores
+A: Quando o resultado sai errado, mostre os valores no meio do caminho. O primeiro que não fizer sentido está perto do defeito.
+soma = 0
+for i in range(1, 4):
+    soma += i
+    print(f"i={i} soma={soma}")
+P: O código deveria somar os números de 1 a 10 e dar 55, mas dá 45; Ache o defeito no laço; Conserte; Mostre 55
+D: Até que número o laço vai?
+I:
+soma = 0
+for i in range(1, 10):
+    soma += i
+print(soma)
+M:
+soma = 0
+for i in range(1, 11):
+    soma += i
+print(soma)
+# O começo errado | Desconfiar do valor inicial
+A: Muito defeito está na primeira linha. Um contador que começa em um, um maior que começa em zero, uma soma que não foi zerada.
+l = [-5, -2, -9]
+m = l[0]
+for x in l:
+    if x > m:
+        m = x
+print(m)
+P: O código deveria mostrar a maior temperatura de -8, -3 e -12, mas mostra 0; Conserte sem mudar a lista; O resultado é -3
+D: Zero é maior que todas elas. Comece com um valor da própria lista.
+I:
+t = [-8, -3, -12]
+maior = 0
+for x in t:
+    if x > maior:
+        maior = x
+print(maior)
+M:
+t = [-8, -3, -12]
+maior = t[0]
+for x in t:
+    if x > maior:
+        maior = x
+print(maior)
+# A ordem das perguntas | Ver qual caso vem antes
+A: Em uma cadeia de decisões, só o primeiro caso verdadeiro acontece. Se o mais amplo vier antes, os outros nunca são alcançados.
+n = 95
+if n >= 90:
+    print("A")
+elif n >= 60:
+    print("B")
+P: O código deveria mostrar ouro para 100 pontos, prata para 70 e bronze para 20, mas mostra bronze para todos; Mude só a ordem; Mostre os três resultados
+D: O caso mais exigente vem primeiro.
+I:
+def medalha(p: int) -> str:
+    if p >= 10:
+        return "bronze"
+    if p >= 50:
+        return "prata"
+    if p >= 90:
+        return "ouro"
+    return "nada"
+
+for p in [100, 70, 20]:
+    print(medalha(p))
+M:
+def medalha(p: int) -> str:
+    if p >= 90:
+        return "ouro"
+    if p >= 50:
+        return "prata"
+    if p >= 10:
+        return "bronze"
+    return "nada"
+
+for p in [100, 70, 20]:
+    print(medalha(p))
+# Casos de borda | Testar os extremos
+A: Defeitos gostam das bordas: a lista vazia, um item só, o primeiro, o último, o zero. Pense neles antes de dizer que terminou.
+def ultimo(l: list[int]) -> int:
+    if len(l) == 0:
+        return -1
+    return l[len(l) - 1]
+
+vazia: list[int] = []
+print(ultimo(vazia))
+print(ultimo([7]))
+P: Crie a função media, que recebe uma lista de inteiros e devolve um número com vírgula; Lista vazia devolve 0.0; Mostre com uma casa o resultado para a lista vazia, para 8 e para 7, 8 e 10
+D: Trate a lista vazia antes de dividir.
+M:
+def media(l: list[int]) -> float:
+    if len(l) == 0:
+        return 0.0
+    return float(sum(l)) / float(len(l))
+
+vazia: list[int] = []
+print(f"{media(vazia):.1f}")
+print(f"{media([8]):.1f}")
+print(f"{media([7, 8, 10]):.1f}")
+# Uma tabela de testes | Conferir muitos casos
+A: Ponha as entradas em uma lista e os resultados esperados em outra. Acrescentar um caso novo vira uma questão de digitar dois valores.
+entra = [1, 2, 3]
+sai = [1, 4, 9]
+falhas = 0
+for i in range(3):
+    if entra[i] * entra[i] != sai[i]:
+        falhas += 1
+print(falhas)
+P: Crie a função bissexto: divide por 4, mas não por 100, ou divide por 400; Teste 2024, 2023, 1900 e 2000, com os esperados sim, não, não e sim; Mostre cada um assim: 2024 ok; No fim, mostre 0 falhas, com o número contado
+D: Transforme a resposta da função em sim ou não para comparar.
+M:
+def bissexto(a: int) -> bool:
+    return a % 4 == 0 and a % 100 != 0 or a % 400 == 0
+
+anos = [2024, 2023, 1900, 2000]
+certo = ["sim", "não", "não", "sim"]
+falhas = 0
+for i in range(4):
+    r = "sim" if bissexto(anos[i]) else "não"
+    if r == certo[i]:
+        print(f"{anos[i]} ok")
+    else:
+        print(f"{anos[i]} FALHOU")
+        falhas += 1
+print(f"{falhas} falhas")
+# Nomes que explicam | Melhorar sem mudar o resultado
+A: Um nome bom conta a intenção. Trocar x por preço não muda o que o programa faz, e ajuda quem vai ler amanhã, inclusive você.
+preco = 20
+quantidade = 3
+total = preco * quantidade
+print(total)
+P: O código calcula uma conta com nomes ruins; Troque a por preco, b por pessoas e c por parte; O resultado continua 30
+D: Troque em todos os lugares em que o nome aparece.
+U: preco, pessoas, parte
+I:
+a = 120
+b = 4
+c = a // b
+print(c)
+M:
+preco = 120
+pessoas = 4
+parte = preco // pessoas
+print(parte)
+# Tirar repetição | Criar a função que falta
+A: Código copiado três vezes tem o mesmo defeito três vezes. Quando notar o padrão, crie uma função e chame com valores diferentes.
+def linha(nome: str, n: int):
+    print(f"{nome}: " + "*" * n)
+
+linha("Ana", 3)
+linha("Rui", 5)
+P: O código repete a mesma conta para três produtos; Crie a função com_taxa, que recebe um preço inteiro e devolve o preço mais 10%; Use a função para 100, 250 e 40; Mostre os três resultados
+D: Dez por cento é o preço dividido por 10.
+I:
+a = 100
+print(a + a // 10)
+b = 250
+print(b + b // 10)
+M:
+def com_taxa(preco: int) -> int:
+    return preco + preco // 10
+
+for p in [100, 250, 40]:
+    print(com_taxa(p))
+# Contar o trabalho | Medir antes de melhorar
+A: Antes de deixar o código mais rápido, descubra quanto ele trabalha. Um contador dentro do laço já mostra se vale a pena mudar.
+voltas = 0
+for i in range(10):
+    for j in range(10):
+        voltas += 1
+print(voltas)
+P: A função repetido olha todos os pares para saber se há repetição; A função rapido usa um conjunto e olha cada item uma vez; As duas devolvem quantas comparações fizeram para uma lista sem repetição; Mostre o resultado das duas para 1, 2, 3, 4, 5, 6, 7 e 8
+D: Todos os pares sem repetir são dois laços.
+M:
+def repetido(l: list[int]) -> int:
+    n = 0
+    for i in range(len(l)):
+        for j in range(i + 1, len(l)):
+            n += 1
+            if l[i] == l[j]:
+                return n
+    return n
+
+def rapido(l: list[int]) -> int:
+    vistos: set[int] = set()
+    n = 0
+    for x in l:
+        n += 1
+        if x in vistos:
+            return n
+        vistos.add(x)
+    return n
+
+l = [1, 2, 3, 4, 5, 6, 7, 8]
+print(repetido(l))
+print(rapido(l))
+# Desafio: conserte a loja | Achar três defeitos
+A: Em um programa maior, isole as partes. Teste cada função sozinha, com um caso que você sabe calcular de cabeça.
+def desconto(total: int) -> int:
+    if total >= 100:
+        return total // 10
+    return 0
+
+print(desconto(200))
+P: A loja dá 10% de desconto a partir de 100, e o frete de 15 é grátis a partir de 150; Há três defeitos no código; O certo é 45 para 30, 105 para 100 e 180 para 200
+D: Confira cada comparação e o sinal de cada conta.
+I:
+def frete(total: int) -> int:
+    if total > 15:
+        return 0
+    return 15
+
+def desconto(total: int) -> int:
+    if total > 100:
+        return total // 10
+    return 0
+
+def final(total: int) -> int:
+    return total + desconto(total) + frete(total)
+
+for t in [30, 100, 200]:
+    print(final(t))
+M:
+def frete(total: int) -> int:
+    if total >= 150:
+        return 0
+    return 15
+
+def desconto(total: int) -> int:
+    if total >= 100:
+        return total // 10
+    return 0
+
+def final(total: int) -> int:
+    return total - desconto(total) + frete(total)
+
+for t in [30, 100, 200]:
+    print(final(t))
+=== Códigos e dados
+# Compactar letras | Contar repetições seguidas
+A: Uma sequência repetida ocupa menos espaço se você guardar a letra e a quantidade. É a ideia mais simples de compactação.
+t = "aab"
+n = 1
+for i in range(1, len(t)):
+    if t[i] == t[i - 1]:
+        n += 1
+print(n)
+P: Crie a função compacta, que transforma aaabbc em a3b2c1; Mostre o resultado de aaabbc; Mostre o de zzzz
+D: Quando a letra mudar, escreva a anterior e a contagem, e recomece do 1.
+M:
+def compacta(t: str) -> str:
+    r = ""
+    n = 1
+    for i in range(1, len(t) + 1):
+        if i < len(t) and t[i] == t[i - 1]:
+            n += 1
+        else:
+            r += f"{t[i - 1]}{n}"
+            n = 1
+    return r
+
+print(compacta("aaabbc"))
+print(compacta("zzzz"))
+# Cifra de deslocamento | Trocar cada letra por outra
+A: Uma cifra antiga troca cada letra pela que está algumas casas adiante. Use um alfabeto em texto e o resto da divisão, para o fim voltar ao começo.
+alfa = "abcdefghijklmnopqrstuvwxyz"
+p = 24
+print(alfa[(p + 3) % 26])
+P: Crie a função cifra, que recebe um texto em minúsculas e um deslocamento e troca cada letra; O que não for letra fica igual; Mostre ataque ao amanhecer com 3; Mostre abc com 25
+D: Ache a posição da letra com um laço sobre o alfabeto.
+M:
+def cifra(t: str, d: int) -> str:
+    alfa = "abcdefghijklmnopqrstuvwxyz"
+    r = ""
+    for c in t:
+        p = -1
+        for i in range(26):
+            if alfa[i] == c:
+                p = i
+        if p == -1:
+            r += c
+        else:
+            r += alfa[(p + d) % 26]
+    return r
+
+print(cifra("ataque ao amanhecer", 3))
+print(cifra("abc", 25))
+# Números em binário | Escrever só com zero e um
+A: O computador guarda tudo com zeros e uns. Para converter, divida por dois e anote os restos, do último para o primeiro.
+n = 6
+r = ""
+while n > 0:
+    r = str(n % 2) + r
+    n = n // 2
+print(r)
+P: Crie a função binario, que devolve o número escrito em binário; Zero devolve 0; Mostre de 0 a 8, assim: 5 = 101
+D: Trate o zero antes do laço.
+M:
+def binario(x: int) -> str:
+    if x == 0:
+        return "0"
+    n = x
+    r = ""
+    while n > 0:
+        r = str(n % 2) + r
+        n = n // 2
+    return r
+
+for i in range(9):
+    print(f"{i} = {binario(i)}")
+# De volta para decimal | Ler zeros e uns
+A: Leia da esquerda para a direita. A cada dígito, dobre o que já tem e some o novo. No fim, você tem o número comum.
+valor = 0
+for c in "110":
+    valor = valor * 2 + int(c)
+print(valor)
+P: Crie a função decimal, que recebe um texto em binário e devolve o número; Mostre 101; Mostre 11111111; Mostre 100000
+D: O laço passa pelas letras do texto.
+M:
+def decimal(t: str) -> int:
+    valor = 0
+    for c in t:
+        valor = valor * 2 + int(c)
+    return valor
+
+print(decimal("101"))
+print(decimal("11111111"))
+print(decimal("100000"))
+# Dígito que confere | Descobrir erro de digitação
+A: Códigos de barras e documentos têm um dígito calculado a partir dos outros. Se alguém digitar errado, a conta não bate, e o sistema percebe.
+soma = 0
+for c in "123":
+    soma += int(c)
+print(soma % 10)
+P: Um código tem 4 números e um dígito no fim, que é o resto da soma dos 4 por 10; Crie a função valido, que recebe o código com 5 números; Mostre válido ou inválido para 12340, 12345 e 90816
+D: Some os quatro primeiros e compare com o último.
+M:
+def valido(t: str) -> bool:
+    soma = 0
+    for i in range(4):
+        soma += int(t[i])
+    return soma % 10 == int(t[4])
+
+for c in ["12340", "12345", "90816"]:
+    print("válido" if valido(c) else "inválido")
+# Ler uma tabela em texto | Separar linhas e colunas
+A: Planilhas podem virar texto, com uma linha para cada registro e ponto e vírgula entre as colunas. Separe duas vezes: primeiro as linhas, depois as colunas.
+dados = "pão;2\nleite;6"
+for linha in dados.split("\n"):
+    p = linha.split(";")
+    print(f"{p[0]} custa {p[1]}")
+P: Os dados são Ana;Ilhéus;9, Rui;Itabuna;6 e Bia;Ilhéus;8, um por linha; Mostre os nomes de quem mora em Ilhéus; Mostre a soma das notas de todos
+D: A nota é a terceira coluna, e precisa virar número.
+M:
+dados = "Ana;Ilhéus;9\nRui;Itabuna;6\nBia;Ilhéus;8"
+soma = 0
+for linha in dados.split("\n"):
+    p = linha.split(";")
+    if p[1] == "Ilhéus":
+        print(p[0])
+    soma += int(p[2])
+print(soma)
+# Agrupar | Somar por categoria
+A: Para saber quanto foi gasto em cada categoria, use um dicionário. A chave é a categoria, e o valor é a soma até agora.
+d: dict[str, int] = {}
+for l in ["feira 50", "luz 80", "feira 30"]:
+    p = l.split(" ")
+    d[p[0]] = d.get(p[0], 0) + int(p[1])
+print(d["feira"])
+P: Os gastos são mercado 120, ônibus 40, mercado 60, lazer 50 e ônibus 25; Some por categoria; Mostre em ordem de nome, assim: lazer: 50; Mostre o total
+D: Some o total no mesmo laço que mostra.
+M:
+d: dict[str, int] = {}
+for l in ["mercado 120", "ônibus 40", "mercado 60", "lazer 50", "ônibus 25"]:
+    p = l.split(" ")
+    d[p[0]] = d.get(p[0], 0) + int(p[1])
+total = 0
+for k in ["lazer", "mercado", "ônibus"]:
+    print(f"{k}: {d[k]}")
+    total += d[k]
+print(total)
+# Gráfico de texto | Desenhar com repetição
+A: Um gráfico ajuda a comparar de longe. Cada barra repete um sinal na medida do valor.
+for v in [3, 6]:
+    print("#" * v + f" {v}")
+P: As vendas foram seg 4, ter 7, qua 2 e qui 5; Mostre uma barra para cada dia, assim: seg #### 4; Mostre o dia com a maior venda, assim: Melhor: ter
+D: Duas listas com a mesma ordem.
+M:
+dias = ["seg", "ter", "qua", "qui"]
+vendas = [4, 7, 2, 5]
+m = 0
+for i in range(4):
+    print(dias[i] + " " + "#" * vendas[i] + f" {vendas[i]}")
+    if vendas[i] > vendas[m]:
+        m = i
+print(f"Melhor: {dias[m]}")
+# Alinhar números | Completar com espaços
+A: Números ficam alinhados quando os espaços vêm antes deles. Calcule quantos faltam para a largura da coluna.
+n = str(42)
+print(" " * (5 - len(n)) + n)
+P: Crie a função direita, que recebe um texto e uma largura e completa com espaços antes; Mostre os valores 7, 120 e 1500 em uma coluna de 6; Mostre uma linha com 6 traços; Mostre o total na mesma coluna
+D: Largura menos o tamanho do texto.
+M:
+def direita(t: str, largura: int) -> str:
+    return " " * (largura - len(t)) + t
+
+soma = 0
+for v in [7, 120, 1500]:
+    print(direita(str(v), 6))
+    soma += v
+print("-" * 6)
+print(direita(str(soma), 6))
+# Desafio: relatório de vendas | Ler, agrupar e apresentar
+A: Um relatório tem três passos: ler os dados, calcular e apresentar. Faça uma parte de cada vez e confira antes de ir para a próxima.
+linha = "ana;caneta;3"
+p = linha.split(";")
+print(f"{p[0]} vendeu {p[2]}")
+P: As vendas são ana;caneta;3, rui;lápis;10, ana;lápis;5, bia;caneta;4 e rui;caneta;2; Caneta custa 2 e lápis custa 1; Mostre quanto cada pessoa vendeu em dinheiro, em ordem de nome, assim: ana R$ 11; Mostre o total e o produto que mais saiu, assim: Mais vendido: lápis
+D: Três dicionários: preços, total por pessoa e quantidade por produto.
+M:
+precos = {"caneta": 2, "lápis": 1}
+pessoas: dict[str, int] = {}
+produtos: dict[str, int] = {}
+vendas = ["ana;caneta;3", "rui;lápis;10", "ana;lápis;5", "bia;caneta;4", "rui;caneta;2"]
+total = 0
+for v in vendas:
+    p = v.split(";")
+    n = int(p[2])
+    valor = n * precos[p[1]]
+    pessoas[p[0]] = pessoas.get(p[0], 0) + valor
+    produtos[p[1]] = produtos.get(p[1], 0) + n
+    total += valor
+for nome in sorted(pessoas):
+    print(f"{nome} R$ {pessoas[nome]}")
+print(f"Total: R$ {total}")
+melhor = ""
+maior = 0
+for nome in sorted(produtos):
+    if produtos[nome] > maior:
+        maior = produtos[nome]
+        melhor = nome
+print(f"Mais vendido: {melhor}")
+=== Jogos de terminal
+# Pedra, papel e tesoura | Decidir quem vence
+A: Só três combinações dão vitória para quem joga primeiro. Escreva essas três em uma função e trate o empate antes.
+def vence(a: str, b: str) -> bool:
+    return a == "pedra" and b == "tesoura" or a == "papel" and b == "pedra"
+
+print("venceu" if vence("papel", "pedra") else "perdeu")
+P: Complete a função vence com a terceira combinação; O computador joga sempre papel; Leia a jogada; Mostre Empate, Você venceu ou Você perdeu
+D: Tesoura vence papel.
+E: tesoura => Você venceu
+E: papel => Empate
+E: pedra => Você perdeu
+M:
+def vence(a: str, b: str) -> bool:
+    if a == "pedra" and b == "tesoura":
+        return True
+    if a == "papel" and b == "pedra":
+        return True
+    return a == "tesoura" and b == "papel"
+
+eu = input("Jogada? ")
+pc = "papel"
+if eu == pc:
+    print("Empate")
+elif vence(eu, pc):
+    print("Você venceu")
+else:
+    print("Você perdeu")
+# Forca | Mostrar só as letras certas
+A: Para cada letra da palavra secreta, mostre a letra se ela já foi tentada, ou um traço se não foi. A frase se completa aos poucos.
+tentadas = "ao"
+r = ""
+for c in "pato":
+    if c in tentadas:
+        r += c
+    else:
+        r += "_"
+print(r)
+P: A palavra é banana, e a pessoa tem 3 erros; Leia uma letra por vez e mostre a palavra com traços; Letra que não existe mostra Não tem; Ao completar, mostre Ganhou; Com 3 erros, mostre: Perdeu: banana
+D: Guarde as letras tentadas em um texto.
+E: a;x;b;n => _a_a_a | Não tem | ba_a_a | banana | Ganhou
+E: x;y;z => Não tem | Não tem | Não tem | Perdeu: banana
+M:
+def mascara(palavra: str, tentadas: str) -> str:
+    r = ""
+    for c in palavra:
+        if c in tentadas:
+            r += c
+        else:
+            r += "_"
+    return r
+
+palavra = "banana"
+tentadas = ""
+erros = 0
+while erros < 3 and mascara(palavra, tentadas) != palavra:
+    letra = input("Letra? ")
+    if letra in palavra:
+        tentadas += letra
+        print(mascara(palavra, tentadas))
+    else:
+        print("Não tem")
+        erros += 1
+if erros < 3:
+    print("Ganhou")
+else:
+    print(f"Perdeu: {palavra}")
+# Andar no mapa | Mover um personagem
+A: A posição é uma linha e uma coluna. Cada comando muda um dos dois. Antes de aceitar, confira se o novo lugar está dentro do mapa.
+x = 0
+novo = x - 1
+if novo < 0:
+    print("Parede")
+else:
+    x = novo
+print(x)
+P: O mapa tem 3 por 3, e o herói começa em 0 0; Leia d, e, b ou c para direita, esquerda, baixo e cima, até vir sair; Fora do mapa, mostre Parede; Depois de cada comando, mostre a linha e a coluna, assim: 1 0
+D: Calcule o lugar novo e só depois confira.
+E: d;b;sair => 0 1 | 1 1
+E: e;b;b;b;sair => Parede | 1 0 | 2 0 | Parede
+M:
+li = 0
+co = 0
+c = input("Para onde? ")
+while c != "sair":
+    a = li
+    b = co
+    if c == "d":
+        b += 1
+    elif c == "e":
+        b -= 1
+    elif c == "b":
+        a += 1
+    elif c == "c":
+        a -= 1
+    if a < 0 or a > 2 or b < 0 or b > 2:
+        print("Parede")
+    else:
+        li = a
+        co = b
+    print(f"{li} {co}")
+    c = input("Para onde? ")
+# Desenhar o mapa | Mostrar o personagem no lugar
+A: Percorra a tabela e escolha o que desenhar em cada casa: o herói, o tesouro ou um ponto. O mapa é desenhado de novo a cada passo.
+r = ""
+for x in range(4):
+    if x == 2:
+        r += "H"
+    else:
+        r += "."
+print(r)
+P: Crie a função desenha, que recebe a linha e a coluna do herói em um mapa de 3 linhas e 5 colunas; O herói é H, e o tesouro, na linha 2, coluna 4, é T; Se o herói estiver no tesouro, mostre só o H; Desenhe com o herói em 0 1; Mostre uma linha vazia com um traço; Desenhe com ele em 2 4
+D: Teste o herói antes do tesouro.
+M:
+def desenha(hl: int, hc: int):
+    for l in range(3):
+        r = ""
+        for c in range(5):
+            if l == hl and c == hc:
+                r += "H"
+            elif l == 2 and c == 4:
+                r += "T"
+            else:
+                r += "."
+        print(r)
+
+desenha(0, 1)
+print("-")
+desenha(2, 4)
+# Jogo da velha | Descobrir quem ganhou
+A: São oito linhas possíveis: três deitadas, três em pé e duas diagonais. Guarde as posições de cada uma em uma lista e teste todas.
+t = "XXX.O.O.."
+if t[0] == "X" and t[1] == "X" and t[2] == "X":
+    print("X fechou a primeira linha")
+P: O tabuleiro é um texto de 9 letras; Crie a função ganhou, que recebe o tabuleiro e a letra e testa as 8 linhas; Mostre X, O ou ninguém para XXXOO...., para XO.XO..O. e para XOXOXOOXO
+D: Uma lista de listas com três posições, como 0, 1 e 2.
+M:
+def ganhou(t: str, j: str) -> bool:
+    linhas = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+    for l in linhas:
+        if t[l[0]] == j[0] and t[l[1]] == j[0] and t[l[2]] == j[0]:
+            return True
+    return False
+
+for t in ["XXXOO....", "XO.XO..O.", "XOXOXOOXO"]:
+    if ganhou(t, "X"):
+        print("X")
+    elif ganhou(t, "O"):
+        print("O")
+    else:
+        print("ninguém")
+# Batalha por turnos | Alternar quem joga
+A: Em um jogo de turnos, cada um age na sua vez. Uma variável diz de quem é a vez, e troca no fim de cada rodada.
+vez = "herói"
+for i in range(3):
+    print(vez)
+    vez = "monstro" if vez == "herói" else "herói"
+P: Crie Lutador, com nome, vida e força, e o método apanha, que diminui a vida sem passar de 0; Crie Herói com vida 30 e força 8, e Ogro com vida 25 e força 10; O herói começa; A cada golpe, mostre: Ogro: 17, com a vida de quem apanhou; No fim, mostre: Herói venceu, com o nome certo
+D: Repita enquanto os dois tiverem vida.
+M:
+class Lutador:
+    nome: str
+    vida: int
+    forca: int
+    def apanha(self, dano: int):
+        self.vida = max(0, self.vida - dano)
+
+h = Lutador("Herói", 30, 8)
+o = Lutador("Ogro", 25, 10)
+vez = 0
+while h.vida > 0 and o.vida > 0:
+    if vez == 0:
+        o.apanha(h.forca)
+        print(f"{o.nome}: {o.vida}")
+    else:
+        h.apanha(o.forca)
+        print(f"{h.nome}: {h.vida}")
+    vez = 1 - vez
+print(f"{h.nome} venceu" if h.vida > 0 else f"{o.nome} venceu")
+# Embaralhar | Trocar cada carta com outra
+A: Para embaralhar bem, vá do fim ao começo e troque cada carta com uma sorteada entre as anteriores. Com um sorteio que se repete, dá para testar.
+c = [1, 2, 3, 4]
+s = 5
+for i in range(3, 0, -1):
+    s = (s * 7 + 3) % 11
+    j = s % (i + 1)
+    c[i], c[j] = c[j], c[i]
+print(len(c))
+P: Crie as cartas de 1 a 6; A semente começa em 9, e cada sorteio faz semente vezes 13 mais 7, com resto por 101; Embaralhe do jeito da aula; Mostre as cartas, separadas por espaço; Confirme que a soma continua 21, mostrando a soma
+D: A posição sorteada é o resto da semente por i mais 1.
+M:
+c: list[int] = []
+for i in range(1, 7):
+    c.append(i)
+s = 9
+for i in range(5, 0, -1):
+    s = (s * 13 + 7) % 101
+    j = s % (i + 1)
+    c[i], c[j] = c[j], c[i]
+print(junta(c, " "))
+print(sum(c))
+# Jogo da vida | Criar regras que geram vida
+A: Cada casa olha as vizinhas. Uma viva continua com duas ou três vizinhas vivas. Uma vazia ganha vida com exatamente três. A tabela nova é feita à parte.
+viva = 1
+vizinhas = 3
+if viva == 1 and (vizinhas == 2 or vizinhas == 3):
+    print("Continua")
+P: Crie a função passo, que recebe a tabela e devolve a próxima; Comece com uma tabela 5 por 5 vazia, com três vivas na linha 2, nas colunas 1, 2 e 3; Mostre a tabela depois de 1 passo, com # para viva e ponto para vazia
+D: As três deitadas viram três em pé.
+M:
+def vizinhas(t: list[list[int]], li: int, co: int) -> int:
+    n = 0
+    for i in range(li - 1, li + 2):
+        for j in range(co - 1, co + 2):
+            if i >= 0 and i < 5 and j >= 0 and j < 5 and (i != li or j != co):
+                n += t[i][j]
+    return n
+
+def passo(t: list[list[int]]) -> list[list[int]]:
+    nova: list[list[int]] = []
+    for i in range(5):
+        linha: list[int] = []
+        for j in range(5):
+            n = vizinhas(t, i, j)
+            if n == 3 or (n == 2 and t[i][j] == 1):
+                linha.append(1)
+            else:
+                linha.append(0)
+        nova.append(linha)
+    return nova
+
+t: list[list[int]] = []
+for i in range(5):
+    t.append([0] * 5)
+for j in range(1, 4):
+    t[2][j] = 1
+for linha in passo(t):
+    r = ""
+    for v in linha:
+        r += "#" if v == 1 else "."
+    print(r)
+# Salvar a partida | Transformar o jogo em texto
+A: Para salvar, junte os dados importantes em uma linha de texto. Para carregar, separe e devolva cada um para o seu lugar.
+nivel = 3
+vida = 80
+salvo = f"{nivel};{vida}"
+print(salvo)
+P: Crie Jogo, com nome, nível e moedas; O método salva devolve Ana;3;120; Crie a função carrega, que cria o jogo a partir do texto; Carregue Rui;2;50; Suba um nível e ganhe 30 moedas; Mostre o texto salvo
+D: Separe pelo ponto e vírgula e transforme os números.
+M:
+class Jogo:
+    nome: str
+    nivel: int
+    moedas: int
+    def salva(self) -> str:
+        return f"{self.nome};{self.nivel};{self.moedas}"
+
+def carrega(t: str) -> Jogo:
+    p = t.split(";")
+    return Jogo(p[0], int(p[1]), int(p[2]))
+
+j = carrega("Rui;2;50")
+j.nivel += 1
+j.moedas += 30
+print(j.salva())
+# Desafio: caça ao tesouro | Um jogo inteiro
+A: Um jogo completo junta mapa, comandos, regras e fim. Comece com o herói andando, depois acrescente o tesouro e, por último, o limite de passos.
+passos = 0
+achou = False
+while not achou and passos < 3:
+    passos += 1
+    if passos == 2:
+        achou = True
+print(passos)
+P: O mapa tem 4 por 4; O herói começa em 0 0, e o tesouro está em 2 3; São no máximo 8 passos; Leia d, e, b ou c; Bater na borda gasta o passo; Depois de cada passo, mostre a distância até o tesouro, somando linhas e colunas; Ao achar, mostre: Achou em 5 passos; Se acabar, mostre Acabou o tempo
+D: A distância usa o valor sem sinal das diferenças.
+E: d;d;d;b;b => 4 | 3 | 2 | 1 | 0 | Achou em 5 passos
+E: e;e;e;e;c;c;c;c => 5 | 5 | Acabou o tempo
+M:
+li = 0
+co = 0
+passos = 0
+dist = 5
+while dist > 0 and passos < 8:
+    c = input("Para onde? ")
+    passos += 1
+    if c == "d" and co < 3:
+        co += 1
+    elif c == "e" and co > 0:
+        co -= 1
+    elif c == "b" and li < 3:
+        li += 1
+    elif c == "c" and li > 0:
+        li -= 1
+    dist = abs(2 - li) + abs(3 - co)
+    print(dist)
+if dist == 0:
+    print(f"Achou em {passos} passos")
+else:
+    print("Acabou o tempo")
+=== Projetos
+# Planejar antes | Transformar um pedido em partes
+A: Antes de programar, escreva o que o programa recebe, o que faz e o que mostra. Depois, divida em funções pequenas, cada uma com um trabalho.
+- Entrada: horas de estudo por dia
+- Trabalho: somar e comparar com a meta
+- Saída: quanto falta na semana
+A: Comece pela versão mais simples que funciona. Uma versão pequena e pronta vale mais do que uma grande pela metade.
+def falta(meta: int, feito: int) -> int:
+    return max(0, meta - feito)
+
+print(falta(10, 7))
+P: Crie a função soma_semana, que recebe a lista de horas; Crie a função falta, com meta e feito; Com 2, 1, 0, 3 e 1 hora e a meta de 10, mostre: Estudou 7, falta 3
+D: Uma função para cada passo.
+M:
+def soma_semana(h: list[int]) -> int:
+    return sum(h)
+
+def falta(meta: int, feito: int) -> int:
+    return max(0, meta - feito)
+
+feito = soma_semana([2, 1, 0, 3, 1])
+print(f"Estudou {feito}, falta {falta(10, feito)}")
+# Projeto: conversor de moedas | Usar um dicionário de valores
+A: Guarde quanto vale cada moeda em reais. Para converter, passe o valor para reais e depois para a outra moeda. Assim, uma moeda nova é só mais uma linha.
+valor = {"real": 1.0, "dolar": 5.0}
+reais = 3.0 * valor["dolar"]
+print(f"{reais:.2f}")
+P: Os valores são real 1.0, dolar 5.0 e euro 6.0; Crie a função converte, que recebe a quantia, a moeda de origem, a de destino e o dicionário; Mostre 10 dolares em real; Mostre 30 reais em euro; Mostre 12 euros em dolar; Use duas casas
+D: Quantia vezes o valor da origem, dividido pelo valor do destino.
+M:
+def converte(q: float, de: str, para: str, valor: dict[str, float]) -> float:
+    return q * valor[de] / valor[para]
+
+valor = {"real": 1.0, "dolar": 5.0, "euro": 6.0}
+print(f"{converte(10.0, 'dolar', 'real', valor):.2f}")
+print(f"{converte(30.0, 'real', 'euro', valor):.2f}")
+print(f"{converte(12.0, 'euro', 'dolar', valor):.2f}")
+# Projeto: gerador de crachás | Formatar para imprimir
+A: Um crachá é uma moldura com texto centralizado. O espaço de cada lado é a sobra dividida por dois. Se sobrar um, ele vai para a direita.
+t = "Ana"
+sobra = 10 - len(t)
+e = sobra // 2
+print("|" + " " * e + t + " " * (sobra - e) + "|")
+P: Crie a função centro, que centraliza um texto em uma largura; Crie a função cracha, que mostra uma linha de =, o nome em maiúsculas, o cargo e outra linha de =, tudo com largura 16; As linhas do meio têm | nas pontas, fora da largura; As linhas de = têm 18 sinais; Faça para Ana Lima, Professora, e Rui, Aluno
+D: A função do crachá chama a do centro duas vezes.
+M:
+def centro(t: str, largura: int) -> str:
+    sobra = largura - len(t)
+    e = sobra // 2
+    return " " * e + t + " " * (sobra - e)
+
+def cracha(nome: str, cargo: str):
+    print("=" * 18)
+    print("|" + centro(nome.upper(), 16) + "|")
+    print("|" + centro(cargo, 16) + "|")
+    print("=" * 18)
+
+cracha("Ana Lima", "Professora")
+cracha("Rui", "Aluno")
+# Projeto: calendário | Organizar em semanas
+A: Um calendário é uma tabela de sete colunas. Comece com espaços até o dia da semana certo e quebre a linha a cada sábado.
+linha = " " * 6
+for d in range(1, 4):
+    linha += f" {d} "
+print(linha)
+P: Mostre um mês de 30 dias que começa na terça; A primeira linha é: D  S  T  Q  Q  S  S; Cada dia ocupa 2 casas e um espaço, com o número à direita; Depois do sábado, comece outra linha
+D: Domingo é a coluna 0. O dia d fica na coluna (d + 1) com resto por 7.
+M:
+print(" D  S  T  Q  Q  S  S")
+linha = " " * 6
+for d in range(1, 31):
+    if d < 10:
+        linha += f" {d}"
+    else:
+        linha += str(d)
+    if (d + 1) % 7 == 6 or d == 30:
+        print(linha)
+        linha = ""
+    else:
+        linha += " "
+# Projeto: gestor de tarefas | Marcar o que foi feito
+A: Cada tarefa é um objeto com texto e situação. O gestor guarda a lista e oferece as ações: acrescentar, concluir e mostrar.
+class Tarefa:
+    texto: str
+    feita: bool = False
+
+t = Tarefa("Ler")
+t.feita = True
+print(("[x] " if t.feita else "[ ] ") + t.texto)
+P: Crie Tarefa e Gestor; O método poe acrescenta; O método faz recebe o número da tarefa, a partir de 1, e conclui, se existir; O método mostra lista tudo: 1. [ ] Ler; Ponha Ler, Correr e Estudar; Conclua a 2 e a 9; Mostre a lista; Mostre: 1 de 3 feitas
+D: Confira se o número está entre 1 e o tamanho.
+M:
+class Tarefa:
+    texto: str
+    feita: bool = False
+
+class Gestor:
+    tarefas: list[Tarefa] = []
+    def poe(self, texto: str):
+        self.tarefas.append(Tarefa(texto))
+    def faz(self, n: int):
+        if n >= 1 and n <= len(self.tarefas):
+            self.tarefas[n - 1].feita = True
+    def mostra(self):
+        feitas = 0
+        for i in range(len(self.tarefas)):
+            marca = "x" if self.tarefas[i].feita else " "
+            print(f"{i + 1}. [{marca}] {self.tarefas[i].texto}")
+            if self.tarefas[i].feita:
+                feitas += 1
+        print(f"{feitas} de {len(self.tarefas)} feitas")
+
+g = Gestor()
+for t in ["Ler", "Correr", "Estudar"]:
+    g.poe(t)
+g.faz(2)
+g.faz(9)
+g.mostra()
+# Projeto: campeonato | Calcular uma classificação
+A: Vitória vale três pontos, empate vale um. Leia cada jogo, some para os dois times e ordene no final.
+class Time:
+    nome: str
+    pontos: int = 0
+
+def joga(a: Time, b: Time, ga: int, gb: int):
+    if ga > gb:
+        a.pontos += 3
+    elif gb > ga:
+        b.pontos += 3
+    else:
+        a.pontos += 1
+        b.pontos += 1
+
+x = Time("Azul")
+y = Time("Verde")
+joga(x, y, 2, 2)
+print(x.pontos)
+P: Os times são Azul, Verde e Roxo, nas posições 0, 1 e 2; Os jogos foram Azul 2 x 1 Verde, Verde 1 x 2 Roxo e Roxo 0 x 0 Azul; Some os pontos; Mostre a classificação, assim: 1. Azul 4
+D: Cada jogo é uma lista de quatro números: time, gols, gols e time. Mude os objetos pela posição na lista.
+M:
+class Time:
+    nome: str
+    pontos: int = 0
+
+times = [Time("Azul"), Time("Verde"), Time("Roxo")]
+for j in [[0, 2, 1, 1], [1, 1, 2, 2], [2, 0, 0, 0]]:
+    a = j[0]
+    ga = j[1]
+    gb = j[2]
+    b = j[3]
+    if ga > gb:
+        times[a].pontos += 3
+    elif gb > ga:
+        times[b].pontos += 3
+    else:
+        times[a].pontos += 1
+        times[b].pontos += 1
+times.sort(key=lambda t: t.pontos, reverse=True)
+for i in range(3):
+    print(f"{i + 1}. {times[i].nome} {times[i].pontos}")
+# Projeto: robô de tartaruga | Interpretar um programa
+A: Você pode criar uma linguagem pequena. O robô lê um texto com letras e obedece: F anda, D vira à direita, E vira à esquerda.
+dx = [0, 1, 0, -1]
+dir = 0
+for c in "DD":
+    if c == "D":
+        dir = (dir + 1) % 4
+print(dx[dir])
+P: O robô começa em 0 0, olhando para cima; As direções são cima, direita, baixo e esquerda; Crie a função executa, que recebe o programa e devolve a posição final, como 2 1, com x e y; Para cima, o y aumenta; Mostre FFDF; Mostre FDFDFDF; Mostre EFFDF
+D: Duas listas com o passo de cada direção. Virar à esquerda é somar 3.
+M:
+def executa(prog: str) -> str:
+    dx = [0, 1, 0, -1]
+    dy = [1, 0, -1, 0]
+    x = 0
+    y = 0
+    dir = 0
+    for c in prog:
+        if c == "F":
+            x += dx[dir]
+            y += dy[dir]
+        elif c == "D":
+            dir = (dir + 1) % 4
+        elif c == "E":
+            dir = (dir + 3) % 4
+    return f"{x} {y}"
+
+print(executa("FFDF"))
+print(executa("FDFDFDF"))
+print(executa("EFFDF"))
+# Projeto: avaliador de senhas | Dar nota e explicar
+A: Uma senha forte é longa e misturada. Confira cada regra, some pontos e diga o que falta. Nunca guarde senhas de verdade em um exercício.
+tem = False
+for c in "abc1":
+    if c.isdigit():
+        tem = True
+print("tem número" if tem else "falta número")
+P: Crie a função avalia, que devolve um texto; Menos de 8 letras: curta; Sem número: falta número; Sem letra: falta letra; Senão, forte; Mostre para abc, girassol, 12345678 e mar2027azul
+D: Um laço só confere número e letra ao mesmo tempo.
+M:
+def avalia(s: str) -> str:
+    if len(s) < 8:
+        return "curta"
+    numero = False
+    letra = False
+    for c in s:
+        if c.isdigit():
+            numero = True
+        if c.isalpha():
+            letra = True
+    if not numero:
+        return "falta número"
+    if not letra:
+        return "falta letra"
+    return "forte"
+
+for s in ["abc", "girassol", "12345678", "mar2027azul"]:
+    print(avalia(s))
+# Projeto: estacionamento | Controlar vagas e cobrança
+A: Aqui o objeto guarda quem entrou e a que horas. Na saída, ele calcula o tempo, cobra e libera a vaga.
+entrou = {"ABC": 8}
+horas = 11 - entrou["ABC"]
+print(5 + (horas - 1) * 3)
+P: Crie Patio, com 2 vagas e um dicionário de placas e horas de entrada; O método entra recebe placa e hora e devolve entrou ou lotado; O método sai recebe placa e hora e devolve o preço: 5 na primeira hora e 3 em cada uma das outras; Entre ABC às 8, XYZ às 9 e QWE às 9; Saia ABC às 11; Entre QWE às 11; Saia XYZ às 10; Mostre cada resposta
+D: Ao sair, tire a placa do dicionário depois de calcular.
+M:
+class Patio:
+    vagas: int
+    dentro: dict[str, int] = {}
+    def entra(self, placa: str, hora: int) -> str:
+        if len(self.dentro) == self.vagas:
+            return "lotado"
+        self.dentro[placa] = hora
+        return "entrou"
+    def sai(self, placa: str, hora: int) -> int:
+        horas = hora - self.dentro[placa]
+        del self.dentro[placa]
+        return 5 + (horas - 1) * 3
+
+p = Patio(2)
+print(p.entra("ABC", 8))
+print(p.entra("XYZ", 9))
+print(p.entra("QWE", 9))
+print(p.sai("ABC", 11))
+print(p.entra("QWE", 11))
+print(p.sai("XYZ", 10))
+# Projeto final: loja completa | Juntar tudo
+A: Este projeto usa quase tudo o que você aprendeu: objetos, listas, dicionários, funções, leitura e regras. Faça um comando de cada vez e teste antes de seguir.
+class Produto:
+    nome: str
+    preco: int
+    estoque: int
+
+p = Produto("pão", 2, 10)
+p.estoque -= 3
+print(p.estoque)
+P: A loja tem pão, preço 2 e estoque 5, e café, preço 15 e estoque 1; Leia comandos até vir pagar: compra pão 3 tira do estoque e soma no total; Produto que não existe mostra Não vendemos; Sem estoque mostra Não tem tudo isso; Compra certa mostra: 3 x pão = 6; Ao pagar, mostre Total: 6 e, a partir de 20, tire 10% do total
+D: Uma busca devolve a posição do produto, ou menos um.
+E: compra pão 3;compra café 1;pagar => 3 x pão = 6 | 1 x café = 15 | Total: 19
+E: compra uva 1;compra café 2;compra pão 5;pagar => Não vendemos | Não tem tudo isso | 5 x pão = 10 | Total: 10
+M:
+class Produto:
+    nome: str
+    preco: int
+    estoque: int
+
+class Loja:
+    produtos: list[Produto] = []
+    total: int = 0
+    def onde(self, nome: str) -> int:
+        for i in range(len(self.produtos)):
+            if self.produtos[i].nome == nome:
+                return i
+        return -1
+    def compra(self, nome: str, n: int) -> str:
+        i = self.onde(nome)
+        if i < 0:
+            return "Não vendemos"
+        if n > self.produtos[i].estoque:
+            return "Não tem tudo isso"
+        self.produtos[i].estoque -= n
+        valor = n * self.produtos[i].preco
+        self.total += valor
+        return f"{n} x {nome} = {valor}"
+    def final(self) -> int:
+        if self.total >= 20:
+            return self.total - self.total // 10
+        return self.total
+
+loja = Loja()
+loja.produtos.append(Produto("pão", 2, 5))
+loja.produtos.append(Produto("café", 15, 1))
+linha = input("Comando? ")
+while linha != "pagar":
+    p = linha.split(" ")
+    if len(p) == 3 and p[0] == "compra":
+        print(loja.compra(p[1], int(p[2])))
+    else:
+        print("Não entendi")
+    linha = input("Comando? ")
+print(f"Total: {loja.final()}")

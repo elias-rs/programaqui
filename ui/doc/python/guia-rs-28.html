@@ -1,0 +1,154 @@
+<h1>Rust no dia a dia</h1>
+<h2 id="l1">Os tipos de número</h2>
+<p>Escolher o tamanho certo.</p>
+<p>O i32 aceita negativos. O u8 vai de zero a duzentos e cinquenta e cinco. O usize serve para posições e tamanhos. Para trocar de um para outro, use as.</p>
+<div class="lg"><pre><span class="k-chave">let</span> idade: <span class="k-chave">u8</span> = <span class="k-num">200</span>;
+<span class="k-chave">let</span> soma = idade <span class="k-chave">as</span> <span class="k-chave">i32</span> + <span class="k-num">100</span>;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{soma}</span><span class="k-txt">"</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, <span class="k-chave">u8</span>::MAX);
+</pre></div>
+<p>Mostra:</p>
+<pre>300
+255</pre>
+<div class="note"><p>Lembrete: Transforme passos em f64 antes de multiplicar. {:.0} tira as casas.</p></div>
+<p><strong>Exercício:</strong> Crie altura como f64 com 1.75; Crie passos como u32 com 8000; Mostre os metros andados, com cada passo valendo 0.7, sem casas; Mostre o maior i32 que existe.</p>
+<h2 id="l2">Usar o mesmo nome de novo</h2>
+<p>Fazer sombra.</p>
+<p>Em Rust, você pode criar outra variável com o mesmo nome, até de outro tipo. A nova esconde a antiga. É comum ao transformar um texto em número.</p>
+<div class="lg"><pre><span class="k-chave">let</span> n = <span class="k-txt">"</span><span class="k-txt">42</span><span class="k-txt">"</span>;
+<span class="k-chave">let</span> n: <span class="k-chave">i32</span> = n.parse().unwrap();
+<span class="k-chave">let</span> n = n + <span class="k-num">1</span>;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{n}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>43</pre>
+<div class="note"><p>Lembrete: O nome é sempre linha, com um let novo.</p></div>
+<p><strong>Exercício:</strong> Crie linha com um texto que tem espaços nas pontas: "  7  "; Refaça linha sem os espaços, com trim; Refaça linha como i32; Mostre o dobro.</p>
+<h2 id="l3">Tudo tem valor</h2>
+<p>Usar blocos e if como expressão.</p>
+<p>Em Rust, um bloco devolve o valor da última linha, se ela não tiver ponto e vírgula. O if também devolve um valor, e pode ir direto para a variável.</p>
+<div class="lg"><pre><span class="k-chave">let</span> preco = {
+    <span class="k-chave">let</span> base = <span class="k-num">10</span>;
+    base * <span class="k-num">3</span>
+};
+<span class="k-chave">let</span> t = <span class="k-chave">if</span> preco &gt; <span class="k-num">20</span> { <span class="k-txt">"</span><span class="k-txt">caro</span><span class="k-txt">"</span> } <span class="k-chave">else</span> { <span class="k-txt">"</span><span class="k-txt">barato</span><span class="k-txt">"</span> };
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{t}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>caro</pre>
+<div class="note"><p>Lembrete: Não ponha ponto e vírgula no valor que sai do bloco.</p></div>
+<p><strong>Exercício:</strong> Crie area com um bloco que tem largura 6 e altura 7; Crie tamanho com um if: grande a partir de 40, ou pequena; Mostre a área; Mostre o tamanho.</p>
+<h2 id="l4">Tuplas</h2>
+<p>Juntar valores diferentes.</p>
+<p>Uma tupla junta valores de tipos diferentes. Você separa com let, ou pega pela posição, com ponto e o número. Uma função pode devolver uma tupla.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">limites</span>(l: <span class="k-chave">&amp;</span>[<span class="k-chave">i32</span>]) -&gt; (<span class="k-chave">i32</span>, <span class="k-chave">i32</span>) {
+    (*l.iter().min().unwrap(), *l.iter().max().unwrap())
+}
+
+<span class="k-chave">let</span> (a, b) = limites(&amp;[<span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">2</span>]);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{a} {b}</span><span class="k-txt">"</span>);
+<span class="k-chave">let</span> p = (<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-num">9</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, p.<span class="k-num">0</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>2 9
+Ana</pre>
+<div class="note"><p>Lembrete: O tipo de volta é (i32, i32).</p></div>
+<p><strong>Exercício:</strong> Crie divide, que recebe dois inteiros e devolve o quociente e o resto; Divida 17 por 5; Mostre: 3 e sobra 2.</p>
+<h2 id="l5">Vetores fixos e fatias</h2>
+<p>Emprestar um pedaço.</p>
+<p>O vetor entre colchetes tem tamanho fixo. Uma fatia é um pedaço emprestado, sem copiar nada. A função que recebe uma fatia serve para qualquer tamanho.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">soma</span>(l: <span class="k-chave">&amp;</span>[<span class="k-chave">i32</span>]) -&gt; <span class="k-chave">i32</span> {
+    l.iter().sum()
+}
+
+<span class="k-chave">let</span> n = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>];
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, soma(&amp;n));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, soma(&amp;n[<span class="k-num">1</span>..<span class="k-num">3</span>]));
+</pre></div>
+<p>Mostra:</p>
+<pre>10
+5</pre>
+<div class="note"><p>Lembrete: &amp;n[2..] pega do terceiro até o fim.</p></div>
+<p><strong>Exercício:</strong> Crie media, que recebe uma fatia de f64 e devolve a média; Com 7.0, 9.0, 5.0 e 10.0, mostre a média de todos, com duas casas; Mostre a média só dos dois últimos.</p>
+<h2 id="l6">String e str</h2>
+<p>Entender os dois textos.</p>
+<p>String é um texto seu, que pode crescer. O str emprestado só olha um texto que já existe. Funções que só leem devem receber o emprestado.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">oi</span>(nome: <span class="k-chave">&amp;</span><span class="k-chave">str</span>) -&gt; <span class="k-func">String</span> {
+    <span class="k-func">format!</span>(<span class="k-txt">"</span><span class="k-txt">Oi, {nome}</span><span class="k-txt">"</span>)
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> s = <span class="k-func">String</span>::from(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>);
+s.push_str(<span class="k-txt">"</span><span class="k-txt"> Lima</span><span class="k-txt">"</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, oi(&amp;s));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, oi(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Ana Lima
+Oi, Rui</pre>
+<div class="note"><p>Lembrete: Empreste a String com &amp;.</p></div>
+<p><strong>Exercício:</strong> Crie grita, que recebe um texto emprestado e devolve uma String em maiúsculas com !; Crie uma String com gol; Acrescente aço com push_str; Mostre grita dela; Mostre grita de ola.</p>
+<h2 id="l7">Letras e bytes</h2>
+<p>Percorrer um texto com acentos.</p>
+<p>Uma letra com acento ocupa mais de um byte. O len conta bytes. Para contar letras, use chars e count. O enumerate traz a posição junto.</p>
+<div class="lg"><pre><span class="k-chave">let</span> t = <span class="k-txt">"</span><span class="k-txt">maçã</span><span class="k-txt">"</span>;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, t.len());
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, t.chars().count());
+<span class="k-chave">for</span> (i, c) <span class="k-chave">in</span> t.chars().enumerate() {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{i} {c}</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>6
+4
+0 m
+1 a
+2 ç
+3 ã</pre>
+<div class="note"><p>Lembrete: Compare o caractere com ' ', entre aspas simples.</p></div>
+<p><strong>Exercício:</strong> Com o texto pão de açúcar, mostre a quantidade de letras, contando os espaços; Mostre a quantidade de bytes; Mostre as posições dos espaços, uma por linha.</p>
+<h2 id="l8">Escolher com match</h2>
+<p>Tratar faixas e condições.</p>
+<p>O match compara com valores, com faixas e com vários casos de uma vez, separados por barra. Uma condição extra vem com if. O traço baixo é o resto.</p>
+<div class="lg"><pre><span class="k-chave">let</span> n = <span class="k-num">15</span>;
+<span class="k-chave">let</span> t = <span class="k-chave">match</span> n {
+    <span class="k-num">0</span> =&gt; <span class="k-txt">"</span><span class="k-txt">zero</span><span class="k-txt">"</span>,
+    <span class="k-num">1</span>..=<span class="k-num">9</span> =&gt; <span class="k-txt">"</span><span class="k-txt">um dígito</span><span class="k-txt">"</span>,
+    x <span class="k-chave">if</span> x % <span class="k-num">5</span> == <span class="k-num">0</span> =&gt; <span class="k-txt">"</span><span class="k-txt">múltiplo de cinco</span><span class="k-txt">"</span>,
+    _ =&gt; <span class="k-txt">"</span><span class="k-txt">outro</span><span class="k-txt">"</span>,
+};
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{t}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>múltiplo de cinco</pre>
+<div class="note"><p>Lembrete: 4 | 6 | 9 | 11 junta os quatro.</p></div>
+<p><strong>Exercício:</strong> Crie dias, que recebe o mês e devolve 28, 30 ou 31, com match; Meses fora de 1 a 12 devolvem 0; Mostre para 2, 4, 12 e 15.</p>
+<h2 id="l9">Sair com um valor</h2>
+<p>Usar loop e rótulos.</p>
+<p>O loop repete até o break, e o break pode levar um valor para fora. Com um rótulo, você sai do laço de fora de uma vez.</p>
+<div class="lg"><pre><span class="k-chave">let</span> <span class="k-chave">mut</span> n = <span class="k-num">1</span>;
+<span class="k-chave">let</span> achado = <span class="k-chave">loop</span> {
+    n *= <span class="k-num">3</span>;
+    <span class="k-chave">if</span> n &gt; <span class="k-num">50</span> {
+        <span class="k-chave">break</span> n;
+    }
+};
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{achado}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>81</pre>
+<div class="note"><p>Lembrete: O rótulo é escrito assim: 'fora: for</p></div>
+<p><strong>Exercício:</strong> Com loop, ache o primeiro número maior que 100 que divide por 7 e por 4, começando em 101; Guarde o valor que sai do break; Mostre o número; Com dois laços de 1 a 9 e um rótulo, ache o primeiro par em que a vezes b dá 42 e mostre: 6 x 7.</p>
+<h2 id="l10">Desafio: analisador de texto</h2>
+<p>Juntar as ferramentas.</p>
+<p>Funções pequenas que recebem textos emprestados e devolvem tuplas formam uma boa base. O programa principal só mostra os resultados.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">conta</span>(t: <span class="k-chave">&amp;</span><span class="k-chave">str</span>) -&gt; (<span class="k-chave">usize</span>, <span class="k-chave">usize</span>) {
+    (t.chars().count(), t.split_whitespace().count())
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{:?}</span><span class="k-txt">"</span>, conta(<span class="k-txt">"</span><span class="k-txt">bom dia</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>(7, 2)</pre>
+<div class="note"><p>Lembrete: is_whitespace responde se um char é espaço.</p></div>
+<p><strong>Exercício:</strong> Crie analisa, que recebe um texto e devolve uma tupla com letras sem contar espaços, palavras e a maior palavra, como String; Use o rio corre para o oceano; Mostre cada valor em uma linha.</p>

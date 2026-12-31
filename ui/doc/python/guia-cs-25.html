@@ -1,0 +1,169 @@
+<h1>Jogos de terminal em C#</h1>
+<h2 id="l1">Pedra, papel e tesoura</h2>
+<p>Decidir quem vence.</p>
+<p>Só três combinações dão vitória para quem joga primeiro. Escreva essas três em uma função e trate o empate antes.</p>
+<div class="lg"><pre><span class="k-chave">bool</span> <span class="k-func">Vence</span>(<span class="k-chave">string</span> a, <span class="k-chave">string</span> b)
+{
+    <span class="k-chave">return</span> a == <span class="k-txt">"pedra"</span> &amp;&amp; b == <span class="k-txt">"tesoura"</span> || a == <span class="k-txt">"papel"</span> &amp;&amp; b == <span class="k-txt">"pedra"</span>;
+}
+
+Console.WriteLine(Vence(<span class="k-txt">"papel"</span>, <span class="k-txt">"pedra"</span>) ? <span class="k-txt">"venceu"</span> : <span class="k-txt">"perdeu"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>venceu</pre>
+<div class="note"><p>Lembrete: Tesoura vence papel.</p></div>
+<p><strong>Exercício:</strong> Complete a função vence com a terceira combinação; O computador joga sempre papel; Leia a jogada; Mostre Empate, Você venceu ou Você perdeu.</p>
+<h2 id="l2">Forca</h2>
+<p>Mostrar só as letras certas.</p>
+<p>Para cada letra da palavra secreta, mostre a letra se ela já foi tentada, ou um traço se não foi. A frase se completa aos poucos.</p>
+<div class="lg"><pre><span class="k-chave">string</span> tentadas = <span class="k-txt">"ao"</span>;
+<span class="k-chave">string</span> r = <span class="k-txt">""</span>;
+<span class="k-chave">foreach</span> (<span class="k-chave">char</span> c <span class="k-chave">in</span> <span class="k-txt">"pato"</span>)
+{
+    <span class="k-chave">if</span> (tentadas.Contains(c))
+    {
+        r += c;
+    }
+    <span class="k-chave">else</span>
+    {
+        r += <span class="k-txt">"_"</span>;
+    }
+}
+Console.WriteLine(r);
+</pre></div>
+<p>Mostra:</p>
+<pre>_a_o</pre>
+<div class="note"><p>Lembrete: Guarde as letras tentadas em um texto.</p></div>
+<p><strong>Exercício:</strong> A palavra é banana, e a pessoa tem 3 erros; Leia uma letra por vez e mostre a palavra com traços; Letra que não existe mostra Não tem; Ao completar, mostre Ganhou; Com 3 erros, mostre: Perdeu: banana.</p>
+<h2 id="l3">Andar no mapa</h2>
+<p>Mover um personagem.</p>
+<p>A posição é uma linha e uma coluna. Cada comando muda um dos dois. Antes de aceitar, confira se o novo lugar está dentro do mapa.</p>
+<div class="lg"><pre><span class="k-chave">int</span> x = <span class="k-num">0</span>;
+<span class="k-chave">int</span> novo = x - <span class="k-num">1</span>;
+<span class="k-chave">if</span> (novo &lt; <span class="k-num">0</span>)
+{
+    Console.WriteLine(<span class="k-txt">"Parede"</span>);
+}
+<span class="k-chave">else</span>
+{
+    x = novo;
+}
+Console.WriteLine(x);
+</pre></div>
+<p>Mostra:</p>
+<pre>Parede
+0</pre>
+<div class="note"><p>Lembrete: Calcule o lugar novo e só depois confira.</p></div>
+<p><strong>Exercício:</strong> O mapa tem 3 por 3, e o herói começa em 0 0; Leia d, e, b ou c para direita, esquerda, baixo e cima, até vir sair; Fora do mapa, mostre Parede; Depois de cada comando, mostre a linha e a coluna, assim: 1 0.</p>
+<h2 id="l4">Desenhar o mapa</h2>
+<p>Mostrar o personagem no lugar.</p>
+<p>Percorra a tabela e escolha o que desenhar em cada casa: o herói, o tesouro ou um ponto. O mapa é desenhado de novo a cada passo.</p>
+<div class="lg"><pre><span class="k-chave">string</span> r = <span class="k-txt">""</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> x = <span class="k-num">0</span>; x &lt; <span class="k-num">4</span>; x++)
+{
+    <span class="k-chave">if</span> (x == <span class="k-num">2</span>)
+    {
+        r += <span class="k-txt">"H"</span>;
+    }
+    <span class="k-chave">else</span>
+    {
+        r += <span class="k-txt">"."</span>;
+    }
+}
+Console.WriteLine(r);
+</pre></div>
+<p>Mostra:</p>
+<pre>..H.</pre>
+<div class="note"><p>Lembrete: Teste o herói antes do tesouro.</p></div>
+<p><strong>Exercício:</strong> Crie a função desenha, que recebe a linha e a coluna do herói em um mapa de 3 linhas e 5 colunas; O herói é H, e o tesouro, na linha 2, coluna 4, é T; Se o herói estiver no tesouro, mostre só o H; Desenhe com o herói em 0 1; Mostre uma linha vazia com um traço; Desenhe com ele em 2 4.</p>
+<h2 id="l5">Jogo da velha</h2>
+<p>Descobrir quem ganhou.</p>
+<p>São oito linhas possíveis: três deitadas, três em pé e duas diagonais. Guarde as posições de cada uma em uma lista e teste todas.</p>
+<div class="lg"><pre><span class="k-chave">string</span> t = <span class="k-txt">"XXX.O.O.."</span>;
+<span class="k-chave">if</span> (t[<span class="k-num">0</span>] == <span class="k-txt">'X'</span> &amp;&amp; t[<span class="k-num">1</span>] == <span class="k-txt">'X'</span> &amp;&amp; t[<span class="k-num">2</span>] == <span class="k-txt">'X'</span>)
+{
+    Console.WriteLine(<span class="k-txt">"X fechou a primeira linha"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>X fechou a primeira linha</pre>
+<div class="note"><p>Lembrete: Uma lista de listas com três posições, como 0, 1 e 2.</p></div>
+<p><strong>Exercício:</strong> O tabuleiro é um texto de 9 letras; Crie a função ganhou, que recebe o tabuleiro e a letra e testa as 8 linhas; Mostre X, O ou ninguém para XXXOO...., para XO.XO..O. e para XOXOXOOXO.</p>
+<h2 id="l6">Batalha por turnos</h2>
+<p>Alternar quem joga.</p>
+<p>Em um jogo de turnos, cada um age na sua vez. Uma variável diz de quem é a vez, e troca no fim de cada rodada.</p>
+<div class="lg"><pre><span class="k-chave">string</span> vez = <span class="k-txt">"herói"</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">0</span>; i &lt; <span class="k-num">3</span>; i++)
+{
+    Console.WriteLine(vez);
+    vez = vez == <span class="k-txt">"herói"</span> ? <span class="k-txt">"monstro"</span> : <span class="k-txt">"herói"</span>;
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>herói
+monstro
+herói</pre>
+<div class="note"><p>Lembrete: Repita enquanto os dois tiverem vida.</p></div>
+<p><strong>Exercício:</strong> Crie Lutador, com nome, vida e força, e o método apanha, que diminui a vida sem passar de 0; Crie Herói com vida 30 e força 8, e Ogro com vida 25 e força 10; O herói começa; A cada golpe, mostre: Ogro: 17, com a vida de quem apanhou; No fim, mostre: Herói venceu, com o nome certo.</p>
+<h2 id="l7">Embaralhar</h2>
+<p>Trocar cada carta com outra.</p>
+<p>Para embaralhar bem, vá do fim ao começo e troque cada carta com uma sorteada entre as anteriores. Com um sorteio que se repete, dá para testar.</p>
+<div class="lg"><pre>List&lt;<span class="k-chave">int</span>&gt; c = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>];
+<span class="k-chave">int</span> s = <span class="k-num">5</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">3</span>; i &gt; <span class="k-num">0</span>; i--)
+{
+    s = (s * <span class="k-num">7</span> + <span class="k-num">3</span>) % <span class="k-num">11</span>;
+    <span class="k-chave">int</span> j = s % (i + <span class="k-num">1</span>);
+    (c[i], c[j]) = (c[j], c[i]);
+}
+Console.WriteLine(c.Count);
+</pre></div>
+<p>Mostra:</p>
+<pre>4</pre>
+<div class="note"><p>Lembrete: A posição sorteada é o resto da semente por i mais 1.</p></div>
+<p><strong>Exercício:</strong> Crie as cartas de 1 a 6; A semente começa em 9, e cada sorteio faz semente vezes 13 mais 7, com resto por 101; Embaralhe do jeito da aula; Mostre as cartas, separadas por espaço; Confirme que a soma continua 21, mostrando a soma.</p>
+<h2 id="l8">Jogo da vida</h2>
+<p>Criar regras que geram vida.</p>
+<p>Cada casa olha as vizinhas. Uma viva continua com duas ou três vizinhas vivas. Uma vazia ganha vida com exatamente três. A tabela nova é feita à parte.</p>
+<div class="lg"><pre><span class="k-chave">int</span> viva = <span class="k-num">1</span>;
+<span class="k-chave">int</span> vizinhas = <span class="k-num">3</span>;
+<span class="k-chave">if</span> (viva == <span class="k-num">1</span> &amp;&amp; (vizinhas == <span class="k-num">2</span> || vizinhas == <span class="k-num">3</span>))
+{
+    Console.WriteLine(<span class="k-txt">"Continua"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Continua</pre>
+<div class="note"><p>Lembrete: As três deitadas viram três em pé.</p></div>
+<p><strong>Exercício:</strong> Crie a função passo, que recebe a tabela e devolve a próxima; Comece com uma tabela 5 por 5 vazia, com três vivas na linha 2, nas colunas 1, 2 e 3; Mostre a tabela depois de 1 passo, com # para viva e ponto para vazia.</p>
+<h2 id="l9">Salvar a partida</h2>
+<p>Transformar o jogo em texto.</p>
+<p>Para salvar, junte os dados importantes em uma linha de texto. Para carregar, separe e devolva cada um para o seu lugar.</p>
+<div class="lg"><pre><span class="k-chave">int</span> nivel = <span class="k-num">3</span>;
+<span class="k-chave">int</span> vida = <span class="k-num">80</span>;
+<span class="k-chave">string</span> salvo = <span class="k-txt">$"{nivel};{vida}"</span>;
+Console.WriteLine(salvo);
+</pre></div>
+<p>Mostra:</p>
+<pre>3;80</pre>
+<div class="note"><p>Lembrete: Separe pelo ponto e vírgula e transforme os números.</p></div>
+<p><strong>Exercício:</strong> Crie Jogo, com nome, nível e moedas; O método salva devolve Ana; 3; 120; Crie a função carrega, que cria o jogo a partir do texto; Carregue Rui; 2; 50; Suba um nível e ganhe 30 moedas; Mostre o texto salvo.</p>
+<h2 id="l10">Desafio: caça ao tesouro</h2>
+<p>Um jogo inteiro.</p>
+<p>Um jogo completo junta mapa, comandos, regras e fim. Comece com o herói andando, depois acrescente o tesouro e, por último, o limite de passos.</p>
+<div class="lg"><pre><span class="k-chave">int</span> passos = <span class="k-num">0</span>;
+<span class="k-chave">bool</span> achou = <span class="k-chave">false</span>;
+<span class="k-chave">while</span> (!achou &amp;&amp; passos &lt; <span class="k-num">3</span>)
+{
+    passos++;
+    <span class="k-chave">if</span> (passos == <span class="k-num">2</span>)
+    {
+        achou = <span class="k-chave">true</span>;
+    }
+}
+Console.WriteLine(passos);
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: A distância usa o valor sem sinal das diferenças.</p></div>
+<p><strong>Exercício:</strong> O mapa tem 4 por 4; O herói começa em 0 0, e o tesouro está em 2 3; São no máximo 8 passos; Leia d, e, b ou c; Bater na borda gasta o passo; Depois de cada passo, mostre a distância até o tesouro, somando linhas e colunas; Ao achar, mostre: Achou em 5 passos; Se acabar, mostre Acabou o tempo.</p>

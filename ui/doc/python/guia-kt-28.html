@@ -1,0 +1,173 @@
+<h1>Kotlin no dia a dia</h1>
+<h2 id="l1">Escolher com when</h2>
+<p>Usar faixas e condições.</p>
+<p>O when compara com valores, listas e faixas, e devolve um resultado. Sem valor entre parênteses, cada linha é uma condição, no lugar de vários se.</p>
+<div class="lg"><pre><span class="k-chave">val</span> nota = <span class="k-num">8</span>
+<span class="k-chave">val</span> t = <span class="k-chave">when</span> (nota) {
+    <span class="k-num">1</span><span class="k-num">0</span> -&gt; <span class="k-txt">"</span><span class="k-txt">perfeito</span><span class="k-txt">"</span>
+    <span class="k-chave">in</span> <span class="k-num">7.</span>.<span class="k-num">9</span> -&gt; <span class="k-txt">"</span><span class="k-txt">bom</span><span class="k-txt">"</span>
+    <span class="k-chave">else</span> -&gt; <span class="k-txt">"</span><span class="k-txt">estude mais</span><span class="k-txt">"</span>
+}
+println(t)
+</pre></div>
+<p>Mostra:</p>
+<pre>bom</pre>
+<div class="note"><p>Lembrete: 4, 6, 9, 11 -&gt; 30</p></div>
+<p><strong>Exercício:</strong> Crie dias, que recebe o mês e devolve 28, 30 ou 31, com when; Fora de 1 a 12, devolva 0; Mostre para 2, 4, 12 e 15.</p>
+<h2 id="l2">Valores padrão e nomes</h2>
+<p>Chamar com clareza.</p>
+<p>Um parâmetro pode ter valor padrão, e aí ele é opcional. Escrever o nome na chamada deixa claro o que é cada valor e permite pular os outros.</p>
+<div class="lg"><pre><span class="k-chave">fun</span> <span class="k-func">linha</span>(t: <span class="k-chave">String</span>, vezes: <span class="k-chave">Int</span> = <span class="k-num">1</span>, fim: <span class="k-chave">String</span> = <span class="k-txt">"</span><span class="k-txt">!</span><span class="k-txt">"</span>) =
+    t.repeat(vezes) + fim
+
+println(linha(<span class="k-txt">"</span><span class="k-txt">gol</span><span class="k-txt">"</span>))
+println(linha(<span class="k-txt">"</span><span class="k-txt">gol</span><span class="k-txt">"</span>, fim = <span class="k-txt">"</span><span class="k-txt">?</span><span class="k-txt">"</span>))
+println(linha(<span class="k-txt">"</span><span class="k-txt">la</span><span class="k-txt">"</span>, <span class="k-num">3</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>gol!
+gol?
+lalala!</pre>
+<div class="note"><p>Lembrete: O if devolve um valor em Kotlin.</p></div>
+<p><strong>Exercício:</strong> Crie pizza, com sabor, tamanho padrão M e borda padrão false; Devolva Calabresa M, ou Calabresa M com borda; Mostre Calabresa sem mais nada; Mostre Queijo G com borda; Mostre Milho só com borda, pelo nome.</p>
+<h2 id="l3">Texto em várias linhas</h2>
+<p>Usar três aspas.</p>
+<p>Três aspas abrem um texto livre, com quantas linhas você quiser. O trimIndent tira o recuo que sobra. Os cifrões continuam valendo.</p>
+<div class="lg"><pre><span class="k-chave">val</span> nome = <span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>
+<span class="k-chave">val</span> carta = <span class="k-txt">"""</span><span class="k-txt">
+    Oi, </span><span class="k-txt">$</span>nome<span class="k-txt">!
+    Até sábado.
+</span><span class="k-txt">"""</span>.trimIndent()
+println(carta)
+println(carta.lines().size)
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Bia!
+Até sábado.
+2</pre>
+<div class="note"><p>Lembrete: lines().last()</p></div>
+<p><strong>Exercício:</strong> Crie uma receita com três linhas: Receita, 2 ovos e 1 banana, em que o 2 vem de uma variável; Mostre o texto; Mostre a última linha em maiúsculas.</p>
+<h2 id="l4">Cuidar da ausência</h2>
+<p>Encadear com interrogação.</p>
+<p>Interrogação e ponto só continuam se houver valor. O operador com dois pontos, chamado Elvis, dá um reserva. O let executa um bloco só quando existe algo.</p>
+<div class="lg"><pre><span class="k-chave">val</span> cidade: <span class="k-chave">String?</span> = <span class="k-chave">null</span>
+println(cidade?.length ?: <span class="k-num">0</span>)
+<span class="k-chave">val</span> pais: <span class="k-chave">String?</span> = <span class="k-txt">"</span><span class="k-txt">Brasil</span><span class="k-txt">"</span>
+pais?.let { println(<span class="k-txt">"</span><span class="k-txt">Moro no </span><span class="k-txt">$</span>it<span class="k-txt">"</span>) }
+</pre></div>
+<p>Mostra:</p>
+<pre>0
+Moro no Brasil</pre>
+<div class="note"><p>Lembrete: O mapa devolve nulo quando não acha.</p></div>
+<p><strong>Exercício:</strong> Crie o mapa de telefones com Ana 1111; Crie fone, que recebe o mapa e um nome e devolve o telefone, ou sem telefone; Mostre o de Ana; Mostre o de Rui; Com let, mostre Ligando para 1111 só se Ana tiver telefone.</p>
+<h2 id="l5">Arrumar com apply e also</h2>
+<p>Usar funções de escopo.</p>
+<p>O apply configura um objeto e devolve ele mesmo. O also faz algo extra no caminho. O run executa um bloco e devolve o último valor.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Janela</span>(<span class="k-chave">var</span> titulo: <span class="k-chave">String</span> = <span class="k-txt">"</span><span class="k-txt">"</span>, <span class="k-chave">var</span> largura: <span class="k-chave">Int</span> = <span class="k-num">0</span>)
+
+<span class="k-chave">val</span> j = Janela().apply {
+    titulo = <span class="k-txt">"</span><span class="k-txt">Jogo</span><span class="k-txt">"</span>
+    largura = <span class="k-num">8</span><span class="k-num">0</span><span class="k-num">0</span>
+}
+println(j.titulo)
+println(j.run { largura / <span class="k-num">2</span> })
+</pre></div>
+<p>Mostra:</p>
+<pre>Jogo
+400</pre>
+<div class="note"><p>Lembrete: Encadeie: Perfil().apply { }.also { }</p></div>
+<p><strong>Exercício:</strong> Crie Perfil, com nome vazio e uma lista de gostos que muda; Com apply, ponha Lia e acrescente mar e música; Mostre o nome e os gostos separados por vírgula e espaço; Com also, mostre Perfil criado logo depois do apply.</p>
+<h2 id="l6">Separar em variáveis</h2>
+<p>Usar desestruturação.</p>
+<p>Uma classe de dados, um par ou uma lista podem ser abertos em várias variáveis de uma vez. O traço baixo pula o que não interessa.</p>
+<div class="lg"><pre><span class="k-chave">data</span> <span class="k-chave">class</span> <span class="k-func">Ponto</span>(<span class="k-chave">val</span> x: <span class="k-chave">Int</span>, <span class="k-chave">val</span> y: <span class="k-chave">Int</span>)
+
+<span class="k-chave">val</span> (x, y) = Ponto(<span class="k-num">3</span>, <span class="k-num">7</span>)
+println(x + y)
+<span class="k-chave">val</span> (nome, _, nota) = listOf(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">BA</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">9</span><span class="k-txt">"</span>)
+println(<span class="k-txt">"</span><span class="k-txt">$</span>nome<span class="k-txt"> </span><span class="k-txt">$</span>nota<span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>10
+Ana 9</pre>
+<div class="note"><p>Lembrete: for ((nome, preco) in mapa)</p></div>
+<p><strong>Exercício:</strong> Crie divide, que devolve um Pair com quociente e resto; Divida 17 por 5 e mostre: 3 e sobra 2; Percorra o mapa pão 2 e café 15 com chave e valor separados, mostrando: pão custa 2.</p>
+<h2 id="l7">Tipos fechados</h2>
+<p>Usar sealed e when.</p>
+<p>Com sealed, todos os tipos possíveis são conhecidos. O when abre cada caso, e o compilador avisa se faltar algum. É muito usado para estados de tela.</p>
+<div class="lg"><pre><span class="k-chave">sealed</span> <span class="k-chave">interface</span> <span class="k-func">Estado</span>
+<span class="k-chave">data</span> <span class="k-chave">object</span> <span class="k-func">Carregando</span> : Estado
+<span class="k-chave">data</span> <span class="k-chave">class</span> <span class="k-func">Pronto</span>(<span class="k-chave">val</span> itens: <span class="k-chave">Int</span>) : Estado
+<span class="k-chave">data</span> <span class="k-chave">class</span> <span class="k-func">Erro</span>(<span class="k-chave">val</span> motivo: <span class="k-chave">String</span>) : Estado
+
+<span class="k-chave">fun</span> <span class="k-func">mostra</span>(e: Estado) = <span class="k-chave">when</span> (e) {
+    Carregando -&gt; <span class="k-txt">"</span><span class="k-txt">Carregando...</span><span class="k-txt">"</span>
+    <span class="k-chave">is</span> Pronto -&gt; <span class="k-txt">"</span><span class="k-txt">${</span>e.itens<span class="k-txt">}</span><span class="k-txt"> itens</span><span class="k-txt">"</span>
+    <span class="k-chave">is</span> Erro -&gt; <span class="k-txt">"</span><span class="k-txt">Ops: </span><span class="k-txt">${</span>e.motivo<span class="k-txt">}</span><span class="k-txt">"</span>
+}
+
+println(mostra(Pronto(<span class="k-num">3</span>)))
+println(mostra(Erro(<span class="k-txt">"</span><span class="k-txt">sem rede</span><span class="k-txt">"</span>)))
+</pre></div>
+<p>Mostra:</p>
+<pre>3 itens
+Ops: sem rede</pre>
+<div class="note"><p>Lembrete: Dentro do is, os dados já ficam disponíveis.</p></div>
+<p><strong>Exercício:</strong> Crie o tipo fechado Pagamento, com Dinheiro, com valor, Cartao, com valor e vezes, e Gratis; Crie descreve: Dinheiro: 30, Cartão: 3 x 20 e De graça; Mostre os três, com o cartão de 60 em 3 vezes.</p>
+<h2 id="l8">Um objeto só</h2>
+<p>Usar object e companion.</p>
+<p>Object cria um objeto único, útil para configurações. O companion object guarda o que é da classe toda, como uma fábrica ou uma constante.</p>
+<div class="lg"><pre><span class="k-chave">object</span> <span class="k-func">Som</span> {
+    <span class="k-chave">var</span> volume = <span class="k-num">5</span>
+}
+
+<span class="k-chave">class</span> <span class="k-func">Conta</span> private <span class="k-chave">constructor</span>(<span class="k-chave">val</span> numero: <span class="k-chave">Int</span>) {
+    <span class="k-chave">companion</span> <span class="k-chave">object</span> {
+        <span class="k-chave">private</span> <span class="k-chave">var</span> proximo = <span class="k-num">1</span>
+        <span class="k-chave">fun</span> <span class="k-func">abre</span>() = Conta(proximo++)
+    }
+}
+
+Som.volume += <span class="k-num">2</span>
+println(Som.volume)
+Conta.abre()
+println(Conta.abre().numero)
+</pre></div>
+<p>Mostra:</p>
+<pre>7
+2</pre>
+<div class="note"><p>Lembrete: O construtor private obriga a usar a fábrica.</p></div>
+<p><strong>Exercício:</strong> Crie o objeto Placar, com pontos e o método marca, que recebe quantos; Marque 3 e 2 e mostre; Crie Aluno, com nome e matrícula, em que o companion tem a fábrica matricula, que começa em 100 e sobe sozinha; Matricule Ana e Rui e mostre: Rui 101.</p>
+<h2 id="l9">Propriedades com regra</h2>
+<p>Calcular e conferir.</p>
+<p>Uma propriedade pode ser calculada na hora, com get, ou conferir o valor que chega, com set. Quem usa nem percebe a diferença.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Sala</span>(<span class="k-chave">val</span> largura: <span class="k-chave">Int</span>, <span class="k-chave">val</span> fundo: <span class="k-chave">Int</span>) {
+    <span class="k-chave">val</span> area <span class="k-chave">get</span>() = largura * fundo
+    <span class="k-chave">var</span> pessoas = <span class="k-num">0</span>
+        <span class="k-chave">set</span>(v) { field = v.coerceIn(<span class="k-num">0</span>, <span class="k-num">3</span><span class="k-num">0</span>) }
+}
+
+<span class="k-chave">val</span> s = Sala(<span class="k-num">5</span>, <span class="k-num">4</span>)
+s.pessoas = <span class="k-num">9</span><span class="k-num">9</span>
+println(s.area)
+println(s.pessoas)
+</pre></div>
+<p>Mostra:</p>
+<pre>20
+30</pre>
+<div class="note"><p>Lembrete: coerceAtLeast limita por baixo.</p></div>
+<p><strong>Exercício:</strong> Crie Termometro, com celsius em Double, que não aceita menos que -273.0, e fahrenheit, calculado com celsius vezes 1.8 mais 32; Ponha 25.0 e mostre os dois; Ponha -500.0 e mostre celsius.</p>
+<h2 id="l10">Desafio: relógio</h2>
+<p>Juntar as ferramentas.</p>
+<p>Uma classe pode ensinar o sinal de mais, com operator, e dizer como aparece na tela, com toString. Ela passa a parecer um tipo da linguagem.</p>
+<div class="lg"><pre><span class="k-chave">data</span> <span class="k-chave">class</span> <span class="k-func">Metros</span>(<span class="k-chave">val</span> v: <span class="k-chave">Int</span>) {
+    <span class="k-chave">operator</span> <span class="k-chave">fun</span> <span class="k-func">plus</span>(o: Metros) = Metros(v + o.v)
+    <span class="k-chave">override</span> <span class="k-chave">fun</span> <span class="k-func">toString</span>() = <span class="k-txt">"</span><span class="k-txt">$</span>v<span class="k-txt"> m</span><span class="k-txt">"</span>
+}
+
+println(Metros(<span class="k-num">3</span>) + Metros(<span class="k-num">4</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>7 m</pre>
+<div class="note"><p>Lembrete: padStart(2, '0') completa com zero.</p></div>
+<p><strong>Exercício:</strong> Crie Hora, guardada em minutos, com horas e minutos calculados; O operador + recebe minutos e volta a 0 depois de 23:59; O toString devolve 08:05; Mostre 23:50; Mostre 23:50 mais 15; Mostre 7:55 mais 130.</p>

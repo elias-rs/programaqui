@@ -1,0 +1,161 @@
+<h1>Testar e consertar em Rust</h1>
+<h2 id="l1">Escrever o teste primeiro</h2>
+<p>Dizer o que se espera.</p>
+<p>Um teste compara o resultado com o que você esperava. Escreva o esperado antes de rodar, e o computador avisa quando algo quebrar.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">dobro</span>(n: <span class="k-chave">i32</span>) -&gt; <span class="k-chave">i32</span> {
+    n * <span class="k-num">2</span>
+}
+
+<span class="k-chave">fn</span> <span class="k-func">confere</span>(nome: <span class="k-chave">&amp;</span><span class="k-chave">str</span>, veio: <span class="k-chave">i32</span>, esperado: <span class="k-chave">i32</span>) {
+    <span class="k-chave">if</span> veio == esperado {
+        <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">ok {nome}</span><span class="k-txt">"</span>);
+    } <span class="k-chave">else</span> {
+        <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">FALHOU {nome}: veio {veio}</span><span class="k-txt">"</span>);
+    }
+}
+
+confere(<span class="k-txt">"</span><span class="k-txt">dobro de 4</span><span class="k-txt">"</span>, dobro(<span class="k-num">4</span>), <span class="k-num">8</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>ok dobro de 4</pre>
+<div class="note"><p>Lembrete: Teste sempre um caso comum, o zero e um negativo.</p></div>
+<p><strong>Exercício:</strong> Crie a função confere, igual à da aula; Crie a função triplo; Confira o triplo de 2, que é 6, o de 0, que é 0, e o de -3, que é -9; Os nomes são dois, zero e negativo.</p>
+<h2 id="l2">Achar o defeito</h2>
+<p>Seguir os valores.</p>
+<p>Quando o resultado sai errado, mostre os valores no meio do caminho. O primeiro que não fizer sentido está perto do defeito.</p>
+<div class="lg"><pre><span class="k-chave">let</span> <span class="k-chave">mut</span> soma = <span class="k-num">0</span>;
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">1</span>..=<span class="k-num">3</span> {
+    soma += i;
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">i={i} soma={soma}</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>i=1 soma=1
+i=2 soma=3
+i=3 soma=6</pre>
+<div class="note"><p>Lembrete: Até que número o laço vai?</p></div>
+<p><strong>Exercício:</strong> O código deveria somar os números de 1 a 10 e dar 55, mas dá 45; Ache o defeito no laço; Conserte; Mostre 55.</p>
+<h2 id="l3">O começo errado</h2>
+<p>Desconfiar do valor inicial.</p>
+<p>Muito defeito está na primeira linha. Um contador que começa em um, um maior que começa em zero, uma soma que não foi zerada.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = <span class="k-func">vec!</span>[-<span class="k-num">5</span>, -<span class="k-num">2</span>, -<span class="k-num">9</span>];
+<span class="k-chave">let</span> <span class="k-chave">mut</span> m = l[<span class="k-num">0</span>];
+<span class="k-chave">for</span> &amp;x <span class="k-chave">in</span> &amp;l {
+    <span class="k-chave">if</span> x &gt; m {
+        m = x;
+    }
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{m}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>-2</pre>
+<div class="note"><p>Lembrete: Zero é maior que todas elas. Comece com um valor da própria lista.</p></div>
+<p><strong>Exercício:</strong> O código deveria mostrar a maior temperatura de -8, -3 e -12, mas mostra 0; Conserte sem mudar a lista; O resultado é -3.</p>
+<h2 id="l4">A ordem das perguntas</h2>
+<p>Ver qual caso vem antes.</p>
+<p>Em uma cadeia de decisões, só o primeiro caso verdadeiro acontece. Se o mais amplo vier antes, os outros nunca são alcançados.</p>
+<div class="lg"><pre><span class="k-chave">let</span> n = <span class="k-num">95</span>;
+<span class="k-chave">if</span> n &gt;= <span class="k-num">90</span> {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">A</span><span class="k-txt">"</span>);
+} <span class="k-chave">else</span> <span class="k-chave">if</span> n &gt;= <span class="k-num">60</span> {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">B</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>A</pre>
+<div class="note"><p>Lembrete: O caso mais exigente vem primeiro.</p></div>
+<p><strong>Exercício:</strong> O código deveria mostrar ouro para 100 pontos, prata para 70 e bronze para 20, mas mostra bronze para todos; Mude só a ordem; Mostre os três resultados.</p>
+<h2 id="l5">Casos de borda</h2>
+<p>Testar os extremos.</p>
+<p>Defeitos gostam das bordas: a lista vazia, um item só, o primeiro, o último, o zero. Pense neles antes de dizer que terminou.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">ultimo</span>(l: <span class="k-chave">&amp;</span>[<span class="k-chave">i32</span>]) -&gt; <span class="k-chave">i32</span> {
+    <span class="k-chave">if</span> l.len() <span class="k-chave">as</span> <span class="k-chave">i32</span> == <span class="k-num">0</span> {
+        <span class="k-chave">return</span> -<span class="k-num">1</span>;
+    }
+    l[(l.len() <span class="k-chave">as</span> <span class="k-chave">i32</span> - <span class="k-num">1</span>) <span class="k-chave">as</span> <span class="k-chave">usize</span>]
+}
+
+<span class="k-chave">let</span> vazia: <span class="k-func">Vec</span>&lt;<span class="k-chave">i32</span>&gt; = <span class="k-func">Vec</span>::new();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, ultimo(&amp;vazia));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, ultimo(&amp;[<span class="k-num">7</span>]));
+</pre></div>
+<p>Mostra:</p>
+<pre>-1
+7</pre>
+<div class="note"><p>Lembrete: Trate a lista vazia antes de dividir.</p></div>
+<p><strong>Exercício:</strong> Crie a função media, que recebe uma lista de inteiros e devolve um número com vírgula; Lista vazia devolve 0.0; Mostre com uma casa o resultado para a lista vazia, para 8 e para 7, 8 e 10.</p>
+<h2 id="l6">Uma tabela de testes</h2>
+<p>Conferir muitos casos.</p>
+<p>Ponha as entradas em uma lista e os resultados esperados em outra. Acrescentar um caso novo vira uma questão de digitar dois valores.</p>
+<div class="lg"><pre><span class="k-chave">let</span> entra = <span class="k-func">vec!</span>[<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>];
+<span class="k-chave">let</span> sai = <span class="k-func">vec!</span>[<span class="k-num">1</span>, <span class="k-num">4</span>, <span class="k-num">9</span>];
+<span class="k-chave">let</span> <span class="k-chave">mut</span> falhas = <span class="k-num">0</span>;
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">0</span>..<span class="k-num">3</span> {
+    <span class="k-chave">if</span> entra[i <span class="k-chave">as</span> <span class="k-chave">usize</span>] * entra[i <span class="k-chave">as</span> <span class="k-chave">usize</span>] != sai[i <span class="k-chave">as</span> <span class="k-chave">usize</span>] {
+        falhas += <span class="k-num">1</span>;
+    }
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{falhas}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>0</pre>
+<div class="note"><p>Lembrete: Transforme a resposta da função em sim ou não para comparar.</p></div>
+<p><strong>Exercício:</strong> Crie a função bissexto: divide por 4, mas não por 100, ou divide por 400; Teste 2024, 2023, 1900 e 2000, com os esperados sim, não, não e sim; Mostre cada um assim: 2024 ok; No fim, mostre 0 falhas, com o número contado.</p>
+<h2 id="l7">Nomes que explicam</h2>
+<p>Melhorar sem mudar o resultado.</p>
+<p>Um nome bom conta a intenção. Trocar x por preço não muda o que o programa faz, e ajuda quem vai ler amanhã, inclusive você.</p>
+<div class="lg"><pre><span class="k-chave">let</span> preco = <span class="k-num">20</span>;
+<span class="k-chave">let</span> quantidade = <span class="k-num">3</span>;
+<span class="k-chave">let</span> total = preco * quantidade;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{total}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>60</pre>
+<div class="note"><p>Lembrete: Troque em todos os lugares em que o nome aparece.</p></div>
+<p><strong>Exercício:</strong> O código calcula uma conta com nomes ruins; Troque a por preco, b por pessoas e c por parte; O resultado continua 30.</p>
+<h2 id="l8">Tirar repetição</h2>
+<p>Criar a função que falta.</p>
+<p>Código copiado três vezes tem o mesmo defeito três vezes. Quando notar o padrão, crie uma função e chame com valores diferentes.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">linha</span>(nome: <span class="k-chave">&amp;</span><span class="k-chave">str</span>, n: <span class="k-chave">i32</span>) {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{nome}: {}</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">*</span><span class="k-txt">"</span>.repeat(n <span class="k-chave">as</span> <span class="k-chave">usize</span>));
+}
+
+linha(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-num">3</span>);
+linha(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>, <span class="k-num">5</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana: ***
+Rui: *****</pre>
+<div class="note"><p>Lembrete: Dez por cento é o preço dividido por 10.</p></div>
+<p><strong>Exercício:</strong> O código repete a mesma conta para três produtos; Crie a função com_taxa, que recebe um preço inteiro e devolve o preço mais 10%; Use a função para 100, 250 e 40; Mostre os três resultados.</p>
+<h2 id="l9">Contar o trabalho</h2>
+<p>Medir antes de melhorar.</p>
+<p>Antes de deixar o código mais rápido, descubra quanto ele trabalha. Um contador dentro do laço já mostra se vale a pena mudar.</p>
+<div class="lg"><pre><span class="k-chave">let</span> <span class="k-chave">mut</span> voltas = <span class="k-num">0</span>;
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">0</span>..<span class="k-num">10</span> {
+    <span class="k-chave">for</span> j <span class="k-chave">in</span> <span class="k-num">0</span>..<span class="k-num">10</span> {
+        voltas += <span class="k-num">1</span>;
+    }
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{voltas}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>100</pre>
+<div class="note"><p>Lembrete: Todos os pares sem repetir são dois laços.</p></div>
+<p><strong>Exercício:</strong> A função repetido olha todos os pares para saber se há repetição; A função rapido usa um conjunto e olha cada item uma vez; As duas devolvem quantas comparações fizeram para uma lista sem repetição; Mostre o resultado das duas para 1, 2, 3, 4, 5, 6, 7 e 8.</p>
+<h2 id="l10">Desafio: conserte a loja</h2>
+<p>Achar três defeitos.</p>
+<p>Em um programa maior, isole as partes. Teste cada função sozinha, com um caso que você sabe calcular de cabeça.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">desconto</span>(total: <span class="k-chave">i32</span>) -&gt; <span class="k-chave">i32</span> {
+    <span class="k-chave">if</span> total &gt;= <span class="k-num">100</span> {
+        <span class="k-chave">return</span> total / <span class="k-num">10</span>;
+    }
+    <span class="k-num">0</span>
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, desconto(<span class="k-num">200</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>20</pre>
+<div class="note"><p>Lembrete: Confira cada comparação e o sinal de cada conta.</p></div>
+<p><strong>Exercício:</strong> A loja dá 10% de desconto a partir de 100, e o frete de 15 é grátis a partir de 150; Há três defeitos no código; O certo é 45 para 30, 105 para 100 e 180 para 200.</p>

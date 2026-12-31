@@ -30,7 +30,24 @@ No arquivo de Git, `S:` prepara a pasta e `M:` são os comandos da solução. No
 - `E: 4;6 => 10 | 24` diz as respostas digitadas e os pedaços que precisam aparecer, nessa ordem.
 - `V: h1 color` compara a aparência calculada. `L: node` roda no Node.js. `W: instala` é a lição de instalação, com os passos em `ui/dados/instala.js`.
 
-Para conferir, é preciso ter as linguagens instaladas:
+### Lições escritas uma vez
+
+`comum1.txt` a `comum5.txt` têm 210 lições que valem para as seis linguagens. O código é escrito em uma parte pequena do Python, com tipos, e `traduz.py` escreve a versão de cada linguagem. Só `print`, `input`, listas, dicionários, conjuntos, textos, classes, funções e as ordens de controle são entendidos: o que não for dá um erro claro. `junta(lista, " ")` junta números em um texto. Fale nas aulas de um jeito que sirva para todas.
+
+`java2.txt`, `csharp2.txt`, `rust2.txt`, `kotlin2.txt`, `swift2.txt` e `web3.txt` têm o que é próprio de cada uma.
+
+### Telas
+
+`telas_swift.txt` e `telas_kt.txt` usam o SwiftUI e o Compose de treino, da pasta `telas`. Uma tela em Swift se chama `ContentView`, e em Kotlin, `Tela`. O começo e o fim do arquivo são postos sozinhos.
+
+- `T: toca Somar;digita Nome|Ana;liga Avisos;desliza régua|5` são os toques da conferência. No exemplo da aula, os toques vêm em `E:`.
+- `V: tam, frente` são as partes da aparência que precisam ser iguais às da solução. Os nomes estão em `PROP`, em `ui/nucleo/tela.js`.
+
+O número da lição é também o nome do arquivo de voz e a chave do progresso guardado. Ponha unidades novas sempre no fim da lista em `linguas.py`: a ordem em que aparecem é decidida em `ui/dados/trilha.js`.
+
+## Conferir
+
+É preciso ter as linguagens instaladas:
 
 ```sh
 cargo build --release --example oficina -p programaqui-nucleo

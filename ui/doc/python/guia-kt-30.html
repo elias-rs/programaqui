@@ -1,0 +1,161 @@
+<h1>Telas com Compose em Kotlin</h1>
+<h2 id="l1">Primeira tela</h2>
+<p>Escrever uma função de tela.</p>
+<p>Uma tela no Compose é uma função com a marca Composable. O nome dela começa com letra maiúscula. Aqui, o celular ao lado mostra o resultado de verdade.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    Text(<span class="k-txt">"</span><span class="k-txt">Olá, Android!</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>No celular: Olá, Android!</p>
+<div class="note"><p>Lembrete: Text recebe o texto entre aspas.</p></div>
+<p><strong>Exercício:</strong> Na função Tela, mostre o texto Meu primeiro app.</p>
+<h2 id="l2">Um embaixo do outro</h2>
+<p>Usar Column.</p>
+<p>Sem um arranjo, as peças ficam uma em cima da outra. O Column põe em coluna, na ordem em que você escreve.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    Column {
+        Text(<span class="k-txt">"</span><span class="k-txt">Pão</span><span class="k-txt">"</span>)
+        Text(<span class="k-txt">"</span><span class="k-txt">Café</span><span class="k-txt">"</span>)
+        Text(<span class="k-txt">"</span><span class="k-txt">Suco</span><span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>No celular: Pão; Café; Suco.</p>
+<div class="note"><p>Lembrete: Os três textos ficam dentro das chaves do Column.</p></div>
+<p><strong>Exercício:</strong> Em uma coluna, mostre Meus livros, Iracema e Vidas Secas.</p>
+<h2 id="l3">Lado a lado</h2>
+<p>Usar Row.</p>
+<p>O Row põe as peças em linha. Você combina os dois: uma linha dentro de uma coluna, ou o contrário, até montar a tela que quiser.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    Column {
+        Text(<span class="k-txt">"</span><span class="k-txt">Placar</span><span class="k-txt">"</span>)
+        Row {
+            Text(<span class="k-txt">"</span><span class="k-txt">Azul 2 </span><span class="k-txt">"</span>)
+            Text(<span class="k-txt">"</span><span class="k-txt">Verde 1</span><span class="k-txt">"</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Placar; Azul 2 ; Verde 1.</p>
+<div class="note"><p>Lembrete: Um Column com um Text e dois Row.</p></div>
+<p><strong>Exercício:</strong> Em uma coluna, mostre Contato; Embaixo, uma linha com Ana e 1111; Embaixo, outra linha com Rui e 2222.</p>
+<h2 id="l4">Letras</h2>
+<p>Mudar tamanho, peso e cor.</p>
+<p>O Text aceita tamanho em sp, peso e cor. O sp respeita o tamanho de letra que a pessoa escolheu no celular, e isso ajuda quem enxerga pouco.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    Text(
+        <span class="k-txt">"</span><span class="k-txt">Promoção</span><span class="k-txt">"</span>,
+        fontSize = <span class="k-num">3</span><span class="k-num">2.</span>sp,
+        fontWeight = FontWeight.Bold,
+        color = Color.Red
+    )
+}
+</pre></div>
+<p>No celular: Promoção.</p>
+<div class="note"><p>Lembrete: Os valores vão separados por vírgula.</p></div>
+<p><strong>Exercício:</strong> Em uma coluna, mostre Bom dia com 30.sp e negrito; Embaixo, mostre Hoje tem sol, na cor Color.Gray.</p>
+<h2 id="l5">Modificadores</h2>
+<p>Dar espaço e fundo.</p>
+<p>O Modifier muda a aparência de uma peça, em uma corrente de passos. A ordem importa: fundo e depois espaço pinta o espaço também. A medida é em dp.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    Text(
+        <span class="k-txt">"</span><span class="k-txt">Aviso</span><span class="k-txt">"</span>,
+        modifier = Modifier
+            .background(Color.Yellow)
+            .padding(<span class="k-num">1</span><span class="k-num">6.</span>dp)
+    )
+}
+</pre></div>
+<p>No celular: Aviso.</p>
+<div class="note"><p>Lembrete: O fundo vem antes do espaço na corrente.</p></div>
+<p><strong>Exercício:</strong> Mostre o texto Entrada, com fundo Color.Cyan e, por dentro, espaço de 20.dp.</p>
+<h2 id="l6">Alinhar e distribuir</h2>
+<p>Arrumar dentro do Column.</p>
+<p>O Column decide duas coisas: como alinhar na horizontal e como distribuir na vertical. O spacedBy põe o mesmo espaço entre todas as peças.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(<span class="k-num">1</span><span class="k-num">2.</span>dp)
+    ) {
+        Text(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>)
+        Text(<span class="k-txt">"</span><span class="k-txt">Professora</span><span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>No celular: Ana; Professora.</p>
+<div class="note"><p>Lembrete: Alignment.End e Arrangement.spacedBy.</p></div>
+<p><strong>Exercício:</strong> Faça um Column que ocupa toda a largura, com as peças alinhadas à direita, em End, e 20.dp entre elas; Ponha os textos Total e R$ 50.</p>
+<h2 id="l7">Botão e estado</h2>
+<p>Fazer a tela mudar.</p>
+<p>O estado é um valor que a tela observa. O remember guarda entre um desenho e outro. Quando o valor muda, a função é chamada de novo, e a tela se atualiza.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">var</span> n <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-num">0</span>) }
+    Column {
+        Text(<span class="k-txt">"</span><span class="k-txt">Cliques: </span><span class="k-txt">$</span>n<span class="k-txt">"</span>)
+        Button(onClick = { n++ }) { Text(<span class="k-txt">"</span><span class="k-txt">Somar</span><span class="k-txt">"</span>) }
+    }
+}
+</pre></div>
+<p>No celular: Cliques: 0; Somar.</p>
+<p>Depois de tocar em Somar, tocar em Somar: Cliques: 2; Somar.</p>
+<div class="note"><p>Lembrete: O estado começa em 3.</p></div>
+<p><strong>Exercício:</strong> Mostre: Vidas: 3; Um botão Perder tira uma vida.</p>
+<h2 id="l8">Mostrar ou esconder</h2>
+<p>Usar if na tela.</p>
+<p>Dentro da função, o if decide o que aparece. Você não manda esconder nada: descreve a tela para cada estado, e o Compose troca o que for preciso.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">var</span> aberto <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-chave">false</span>) }
+    Column {
+        Button(onClick = { aberto = !aberto }) { Text(<span class="k-txt">"</span><span class="k-txt">Ver mais</span><span class="k-txt">"</span>) }
+        <span class="k-chave">if</span> (aberto) Text(<span class="k-txt">"</span><span class="k-txt">Entrega em 2 dias</span><span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>No celular: Ver mais.</p>
+<p>Depois de tocar em Ver mais: Ver mais; Entrega em 2 dias.</p>
+<div class="note"><p>Lembrete: O texto do botão também usa um if.</p></div>
+<p><strong>Exercício:</strong> O botão mostra Acender quando a luz está apagada, e Apagar quando está acesa; Embaixo, só com a luz acesa, mostre Que claridade!.</p>
+<h2 id="l9">Caixa de texto</h2>
+<p>Ler o que a pessoa escreve.</p>
+<p>O TextField mostra o valor do estado e avisa a cada letra. Você guarda o texto novo no estado, e a caixa se atualiza. O label é o nome do campo.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">var</span> nome <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-txt">"</span><span class="k-txt">"</span>) }
+    Column {
+        TextField(
+            value = nome,
+            onValueChange = { nome = <span class="k-func">it</span> },
+            label = { Text(<span class="k-txt">"</span><span class="k-txt">Nome</span><span class="k-txt">"</span>) }
+        )
+        Text(<span class="k-txt">"</span><span class="k-txt">Oi, </span><span class="k-txt">$</span>nome<span class="k-txt">!</span><span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>No celular: caixa Nome; Oi, !</p>
+<p>Depois de escrever em Nome: Bia: caixa Nome com Bia; Oi, Bia!</p>
+<div class="note"><p>Lembrete: O tamanho do texto é length.</p></div>
+<p><strong>Exercício:</strong> Faça um TextField com o label Mensagem; Embaixo, mostre quantas letras há, assim: 5 letras.</p>
+<h2 id="l10">Desafio: contador completo</h2>
+<p>Juntar estado, linha e botões.</p>
+<p>Uma tela pequena pode ter vários botões que mexem no mesmo estado. O enabled desliga um botão quando ele não faz sentido.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Tela</span>() {
+    <span class="k-chave">var</span> n <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-num">0</span>) }
+    Row {
+        Button(onClick = { n-- }, enabled = n &gt; <span class="k-num">0</span>) { Text(<span class="k-txt">"</span><span class="k-txt">-</span><span class="k-txt">"</span>) }
+        Text(<span class="k-txt">"</span><span class="k-txt">$</span>n<span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>No celular: -; 0.</p>
+<div class="note"><p>Lembrete: O enabled recebe a condição.</p></div>
+<p><strong>Exercício:</strong> Em uma coluna, mostre o número com 40.sp; Embaixo, uma linha com os botões -, Zerar e +; O - só fica ligado acima de 0; A partir de 3, mostre embaixo Já chega!.</p>

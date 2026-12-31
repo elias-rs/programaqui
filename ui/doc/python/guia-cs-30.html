@@ -1,0 +1,178 @@
+<h1>Tipos e contratos em C#</h1>
+<h2 id="l1">Herança</h2>
+<p>Trocar um comportamento.</p>
+<p>Uma classe pode partir de outra, com dois pontos. O método com virtual pode ser trocado, e a filha troca com override.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Animal</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">virtual</span> <span class="k-chave">string</span> <span class="k-func">Som</span>() =&gt; <span class="k-txt">"..."</span>;
+}
+
+<span class="k-chave">class</span> <span class="k-func">Gato</span> : Animal
+{
+    <span class="k-chave">public</span> <span class="k-chave">override</span> <span class="k-chave">string</span> <span class="k-func">Som</span>() =&gt; <span class="k-txt">"miau"</span>;
+}
+
+Animal a = <span class="k-chave">new</span> Gato();
+Console.WriteLine(a.Som());
+</pre></div>
+<p>Mostra:</p>
+<pre>miau</pre>
+<div class="note"><p>Lembrete: Descreve chama Rodas, e cada um responde do seu jeito.</p></div>
+<p><strong>Exercício:</strong> Crie Veiculo, com o método virtual Rodas, que devolve 4, e o método Descreve, que devolve Tenho 4 rodas; Crie Moto, que troca para 2, e Carro, que não troca nada; Mostre a descrição dos dois.</p>
+<h2 id="l2">Classe abstrata</h2>
+<p>Obrigar os filhos a completar.</p>
+<p>A classe abstrata não vira objeto. Ela tem partes prontas e partes em branco, marcadas com abstract, que cada filha precisa escrever.</p>
+<div class="lg"><pre><span class="k-chave">abstract</span> <span class="k-chave">class</span> <span class="k-func">Forma</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">abstract</span> <span class="k-chave">double</span> <span class="k-func">Area</span>();
+    <span class="k-chave">public</span> <span class="k-chave">string</span> <span class="k-func">Texto</span>() =&gt; <span class="k-txt">$"{Area():F1}"</span>;
+}
+
+<span class="k-chave">class</span> <span class="k-func">Quadrado</span>(<span class="k-chave">double</span> lado) : Forma
+{
+    <span class="k-chave">public</span> <span class="k-chave">override</span> <span class="k-chave">double</span> <span class="k-func">Area</span>() =&gt; lado * lado;
+}
+
+Console.WriteLine(<span class="k-chave">new</span> Quadrado(<span class="k-num">3</span>).Texto());
+</pre></div>
+<p>Mostra:</p>
+<pre>9.0</pre>
+<div class="note"><p>Lembrete: Base pode ser um método que devolve int.</p></div>
+<p><strong>Exercício:</strong> Crie a classe abstrata Bebida, com o preço abstrato Base e o método Final, que soma 1 de taxa; Crie Suco, com base 6, e Cafe, com base 4; Mostre o preço final de cada um.</p>
+<h2 id="l3">Interfaces</h2>
+<p>Assinar vários contratos.</p>
+<p>Uma classe herda de uma só, mas pode assinar várias interfaces. O nome de uma interface começa com I maiúsculo.</p>
+<div class="lg"><pre><span class="k-chave">interface</span> INada { <span class="k-chave">string</span> Nada(); }
+<span class="k-chave">interface</span> IVoa { <span class="k-chave">string</span> Voa(); }
+
+<span class="k-chave">class</span> <span class="k-func">Pato</span> : INada, IVoa
+{
+    <span class="k-chave">public</span> <span class="k-chave">string</span> <span class="k-func">Nada</span>() =&gt; <span class="k-txt">"nadando"</span>;
+    <span class="k-chave">public</span> <span class="k-chave">string</span> <span class="k-func">Voa</span>() =&gt; <span class="k-txt">"voando"</span>;
+}
+
+IVoa v = <span class="k-chave">new</span> Pato();
+Console.WriteLine(v.Voa());
+</pre></div>
+<p>Mostra:</p>
+<pre>voando</pre>
+<div class="note"><p>Lembrete: if (x is ICarrega c)</p></div>
+<p><strong>Exercício:</strong> Crie ILiga, com Liga, e ICarrega, com Carrega; Celular assina as duas, e Lampada só a primeira; Liga devolve celular ligado ou lâmpada acesa, e Carrega devolve carregando; Percorra uma lista de ILiga com os dois; Mostre Liga e, se também for ICarrega, mostre Carrega.</p>
+<h2 id="l4">Reconhecer o formato</h2>
+<p>Usar padrões.</p>
+<p>O switch reconhece o tipo e olha dentro do objeto. Dá para combinar o tipo com uma condição nos dados.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Bolo</span>(<span class="k-chave">int</span> Fatias);
+<span class="k-chave">record</span> <span class="k-func">Suco</span>(<span class="k-chave">bool</span> Gelado);
+
+<span class="k-chave">string</span> <span class="k-func">Diz</span>(<span class="k-chave">object</span> o) =&gt; o <span class="k-chave">switch</span>
+{
+    Bolo { Fatias: <span class="k-num">0</span> } =&gt; <span class="k-txt">"acabou o bolo"</span>,
+    Bolo b =&gt; <span class="k-txt">$"{b.Fatias} fatias"</span>,
+    Suco { Gelado: <span class="k-chave">true</span> } =&gt; <span class="k-txt">"suco gelado"</span>,
+    _ =&gt; <span class="k-txt">"não sei"</span>
+};
+
+Console.WriteLine(Diz(<span class="k-chave">new</span> Bolo(<span class="k-num">0</span>)));
+Console.WriteLine(Diz(<span class="k-chave">new</span> Suco(<span class="k-chave">true</span>)));
+</pre></div>
+<p>Mostra:</p>
+<pre>acabou o bolo
+suco gelado</pre>
+<div class="note"><p>Lembrete: Use when para comparar largura e altura.</p></div>
+<p><strong>Exercício:</strong> Crie os records Circulo, com raio, e Retangulo, com largura e altura; Crie Descreve: quadrado de 4, quando os lados são iguais, retângulo 2 x 5, círculo pequeno, com raio até 3, e círculo grande; Mostre para Retangulo 4 4, Retangulo 2 5, Circulo 2 e Circulo 9.</p>
+<h2 id="l5">Tipos genéricos</h2>
+<p>Servir para qualquer valor.</p>
+<p>Um tipo entre os sinais de menor e maior é preenchido na hora de usar. Uma restrição, com where, garante que o tipo sabe fazer algo, como comparar.</p>
+<div class="lg"><pre>T Maior&lt;T&gt;(T a, T b) <span class="k-chave">where</span> T : IComparable&lt;T&gt;
+{
+    <span class="k-chave">return</span> a.CompareTo(b) &gt; <span class="k-num">0</span> ? a : b;
+}
+
+Console.WriteLine(Maior(<span class="k-num">3</span>, <span class="k-num">9</span>));
+Console.WriteLine(Maior(<span class="k-txt">"uva"</span>, <span class="k-txt">"caju"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>9
+uva</pre>
+<div class="note"><p>Lembrete: TakeLast(n) pega os últimos.</p></div>
+<p><strong>Exercício:</strong> Crie a classe Historico&lt;T&gt;, com os métodos Guarda, que acrescenta, e Ultimos, que recebe n e devolve um texto com os n últimos, separados por espaço; Use com os números 1, 2, 3 e 4 e mostre os 2 últimos; Use com os textos a e b e mostre o último.</p>
+<h2 id="l6">Guardar uma função</h2>
+<p>Usar Func e Action.</p>
+<p>Uma variável pode guardar uma função. Func devolve um valor, e o último tipo é o da resposta. Action só executa.</p>
+<div class="lg"><pre>Func&lt;<span class="k-chave">int</span>, <span class="k-chave">int</span>&gt; dobro = x =&gt; x * <span class="k-num">2</span>;
+Action&lt;<span class="k-chave">string</span>&gt; grita = t =&gt; Console.WriteLine(t.ToUpper());
+Console.WriteLine(dobro(<span class="k-num">4</span>));
+grita(<span class="k-txt">"oi"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>8
+OI</pre>
+<div class="note"><p>Lembrete: O parâmetro é Func&lt;int, int&gt; f.</p></div>
+<p><strong>Exercício:</strong> Crie Aplica, que recebe uma lista de inteiros e uma Func de int para int e mostra os resultados em uma linha, separados por espaço; Use com 1, 2 e 3 para o quadrado; Use com a mesma lista para somar 10.</p>
+<h2 id="l7">Acrescentar a um tipo pronto</h2>
+<p>Criar extensões.</p>
+<p>Um método de extensão parece fazer parte de um tipo que não é seu. Ele fica em uma classe static, e o primeiro parâmetro leva this.</p>
+<div class="lg"><pre><span class="k-chave">static</span> <span class="k-chave">class</span> <span class="k-func">Textos</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">static</span> <span class="k-chave">string</span> <span class="k-func">Grita</span>(<span class="k-chave">this</span> <span class="k-chave">string</span> t) =&gt; t.ToUpper() + <span class="k-txt">"!"</span>;
+}
+
+Console.WriteLine(<span class="k-txt">"gol"</span>.Grita());
+</pre></div>
+<p>Mostra:</p>
+<pre>GOL!</pre>
+<div class="note"><p>Lembrete: Separe pelo espaço e olhe o Length.</p></div>
+<p><strong>Exercício:</strong> Crie as extensões EhPar, para int, que responde se é par, e Palavras, para string, que devolve quantas palavras há; Mostre sim ou não para 7 e para 10, usando EhPar; Mostre quantas palavras há em o mar está calmo.</p>
+<h2 id="l8">Criar a sua exceção</h2>
+<p>Dar nome ao problema.</p>
+<p>Uma exceção sua explica melhor o que aconteceu. Ela herda de Exception. O throw interrompe, e o catch escolhe qual problema vai tratar.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">SemEstoque</span>(<span class="k-chave">string</span> m) : Exception(m);
+
+<span class="k-chave">try</span>
+{
+    <span class="k-chave">throw</span> <span class="k-chave">new</span> <span class="k-func">SemEstoque</span>(<span class="k-txt">"Faltam 3 pães"</span>);
+}
+<span class="k-chave">catch</span> (SemEstoque e)
+{
+    Console.WriteLine(e.Message);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Faltam 3 pães</pre>
+<div class="note"><p>Lembrete: O que falta é o valor menos o saldo.</p></div>
+<p><strong>Exercício:</strong> Crie SaldoInsuficiente; Crie Conta, com saldo 50 e o método Saca, que lança a exceção com Faltam 30 reais, com o valor certo; Saque 20 e mostre o saldo; Tente sacar 60 e mostre a mensagem; No finally, mostre Fim.</p>
+<h2 id="l9">Struct ou classe</h2>
+<p>Copiar ou compartilhar.</p>
+<p>Um struct é copiado quando você guarda em outra variável. Uma classe é compartilhada: as duas variáveis apontam para o mesmo objeto.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Ponto</span> { <span class="k-chave">public</span> <span class="k-chave">int</span> X; }
+<span class="k-chave">class</span> <span class="k-func">Caixa</span> { <span class="k-chave">public</span> <span class="k-chave">int</span> X; }
+
+<span class="k-chave">var</span> a = <span class="k-chave">new</span> Ponto { X = <span class="k-num">1</span> };
+<span class="k-chave">var</span> b = a;
+b.X = <span class="k-num">9</span>;
+Console.WriteLine(a.X);
+<span class="k-chave">var</span> c = <span class="k-chave">new</span> Caixa { X = <span class="k-num">1</span> };
+<span class="k-chave">var</span> d = c;
+d.X = <span class="k-num">9</span>;
+Console.WriteLine(c.X);
+</pre></div>
+<p>Mostra:</p>
+<pre>1
+9</pre>
+<div class="note"><p>Lembrete: O record compara pelos dados, e o with faz uma cópia com mudanças.</p></div>
+<p><strong>Exercício:</strong> Crie o record Cor, com R, G e B; Crie vermelho com 255 0 0; Crie rosa a partir dele, com G e B em 180, usando with; Mostre os dois; Mostre se vermelho é igual a um novo record com os mesmos valores.</p>
+<h2 id="l10">Desafio: zoológico</h2>
+<p>Juntar herança, contrato e padrões.</p>
+<p>O programa principal não precisa conhecer cada bicho. Ele usa a classe de cima e os contratos, e cada tipo responde do seu jeito.</p>
+<div class="lg"><pre><span class="k-chave">abstract</span> <span class="k-chave">class</span> <span class="k-func">Bicho</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">abstract</span> <span class="k-chave">int</span> <span class="k-func">Comida</span>();
+}
+
+List&lt;Bicho&gt; l = [];
+Console.WriteLine(l.Sum(b =&gt; b.Comida()));
+</pre></div>
+<p>Mostra:</p>
+<pre>0</pre>
+<div class="note"><p>Lembrete: O construtor principal da filha passa o nome para a de cima.</p></div>
+<p><strong>Exercício:</strong> Crie a classe abstrata Bicho, com nome e Comida em quilos; Crie a interface IPerigoso, com Aviso; Leao come 8 e avisa Não chegue perto; Girafa come 30; Crie os dois com nome Simba e Mel; Mostre: Simba come 8; Mostre o aviso de quem for perigoso; Mostre o total de comida.</p>

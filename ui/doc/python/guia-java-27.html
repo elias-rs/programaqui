@@ -1,0 +1,130 @@
+<h1>Tempo, medidas e sorte em Java</h1>
+<h2 id="l1">Horas e minutos</h2>
+<p>Converter unidades.</p>
+<p>Para separar minutos em horas, use a divisão inteira. O que sobra, que é o resto, são os minutos. A mesma ideia serve para dias, dúzias e caixas.</p>
+<div class="lg"><pre><span class="k-chave">int</span> total = <span class="k-num">135</span>;
+System.out.println(total / <span class="k-num">60</span> + <span class="k-txt">"</span><span class="k-txt"> h </span><span class="k-txt">"</span> + total % <span class="k-num">60</span> + <span class="k-txt">"</span><span class="k-txt"> min</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>2 h 15 min</pre>
+<div class="note"><p>Lembrete: Um dia tem 24 horas.</p></div>
+<p><strong>Exercício:</strong> Um filme tem 142 minutos; Mostre em horas e minutos, assim: 2 h 22 min; Uma viagem dura 50 horas; Mostre em dias e horas, assim: 2 dias e 2 horas.</p>
+<h2 id="l2">Somar horários</h2>
+<p>Dar a volta no relógio.</p>
+<p>O relógio volta ao zero depois de vinte e quatro horas. Transforme tudo em minutos, some e use o resto da divisão pelo total de um dia.</p>
+<div class="lg"><pre><span class="k-chave">int</span> minutos = <span class="k-num">23</span> * <span class="k-num">60</span> + <span class="k-num">40</span>;
+minutos = (minutos + <span class="k-num">30</span>) % <span class="k-num">1440</span>;
+System.out.println(minutos / <span class="k-num">60</span> + <span class="k-txt">"</span><span class="k-txt">:</span><span class="k-txt">"</span> + minutos % <span class="k-num">60</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>0:10</pre>
+<div class="note"><p>Lembrete: Complete com zero quando for menor que 10.</p></div>
+<p><strong>Exercício:</strong> Crie a função somaHora, que recebe hora, minuto e quantos minutos passaram e devolve no formato 07:05; Mostre 6:50 mais 15 minutos; Mostre 22:30 mais 180 minutos.</p>
+<h2 id="l3">Quantos dias tem o mês</h2>
+<p>Juntar lista e regra.</p>
+<p>Uma lista guarda os dias de cada mês, e a posição é o número do mês menos um. Fevereiro muda nos anos bissextos, e uma regra cuida disso.</p>
+<div class="lg"><pre>List&lt;Integer&gt; dias = List.of(<span class="k-num">31</span>, <span class="k-num">28</span>, <span class="k-num">31</span>);
+<span class="k-chave">int</span> mes = <span class="k-num">2</span>;
+System.out.println(dias.get(mes - <span class="k-num">1</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>28</pre>
+<div class="note"><p>Lembrete: Bissexto divide por 4, menos os que dividem por 100, a não ser que dividam por 400.</p></div>
+<p><strong>Exercício:</strong> Crie a função diasNoMes, que recebe mês e ano; Use uma lista com os 12 meses; Se for fevereiro de ano bissexto, devolva 29; Mostre fevereiro de 2028, fevereiro de 2027 e novembro de 2027.</p>
+<h2 id="l4">Dia do ano</h2>
+<p>Somar os meses anteriores.</p>
+<p>Para saber que dia do ano é uma data, some os dias de todos os meses que já acabaram e depois acrescente o dia do mês.</p>
+<div class="lg"><pre>List&lt;Integer&gt; dias = List.of(<span class="k-num">31</span>, <span class="k-num">28</span>, <span class="k-num">31</span>, <span class="k-num">30</span>);
+<span class="k-chave">int</span> total = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">0</span>; i &lt; <span class="k-num">2</span>; i++) {
+    total += dias.get(i);
+}
+System.out.println(total + <span class="k-num">10</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>69</pre>
+<div class="note"><p>Lembrete: O laço passa pelos meses antes do seu.</p></div>
+<p><strong>Exercício:</strong> Crie a função diaDoAno, que recebe dia e mês, em um ano comum; Mostre 1 de janeiro; Mostre 24 de junho; Mostre 31 de dezembro.</p>
+<h2 id="l5">Distância entre pontos</h2>
+<p>Trabalhar com coordenadas.</p>
+<p>Em uma cidade de quarteirões, a distância é a soma das diferenças, na horizontal e na vertical. O valor sem sinal resolve quando o destino está para trás.</p>
+<div class="lg"><pre><span class="k-chave">int</span> x1 = <span class="k-num">2</span>;
+<span class="k-chave">int</span> x2 = <span class="k-num">7</span>;
+<span class="k-chave">int</span> y1 = <span class="k-num">5</span>;
+<span class="k-chave">int</span> y2 = <span class="k-num">1</span>;
+System.out.println(Math.abs(x2 - x1) + Math.abs(y2 - y1));
+</pre></div>
+<p>Mostra:</p>
+<pre>9</pre>
+<div class="note"><p>Lembrete: Guarde a menor distância e o nome juntos.</p></div>
+<p><strong>Exercício:</strong> Crie a função distancia, com os quatro números; A pizzaria fica em 3 3; As casas são 0 0, 5 4 e 9 3, com nomes Ana, Rui e Bia; Mostre a distância de cada uma, assim: Ana 6; Mostre o nome da mais perto.</p>
+<h2 id="l6">Juros mês a mês</h2>
+<p>Repetir uma conta que cresce.</p>
+<p>Nos juros compostos, cada mês rende sobre o total, e não só sobre o começo. Um laço mostra como o valor cresce.</p>
+<div class="lg"><pre><span class="k-chave">double</span> v = <span class="k-num">100.0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> mes = <span class="k-num">1</span>; mes &lt;= <span class="k-num">3</span>; mes++) {
+    v += v * <span class="k-num">2.0</span> / <span class="k-num">100.0</span>;
+    System.out.println(String.format(<span class="k-txt">"</span><span class="k-txt">%d: %.2f</span><span class="k-txt">"</span>, mes, v));
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1: 102.00
+2: 104.04
+3: 106.12</pre>
+<div class="note"><p>Lembrete: O último é um while que conta os meses.</p></div>
+<p><strong>Exercício:</strong> Você guarda 1000 e rende 1% ao mês; Mostre o valor no mês 6 e no mês 12, com duas casas; Descubra em quantos meses passa de 1200 e mostre.</p>
+<h2 id="l7">Sortear sem repetir</h2>
+<p>Tirar bolas de uma urna.</p>
+<p>Para um sorteio sem repetição, tire o item da lista depois de escolher. A conta com resto escolhe uma posição que muda a cada volta.</p>
+<div class="lg"><pre>List&lt;Integer&gt; urna = <span class="k-chave">new</span> ArrayList&lt;&gt;(List.of(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>));
+<span class="k-chave">int</span> s = <span class="k-num">7</span>;
+<span class="k-chave">int</span> p = s % urna.size();
+System.out.println(urna.get(p));
+urna.remove(p);
+System.out.println(urna.size());
+</pre></div>
+<p>Mostra:</p>
+<pre>2
+2</pre>
+<div class="note"><p>Lembrete: Tire da urna logo depois de guardar.</p></div>
+<p><strong>Exercício:</strong> A urna tem os números de 1 a 10; A semente começa em 11, e cada sorteio faz semente vezes 17 mais 5, com resto por 103; A posição é o resto da semente pelo tamanho da urna; Sorteie 4 números sem repetir; Mostre em uma linha, separados por espaço; Mostre quantos ficaram.</p>
+<h2 id="l8">Contar possibilidades</h2>
+<p>Jogar dois dados.</p>
+<p>Dois dados têm trinta e seis combinações. Conte em quantas a soma é a que você quer. Dividindo pelo total, sai a chance.</p>
+<div class="lg"><pre><span class="k-chave">int</span> vezes = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> a = <span class="k-num">1</span>; a &lt;= <span class="k-num">6</span>; a++) {
+    <span class="k-chave">for</span> (<span class="k-chave">int</span> b = <span class="k-num">1</span>; b &lt;= <span class="k-num">6</span>; b++) {
+        <span class="k-chave">if</span> (a + b == <span class="k-num">12</span>) {
+            vezes++;
+        }
+    }
+}
+System.out.println(vezes);
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: Guarde a melhor soma enquanto mostra.</p></div>
+<p><strong>Exercício:</strong> Crie a função jeitos, que recebe uma soma e devolve em quantas combinações de dois dados ela aparece; Mostre de 2 a 12, assim: 7: 6; Mostre a soma mais provável.</p>
+<h2 id="l9">Arredondar para cima</h2>
+<p>Calcular embalagens.</p>
+<p>Se cabem doze ovos em cada caixa e há trinta, são três caixas, e não duas e meia. Some o tamanho menos um antes de dividir, e a conta arredonda para cima.</p>
+<div class="lg"><pre><span class="k-chave">int</span> ovos = <span class="k-num">30</span>;
+System.out.println((ovos + <span class="k-num">11</span>) / <span class="k-num">12</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>3</pre>
+<div class="note"><p>Lembrete: Com 100 e 25, a resposta é 4 exatas.</p></div>
+<p><strong>Exercício:</strong> Crie a função caixas, que recebe a quantidade e quantos cabem em cada uma; Um ônibus leva 44 pessoas, e a escola tem 230 alunos: mostre quantos ônibus; Uma lata pinta 25 metros, e o muro tem 100: mostre quantas latas; Mostre para 0 itens em caixas de 6.</p>
+<h2 id="l10">Desafio: planejar a viagem</h2>
+<p>Juntar tempo, distância e dinheiro.</p>
+<p>Uma viagem mistura várias contas. Faça uma função para cada pergunta, e o resumo final fica curto e fácil de conferir.</p>
+<div class="lg"><pre><span class="k-chave">static</span> <span class="k-chave">int</span> <span class="k-func">litros</span>(<span class="k-chave">int</span> km, <span class="k-chave">int</span> porLitro) {
+    <span class="k-chave">return</span> (km + porLitro - <span class="k-num">1</span>) / porLitro;
+}
+
+System.out.println(litros(<span class="k-num">200</span>, <span class="k-num">12</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>17</pre>
+<div class="note"><p>Lembrete: Minutos de estrada: 450 vezes 60, dividido por 80. Uma parada a cada 120 minutos.</p></div>
+<p><strong>Exercício:</strong> São 450 km, a 80 por hora, com um carro que faz 12 km por litro, e o litro custa 6 reais; A cada 2 horas completas de estrada, há uma parada de 15 minutos; Mostre os litros, arredondados para cima; Mostre o custo; Mostre o tempo total, com as paradas, assim: 6 h 7 min.</p>

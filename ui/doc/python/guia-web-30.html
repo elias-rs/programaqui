@@ -1,0 +1,119 @@
+<h1>Aparência avançada</h1>
+<h2 id="l1">Variáveis do CSS</h2>
+<p>Guardar cores em um lugar só.</p>
+<p>Uma variável começa com dois traços e fica guardada no root, que é a página toda. O var usa o valor. Mudou ali, mudou em todo lugar.</p>
+<div class="lg"><pre>&lt;h1&gt;Loja&lt;/h1&gt;
+&lt;button&gt;Comprar&lt;/button&gt;
+</pre></div>
+<div class="lg"><pre>:root { --cor: <span class="k-chave">teal</span>; }
+h1 { <span class="k-chave">color</span>: <span class="k-func">var</span>(--cor); }
+button { <span class="k-chave">background</span>: <span class="k-func">var</span>(--cor); <span class="k-chave">color</span>: <span class="k-chave">white</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: As variáveis ficam em :root.</p></div>
+<p><strong>Exercício:</strong> Crie as variáveis --fundo, com #fff3e0, e --letra, com #bf360c; Use as duas no body; Use --letra no fundo do botão, com a cor do texto em --fundo.</p>
+<h2 id="l2">Posição</h2>
+<p>Tirar uma peça do lugar comum.</p>
+<p>Com relative no pai e absolute no filho, você põe o filho em um canto exato do pai. É assim que se faz um selo em cima de uma foto.</p>
+<div class="lg"><pre>&lt;div class=<span class="k-txt">"foto"</span>&gt;Praia &lt;b&gt;Novo&lt;/b&gt;&lt;/div&gt;
+</pre></div>
+<div class="lg"><pre>.<span class="k-func">foto</span> { <span class="k-chave">position</span>: <span class="k-chave">relative</span>; <span class="k-chave">background</span>: <span class="k-chave">skyblue</span>; <span class="k-chave">padding</span>: <span class="k-num">40</span><span class="k-chave">px</span>; }
+b { <span class="k-chave">position</span>: <span class="k-chave">absolute</span>; <span class="k-chave">top</span>: <span class="k-num">8</span><span class="k-chave">px</span>; <span class="k-chave">right</span>: <span class="k-num">8</span><span class="k-chave">px</span>; <span class="k-chave">color</span>: <span class="k-chave">crimson</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: O pai precisa de position: relative.</p></div>
+<p><strong>Exercício:</strong> O cartão é a referência; O selo fica embaixo, a 10px, e à esquerda, a 12px; O selo tem fundo gold.</p>
+<h2 id="l3">Sombras e degradês</h2>
+<p>Dar profundidade.</p>
+<p>O box-shadow cria uma sombra: desvio para o lado, para baixo, desfoque e cor. O linear-gradient mistura cores no fundo. Use pouco: o exagero cansa.</p>
+<div class="lg"><pre>&lt;div class=<span class="k-txt">"ficha"</span>&gt;Plano anual&lt;/div&gt;
+</pre></div>
+<div class="lg"><pre>.<span class="k-func">ficha</span> {
+  <span class="k-chave">padding</span>: <span class="k-num">24</span><span class="k-chave">px</span>;
+  <span class="k-chave">border-radius</span>: <span class="k-num">14</span><span class="k-chave">px</span>;
+  <span class="k-chave">background</span>: <span class="k-func">linear-gradient</span>(<span class="k-num">#ffffff</span>, <span class="k-num">#dbeafe</span>);
+  <span class="k-chave">box-shadow</span>: <span class="k-num">0</span> <span class="k-num">6</span><span class="k-chave">px</span> <span class="k-num">14</span><span class="k-chave">px</span> <span class="k-num">#0003</span>;
+}
+</pre></div>
+<div class="note"><p>Lembrete: São quatro propriedades.</p></div>
+<p><strong>Exercício:</strong> A ficha tem 20px por dentro, cantos de 16px, fundo com degradê de #fef9c3 para #fde68a e sombra 0 4px 10px #0004.</p>
+<h2 id="l4">Mudar com suavidade</h2>
+<p>Usar transition.</p>
+<p>O transition faz a mudança acontecer aos poucos. Diga o que muda e em quanto tempo. Entre cento e cinquenta e trezentos milissegundos parece natural.</p>
+<div class="lg"><pre>&lt;button&gt;Passe o mouse&lt;/button&gt;
+</pre></div>
+<div class="lg"><pre>button { <span class="k-chave">padding</span>: <span class="k-num">14</span><span class="k-chave">px</span>; <span class="k-chave">transition</span>: <span class="k-chave">background</span> <span class="k-num">200</span><span class="k-chave">ms</span>; }
+button:hover { <span class="k-chave">background</span>: <span class="k-chave">gold</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: a:hover, a:focus-visible juntam os dois casos.</p></div>
+<p><strong>Exercício:</strong> O link tem a cor #1565c0 e uma transição de color em 250ms; Com o mouse em cima, a cor vira #d84315; Com o foco do teclado, também.</p>
+<h2 id="l5">Animar com quadros</h2>
+<p>Usar keyframes.</p>
+<p>O keyframes descreve os momentos de uma animação. O elemento diz qual usar, quanto dura e quantas vezes. Respeite quem prefere menos movimento.</p>
+<div class="lg"><pre>&lt;p&gt;Bola que pula&lt;/p&gt;
+&lt;div class=<span class="k-txt">"bola"</span>&gt;&lt;/div&gt;
+</pre></div>
+<div class="lg"><pre>.<span class="k-func">bola</span> {
+  <span class="k-chave">width</span>: <span class="k-num">50</span><span class="k-chave">px</span>; <span class="k-chave">height</span>: <span class="k-num">50</span><span class="k-chave">px</span>; <span class="k-chave">border-radius</span>: <span class="k-num">50</span><span class="k-chave">%</span>;
+  <span class="k-chave">background</span>: <span class="k-chave">tomato</span>;
+  <span class="k-chave">animation</span>: pula <span class="k-num">800</span><span class="k-chave">ms</span> <span class="k-chave">infinite</span> <span class="k-chave">alternate</span>;
+}
+@<span class="k-chave">keyframes</span> pula {
+  to { <span class="k-chave">transform</span>: <span class="k-func">translateY</span>(<span class="k-num">60</span><span class="k-chave">px</span>); }
+}
+</pre></div>
+<div class="note"><p>Lembrete: animation: pisca 1s infinite alternate</p></div>
+<p><strong>Exercício:</strong> Crie a animação pisca, que leva a opacidade a 0.2; O aviso usa pisca, com 1s, infinite e alternate; A letra do aviso é red.</p>
+<h2 id="l6">Escolher pela posição</h2>
+<p>Usar seletores mais espertos.</p>
+<p>Você pode escolher o primeiro, o último, os ímpares ou os filhos diretos, sem criar classes. O sinal de maior quer dizer filho direto.</p>
+<div class="lg"><pre>&lt;ul&gt;
+  &lt;li&gt;Ana&lt;/li&gt;&lt;li&gt;Rui&lt;/li&gt;&lt;li&gt;Bia&lt;/li&gt;
+&lt;/ul&gt;
+</pre></div>
+<div class="lg"><pre>li:nth-child(odd) { <span class="k-chave">background</span>: <span class="k-num">#e0f2fe</span>; }
+li:last-child { <span class="k-chave">font-weight</span>: <span class="k-chave">bold</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: tr:nth-child(even) e td:first-child.</p></div>
+<p><strong>Exercício:</strong> Na tabela, as linhas pares do corpo têm fundo #eeeeee; A primeira coluna de cada linha tem negrito; O último item da lista fica na cor crimson.</p>
+<h2 id="l7">Menu que quebra a linha</h2>
+<p>Combinar flex e gap.</p>
+<p>Um menu usa flex, espaço entre os itens e permissão para quebrar a linha em telas pequenas. O margin left auto empurra um item para a ponta.</p>
+<div class="lg"><pre>&lt;nav&gt;&lt;b&gt;Loja&lt;/b&gt;&lt;a href=<span class="k-txt">"#a"</span>&gt;Início&lt;/a&gt;&lt;a href=<span class="k-txt">"#b"</span>&gt;Sair&lt;/a&gt;&lt;/nav&gt;
+</pre></div>
+<div class="lg"><pre>nav { <span class="k-chave">display</span>: <span class="k-chave">flex</span>; <span class="k-chave">flex-wrap</span>: <span class="k-chave">wrap</span>; <span class="k-chave">gap</span>: <span class="k-num">16</span><span class="k-chave">px</span>; }
+nav a:last-child { <span class="k-chave">margin-left</span>: <span class="k-chave">auto</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: text-decoration: none tira o sublinhado.</p></div>
+<p><strong>Exercício:</strong> O nav é flex, quebra a linha, tem 20px entre os itens, 12px por dentro e fundo #263238; Os links são white, sem sublinhado; O último vai para a direita.</p>
+<h2 id="l8">Todos conseguem usar</h2>
+<p>Cuidar da acessibilidade.</p>
+<p>Muita gente navega pelo teclado ou com leitor de tela. Use as tags certas, descreva imagens, dê nome aos campos e deixe o foco visível.</p>
+<div class="lg"><pre>&lt;button aria-label=<span class="k-txt">"Fechar"</span>&gt;X&lt;/button&gt;
+&lt;img src=<span class="k-txt">"barco.svg"</span> alt=<span class="k-txt">"Barco amarelo no mar"</span> width=<span class="k-txt">"120"</span>&gt;
+</pre></div>
+<div class="lg"><pre>button:focus-visible { <span class="k-chave">outline</span>: <span class="k-num">3</span><span class="k-chave">px</span> <span class="k-chave">solid</span> <span class="k-chave">orange</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: Um botão de verdade já funciona com o teclado.</p></div>
+<p><strong>Exercício:</strong> Troque a div clicável por um button de verdade, com o texto Enviar; Ponha na imagem a descrição Barco no mar; Ligue o label E-mail à caixa de id email; O foco do botão tem contorno de 3px solid blue.</p>
+<h2 id="l9">Página inteira</h2>
+<p>Ler um site de verdade por dentro.</p>
+<p>Um arquivo HTML completo tem um começo que o navegador lê antes de desenhar. Ali ficam o idioma, o título da aba e a ligação com o CSS.</p>
+<ul><li>html lang="pt-BR": o idioma da página</li><li>meta charset="utf-8": os acentos certos</li><li>meta viewport: o tamanho certo no celular</li><li>title: o nome na aba</li></ul>
+<p>Aqui no programa, essa parte já vem pronta. Em um site seu, crie um arquivo com esse começo e abra no navegador com dois cliques.</p>
+<ul><li>index.html: a página inicial</li><li>estilo.css: a aparência</li><li>programa.js: o que acontece</li></ul>
+<p><strong>Para que serve o meta viewport?</strong> Para a página ter o tamanho certo no celular. Sem ele, o celular mostra a página encolhida.</p>
+<p><strong>Qual é o nome comum da página inicial?</strong> index.html. Os servidores procuram esse nome primeiro.</p>
+<p><strong>Por que informar o idioma da página?</strong> Para o leitor de tela falar certo e o tradutor funcionar. O idioma também ajuda os buscadores.</p>
+<h2 id="l10">Desafio: vitrine da loja</h2>
+<p>Juntar grade, cartões e efeitos.</p>
+<p>Uma vitrine é uma grade que se ajusta sozinha à largura. O auto-fit com minmax cria quantas colunas couberem, sem você escrever medidas de tela.</p>
+<div class="lg"><pre>&lt;main&gt;&lt;article&gt;Bola&lt;/article&gt;&lt;article&gt;Pipa&lt;/article&gt;&lt;/main&gt;
+</pre></div>
+<div class="lg"><pre>main {
+  <span class="k-chave">display</span>: <span class="k-chave">grid</span>;
+  <span class="k-chave">grid-template-columns</span>: <span class="k-func">repeat</span>(<span class="k-chave">auto</span>-fit, <span class="k-func">minmax</span>(<span class="k-num">120</span><span class="k-chave">px</span>, <span class="k-num">1</span>fr));
+  <span class="k-chave">gap</span>: <span class="k-num">12</span><span class="k-chave">px</span>;
+}
+article { <span class="k-chave">background</span>: <span class="k-num">#fef3c7</span>; <span class="k-chave">padding</span>: <span class="k-num">16</span><span class="k-chave">px</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: Comece pela grade e depois cuide dos cartões.</p></div>
+<p><strong>Exercício:</strong> A main é uma grade com auto-fit, minmax(150px, 1fr) e 16px de espaço; Cada article tem fundo white, 16px por dentro, cantos de 12px e sombra 0 2px 8px #0003; O preço, em strong, tem 20px e a cor green; O fundo da página é #f1f5f9.</p>

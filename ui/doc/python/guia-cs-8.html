@@ -1,0 +1,174 @@
+<h1>Brincar com números em C#</h1>
+<h2 id="l1">Somar os pares</h2>
+<p>Escolher com o resto.</p>
+<p>O resto da divisão por dois diz se um número é par. Dentro do laço, some só os que passarem no teste.</p>
+<div class="lg"><pre><span class="k-chave">int</span> soma = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> n = <span class="k-num">1</span>; n &lt;= <span class="k-num">5</span>; n++)
+{
+    <span class="k-chave">if</span> (n % <span class="k-num">2</span> == <span class="k-num">0</span>)
+    {
+        soma += n;
+    }
+}
+Console.WriteLine(soma);
+</pre></div>
+<p>Mostra:</p>
+<pre>6</pre>
+<div class="note"><p>Lembrete: Um número é ímpar quando o resto da divisão por 2 é diferente de zero.</p></div>
+<p><strong>Exercício:</strong> Some todos os números ímpares de 1 a 15; Mostre o total.</p>
+<h2 id="l2">Divisores</h2>
+<p>Descobrir quem divide sem sobra.</p>
+<p>Um número divide outro quando o resto é zero. Teste todos, de um até o próprio número, e mostre os que servem.</p>
+<div class="lg"><pre><span class="k-chave">int</span> n = <span class="k-num">10</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> d = <span class="k-num">1</span>; d &lt;= n; d++)
+{
+    <span class="k-chave">if</span> (n % d == <span class="k-num">0</span>)
+    {
+        Console.WriteLine(d);
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1
+2
+5
+10</pre>
+<div class="note"><p>Lembrete: Conte dentro da função e devolva o contador no fim.</p></div>
+<p><strong>Exercício:</strong> Crie a função divisores, que recebe um número e devolve quantos divisores ele tem; Mostre o resultado para 12; Mostre o resultado para 7.</p>
+<h2 id="l3">Números primos</h2>
+<p>Parar assim que souber.</p>
+<p>Um número primo só é dividido por um e por ele mesmo. Procure um divisor a partir do dois. Se achar, já pode responder que não é primo.</p>
+<div class="lg"><pre><span class="k-chave">bool</span> <span class="k-func">Primo</span>(<span class="k-chave">int</span> n)
+{
+    <span class="k-chave">for</span> (<span class="k-chave">int</span> d = <span class="k-num">2</span>; d &lt; n; d++)
+    {
+        <span class="k-chave">if</span> (n % d == <span class="k-num">0</span>)
+        {
+            <span class="k-chave">return</span> <span class="k-chave">false</span>;
+        }
+    }
+    <span class="k-chave">return</span> <span class="k-chave">true</span>;
+}
+
+Console.WriteLine(Primo(<span class="k-num">7</span>) ? <span class="k-txt">"primo"</span> : <span class="k-txt">"não é primo"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>primo</pre>
+<div class="note"><p>Lembrete: Confira se é menor que 2 logo no começo da função.</p></div>
+<p><strong>Exercício:</strong> Escreva a função primo, que também responde falso para números menores que 2; Mostre todos os primos de 1 a 20, um por linha.</p>
+<h2 id="l4">Os dígitos de um número</h2>
+<p>Separar com divisão e resto.</p>
+<p>O resto da divisão por dez dá o último dígito. A divisão inteira por dez joga esse dígito fora. Repita até o número acabar.</p>
+<div class="lg"><pre><span class="k-chave">int</span> n = <span class="k-num">348</span>;
+<span class="k-chave">while</span> (n &gt; <span class="k-num">0</span>)
+{
+    Console.WriteLine(n % <span class="k-num">10</span>);
+    n = n / <span class="k-num">10</span>;
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>8
+4
+3</pre>
+<div class="note"><p>Lembrete: Dentro do while, some o resto por 10 e depois divida por 10.</p></div>
+<p><strong>Exercício:</strong> Crie a função somaDigitos, que recebe um número e devolve a soma dos seus dígitos; Mostre o resultado de 348; Mostre o resultado de 9001.</p>
+<h2 id="l5">Fatorial</h2>
+<p>Multiplicar em sequência.</p>
+<p>O fatorial de cinco é cinco vezes quatro vezes três vezes dois vezes um. É um acumulador, mas de multiplicação: por isso começa em um, e não em zero.</p>
+<div class="lg"><pre><span class="k-chave">int</span> f = <span class="k-num">1</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">2</span>; i &lt;= <span class="k-num">5</span>; i++)
+{
+    f *= i;
+}
+Console.WriteLine(f);
+</pre></div>
+<p>Mostra:</p>
+<pre>120</pre>
+<div class="note"><p>Lembrete: Se o acumulador começar em 0, tudo vira 0.</p></div>
+<p><strong>Exercício:</strong> Crie a função fatorial, que recebe um número e devolve o fatorial; Mostre o fatorial de 1 até 6, uma linha para cada, assim: 3! = 6.</p>
+<h2 id="l6">Fibonacci</h2>
+<p>Guardar os dois últimos.</p>
+<p>Nesta sequência, cada número é a soma dos dois anteriores. Guarde sempre os dois últimos e ande um passo a cada volta.</p>
+<div class="lg"><pre><span class="k-chave">int</span> a = <span class="k-num">0</span>;
+<span class="k-chave">int</span> b = <span class="k-num">1</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">0</span>; i &lt; <span class="k-num">4</span>; i++)
+{
+    Console.WriteLine(b);
+    <span class="k-chave">int</span> soma = a + b;
+    a = b;
+    b = soma;
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1
+1
+2
+3</pre>
+<div class="note"><p>Lembrete: Some o número na mesma volta em que ele aparece.</p></div>
+<p><strong>Exercício:</strong> Mostre os 10 primeiros números da sequência, começando por 1 e 1; Depois, mostre a soma dos 10.</p>
+<h2 id="l7">Maior divisor comum</h2>
+<p>Usar o jeito de Euclides.</p>
+<p>Para achar o maior número que divide dois outros, troque o maior pelo resto da divisão, até o resto ser zero. É um dos algoritmos mais antigos que existem.</p>
+<div class="lg"><pre><span class="k-chave">int</span> a = <span class="k-num">12</span>;
+<span class="k-chave">int</span> b = <span class="k-num">8</span>;
+<span class="k-chave">while</span> (b &gt; <span class="k-num">0</span>)
+{
+    <span class="k-chave">int</span> resto = a % b;
+    a = b;
+    b = resto;
+}
+Console.WriteLine(a);
+</pre></div>
+<p>Mostra:</p>
+<pre>4</pre>
+<div class="note"><p>Lembrete: Copie os dois valores para variáveis suas antes de mudar.</p></div>
+<p><strong>Exercício:</strong> Crie a função mdc, que recebe dois números e devolve o maior divisor comum; Mostre o de 48 e 36; Mostre o de 17 e 5.</p>
+<h2 id="l8">Potências</h2>
+<p>Repetir a multiplicação.</p>
+<p>Dois elevado a três é dois vezes dois vezes dois. Com um laço, você multiplica a mesma base quantas vezes quiser.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Potencia</span>(<span class="k-chave">int</span> base_, <span class="k-chave">int</span> vezes)
+{
+    <span class="k-chave">int</span> r = <span class="k-num">1</span>;
+    <span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">0</span>; i &lt; vezes; i++)
+    {
+        r *= base_;
+    }
+    <span class="k-chave">return</span> r;
+}
+
+Console.WriteLine(Potencia(<span class="k-num">2</span>, <span class="k-num">3</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>8</pre>
+<div class="note"><p>Lembrete: Com zero voltas, a função devolve o valor inicial, que é 1.</p></div>
+<p><strong>Exercício:</strong> Escreva a função potencia; Mostre 2 elevado a 10; Mostre 5 elevado a 3; Mostre 7 elevado a 0.</p>
+<h2 id="l9">Porcentagem</h2>
+<p>Calcular desconto e aumento.</p>
+<p>Dez por cento de um valor é o valor vezes dez, dividido por cem. Para dar desconto, tire essa parte. Para aumentar, some.</p>
+<div class="lg"><pre><span class="k-chave">double</span> preco = <span class="k-num">50.0</span>;
+<span class="k-chave">double</span> desconto = preco * <span class="k-num">10.0</span> / <span class="k-num">100.0</span>;
+Console.WriteLine(<span class="k-txt">$"Desconto: {desconto:F2}"</span>);
+Console.WriteLine(<span class="k-txt">$"Total: {preco - desconto:F2}"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Desconto: 5.00
+Total: 45.00</pre>
+<div class="note"><p>Lembrete: Preço menos preço vezes a porcentagem dividido por 100.</p></div>
+<p><strong>Exercício:</strong> Crie a função comDesconto, que recebe o preço e a porcentagem e devolve o preço final; Mostre 80 com 25% de desconto, com duas casas; Mostre 19.90 com 10%, com duas casas.</p>
+<h2 id="l10">Desafio: número perfeito</h2>
+<p>Juntar divisores e soma.</p>
+<p>Um número é perfeito quando a soma dos divisores menores que ele dá ele mesmo. O seis é perfeito: um mais dois mais três.</p>
+<div class="lg"><pre><span class="k-chave">int</span> soma = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">int</span> d = <span class="k-num">1</span>; d &lt;= <span class="k-num">5</span>; d++)
+{
+    <span class="k-chave">if</span> (<span class="k-num">6</span> % d == <span class="k-num">0</span>)
+    {
+        soma += d;
+    }
+}
+Console.WriteLine(soma);
+</pre></div>
+<p>Mostra:</p>
+<pre>6</pre>
+<div class="note"><p>Lembrete: Um laço para a procura e, dentro da função, outro para os divisores.</p></div>
+<p><strong>Exercício:</strong> Crie a função perfeito, que responde se um número é perfeito; Procure de 2 a 500 e mostre os perfeitos, um por linha; No fim, mostre: 3 encontrados, com a quantidade certa.</p>

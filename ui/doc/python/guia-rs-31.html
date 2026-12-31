@@ -1,0 +1,172 @@
+<h1>Rust de verdade</h1>
+<h2 id="l1">Seu próprio erro</h2>
+<p>Criar um enum de erros.</p>
+<p>Um enum de erros diz tudo o que pode dar errado. O match obriga quem chama a pensar em cada caso, e a mensagem fica em um lugar só.</p>
+<div class="lg"><pre><span class="k-coment">#[</span><span class="k-coment">derive(Debug)</span><span class="k-coment">]</span>
+<span class="k-chave">enum</span> <span class="k-func">Erro</span> { Vazio, Longo(<span class="k-chave">usize</span>) }
+
+<span class="k-chave">fn</span> <span class="k-func">confere</span>(t: <span class="k-chave">&amp;</span><span class="k-chave">str</span>) -&gt; <span class="k-func">Result</span>&lt;(), Erro&gt; {
+    <span class="k-chave">match</span> t.len() {
+        <span class="k-num">0</span> =&gt; <span class="k-func">Err</span>(Erro::Vazio),
+        n <span class="k-chave">if</span> n &gt; <span class="k-num">5</span> =&gt; <span class="k-func">Err</span>(Erro::Longo(n)),
+        _ =&gt; <span class="k-func">Ok</span>(()),
+    }
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{:?}</span><span class="k-txt">"</span>, confere(<span class="k-txt">"</span><span class="k-txt">oi</span><span class="k-txt">"</span>));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{:?}</span><span class="k-txt">"</span>, confere(<span class="k-txt">"</span><span class="k-txt">computador</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>Ok(())
+Err(Longo(10))</pre>
+<div class="note"><p>Lembrete: Um match no resultado, com três casos.</p></div>
+<p><strong>Exercício:</strong> Crie ErroConta, com SemSaldo, que leva o que falta, e ValorInvalido; Crie saca, que recebe saldo e valor e devolve o saldo novo ou o erro; Valor até 0 é inválido; Mostre o resultado de 100 e 30, 100 e 150 e 100 e 0, assim: Sobrou 70, Faltam 50 e Valor inválido.</p>
+<h2 id="l2">Caminhos curtos</h2>
+<p>Usar if let, let else e ok_or.</p>
+<p>Nem sempre você precisa de um match inteiro. If let trata um caso só. Let else sai cedo se não der certo. Ok or transforma ausência em erro.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">dobro</span>(t: <span class="k-chave">&amp;</span><span class="k-chave">str</span>) -&gt; <span class="k-chave">i32</span> {
+    <span class="k-chave">let</span> <span class="k-func">Ok</span>(n) = t.parse::&lt;<span class="k-chave">i32</span>&gt;() <span class="k-chave">else</span> {
+        <span class="k-chave">return</span> <span class="k-num">0</span>;
+    };
+    n * <span class="k-num">2</span>
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, dobro(<span class="k-txt">"</span><span class="k-txt">21</span><span class="k-txt">"</span>));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, dobro(<span class="k-txt">"</span><span class="k-txt">x</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>42
+0</pre>
+<div class="note"><p>Lembrete: split_once(':') devolve Option com as duas partes.</p></div>
+<p><strong>Exercício:</strong> Crie idade, que recebe um texto como Ana:12 e devolve Option&lt;u32&gt;; Use split_once para separar e let else para sair se não houver dois pontos; Com if let, mostre: Ana tem 12, para Ana:12; Para Rui sem número, mostre sem idade.</p>
+<h2 id="l3">Guardar funções</h2>
+<p>Usar closures.</p>
+<p>Uma closure é uma função sem nome que enxerga as variáveis em volta. Fn só lê, FnMut muda, e FnOnce consome. Uma função pode receber ou devolver uma closure.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">soma</span>(n: <span class="k-chave">i32</span>) -&gt; <span class="k-func">impl</span> <span class="k-func">Fn</span>(<span class="k-chave">i32</span>) -&gt; <span class="k-chave">i32</span> {
+    <span class="k-chave">move</span> |x| x + n
+}
+
+<span class="k-chave">let</span> mais_dez = soma(<span class="k-num">10</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, mais_dez(<span class="k-num">5</span>));
+<span class="k-chave">let</span> <span class="k-chave">mut</span> total = <span class="k-num">0</span>;
+<span class="k-chave">let</span> <span class="k-chave">mut</span> junta = |x| total += x;
+junta(<span class="k-num">3</span>);
+junta(<span class="k-num">4</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{total}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>15
+7</pre>
+<div class="note"><p>Lembrete: impl Fn(i32) -&gt; i32 no parâmetro.</p></div>
+<p><strong>Exercício:</strong> Crie aplica, que recebe uma fatia de i32 e uma closure de i32 para i32 e devolve um Vec novo; Use com 1, 2 e 3 para triplicar e mostre com {:?}; Crie um desconto de 5 em uma variável e use a closure para tirar esse valor de 10 e 20.</p>
+<h2 id="l4">Dividir em módulos</h2>
+<p>Escolher o que é público.</p>
+<p>Um módulo agrupa código e esconde o que é interno. Só o que tem pub pode ser usado de fora. Em um projeto, cada arquivo é um módulo.</p>
+<div class="lg"><pre><span class="k-chave">mod</span> banco {
+    <span class="k-chave">pub</span> <span class="k-chave">struct</span> <span class="k-func">Conta</span> { saldo: <span class="k-chave">i32</span> }
+
+    <span class="k-chave">impl</span> Conta {
+        <span class="k-chave">pub</span> <span class="k-chave">fn</span> <span class="k-func">nova</span>() -&gt; <span class="k-func">Conta</span> { Conta { saldo: <span class="k-num">0</span> } }
+        <span class="k-chave">pub</span> <span class="k-chave">fn</span> <span class="k-func">poe</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>, v: <span class="k-chave">i32</span>) { <span class="k-func">self</span>.saldo += v; }
+        <span class="k-chave">pub</span> <span class="k-chave">fn</span> <span class="k-func">saldo</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">i32</span> { <span class="k-func">self</span>.saldo }
+    }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> c = banco::Conta::nova();
+c.poe(<span class="k-num">50</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, c.saldo());
+</pre></div>
+<p>Mostra:</p>
+<pre>50</pre>
+<div class="note"><p>Lembrete: medidas::tempo::em_segundos</p></div>
+<p><strong>Exercício:</strong> Crie o módulo medidas, com a função pública em_metros, que recebe quilômetros em f64, e a função interna mil, que devolve 1000.0; Crie dentro dele o módulo público tempo, com em_segundos, que recebe minutos em u32; Mostre em_metros de 2.5; Mostre em_segundos de 3.</p>
+<h2 id="l5">Ler e gravar arquivos</h2>
+<p>Cuidar do que pode falhar.</p>
+<p>Gravar e ler podem falhar: o disco enche, o arquivo some. As funções devolvem Result. O lines percorre o texto linha por linha.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::fs;
+
+fs::write(<span class="k-txt">"</span><span class="k-txt">notas.txt</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">um</span><span class="k-txt">\n</span><span class="k-txt">dois</span><span class="k-txt">"</span>).unwrap();
+<span class="k-chave">match</span> fs::read_to_string(<span class="k-txt">"</span><span class="k-txt">notas.txt</span><span class="k-txt">"</span>) {
+    <span class="k-func">Ok</span>(t) =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, t.lines().count()),
+    <span class="k-func">Err</span>(_) =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">não abriu</span><span class="k-txt">"</span>),
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, fs::read_to_string(<span class="k-txt">"</span><span class="k-txt">sumiu.txt</span><span class="k-txt">"</span>).is_err());
+</pre></div>
+<p>Mostra:</p>
+<pre>2
+true</pre>
+<div class="note"><p>Lembrete: split_once(';') separa cada linha.</p></div>
+<p><strong>Exercício:</strong> Grave Ana; 9 e Rui; 6 em notas.csv, uma por linha; Leia de volta; Mostre cada nome e nota: Ana tirou 9; Mostre a soma das notas; Tente ler outro.csv e mostre Arquivo não encontrado.</p>
+<h2 id="l6">Fazer ao mesmo tempo</h2>
+<p>Usar threads.</p>
+<p>O spawn começa uma linha de execução, e o join espera e pega o resultado. O move entrega os dados para ela. O compilador não deixa dois mexerem no mesmo dado sem proteção.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::thread;
+
+<span class="k-chave">let</span> t = thread::spawn(|| (<span class="k-num">1</span>..=<span class="k-num">100</span>).sum::&lt;<span class="k-chave">i32</span>&gt;());
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">esperando</span><span class="k-txt">"</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, t.join().unwrap());
+</pre></div>
+<p>Mostra:</p>
+<pre>esperando
+5050</pre>
+<div class="note"><p>Lembrete: O move leva o i para dentro da closure.</p></div>
+<p><strong>Exercício:</strong> Crie 3 threads, em que a de número i soma de 1 até 1000 vezes i, com i de 1 a 3; Guarde em um Vec; Espere todas e some os resultados; Mostre o total.</p>
+<h2 id="l7">Compartilhar com segurança</h2>
+<p>Usar Arc e Mutex.</p>
+<p>O Mutex guarda um valor e deixa entrar um de cada vez. O Arc permite vários donos entre threads. Juntos, resolvem a contagem compartilhada.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::sync::{Arc, Mutex};
+<span class="k-chave">use</span> std::thread;
+
+<span class="k-chave">let</span> c = Arc::new(Mutex::new(<span class="k-num">0</span>));
+<span class="k-chave">let</span> d = Arc::clone(&amp;c);
+thread::spawn(<span class="k-chave">move</span> || *d.lock().unwrap() += <span class="k-num">5</span>).join().unwrap();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, *c.lock().unwrap());
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: Clone o Arc antes de cada thread.</p></div>
+<p><strong>Exercício:</strong> Crie 4 threads, e cada uma soma 1 mil vezes no mesmo Mutex; Espere todas; Mostre o total, que precisa ser 4000.</p>
+<h2 id="l8">Mandar mensagens</h2>
+<p>Usar canais.</p>
+<p>Em vez de dividir memória, as threads podem conversar. Um canal tem quem manda e quem recebe. Quando todos os que mandam terminam, o laço acaba.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::sync::mpsc;
+<span class="k-chave">use</span> std::thread;
+
+<span class="k-chave">let</span> (manda, recebe) = mpsc::channel();
+thread::spawn(<span class="k-chave">move</span> || {
+    <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">1</span>..=<span class="k-num">3</span> {
+        manda.send(i * <span class="k-num">10</span>).unwrap();
+    }
+});
+<span class="k-chave">for</span> v <span class="k-chave">in</span> recebe {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{v}</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>10
+20
+30</pre>
+<div class="note"><p>Lembrete: Conte dentro do laço que recebe.</p></div>
+<p><strong>Exercício:</strong> Crie um canal; Uma thread manda os nomes ana, rui e bia; No main, receba cada um e mostre em maiúsculas; No fim, mostre quantos chegaram.</p>
+<h2 id="l9">Qualidade do código</h2>
+<p>Usar clippy, fmt e documentação.</p>
+<p>O cargo traz ferramentas que deixam o código no padrão da comunidade. Rode antes de publicar, e os outros vão ler o seu projeto com facilidade.</p>
+<ul><li>cargo fmt: arruma o formato</li><li>cargo clippy: aponta o que pode melhorar</li><li>cargo doc: cria a documentação</li></ul>
+<p>Comentários com três barras viram documentação. Se tiverem um exemplo, o cargo test executa o exemplo e avisa se ele parar de funcionar.</p>
+<ul><li>/// Devolve o dobro de n</li><li>fn dobro(n: i32) -&gt; i32</li><li>cargo doc --open: abre no navegador</li></ul>
+<p><strong>O que o clippy faz?</strong> Dá sugestões para melhorar o código. Ele conhece centenas de erros comuns.</p>
+<p><strong>Como se escreve um comentário que vira documentação?</strong> Com três barras. Ele fica em cima da função ou do tipo.</p>
+<h2 id="l10">Projeto: controle de estoque</h2>
+<p>Fazer um programa inteiro.</p>
+<p>O projeto junta mapa, erros com nome, Display e um menu. Os métodos devolvem Result, e só o main decide o que mostrar.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::collections::BTreeMap;
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> e: <span class="k-func">BTreeMap</span>&lt;<span class="k-func">String</span>, <span class="k-chave">u32</span>&gt; = BTreeMap::new();
+*e.entry(<span class="k-txt">"</span><span class="k-txt">pão</span><span class="k-txt">"</span>.to_string()).or_insert(<span class="k-num">0</span>) += <span class="k-num">5</span>;
+*e.entry(<span class="k-txt">"</span><span class="k-txt">pão</span><span class="k-txt">"</span>.to_string()).or_insert(<span class="k-num">0</span>) += <span class="k-num">2</span>;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{e:?}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>{"pão": 7}</pre>
+<div class="note"><p>Lembrete: Um enum de erros com três casos e o operador ? para passar adiante.</p></div>
+<p><strong>Exercício:</strong> Leia comandos até vir sair; entra pão 5 soma no estoque; tira pão 3 diminui; lista mostra em ordem de nome: pão 2; Tirar mais do que há mostra Só há 2; Produto que não existe mostra Não encontrei; Número errado mostra Quantidade inválida.</p>

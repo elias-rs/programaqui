@@ -1,0 +1,653 @@
+=== Aparência avançada
+# Variáveis do CSS | Guardar cores em um lugar só
+A: Uma variável começa com dois traços e fica guardada no root, que é a página toda. O var usa o valor. Mudou ali, mudou em todo lugar.
+@html
+<h1>Loja</h1>
+<button>Comprar</button>
+@css
+:root { --cor: teal; }
+h1 { color: var(--cor); }
+button { background: var(--cor); color: white; }
+P: Crie as variáveis --fundo, com #fff3e0, e --letra, com #bf360c; Use as duas no body; Use --letra no fundo do botão, com a cor do texto em --fundo
+D: As variáveis ficam em :root.
+U: var(
+V: body background-color, body color, button background-color, button color
+I:
+@html
+<h1>Padaria</h1>
+<button>Pedir</button>
+M:
+@html
+<h1>Padaria</h1>
+<button>Pedir</button>
+@css
+:root {
+  --fundo: #fff3e0;
+  --letra: #bf360c;
+}
+body { background: var(--fundo); color: var(--letra); }
+button { background: var(--letra); color: var(--fundo); }
+# Posição | Tirar uma peça do lugar comum
+A: Com relative no pai e absolute no filho, você põe o filho em um canto exato do pai. É assim que se faz um selo em cima de uma foto.
+@html
+<div class="foto">Praia <b>Novo</b></div>
+@css
+.foto { position: relative; background: skyblue; padding: 40px; }
+b { position: absolute; top: 8px; right: 8px; color: crimson; }
+P: O cartão é a referência; O selo fica embaixo, a 10px, e à esquerda, a 12px; O selo tem fundo gold
+D: O pai precisa de position: relative.
+V: .cartao position, .selo position, .selo bottom, .selo left, .selo background-color
+I:
+@html
+<div class="cartao">Pousada <span class="selo">-20%</span></div>
+@css
+.cartao { height: 120px; background: #cfe8ff; }
+M:
+@html
+<div class="cartao">Pousada <span class="selo">-20%</span></div>
+@css
+.cartao { height: 120px; background: #cfe8ff; }
+.cartao { position: relative; }
+.selo { position: absolute; bottom: 10px; left: 12px; background: gold; }
+# Sombras e degradês | Dar profundidade
+A: O box-shadow cria uma sombra: desvio para o lado, para baixo, desfoque e cor. O linear-gradient mistura cores no fundo. Use pouco: o exagero cansa.
+@html
+<div class="ficha">Plano anual</div>
+@css
+.ficha {
+  padding: 24px;
+  border-radius: 14px;
+  background: linear-gradient(#ffffff, #dbeafe);
+  box-shadow: 0 6px 14px #0003;
+}
+P: A ficha tem 20px por dentro, cantos de 16px, fundo com degradê de #fef9c3 para #fde68a e sombra 0 4px 10px #0004
+D: São quatro propriedades.
+V: .ficha padding-top, .ficha border-top-left-radius, .ficha background-image, .ficha box-shadow
+I:
+@html
+<div class="ficha">Bolo de milho</div>
+M:
+@html
+<div class="ficha">Bolo de milho</div>
+@css
+.ficha {
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(#fef9c3, #fde68a);
+  box-shadow: 0 4px 10px #0004;
+}
+# Mudar com suavidade | Usar transition
+A: O transition faz a mudança acontecer aos poucos. Diga o que muda e em quanto tempo. Entre cento e cinquenta e trezentos milissegundos parece natural.
+@html
+<button>Passe o mouse</button>
+@css
+button { padding: 14px; transition: background 200ms; }
+button:hover { background: gold; }
+P: O link tem a cor #1565c0 e uma transição de color em 250ms; Com o mouse em cima, a cor vira #d84315; Com o foco do teclado, também
+D: a:hover, a:focus-visible juntam os dois casos.
+U: :hover, :focus-visible
+V: a color, a transition-duration, a transition-property
+I:
+@html
+<a href="#menu">Ver o cardápio</a>
+M:
+@html
+<a href="#menu">Ver o cardápio</a>
+@css
+a { color: #1565c0; transition: color 250ms; }
+a:hover, a:focus-visible { color: #d84315; }
+# Animar com quadros | Usar keyframes
+A: O keyframes descreve os momentos de uma animação. O elemento diz qual usar, quanto dura e quantas vezes. Respeite quem prefere menos movimento.
+@html
+<p>Bola que pula</p>
+<div class="bola"></div>
+@css
+.bola {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: tomato;
+  animation: pula 800ms infinite alternate;
+}
+@keyframes pula {
+  to { transform: translateY(60px); }
+}
+P: Crie a animação pisca, que leva a opacidade a 0.2; O aviso usa pisca, com 1s, infinite e alternate; A letra do aviso é red
+D: animation: pisca 1s infinite alternate
+U: @keyframes
+V: .aviso animation-name, .aviso animation-duration, .aviso animation-direction, .aviso color
+I:
+@html
+<p class="aviso">Ao vivo</p>
+M:
+@html
+<p class="aviso">Ao vivo</p>
+@css
+.aviso { color: red; animation: pisca 1s infinite alternate; }
+@keyframes pisca {
+  to { opacity: 0.2; }
+}
+# Escolher pela posição | Usar seletores mais espertos
+A: Você pode escolher o primeiro, o último, os ímpares ou os filhos diretos, sem criar classes. O sinal de maior quer dizer filho direto.
+@html
+<ul>
+  <li>Ana</li><li>Rui</li><li>Bia</li>
+</ul>
+@css
+li:nth-child(odd) { background: #e0f2fe; }
+li:last-child { font-weight: bold; }
+P: Na tabela, as linhas pares do corpo têm fundo #eeeeee; A primeira coluna de cada linha tem negrito; O último item da lista fica na cor crimson
+D: tr:nth-child(even) e td:first-child.
+V: tr:nth-child(2) background-color, tr:nth-child(1) background-color, td:first-child font-weight, li:last-child color
+I:
+@html
+<table><tbody>
+  <tr><td>Pão</td><td>2</td></tr>
+  <tr><td>Café</td><td>15</td></tr>
+</tbody></table>
+<ul><li>Pix</li><li>Fiado não</li></ul>
+M:
+@html
+<table><tbody>
+  <tr><td>Pão</td><td>2</td></tr>
+  <tr><td>Café</td><td>15</td></tr>
+</tbody></table>
+<ul><li>Pix</li><li>Fiado não</li></ul>
+@css
+tr:nth-child(even) { background: #eeeeee; }
+td:first-child { font-weight: bold; }
+li:last-child { color: crimson; }
+# Menu que quebra a linha | Combinar flex e gap
+A: Um menu usa flex, espaço entre os itens e permissão para quebrar a linha em telas pequenas. O margin left auto empurra um item para a ponta.
+@html
+<nav><b>Loja</b><a href="#a">Início</a><a href="#b">Sair</a></nav>
+@css
+nav { display: flex; flex-wrap: wrap; gap: 16px; }
+nav a:last-child { margin-left: auto; }
+P: O nav é flex, quebra a linha, tem 20px entre os itens, 12px por dentro e fundo #263238; Os links são white, sem sublinhado; O último vai para a direita
+D: text-decoration: none tira o sublinhado.
+V: nav display, nav flex-wrap, nav column-gap, nav padding-top, nav background-color, a color, a text-decoration-line
+I:
+@html
+<nav><a href="#a">Início</a><a href="#b">Fotos</a><a href="#c">Entrar</a></nav>
+M:
+@html
+<nav><a href="#a">Início</a><a href="#b">Fotos</a><a href="#c">Entrar</a></nav>
+@css
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 12px;
+  background: #263238;
+}
+a { color: white; text-decoration: none; }
+a:last-child { margin-left: auto; }
+# Todos conseguem usar | Cuidar da acessibilidade
+A: Muita gente navega pelo teclado ou com leitor de tela. Use as tags certas, descreva imagens, dê nome aos campos e deixe o foco visível.
+@html
+<button aria-label="Fechar">X</button>
+<img src="barco.svg" alt="Barco amarelo no mar" width="120">
+@css
+button:focus-visible { outline: 3px solid orange; }
+P: Troque a div clicável por um button de verdade, com o texto Enviar; Ponha na imagem a descrição Barco no mar; Ligue o label E-mail à caixa de id email; O foco do botão tem contorno de 3px solid blue
+D: Um botão de verdade já funciona com o teclado.
+U: alt, for, focus-visible
+I:
+@html
+<img src="barco.svg" width="100">
+<label>E-mail</label>
+<input id="email">
+<div>Enviar</div>
+M:
+@html
+<img src="barco.svg" width="100" alt="Barco no mar">
+<label for="email">E-mail</label>
+<input id="email">
+<button>Enviar</button>
+@css
+button:focus-visible { outline: 3px solid blue; }
+# Página inteira | Ler um site de verdade por dentro
+A: Um arquivo HTML completo tem um começo que o navegador lê antes de desenhar. Ali ficam o idioma, o título da aba e a ligação com o CSS.
+- html lang="pt-BR": o idioma da página
+- meta charset="utf-8": os acentos certos
+- meta viewport: o tamanho certo no celular
+- title: o nome na aba
+A: Aqui no programa, essa parte já vem pronta. Em um site seu, crie um arquivo com esse começo e abra no navegador com dois cliques.
+- index.html: a página inicial
+- estilo.css: a aparência
+- programa.js: o que acontece
+Q: Para que serve o meta viewport? | Para a página ter o tamanho certo no celular | Para trocar a cor | Para guardar senhas | Sem ele, o celular mostra a página encolhida.
+Q: Qual é o nome comum da página inicial? | index.html | pagina.txt | css.html | Os servidores procuram esse nome primeiro.
+Q: Por que informar o idioma da página? | Para o leitor de tela falar certo e o tradutor funcionar | Para carregar mais rápido | Não serve para nada | O idioma também ajuda os buscadores.
+# Desafio: vitrine da loja | Juntar grade, cartões e efeitos
+A: Uma vitrine é uma grade que se ajusta sozinha à largura. O auto-fit com minmax cria quantas colunas couberem, sem você escrever medidas de tela.
+@html
+<main><article>Bola</article><article>Pipa</article></main>
+@css
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+article { background: #fef3c7; padding: 16px; }
+P: A main é uma grade com auto-fit, minmax(150px, 1fr) e 16px de espaço; Cada article tem fundo white, 16px por dentro, cantos de 12px e sombra 0 2px 8px #0003; O preço, em strong, tem 20px e a cor green; O fundo da página é #f1f5f9
+D: Comece pela grade e depois cuide dos cartões.
+V: body background-color, main display, main column-gap, article padding-top, article border-top-left-radius, article box-shadow, strong font-size, strong color
+I:
+@html
+<main>
+  <article><h2>Bola</h2><strong>R$ 30</strong></article>
+  <article><h2>Pipa</h2><strong>R$ 12</strong></article>
+  <article><h2>Corda</h2><strong>R$ 18</strong></article>
+</main>
+M:
+@html
+<main>
+  <article><h2>Bola</h2><strong>R$ 30</strong></article>
+  <article><h2>Pipa</h2><strong>R$ 12</strong></article>
+  <article><h2>Corda</h2><strong>R$ 18</strong></article>
+</main>
+@css
+body { background: #f1f5f9; }
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+article {
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0003;
+}
+strong { font-size: 20px; color: green; }
+=== Aplicativos na página
+# Um ouvinte para muitos | Usar delegação
+A: Em vez de ligar um evento em cada item, ligue um só no pai. O target diz onde foi o clique, e o closest sobe até o elemento que interessa.
+@html
+<ul><li>Ana</li><li>Rui</li></ul>
+<p></p>
+@js
+document.querySelector("ul").addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (li) document.querySelector("p").textContent = li.textContent;
+});
+P: Um clique em qualquer li tira ele da lista; O parágrafo mostra quantos sobraram, assim: Restam 2
+D: li.remove() tira da página.
+U: closest
+T: clica li:nth-child(2);clica li:nth-child(1)
+I:
+@html
+<ul><li>Pão</li><li>Leite</li><li>Café</li></ul>
+<p>Restam 3</p>
+M:
+@html
+<ul><li>Pão</li><li>Leite</li><li>Café</li></ul>
+<p>Restam 3</p>
+@js
+const ul = document.querySelector("ul");
+ul.addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (!li) return;
+  li.remove();
+  const n = ul.children.length;
+  document.querySelector("p").textContent = `Restam ${n}`;
+});
+# Dados no elemento | Usar data e dataset
+A: Um atributo que começa com data guarda um valor seu na tag. No JavaScript, ele aparece em dataset. É bom para preço, código e situação.
+@html
+<button data-preco="7">Pastel</button>
+<p></p>
+@js
+const b = document.querySelector("button");
+b.addEventListener("click", () => {
+  const p = Number(b.dataset.preco);
+  document.querySelector("p").textContent = p * 2;
+});
+P: Cada botão tem o preço em data-preco; Ao clicar, some no total; O parágrafo mostra: Total: 12
+D: Um laço em querySelectorAll liga todos os botões.
+U: dataset
+T: clica button:nth-of-type(1);clica button:nth-of-type(2);clica button:nth-of-type(2)
+I:
+@html
+<button data-preco="7">Pastel</button>
+<button data-preco="5">Suco</button>
+<p>Total: 0</p>
+M:
+@html
+<button data-preco="7">Pastel</button>
+<button data-preco="5">Suco</button>
+<p>Total: 0</p>
+@js
+let total = 0;
+for (const b of document.querySelectorAll("button")) {
+  b.addEventListener("click", () => {
+    total += Number(b.dataset.preco);
+    document.querySelector("p").textContent = `Total: ${total}`;
+  });
+}
+# Escolhas e marcas | Ler select e checkbox
+A: O select guarda a opção escolhida em value. A caixa de marcar guarda verdadeiro ou falso em checked. Os dois avisam a mudança com o evento change.
+@html
+<label><input type="checkbox"> Com gelo</label>
+<p>Sem gelo</p>
+@js
+const c = document.querySelector("input");
+c.addEventListener("change", () => {
+  document.querySelector("p").textContent =
+    c.checked ? "Com gelo" : "Sem gelo";
+});
+P: Escolher o tamanho ou marcar a borda atualiza o parágrafo; Os preços são P 20, M 30 e G 40, e a borda soma 5; Mostre: R$ 35
+D: Uma função calcula e mostra. Os dois eventos chamam a mesma função.
+U: checked, change
+T: digita select M;clica input;digita select G;clica input
+I:
+@html
+<select>
+  <option>P</option><option>M</option><option>G</option>
+</select>
+<label><input type="checkbox"> Borda</label>
+<p>R$ 20</p>
+M:
+@html
+<select>
+  <option>P</option><option>M</option><option>G</option>
+</select>
+<label><input type="checkbox"> Borda</label>
+<p>R$ 20</p>
+@js
+const precos = { P: 20, M: 30, G: 40 };
+const tamanho = document.querySelector("select");
+const borda = document.querySelector("input");
+
+function mostra() {
+  const total = precos[tamanho.value] + (borda.checked ? 5 : 0);
+  document.querySelector("p").textContent = `R$ ${total}`;
+}
+
+tamanho.addEventListener("change", mostra);
+borda.addEventListener("change", mostra);
+# Conferir um formulário | Avisar perto do erro
+A: Confira os campos no envio. Se algo estiver errado, diga o que fazer, perto do campo, e não apague o que a pessoa escreveu.
+@html
+<form><input><button>Enviar</button></form>
+<p></p>
+@js
+document.querySelector("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = document.querySelector("input").value.trim();
+  document.querySelector("p").textContent =
+    v.length < 3 ? "Escreva pelo menos 3 letras" : "Enviado";
+});
+P: No envio, confira o nome, com 2 letras ou mais, e o e-mail, que precisa ter @; Mostre Nome curto demais, Falta o @ no e-mail ou Cadastro feito; Mostre um problema de cada vez, começando pelo nome
+D: includes responde se um texto contém outro.
+T: clica button;digita #nome Ana;digita #email ana.com;clica button;digita #email ana@mar.com;clica button
+I:
+@html
+<form>
+  <input id="nome">
+  <input id="email">
+  <button>Cadastrar</button>
+</form>
+<p></p>
+M:
+@html
+<form>
+  <input id="nome">
+  <input id="email">
+  <button>Cadastrar</button>
+</form>
+<p></p>
+@js
+document.querySelector("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nome = document.querySelector("#nome").value.trim();
+  const email = document.querySelector("#email").value;
+  let aviso = "Cadastro feito";
+  if (nome.length < 2) aviso = "Nome curto demais";
+  else if (!email.includes("@")) aviso = "Falta o @ no e-mail";
+  document.querySelector("p").textContent = aviso;
+});
+# Procurar enquanto digita | Filtrar uma lista na tela
+A: A cada letra, filtre os dados e desenhe a lista de novo. Guarde os dados no código, e não na página: a tela é só um retrato deles.
+@html
+<input>
+<ul></ul>
+@js
+const nomes = ["Ana", "Mariana", "Rui"];
+document.querySelector("input").addEventListener("input", (e) => {
+  const t = e.target.value.toLowerCase();
+  const achados = nomes.filter((n) => n.toLowerCase().includes(t));
+  document.querySelector("ul").textContent = achados.join(", ");
+});
+P: No começo, mostre todas as cidades, uma em cada li; Ao digitar, mostre só as que têm o texto, sem ligar para maiúsculas; Se nenhuma servir, mostre um li com Nada encontrado
+D: Uma função mostra(lista) limpa o ul e cria os li.
+U: filter
+T: digita input it;digita input xyz;digita input salva
+I:
+@html
+<input>
+<ul></ul>
+@js
+const cidades = ["Ilhéus", "Itabuna", "Itacaré", "Salvador"];
+M:
+@html
+<input>
+<ul></ul>
+@js
+const cidades = ["Ilhéus", "Itabuna", "Itacaré", "Salvador"];
+
+function mostra(lista) {
+  const ul = document.querySelector("ul");
+  ul.replaceChildren();
+  for (const c of lista.length ? lista : ["Nada encontrado"]) {
+    const li = document.createElement("li");
+    li.textContent = c;
+    ul.append(li);
+  }
+}
+
+document.querySelector("input").addEventListener("input", (e) => {
+  const t = e.target.value.toLowerCase();
+  mostra(cidades.filter((c) => c.toLowerCase().includes(t)));
+});
+mostra(cidades);
+# Abas | Mostrar uma parte de cada vez
+A: O atributo hidden esconde um elemento de verdade, até do leitor de tela. Em abas, mostre uma parte, esconda as outras e marque o botão escolhido.
+@html
+<button>Ver resposta</button>
+<p hidden>É 42</p>
+@js
+document.querySelector("button").addEventListener("click", () => {
+  const p = document.querySelector("p");
+  p.hidden = !p.hidden;
+});
+P: Cada botão mostra a seção com o mesmo número e esconde as outras; Escreva no h1 o texto do botão escolhido
+D: O segundo parâmetro do forEach é a posição.
+U: hidden
+V: section:nth-of-type(1) display, section:nth-of-type(2) display
+T: clica button:nth-of-type(2);clica button:nth-of-type(1)
+I:
+@html
+<button>Fotos</button><button>Mapa</button>
+<h1>Fotos</h1>
+<section>Praia e serra</section>
+<section hidden>Sul da Bahia</section>
+M:
+@html
+<button>Fotos</button><button>Mapa</button>
+<h1>Fotos</h1>
+<section>Praia e serra</section>
+<section hidden>Sul da Bahia</section>
+@js
+const botoes = document.querySelectorAll("button");
+const partes = document.querySelectorAll("section");
+botoes.forEach((b, i) => {
+  b.addEventListener("click", () => {
+    partes.forEach((p, k) => { p.hidden = k !== i; });
+    document.querySelector("h1").textContent = b.textContent;
+  });
+});
+# Cronômetro | Controlar o tempo
+A: Guarde o número que o setInterval devolve. Com ele, você para e recomeça. Uma variável vazia quer dizer que o relógio está parado.
+@html
+<h1>0</h1>
+<button>Começar</button>
+@js
+let n = 0;
+let id = null;
+document.querySelector("button").addEventListener("click", () => {
+  if (id) return;
+  id = setInterval(() => {
+    n++;
+    document.querySelector("h1").textContent = n;
+  }, 1000);
+});
+P: O botão começa e para: o texto dele alterna entre Começar e Parar; Enquanto anda, o h1 soma 1 a cada 100 milissegundos; Zerar para tudo, volta a 0 e mostra Começar
+D: clearInterval(id) e depois id = null.
+U: clearInterval
+T: clica #liga;espera 250;clica #liga;espera 250;clica #zera
+I:
+@html
+<h1>0</h1>
+<button id="liga">Começar</button>
+<button id="zera">Zerar</button>
+M:
+@html
+<h1>0</h1>
+<button id="liga">Começar</button>
+<button id="zera">Zerar</button>
+@js
+let n = 0;
+let id = null;
+const mostrador = document.querySelector("h1");
+const liga = document.querySelector("#liga");
+
+function para() {
+  clearInterval(id);
+  id = null;
+  liga.textContent = "Começar";
+}
+
+liga.addEventListener("click", () => {
+  if (id) return para();
+  liga.textContent = "Parar";
+  id = setInterval(() => {
+    n++;
+    mostrador.textContent = n;
+  }, 100);
+});
+document.querySelector("#zera").addEventListener("click", () => {
+  para();
+  n = 0;
+  mostrador.textContent = 0;
+});
+# Desenhar com canvas | Pintar pela página
+A: O canvas é uma folha em branco. Peça o contexto, escolha a cor e desenhe. O x cresce para a direita, e o y, para baixo.
+@html
+<canvas width="260" height="140"></canvas>
+@js
+const c = document.querySelector("canvas").getContext("2d");
+c.fillStyle = "skyblue";
+c.fillRect(0, 0, 260, 140);
+c.fillStyle = "gold";
+c.beginPath();
+c.arc(200, 40, 24, 0, Math.PI * 2);
+c.fill();
+P: Pinte o fundo todo de navy; Desenhe 5 estrelas brancas, que são quadrados de 6 por 6, em x de 30, 80, 130, 180 e 230 e y 40; Escreva no parágrafo: 5 estrelas, contando no laço
+D: Um laço com o passo de 50.
+U: fillRect, getContext
+I:
+@html
+<canvas width="260" height="140"></canvas>
+<p></p>
+M:
+@html
+<canvas width="260" height="140"></canvas>
+<p></p>
+@js
+const c = document.querySelector("canvas").getContext("2d");
+c.fillStyle = "navy";
+c.fillRect(0, 0, 260, 140);
+c.fillStyle = "white";
+let n = 0;
+for (let x = 30; x <= 230; x += 50) {
+  c.fillRect(x, 40, 6, 6);
+  n++;
+}
+document.querySelector("p").textContent = `${n} estrelas`;
+# Organizar em módulos | Dividir o código da página
+A: Um site grande divide o JavaScript em arquivos. O export oferece uma função, e o import pega em outro arquivo. Cada módulo cuida de um assunto.
+- dados.js: busca e guarda
+- tela.js: desenha na página
+- programa.js: liga os dois
+A: Bibliotecas como React, Vue e Svelte seguem a ideia que você já usa: os dados mudam, e a tela é desenhada de novo a partir deles.
+- Aprenda bem o JavaScript primeiro
+- Escolha uma biblioteca por vez
+- Leia o código de projetos abertos
+Q: O que o export faz? | Oferece algo para outro arquivo usar | Publica o site | Apaga a função | Quem quiser usar escreve import.
+Q: Por que separar dados e tela? | Porque cada parte fica menor e mais fácil de testar | Porque o navegador obriga | Para o site ficar colorido | Também dá para trocar a tela sem mexer nos dados.
+O: Coloque em ordem, quando a pessoa clica. | O evento acontece | Os dados mudam | A função de desenho roda | A tela mostra o novo estado
+# Projeto: jogo da velha | Fazer um jogo inteiro
+A: Guarde o tabuleiro em uma lista de nove lugares e desenhe a partir dela. Depois de cada jogada, confira as oito linhas e troque a vez.
+@html
+<div><button></button><button></button></div>
+@js
+const t = ["", ""];
+const b = document.querySelectorAll("button");
+b.forEach((x, i) => x.addEventListener("click", () => {
+  t[i] = "X";
+  x.textContent = t[i];
+}));
+P: São 9 botões; X começa, e a vez alterna; Casa ocupada não muda; O parágrafo mostra Vez de O, e, no fim, X venceu ou Empate; Depois do fim, os cliques não fazem nada
+D: Uma lista com as oito linhas, e some para ver se as três casas são iguais e não vazias.
+T: clica button:nth-of-type(1);clica button:nth-of-type(1);clica button:nth-of-type(4);clica button:nth-of-type(2);clica button:nth-of-type(5);clica button:nth-of-type(3);clica button:nth-of-type(6)
+I:
+@html
+<p>Vez de X</p>
+<div>
+  <button></button><button></button><button></button>
+  <button></button><button></button><button></button>
+  <button></button><button></button><button></button>
+</div>
+@css
+div { display: grid; grid-template-columns: repeat(3, 60px); gap: 6px; }
+button { height: 60px; font-size: 28px; }
+M:
+@html
+<p>Vez de X</p>
+<div>
+  <button></button><button></button><button></button>
+  <button></button><button></button><button></button>
+  <button></button><button></button><button></button>
+</div>
+@css
+div { display: grid; grid-template-columns: repeat(3, 60px); gap: 6px; }
+button { height: 60px; font-size: 28px; }
+@js
+const linhas = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6],
+  [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6],
+];
+const t = Array(9).fill("");
+const aviso = document.querySelector("p");
+let vez = "X";
+let fim = false;
+
+const venceu = () =>
+  linhas.some(([a, b, c]) => t[a] && t[a] === t[b] && t[a] === t[c]);
+
+document.querySelectorAll("button").forEach((casa, i) => {
+  casa.addEventListener("click", () => {
+    if (fim || t[i]) return;
+    t[i] = vez;
+    casa.textContent = vez;
+    if (venceu()) aviso.textContent = `${vez} venceu`;
+    else if (t.every((x) => x)) aviso.textContent = "Empate";
+    else {
+      vez = vez === "X" ? "O" : "X";
+      aviso.textContent = `Vez de ${vez}`;
+      return;
+    }
+    fim = true;
+  });
+});

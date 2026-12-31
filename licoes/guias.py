@@ -45,7 +45,21 @@ for g, N in (('Guias do Programaqui', 'guia/logica guia/janelas guia/jogos guia/
     novos.append({'g': g, 'L': I})
 # Os guias das outras linguagens saem das próprias lições: a explicação, o exemplo e o resultado
 LEX = {'web': 'javascript', 'java': 'java', 'kt': 'kotlin', 'cs': 'csharp', 'swift': 'swift', 'rs': 'rust'}
+def textos(n):
+    # O que se lê em uma tela, de cima para baixo
+    r = [n['v']] if n['t'] == 'texto' else [f'caixa {n["dica"]}' + (f' com {n["v"]}' if n['v'] else '')] if n['t'] == 'campo' else [n.get('v') or 'chave'] if n['t'] in ('chave', 'passo') else []
+    return r + [y for k in ('alto', 'f', 'flutua', 'baixo') for x in n.get(k) or [] for y in textos(x)]
+VERBO = {'toca': 'tocar em', 'digita': 'escrever em', 'liga': 'mudar', 'desliza': 'mover'}
+def acao(a):
+    v, _, r = a.partition(' '); q, b, x = r.partition('|')
+    return f'{VERBO[v]} {q or "a peça"}' + (f': {x}' if b else '')
 def codigo_md(c, l):
+    if c[0] == 'tela':
+        r = f'```{LEX[l]}\n' + '\n'.join(c[1]) + '\n```'
+        for i, t in enumerate(c[2]):
+            z = '; '.join(textos(t)).replace('*', '×')
+            if z and (i in (0, len(c[2]) - 1)): r += f'\n\n{"No celular" if not i else "Depois de " + ", ".join(map(acao, c[3])).replace("*", "×")}: {z}' + ('' if z[-1] in '.!?:' else '.')
+        return r
     if c[0] == 'passos': return '\n'.join('- ' + y for y in c[1])
     if c[0] == 'pagina': return '\n\n'.join(f'```{ {"js": "javascript"}.get(k, k) }\n{t}\n```' for k, t in c[1].items())
     if c[0] == 'prog': return f'```{"css" if c[3] == "css" else LEX[l]}\n' + '\n'.join(c[1]) + '\n```' + ('\n\nMostra:\n\n```\n' + '\n'.join(c[2]) + '\n```' if c[2] else '')
@@ -59,6 +73,7 @@ for l, nome in (('web', 'Web'), ('java', 'Java'), ('kt', 'Kotlin'), ('cs', 'C#')
             s += f'\n\n## {x["t"]} {{l{k}}}\n\n{x["o"]}.'
             for f, c in x['aula']: s += f'\n\n{f}\n\n{codigo_md(c, l)}'
             if x.get('d'): s += f'\n\n> Lembrete: {x["d"]}'
+            if x.get('tipo') in ('programa', 'pagina') and x.get('p'): s += '\n\n**Exercício:** ' + '; '.join(x['p']).replace('*', '×') + '.'
             for q in x.get('at', []):
                 if q[0] == 'quiz': s += f'\n\n**{q[1]}** {q[2][0]}. {q[3]}'
         t, tit, sec = pagina(s)

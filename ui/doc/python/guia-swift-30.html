@@ -1,0 +1,164 @@
+<h1>Telas com SwiftUI</h1>
+<h2 id="l1">Primeira tela</h2>
+<p>Escrever uma View.</p>
+<p>Uma tela no SwiftUI é um struct que assina View. O body diz o que aparece. Aqui, o celular ao lado mostra o resultado de verdade.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">var</span> body: some View {
+        Text(<span class="k-txt">"</span><span class="k-txt">Olá, iPhone!</span><span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>No celular: Olá, iPhone!</p>
+<div class="note"><p>Lembrete: Text recebe o texto entre aspas.</p></div>
+<p><strong>Exercício:</strong> Na ContentView, mostre o texto Meu primeiro app.</p>
+<h2 id="l2">Um embaixo do outro</h2>
+<p>Usar VStack.</p>
+<p>O VStack empilha as peças na vertical, na ordem em que você escreve. O alinhamento e o espaço entre elas vão nos parênteses.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">var</span> body: some View {
+        VStack(alignment: .leading, spacing: <span class="k-num">12</span>) {
+            Text(<span class="k-txt">"</span><span class="k-txt">Pão</span><span class="k-txt">"</span>)
+            Text(<span class="k-txt">"</span><span class="k-txt">Café</span><span class="k-txt">"</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Pão; Café.</p>
+<div class="note"><p>Lembrete: A esquerda se chama leading.</p></div>
+<p><strong>Exercício:</strong> Em um VStack alinhado à esquerda, com espaço 16, mostre Meus livros, Iracema e Vidas Secas.</p>
+<h2 id="l3">Lado a lado</h2>
+<p>Usar HStack e Spacer.</p>
+<p>O HStack põe as peças em linha. O Spacer é um espaço que estica e empurra o resto para as pontas. Combine linhas e colunas para montar a tela.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">var</span> body: some View {
+        HStack {
+            Text(<span class="k-txt">"</span><span class="k-txt">Total</span><span class="k-txt">"</span>)
+            Spacer()
+            Text(<span class="k-txt">"</span><span class="k-txt">R$ 50</span><span class="k-txt">"</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Total; R$ 50.</p>
+<div class="note"><p>Lembrete: Um VStack com um Text e dois HStack.</p></div>
+<p><strong>Exercício:</strong> Em um VStack, mostre Contato; Embaixo, um HStack com Ana, um Spacer e 1111; Embaixo, outro com Rui, um Spacer e 2222.</p>
+<h2 id="l4">Letras</h2>
+<p>Mudar tamanho, peso e cor.</p>
+<p>Os modificadores vêm depois da peça, com ponto. Os tamanhos prontos, como title e caption, acompanham o tamanho de letra que a pessoa escolheu no celular.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">var</span> body: some View {
+        Text(<span class="k-txt">"</span><span class="k-txt">Promoção</span><span class="k-txt">"</span>)
+            .font(.largeTitle)
+            .bold()
+            .foregroundStyle(.red)
+    }
+}
+</pre></div>
+<p>No celular: Promoção.</p>
+<div class="note"><p>Lembrete: Cada modificador em uma linha deixa a leitura mais fácil.</p></div>
+<p><strong>Exercício:</strong> Em um VStack, mostre Bom dia com a fonte title e negrito; Embaixo, mostre Hoje tem sol na cor gray.</p>
+<h2 id="l5">Espaço e fundo</h2>
+<p>Entender a ordem dos modificadores.</p>
+<p>Cada modificador envolve o que veio antes. Espaço e depois fundo pinta o espaço também. O canto arredondado vai depois do fundo.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">var</span> body: some View {
+        Text(<span class="k-txt">"</span><span class="k-txt">Aviso</span><span class="k-txt">"</span>)
+            .padding()
+            .background(.yellow)
+            .cornerRadius(<span class="k-num">12</span>)
+    }
+}
+</pre></div>
+<p>No celular: Aviso.</p>
+<div class="note"><p>Lembrete: padding(20) vem primeiro.</p></div>
+<p><strong>Exercício:</strong> Mostre o texto Entrada, com espaço de 20, fundo mint e cantos de 16.</p>
+<h2 id="l6">Ícones</h2>
+<p>Usar os símbolos do sistema.</p>
+<p>O iPhone traz milhares de ícones prontos, os SF Symbols. Use pelo nome. O Label junta um ícone e um texto, e os leitores de tela entendem melhor.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    <span class="k-chave">var</span> body: some View {
+        VStack(spacing: <span class="k-num">16</span>) {
+            Image(systemName: <span class="k-txt">"</span><span class="k-txt">heart.fill</span><span class="k-txt">"</span>)
+                .font(.largeTitle)
+                .foregroundStyle(.pink)
+            Label(<span class="k-txt">"</span><span class="k-txt">Favoritos</span><span class="k-txt">"</span>, systemImage: <span class="k-txt">"</span><span class="k-txt">star.fill</span><span class="k-txt">"</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: Favoritos.</p>
+<div class="note"><p>Lembrete: Image(systemName:) recebe o nome do ícone.</p></div>
+<p><strong>Exercício:</strong> Em um VStack, mostre o ícone house.fill com a fonte largeTitle e a cor blue; Embaixo, um Label com o texto Carrinho e o ícone cart.fill.</p>
+<h2 id="l7">Botão e estado</h2>
+<p>Fazer a tela mudar.</p>
+<p>O State guarda um valor que a tela observa. Quando ele muda, o body é calculado de novo, e a tela se atualiza sozinha. O estado é sempre privado.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> n = <span class="k-num">0</span>
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            Text(<span class="k-txt">"</span><span class="k-txt">Cliques: </span><span class="k-txt">\(</span>n<span class="k-txt">)</span><span class="k-txt">"</span>)
+            Button(<span class="k-txt">"</span><span class="k-txt">Somar</span><span class="k-txt">"</span>) { n += <span class="k-num">1</span> }
+        }
+    }
+}
+</pre></div>
+<p>No celular: Cliques: 0; Somar.</p>
+<p>Depois de tocar em Somar, tocar em Somar: Cliques: 2; Somar.</p>
+<div class="note"><p>Lembrete: O estado começa em 3.</p></div>
+<p><strong>Exercício:</strong> Mostre: Vidas: 3; Um botão Perder tira uma vida.</p>
+<h2 id="l8">Mostrar ou esconder</h2>
+<p>Usar if na tela.</p>
+<p>Dentro do body, o if decide o que aparece. Você descreve a tela para cada estado, e o SwiftUI troca o que for preciso. O toggle inverte um verdadeiro ou falso.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> aberto = <span class="k-chave">false</span>
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            Button(<span class="k-txt">"</span><span class="k-txt">Ver mais</span><span class="k-txt">"</span>) { aberto.toggle() }
+            <span class="k-chave">if</span> aberto {
+                Text(<span class="k-txt">"</span><span class="k-txt">Entrega em 2 dias</span><span class="k-txt">"</span>)
+            }
+        }
+    }
+}
+</pre></div>
+<p>No celular: Ver mais.</p>
+<p>Depois de tocar em Ver mais: Ver mais; Entrega em 2 dias.</p>
+<div class="note"><p>Lembrete: O texto do botão usa a interrogação e os dois pontos.</p></div>
+<p><strong>Exercício:</strong> O botão mostra Acender quando a luz está apagada, e Apagar quando está acesa; Embaixo, só com a luz acesa, mostre Que claridade!.</p>
+<h2 id="l9">Caixas e chaves</h2>
+<p>Ligar o estado com cifrão.</p>
+<p>O TextField e o Toggle leem e mudam o estado. O cifrão antes do nome entrega essa ligação de ida e volta, chamada de binding.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> nome = <span class="k-txt">"</span><span class="k-txt">"</span>
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> som = <span class="k-chave">true</span>
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            TextField(<span class="k-txt">"</span><span class="k-txt">Nome</span><span class="k-txt">"</span>, text: $nome)
+            Toggle(<span class="k-txt">"</span><span class="k-txt">Som</span><span class="k-txt">"</span>, isOn: $som)
+            Text(<span class="k-txt">"</span><span class="k-txt">Oi, </span><span class="k-txt">\(</span>nome<span class="k-txt">)</span><span class="k-txt">!</span><span class="k-txt">"</span>)
+        }
+    }
+}
+</pre></div>
+<p>No celular: caixa Nome; Som; Oi, !</p>
+<p>Depois de escrever em Nome: Bia, mudar Som: caixa Nome com Bia; Som; Oi, Bia!</p>
+<div class="note"><p>Lembrete: O tamanho do texto é count.</p></div>
+<p><strong>Exercício:</strong> Faça um TextField com a dica Mensagem; Um Toggle com o texto Contar letras, que começa desligado; Com ele ligado, mostre embaixo: 5 letras.</p>
+<h2 id="l10">Desafio: contador completo</h2>
+<p>Juntar estado, linha e botões.</p>
+<p>O disabled desliga um botão quando ele não faz sentido. O buttonStyle muda a aparência: borderedProminent destaca a ação principal.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">ContentView</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> n = <span class="k-num">0</span>
+    <span class="k-chave">var</span> body: some View {
+        HStack {
+            Button(<span class="k-txt">"</span><span class="k-txt">-</span><span class="k-txt">"</span>) { n -= <span class="k-num">1</span> }.disabled(n == <span class="k-num">0</span>)
+            Text(<span class="k-txt">"</span><span class="k-txt">\(</span>n<span class="k-txt">)</span><span class="k-txt">"</span>)
+            Button(<span class="k-txt">"</span><span class="k-txt">+</span><span class="k-txt">"</span>) { n += <span class="k-num">1</span> }.buttonStyle(.borderedProminent)
+        }
+    }
+}
+</pre></div>
+<p>No celular: -; 0; +.</p>
+<p>Depois de tocar em +: -; 1; +.</p>
+<div class="note"><p>Lembrete: disabled recebe a condição para desligar.</p></div>
+<p><strong>Exercício:</strong> Em um VStack, mostre o número com a fonte largeTitle; Embaixo, um HStack com os botões -, Zerar e +; O - fica desligado em 0; O + usa borderedProminent; A partir de 3, mostre embaixo Já chega!.</p>

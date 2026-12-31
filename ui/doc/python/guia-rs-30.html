@@ -1,0 +1,189 @@
+<h1>Traits e iteradores em Rust</h1>
+<h2 id="l1">Derivar capacidades</h2>
+<p>Ganhar código pronto.</p>
+<p>O derive escreve código por você. Debug mostra o conteúdo, PartialEq compara, Clone copia, e Default cria um valor inicial.</p>
+<div class="lg"><pre><span class="k-coment">#[</span><span class="k-coment">derive(Debug, Clone, PartialEq, Default)</span><span class="k-coment">]</span>
+<span class="k-chave">struct</span> <span class="k-func">Jogador</span> { nome: <span class="k-func">String</span>, pontos: <span class="k-chave">u32</span> }
+
+<span class="k-chave">let</span> a = Jogador::default();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{a:?}</span><span class="k-txt">"</span>);
+<span class="k-chave">let</span> b = Jogador { pontos: <span class="k-num">5</span>, ..a.clone() };
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, a == b);
+</pre></div>
+<p>Mostra:</p>
+<pre>Jogador { nome: "", pontos: 0 }
+false</pre>
+<div class="note"><p>Lembrete: ..a.clone() completa os campos que você não escreveu.</p></div>
+<p><strong>Exercício:</strong> Crie Livro, com título e páginas, com Debug, Clone e PartialEq; Crie Lua com 100 páginas; Faça uma cópia com 120 páginas, usando ..; Mostre as duas com {:?}; Mostre se são iguais.</p>
+<h2 id="l2">Mostrar do seu jeito</h2>
+<p>Escrever Display.</p>
+<p>O Display diz como o seu tipo aparece entre chaves. Você escreve o método fmt, e ele usa write, que funciona como o print.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::fmt;
+
+<span class="k-chave">struct</span> <span class="k-func">Hora</span>(<span class="k-chave">u32</span>, <span class="k-chave">u32</span>);
+
+<span class="k-chave">impl</span> fmt::Display <span class="k-chave">for</span> Hora {
+    <span class="k-chave">fn</span> <span class="k-func">fmt</span>(&amp;<span class="k-func">self</span>, f: <span class="k-chave">&amp;</span><span class="k-func">mut</span> fmt::Formatter) -&gt; <span class="k-func">fmt</span>::<span class="k-func">Result</span> {
+        <span class="k-func">write!</span>(f, <span class="k-txt">"</span><span class="k-txt">{:02}:{:02}</span><span class="k-txt">"</span>, <span class="k-func">self</span>.<span class="k-num">0</span>, <span class="k-func">self</span>.<span class="k-num">1</span>)
+    }
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, Hora(<span class="k-num">8</span>, <span class="k-num">5</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>08:05</pre>
+<div class="note"><p>Lembrete: A divisão por 100 dá os reais, e o resto, os centavos.</p></div>
+<p><strong>Exercício:</strong> Crie Dinheiro, com os centavos em i64; Escreva Display para mostrar R$ 12,05; Mostre 1205; Mostre 99; Mostre 100000.</p>
+<h2 id="l3">Somar os seus tipos</h2>
+<p>Ensinar operadores.</p>
+<p>O sinal de mais também é um trait, chamado Add. Escreva como somar o seu tipo, e ele passa a aceitar a conta como se fosse um número.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::ops::Add;
+
+<span class="k-coment">#[</span><span class="k-coment">derive(Debug, Clone, Copy)</span><span class="k-coment">]</span>
+<span class="k-chave">struct</span> <span class="k-func">Vetor</span> { x: <span class="k-chave">i32</span>, y: <span class="k-chave">i32</span> }
+
+<span class="k-chave">impl</span> Add <span class="k-chave">for</span> Vetor {
+    <span class="k-chave">type</span> <span class="k-func">Output</span> = Vetor;
+    <span class="k-chave">fn</span> <span class="k-func">add</span>(<span class="k-func">self</span>, o: <span class="k-func">Vetor</span>) -&gt; <span class="k-func">Vetor</span> {
+        Vetor { x: <span class="k-func">self</span>.x + o.x, y: <span class="k-func">self</span>.y + o.y }
+    }
+}
+
+<span class="k-chave">let</span> a = Vetor { x: <span class="k-num">1</span>, y: <span class="k-num">2</span> };
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{:?}</span><span class="k-txt">"</span>, a + Vetor { x: <span class="k-num">10</span>, y: <span class="k-num">20</span> });
+</pre></div>
+<p>Mostra:</p>
+<pre>Vetor { x: 11, y: 22 }</pre>
+<div class="note"><p>Lembrete: Some os segundos, divida por 60 e guarde o resto.</p></div>
+<p><strong>Exercício:</strong> Crie Tempo, com minutos e segundos; Escreva Add, passando para minutos o que passar de 59 segundos; Some 3 min 40 com 2 min 35; Mostre: 6:15.</p>
+<h2 id="l4">Traits com método pronto</h2>
+<p>Reaproveitar comportamento.</p>
+<p>Um trait pode trazer métodos já escritos, que usam os outros. Quem assina ganha esses métodos, e pode trocar se quiser.</p>
+<div class="lg"><pre><span class="k-chave">trait</span> Bicho {
+    <span class="k-chave">fn</span> <span class="k-func">nome</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-func">String</span>;
+    <span class="k-chave">fn</span> <span class="k-func">chama</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-func">String</span> {
+        <span class="k-func">format!</span>(<span class="k-txt">"</span><span class="k-txt">Vem, {}!</span><span class="k-txt">"</span>, <span class="k-func">self</span>.nome())
+    }
+}
+
+<span class="k-chave">struct</span> <span class="k-func">Gato</span>;
+
+<span class="k-chave">impl</span> Bicho <span class="k-chave">for</span> Gato {
+    <span class="k-chave">fn</span> <span class="k-func">nome</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-func">String</span> { <span class="k-txt">"</span><span class="k-txt">Mimi</span><span class="k-txt">"</span>.to_string() }
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, Gato.chama());
+</pre></div>
+<p>Mostra:</p>
+<pre>Vem, Mimi!</pre>
+<div class="note"><p>Lembrete: Na Agua, com_taxa devolve o próprio preço.</p></div>
+<p><strong>Exercício:</strong> Crie o trait Conta, com preco e o método pronto com_taxa, que soma 10% com inteiros; Crie Pizza, com preço 50, e Agua, com preço 5, que troca com_taxa para não cobrar nada; Mostre com_taxa das duas.</p>
+<h2 id="l5">Tipos genéricos</h2>
+<p>Servir para qualquer valor.</p>
+<p>Um tipo entre os sinais de menor e maior é preenchido na hora de usar. O limite diz o que ele precisa saber fazer, como comparar ou aparecer na tela.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">maior</span>&lt;T: <span class="k-func">PartialOrd</span> + <span class="k-func">Copy</span>&gt;(l: <span class="k-chave">&amp;</span>[T]) -&gt; <span class="k-func">T</span> {
+    <span class="k-chave">let</span> <span class="k-chave">mut</span> m = l[<span class="k-num">0</span>];
+    <span class="k-chave">for</span> &amp;x <span class="k-chave">in</span> l {
+        <span class="k-chave">if</span> x &gt; m { m = x; }
+    }
+    m
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, maior(&amp;[<span class="k-num">3</span>, <span class="k-num">9</span>, <span class="k-num">4</span>]));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, maior(&amp;[<span class="k-num">1.5</span>, <span class="k-num">0.2</span>]));
+</pre></div>
+<p>Mostra:</p>
+<pre>9
+1.5</pre>
+<div class="note"><p>Lembrete: impl&lt;T: PartialOrd + std::fmt::Display&gt; Par&lt;T&gt;</p></div>
+<p><strong>Exercício:</strong> Crie Par&lt;T&gt;, com dois valores do mesmo tipo; Para T que compara e aparece na tela, crie o método mostra_maior, que mostra: maior: 9; Use com 4 e 9; Use com os textos ana e rui.</p>
+<h2 id="l6">Encadear operações</h2>
+<p>Usar iteradores.</p>
+<p>Um iterador entrega um item por vez. Filter escolhe, map transforma e collect junta em uma coleção. Nada acontece até alguém pedir os itens.</p>
+<div class="lg"><pre><span class="k-chave">let</span> r: <span class="k-func">Vec</span>&lt;<span class="k-chave">i32</span>&gt; = (<span class="k-num">1</span>..=<span class="k-num">6</span>)
+    .filter(|n| n % <span class="k-num">2</span> == <span class="k-num">0</span>)
+    .map(|n| n * n)
+    .collect();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{r:?}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>[4, 16, 36]</pre>
+<div class="note"><p>Lembrete: No filter, o item chega como uma referência.</p></div>
+<p><strong>Exercício:</strong> Com os nomes ana, roberto, bia e carolina, fique com os de mais de 3 letras; Passe para maiúsculas; Junte em um Vec&lt;String&gt;; Mostre com join, separados por vírgula e espaço.</p>
+<h2 id="l7">Resumir uma sequência</h2>
+<p>Usar fold, any e position.</p>
+<p>O fold carrega um valor de volta em volta. Any responde se algum passa, all, se todos passam, e position diz onde está o primeiro.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">3</span>, <span class="k-num">8</span>, <span class="k-num">5</span>];
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, l.iter().fold(<span class="k-num">0</span>, |s, x| s + x));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, l.iter().any(|&amp;x| x &gt; <span class="k-num">7</span>));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{:?}</span><span class="k-txt">"</span>, l.iter().position(|&amp;x| x == <span class="k-num">5</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>16
+true
+Some(2)</pre>
+<div class="note"><p>Lembrete: O produto começa em 1.</p></div>
+<p><strong>Exercício:</strong> Com 2, 3, 4 e 5, mostre o produto com fold; Mostre se todos são maiores que 1; Mostre a posição do primeiro ímpar com {:?}; Mostre a soma só dos pares.</p>
+<h2 id="l8">Andar em pares e janelas</h2>
+<p>Usar zip e windows.</p>
+<p>O zip junta duas sequências, item a item. O windows mostra grupos de vizinhos, e o chunks corta a lista em blocos.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">1</span>, <span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">16</span>];
+<span class="k-chave">for</span> w <span class="k-chave">in</span> l.windows(<span class="k-num">2</span>) {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, w[<span class="k-num">1</span>] - w[<span class="k-num">0</span>]);
+}
+<span class="k-chave">for</span> b <span class="k-chave">in</span> l.chunks(<span class="k-num">3</span>) {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{b:?}</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+5
+7
+[1, 4, 9]
+[16]</pre>
+<div class="note"><p>Lembrete: Compare w[1] com w[0] dentro de um filter.</p></div>
+<p><strong>Exercício:</strong> Com os nomes Ana, Rui e Bia e as notas 9, 6 e 8, mostre com zip: Ana 9; Com as temperaturas 20, 22, 21 e 25, use windows para contar quantas vezes subiu e mostre o número.</p>
+<h2 id="l9">Criar o seu iterador</h2>
+<p>Escrever o método next.</p>
+<p>Para criar um iterador, escreva next, que devolve Some com o próximo valor ou None quando acabar. Em troca, você ganha todos os outros métodos.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Conta</span>(<span class="k-chave">u32</span>);
+
+<span class="k-chave">impl</span> <span class="k-func">Iterator</span> <span class="k-chave">for</span> Conta {
+    <span class="k-chave">type</span> <span class="k-func">Item</span> = <span class="k-chave">u32</span>;
+    <span class="k-chave">fn</span> <span class="k-func">next</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>) -&gt; <span class="k-func">Option</span>&lt;<span class="k-chave">u32</span>&gt; {
+        <span class="k-chave">if</span> <span class="k-func">self</span>.<span class="k-num">0</span> == <span class="k-num">0</span> { <span class="k-chave">return</span> <span class="k-func">None</span>; }
+        <span class="k-func">self</span>.<span class="k-num">0</span> -= <span class="k-num">1</span>;
+        <span class="k-func">Some</span>(<span class="k-func">self</span>.<span class="k-num">0</span> + <span class="k-num">1</span>)
+    }
+}
+
+<span class="k-chave">for</span> n <span class="k-chave">in</span> Conta(<span class="k-num">3</span>) {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{n}</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+2
+1</pre>
+<div class="note"><p>Lembrete: Guarde os dois próximos números no struct.</p></div>
+<p><strong>Exercício:</strong> Crie Fib, um iterador sem fim com a sequência 1, 1, 2, 3, 5; Mostre os 8 primeiros com {:?}; Mostre a soma dos menores que 100, com take_while.</p>
+<h2 id="l10">Desafio: loja de formas</h2>
+<p>Juntar trait, genéricos e iteradores.</p>
+<p>Uma lista de caixas com um trait guarda tipos diferentes. Os iteradores trabalham com ela sem saber qual tipo está em cada caixa.</p>
+<div class="lg"><pre><span class="k-chave">trait</span> Forma {
+    <span class="k-chave">fn</span> <span class="k-func">area</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">f64</span>;
+}
+
+<span class="k-chave">struct</span> <span class="k-func">Quadrado</span>(<span class="k-chave">f64</span>);
+
+<span class="k-chave">impl</span> Forma <span class="k-chave">for</span> Quadrado {
+    <span class="k-chave">fn</span> <span class="k-func">area</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">f64</span> { <span class="k-func">self</span>.<span class="k-num">0</span> * <span class="k-func">self</span>.<span class="k-num">0</span> }
+}
+
+<span class="k-chave">let</span> l: <span class="k-func">Vec</span>&lt;<span class="k-func">Box</span>&lt;<span class="k-chave">dyn</span> Forma&gt;&gt; = <span class="k-func">vec!</span>[<span class="k-func">Box</span>::new(Quadrado(<span class="k-num">3.0</span>))];
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, l.iter().map(|f| f.area()).sum::&lt;<span class="k-chave">f64</span>&gt;());
+</pre></div>
+<p>Mostra:</p>
+<pre>9</pre>
+<div class="note"><p>Lembrete: Vec&lt;Box&lt;dyn Produto&gt;&gt;</p></div>
+<p><strong>Exercício:</strong> Crie o trait Produto, com nome e preco; Crie Livro, com título e páginas, que custa 10 mais as páginas divididas por 10, e Caderno, que custa 15 e se chama Caderno; Monte a lista com Lua de 200 páginas, Caderno e Sol de 80; Mostre cada um: Lua 30; Mostre o total; Mostre o nome do mais caro, com max_by_key.</p>

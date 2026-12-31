@@ -19,6 +19,7 @@ Console.WriteLine(t.Graus);
 <p>Mostra:</p>
 <pre>-273</pre>
 <div class="note"><p>Lembrete: Math.Clamp(value, 0, 10) segura entre os dois limites.</p></div>
+<p><strong>Exercício:</strong> Crie a classe Volume, com a propriedade Nivel, que só aceita de 0 a 10; Se vier mais, fica 10; Se vier menos, fica 0; Ponha 7 e mostre; Ponha 50 e mostre; Ponha -3 e mostre.</p>
 <h2 id="l2">LINQ</h2>
 <p>Perguntar para uma lista.</p>
 <p>O LINQ faz perguntas a uma coleção: quais, quantos, qual o maior, qual a média. Cada pergunta é um método, e você pode encadear várias.</p>
@@ -32,6 +33,7 @@ Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">"
 3
 2 4 7 9</pre>
 <div class="note"><p>Lembrete: MaxBy(p =&gt; p.Length) acha a mais comprida.</p></div>
+<p><strong>Exercício:</strong> Com as palavras uva, abacaxi, caju e melancia, mostre quantas têm mais de 4 letras; Mostre a mais comprida; Mostre todas em ordem alfabética, em maiúsculas, separadas por vírgula e espaço.</p>
 <h2 id="l3">Registros</h2>
 <p>Dados que não mudam.</p>
 <p>O record guarda dados, compara pelo conteúdo e já sabe se mostrar. Com with, você cria uma cópia mudando um detalhe.</p>
@@ -46,6 +48,7 @@ Console.WriteLine(a == <span class="k-chave">new</span> Pessoa(<span class="k-tx
 <pre>Pessoa { Nome = Ana, Idade = 13 }
 True</pre>
 <div class="note"><p>Lembrete: livro with { Paginas = 150 }</p></div>
+<p><strong>Exercício:</strong> Crie o record Livro, com Titulo e Paginas; Crie Iracema com 120; Crie uma cópia com 150 páginas; Mostre os dois livros inteiros.</p>
 <h2 id="l4">Eventos</h2>
 <p>Avisar quem está esperando.</p>
 <p>Um evento avisa quem se inscreveu. É assim que um botão conta que foi clicado e que um jogo avisa que o jogador perdeu uma vida.</p>
@@ -64,6 +67,7 @@ b.Clica();
 <pre>Ouvi o clique
 Ouvi o clique</pre>
 <div class="note"><p>Lembrete: O evento que leva um número é Action&lt;int&gt;.</p></div>
+<p><strong>Exercício:</strong> Crie a classe Jogador, com 3 vidas, o evento Perdeu, que leva as vidas que restam, e o método Machuca, que tira uma vida e avisa; Inscreva uma ação que mostra Vidas: 2; Machuque duas vezes.</p>
 <h2 id="l5">Arquivos</h2>
 <p>Gravar e ler um texto.</p>
 <p>A classe File lê e grava em uma linha. Antes de ler, confira se o arquivo existe.</p>
@@ -76,6 +80,7 @@ Ouvi o clique</pre>
 <p>Mostra:</p>
 <pre>2</pre>
 <div class="note"><p>Lembrete: File.WriteAllLines recebe uma lista de linhas.</p></div>
+<p><strong>Exercício:</strong> Grave no arquivo lista.txt as linhas pão, leite e café; Leia de volta e mostre cada linha com um traço na frente, assim: - pão; Mostre se o arquivo outra.txt existe.</p>
 <h2 id="l6">Projeto: jogo de turnos</h2>
 <p>Fazer um programa inteiro.</p>
 <p>Um combate por turnos junta quase tudo: uma classe para os personagens, um laço, decisões e um fim claro.</p>
@@ -92,3 +97,4 @@ Console.WriteLine(<span class="k-txt">$"{h.Nome} {h.Vida}"</span>);
 <p>Mostra:</p>
 <pre>Lia 14</pre>
 <div class="note"><p>Lembrete: Se o dragão morrer no seu ataque, ele não ataca.</p></div>
+<p><strong>Exercício:</strong> O herói tem 20 de vida, e o dragão, 24; Enquanto os dois estiverem vivos, pergunte atacar ou curar; atacar tira 8 do dragão; curar soma 5 ao herói; Depois, se o dragão estiver vivo, ele tira 6 do herói; A cada turno, mostre: Herói 14, Dragão 16; No fim, mostre Você venceu! ou O dragão venceu.</p>

@@ -1,0 +1,653 @@
+=== Telas com SwiftUI
+# Primeira tela | Escrever uma View
+A: Uma tela no SwiftUI é um struct que assina View. O body diz o que aparece. Aqui, o celular ao lado mostra o resultado de verdade.
+struct ContentView: View {
+    var body: some View {
+        Text("Olá, iPhone!")
+    }
+}
+P: Na ContentView, mostre o texto Meu primeiro app
+D: Text recebe o texto entre aspas.
+M:
+struct ContentView: View {
+    var body: some View {
+        Text("Meu primeiro app")
+    }
+}
+# Um embaixo do outro | Usar VStack
+A: O VStack empilha as peças na vertical, na ordem em que você escreve. O alinhamento e o espaço entre elas vão nos parênteses.
+struct ContentView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Pão")
+            Text("Café")
+        }
+    }
+}
+P: Em um VStack alinhado à esquerda, com espaço 16, mostre Meus livros, Iracema e Vidas Secas
+D: A esquerda se chama leading.
+V: al, esp
+M:
+struct ContentView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Meus livros")
+            Text("Iracema")
+            Text("Vidas Secas")
+        }
+    }
+}
+# Lado a lado | Usar HStack e Spacer
+A: O HStack põe as peças em linha. O Spacer é um espaço que estica e empurra o resto para as pontas. Combine linhas e colunas para montar a tela.
+struct ContentView: View {
+    var body: some View {
+        HStack {
+            Text("Total")
+            Spacer()
+            Text("R$ 50")
+        }
+    }
+}
+P: Em um VStack, mostre Contato; Embaixo, um HStack com Ana, um Spacer e 1111; Embaixo, outro com Rui, um Spacer e 2222
+D: Um VStack com um Text e dois HStack.
+M:
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Text("Contato")
+            HStack {
+                Text("Ana")
+                Spacer()
+                Text("1111")
+            }
+            HStack {
+                Text("Rui")
+                Spacer()
+                Text("2222")
+            }
+        }
+    }
+}
+# Letras | Mudar tamanho, peso e cor
+A: Os modificadores vêm depois da peça, com ponto. Os tamanhos prontos, como title e caption, acompanham o tamanho de letra que a pessoa escolheu no celular.
+struct ContentView: View {
+    var body: some View {
+        Text("Promoção")
+            .font(.largeTitle)
+            .bold()
+            .foregroundStyle(.red)
+    }
+}
+P: Em um VStack, mostre Bom dia com a fonte title e negrito; Embaixo, mostre Hoje tem sol na cor gray
+D: Cada modificador em uma linha deixa a leitura mais fácil.
+V: tam, peso, frente
+M:
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Text("Bom dia")
+                .font(.title)
+                .bold()
+            Text("Hoje tem sol")
+                .foregroundStyle(.gray)
+        }
+    }
+}
+# Espaço e fundo | Entender a ordem dos modificadores
+A: Cada modificador envolve o que veio antes. Espaço e depois fundo pinta o espaço também. O canto arredondado vai depois do fundo.
+struct ContentView: View {
+    var body: some View {
+        Text("Aviso")
+            .padding()
+            .background(.yellow)
+            .cornerRadius(12)
+    }
+}
+P: Mostre o texto Entrada, com espaço de 20, fundo mint e cantos de 16
+D: padding(20) vem primeiro.
+V: pad, fundo, canto
+M:
+struct ContentView: View {
+    var body: some View {
+        Text("Entrada")
+            .padding(20)
+            .background(.mint)
+            .cornerRadius(16)
+    }
+}
+# Ícones | Usar os símbolos do sistema
+A: O iPhone traz milhares de ícones prontos, os SF Symbols. Use pelo nome. O Label junta um ícone e um texto, e os leitores de tela entendem melhor.
+struct ContentView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "heart.fill")
+                .font(.largeTitle)
+                .foregroundStyle(.pink)
+            Label("Favoritos", systemImage: "star.fill")
+        }
+    }
+}
+P: Em um VStack, mostre o ícone house.fill com a fonte largeTitle e a cor blue; Embaixo, um Label com o texto Carrinho e o ícone cart.fill
+D: Image(systemName:) recebe o nome do ícone.
+V: tam, frente
+M:
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Image(systemName: "house.fill")
+                .font(.largeTitle)
+                .foregroundStyle(.blue)
+            Label("Carrinho", systemImage: "cart.fill")
+        }
+    }
+}
+# Botão e estado | Fazer a tela mudar
+A: O State guarda um valor que a tela observa. Quando ele muda, o body é calculado de novo, e a tela se atualiza sozinha. O estado é sempre privado.
+struct ContentView: View {
+    @State private var n = 0
+    var body: some View {
+        VStack {
+            Text("Cliques: \(n)")
+            Button("Somar") { n += 1 }
+        }
+    }
+}
+E: toca Somar;toca Somar
+P: Mostre: Vidas: 3; Um botão Perder tira uma vida
+D: O estado começa em 3.
+T: toca Perder;toca Perder
+U: @State
+M:
+struct ContentView: View {
+    @State private var vidas = 3
+    var body: some View {
+        VStack {
+            Text("Vidas: \(vidas)")
+            Button("Perder") { vidas -= 1 }
+        }
+    }
+}
+# Mostrar ou esconder | Usar if na tela
+A: Dentro do body, o if decide o que aparece. Você descreve a tela para cada estado, e o SwiftUI troca o que for preciso. O toggle inverte um verdadeiro ou falso.
+struct ContentView: View {
+    @State private var aberto = false
+    var body: some View {
+        VStack {
+            Button("Ver mais") { aberto.toggle() }
+            if aberto {
+                Text("Entrega em 2 dias")
+            }
+        }
+    }
+}
+E: toca Ver mais
+P: O botão mostra Acender quando a luz está apagada, e Apagar quando está acesa; Embaixo, só com a luz acesa, mostre Que claridade!
+D: O texto do botão usa a interrogação e os dois pontos.
+T: toca Acender;toca Apagar
+M:
+struct ContentView: View {
+    @State private var acesa = false
+    var body: some View {
+        VStack {
+            Button(acesa ? "Apagar" : "Acender") { acesa.toggle() }
+            if acesa {
+                Text("Que claridade!")
+            }
+        }
+    }
+}
+# Caixas e chaves | Ligar o estado com cifrão
+A: O TextField e o Toggle leem e mudam o estado. O cifrão antes do nome entrega essa ligação de ida e volta, chamada de binding.
+struct ContentView: View {
+    @State private var nome = ""
+    @State private var som = true
+    var body: some View {
+        VStack {
+            TextField("Nome", text: $nome)
+            Toggle("Som", isOn: $som)
+            Text("Oi, \(nome)!")
+        }
+    }
+}
+E: digita Nome|Bia;liga Som
+P: Faça um TextField com a dica Mensagem; Um Toggle com o texto Contar letras, que começa desligado; Com ele ligado, mostre embaixo: 5 letras
+D: O tamanho do texto é count.
+T: digita Mensagem|olá;liga Contar letras;digita Mensagem|olá, turma
+M:
+struct ContentView: View {
+    @State private var texto = ""
+    @State private var conta = false
+    var body: some View {
+        VStack {
+            TextField("Mensagem", text: $texto)
+            Toggle("Contar letras", isOn: $conta)
+            if conta {
+                Text("\(texto.count) letras")
+            }
+        }
+    }
+}
+# Desafio: contador completo | Juntar estado, linha e botões
+A: O disabled desliga um botão quando ele não faz sentido. O buttonStyle muda a aparência: borderedProminent destaca a ação principal.
+struct ContentView: View {
+    @State private var n = 0
+    var body: some View {
+        HStack {
+            Button("-") { n -= 1 }.disabled(n == 0)
+            Text("\(n)")
+            Button("+") { n += 1 }.buttonStyle(.borderedProminent)
+        }
+    }
+}
+E: toca +
+P: Em um VStack, mostre o número com a fonte largeTitle; Embaixo, um HStack com os botões -, Zerar e +; O - fica desligado em 0; O + usa borderedProminent; A partir de 3, mostre embaixo Já chega!
+D: disabled recebe a condição para desligar.
+V: tam, preso, estilo
+T: toca +;toca +;toca +;toca -;toca Zerar
+M:
+struct ContentView: View {
+    @State private var n = 0
+    var body: some View {
+        VStack {
+            Text("\(n)").font(.largeTitle)
+            HStack {
+                Button("-") { n -= 1 }.disabled(n == 0)
+                Button("Zerar") { n = 0 }
+                Button("+") { n += 1 }.buttonStyle(.borderedProminent)
+            }
+            if n >= 3 {
+                Text("Já chega!")
+            }
+        }
+    }
+}
+=== Aplicativos com SwiftUI
+# Dividir a tela em peças | Criar suas próprias Views
+A: Quando um pedaço se repete, faça uma View para ele. Os dados chegam pelas propriedades, e a tela principal vira um resumo fácil de ler.
+struct Contato: View {
+    let nome: String
+    let fone: String
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(nome).bold()
+            Text(fone)
+        }
+        .padding()
+    }
+}
+
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Contato(nome: "Ana", fone: "1111")
+            Contato(nome: "Rui", fone: "2222")
+        }
+    }
+}
+P: Crie Preco, com nome e valor inteiro, que mostra em um HStack o nome, um Spacer e R$ 5; Na ContentView, em um VStack, use para Pastel 7, Suco 5 e Bolo 6
+D: Cada propriedade vira um nome na criação.
+M:
+struct Preco: View {
+    let nome: String
+    let valor: Int
+    var body: some View {
+        HStack {
+            Text(nome)
+            Spacer()
+            Text("R$ \(valor)")
+        }
+    }
+}
+
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Preco(nome: "Pastel", valor: 7)
+            Preco(nome: "Suco", valor: 5)
+            Preco(nome: "Bolo", valor: 6)
+        }
+    }
+}
+# Repetir com ForEach | Criar peças de uma lista
+A: O ForEach cria uma peça para cada item. Ele precisa saber quem é quem, para atualizar só o que mudou. Com id self, o próprio valor é a identificação.
+struct ContentView: View {
+    let frutas = ["Caju", "Manga", "Umbu"]
+    var body: some View {
+        VStack {
+            ForEach(frutas, id: \.self) { f in
+                Text(f)
+            }
+        }
+    }
+}
+P: Com os números de 1 a 4, mostre em um HStack cada um com a fonte title e espaço ao redor
+D: ForEach(1..<5) também aceita uma faixa.
+V: tam, pad
+U: ForEach
+M:
+struct ContentView: View {
+    var body: some View {
+        HStack {
+            ForEach(1..<5) { n in
+                Text("\(n)").font(.title).padding()
+            }
+        }
+    }
+}
+# Listas do iPhone | Usar List e Identifiable
+A: A List tem a aparência das listas do sistema e já sabe rolar. Com um tipo que assina Identifiable, ela reconhece cada linha pelo id.
+struct Livro: Identifiable {
+    let id: Int
+    let titulo: String
+}
+
+struct ContentView: View {
+    let livros = [Livro(id: 1, titulo: "Iracema"),
+                  Livro(id: 2, titulo: "Ateneu")]
+    var body: some View {
+        List(livros) { l in
+            Text(l.titulo)
+        }
+    }
+}
+P: Crie Aluno, com id, nome e nota; Com Ana 9, Rui 6 e Bia 8, faça uma List em que cada linha é um HStack com o nome, um Spacer e a nota; Notas 7 ou mais ficam na cor green, e as outras, red
+D: A cor usa interrogação e dois pontos, com Color.green e Color.red.
+V: frente
+U: Identifiable, List
+M:
+struct Aluno: Identifiable {
+    let id: Int
+    let nome: String
+    let nota: Int
+}
+
+struct ContentView: View {
+    let alunos = [
+        Aluno(id: 1, nome: "Ana", nota: 9),
+        Aluno(id: 2, nome: "Rui", nota: 6),
+        Aluno(id: 3, nome: "Bia", nota: 8)
+    ]
+    var body: some View {
+        List(alunos) { a in
+            HStack {
+                Text(a.nome)
+                Spacer()
+                Text("\(a.nota)")
+                    .foregroundStyle(a.nota >= 7 ? Color.green : Color.red)
+            }
+        }
+    }
+}
+# Lista que muda | Acrescentar e tirar
+A: Uma lista guardada no estado redesenha a tela quando muda. O onTapGesture deixa qualquer peça responder ao toque, e o removeAll tira os que passam no teste.
+struct ContentView: View {
+    @State private var l = ["Ler"]
+    var body: some View {
+        VStack {
+            Button("Pôr") { l.append("Item \(l.count + 1)") }
+            ForEach(l, id: \.self) { x in
+                Text(x).onTapGesture { l.removeAll { $0 == x } }
+            }
+        }
+    }
+}
+E: toca Pôr;toca Ler
+P: Faça um TextField com a dica Tarefa e um botão Pôr; O botão acrescenta o texto na lista e limpa a caixa; Texto vazio não entra; Tocar em uma tarefa tira ela da lista
+D: isEmpty responde se o texto está vazio.
+T: digita Tarefa|Ler;toca Pôr;toca Pôr;digita Tarefa|Correr;toca Pôr;toca Ler
+M:
+struct ContentView: View {
+    @State private var tarefas: [String] = []
+    @State private var texto = ""
+    var body: some View {
+        VStack {
+            TextField("Tarefa", text: $texto)
+            Button("Pôr") {
+                if !texto.isEmpty {
+                    tarefas.append(texto)
+                    texto = ""
+                }
+            }
+            ForEach(tarefas, id: \.self) { t in
+                Text(t).onTapGesture { tarefas.removeAll { $0 == t } }
+            }
+        }
+    }
+}
+# Cartões | Montar um bloco bonito
+A: Um cartão é uma coluna com espaço por dentro, um fundo com cantos redondos e a largura toda. O frame com infinity estica até a borda.
+struct ContentView: View {
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text("Iracema").font(.headline)
+            Text("José de Alencar")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(.yellow, in: .rect(cornerRadius: 16))
+        .padding()
+    }
+}
+P: Crie Filme, com título e nota, que é um VStack à esquerda com o título em headline e Nota 9; Estique até a borda, com espaço por dentro e fundo mint com cantos de 12; Use para Bacurau 9 e Central do Brasil 10, em um VStack
+D: Siga a ordem da aula: frame, padding e background.
+V: fundo, canto, pad, maxL, tam
+M:
+struct Filme: View {
+    let titulo: String
+    let nota: Int
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(titulo).font(.headline)
+            Text("Nota \(nota)")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(.mint, in: .rect(cornerRadius: 12))
+    }
+}
+
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Filme(titulo: "Bacurau", nota: 9)
+            Filme(titulo: "Central do Brasil", nota: 10)
+        }
+    }
+}
+# Emprestar o estado | Usar Binding
+A: Uma peça menor pode mudar o estado da tela maior. Ela declara Binding, e a maior passa o valor com cifrão. O dono continua sendo um só.
+struct Chave: View {
+    @Binding var ligada: Bool
+    var body: some View {
+        Button(ligada ? "Desligar" : "Ligar") { ligada.toggle() }
+    }
+}
+
+struct ContentView: View {
+    @State private var luz = false
+    var body: some View {
+        VStack {
+            Text(luz ? "Acesa" : "Apagada")
+            Chave(ligada: $luz)
+        }
+    }
+}
+E: toca Ligar
+P: Crie Item, com nome e uma quantidade em Binding, que mostra em um HStack o nome, a quantidade e um botão + seguido do nome, como + Pão; Na ContentView, guarde as quantidades de Pão e Suco; Embaixo, mostre: Itens: 3, com a soma
+D: Passe $pao e $suco.
+T: toca + Pão;toca + Suco;toca + Pão
+U: @Binding
+M:
+struct Item: View {
+    let nome: String
+    @Binding var quantidade: Int
+    var body: some View {
+        HStack {
+            Text(nome)
+            Text("\(quantidade)")
+            Button("+ \(nome)") { quantidade += 1 }
+        }
+    }
+}
+
+struct ContentView: View {
+    @State private var pao = 0
+    @State private var suco = 0
+    var body: some View {
+        VStack {
+            Item(nome: "Pão", quantidade: $pao)
+            Item(nome: "Suco", quantidade: $suco)
+            Text("Itens: \(pao + suco)")
+        }
+    }
+}
+# Réguas e passos | Escolher números
+A: O Slider escolhe um número arrastando, e o Stepper, de um em um. O in diz os limites. O ProgressView mostra quanto já foi.
+struct ContentView: View {
+    @State private var volume = 5.0
+    @State private var pessoas = 2
+    var body: some View {
+        VStack {
+            Slider(value: $volume, in: 0...10)
+            Text("Volume \(Int(volume))")
+            Stepper("Pessoas: \(pessoas)", value: $pessoas, in: 1...6)
+        }
+    }
+}
+E: desliza régua|8;toca +
+P: A conta é de 120 reais; Um Stepper com Pessoas: 2 vai de 1 a 10; Um Slider de 0 a 20 escolhe a gorjeta, que começa em 10.0; Mostre: Gorjeta 10%; Mostre: Cada um paga 66, com inteiros
+D: O total é 120 mais 120 vezes a gorjeta dividido por 100.
+T: toca +;desliza régua|0;toca −
+U: Stepper, Slider
+M:
+struct ContentView: View {
+    @State private var pessoas = 2
+    @State private var gorjeta = 10.0
+    var total: Int { 120 + 120 * Int(gorjeta) / 100 }
+    var body: some View {
+        VStack {
+            Stepper("Pessoas: \(pessoas)", value: $pessoas, in: 1...10)
+            Slider(value: $gorjeta, in: 0...20)
+            Text("Gorjeta \(Int(gorjeta))%")
+            Text("Cada um paga \(total / pessoas)")
+        }
+    }
+}
+# Formulários com título | Usar NavigationStack, Form e Section
+A: O NavigationStack põe um título no alto. O Form dá a aparência das telas de ajustes, e a Section separa os assuntos.
+struct ContentView: View {
+    @State private var aviso = true
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Sons") {
+                    Toggle("Avisos", isOn: $aviso)
+                }
+            }
+            .navigationTitle("Ajustes")
+        }
+    }
+}
+P: Faça uma tela com o título Perfil; Na seção Dados, um TextField com a dica Nome; Na seção Opções, um Toggle Modo escuro; Na seção Resumo, mostre Sem nome, ou o nome digitado, seguido de (escuro) quando a chave estiver ligada
+D: O resumo é um texto montado com os dois estados.
+T: digita Nome|Lia;liga Modo escuro
+V: titulo
+U: Form, Section
+M:
+struct ContentView: View {
+    @State private var nome = ""
+    @State private var escuro = false
+    var resumo: String {
+        (nome.isEmpty ? "Sem nome" : nome) + (escuro ? " (escuro)" : "")
+    }
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Dados") {
+                    TextField("Nome", text: $nome)
+                }
+                Section("Opções") {
+                    Toggle("Modo escuro", isOn: $escuro)
+                }
+                Section("Resumo") {
+                    Text(resumo)
+                }
+            }
+            .navigationTitle("Perfil")
+        }
+    }
+}
+# Do treino para o iPhone | Levar o código ao Xcode
+A: O código das telas é o mesmo no Xcode. Muda só o começo: lá, a sua tela é chamada dentro de um App, em uma WindowGroup. O Xcode é gratuito e roda no Mac.
+- Criar um projeto do tipo App
+- Colar as suas Views
+- Ver a tela no painel de prévia
+- Executar no simulador ou no iPhone
+A: No iPad, o aplicativo Swift Playground também cria telas e permite testar na hora. Para publicar na loja, é preciso uma conta de desenvolvedor da Apple.
+- Prévia: a tela ao lado do código
+- Simulador: vários modelos de iPhone e iPad
+- TestFlight: outras pessoas testam antes
+Q: Onde a tela principal é chamada em um aplicativo de verdade? | Em uma WindowGroup, dentro do App | No terminal | No arquivo de ícones | O modelo do Xcode já cria essa parte.
+Q: O que acontece quando um State muda? | O body é calculado de novo | O aplicativo fecha | Nada | É por isso que a tela se atualiza sozinha.
+Q: Para que serve o Binding? | Deixar outra View mudar um estado que não é dela | Deixar o texto em negrito | Guardar arquivos | O dono do valor continua sendo um só.
+# Projeto: lista de tarefas | Fazer um aplicativo inteiro
+A: Junte tudo: um tipo para os dados, uma View para cada linha e a tela com o estado. Para mudar um item, use a posição dele na lista.
+struct Tarefa: Identifiable {
+    let id: Int
+    let texto: String
+    var feita = false
+}
+
+struct ContentView: View {
+    @State private var l = [Tarefa(id: 0, texto: "Ler")]
+    var body: some View {
+        Button(l[0].feita ? "Feita" : "Fazer") {
+            l[0].feita.toggle()
+        }
+    }
+}
+E: toca Fazer
+P: Crie Tarefa; Com o título Tarefas, faça um VStack com um TextField de dica Nova, um botão Pôr e as tarefas; Cada uma é um HStack com um ícone, circle ou checkmark.circle.fill, e o texto, riscado quando feita; Tocar na linha marca e desmarca; Embaixo, mostre: 1 de 2 feitas
+D: ForEach(tarefas.indices, id: \.self) dá as posições.
+T: digita Nova|Ler;toca Pôr;digita Nova|Correr;toca Pôr;toca circle Ler
+V: risca, titulo
+U: Identifiable, strikethrough
+M:
+struct Tarefa: Identifiable {
+    let id: Int
+    let texto: String
+    var feita = false
+}
+
+struct Linha: View {
+    let t: Tarefa
+    var body: some View {
+        HStack {
+            Image(systemName: t.feita ? "checkmark.circle.fill" : "circle")
+            Text(t.texto).strikethrough(t.feita)
+        }
+    }
+}
+
+struct ContentView: View {
+    @State private var tarefas: [Tarefa] = []
+    @State private var nova = ""
+    var body: some View {
+        NavigationStack {
+            VStack {
+                TextField("Nova", text: $nova)
+                Button("Pôr") {
+                    if !nova.isEmpty {
+                        tarefas.append(Tarefa(id: tarefas.count, texto: nova))
+                    }
+                    nova = ""
+                }
+                ForEach(tarefas.indices, id: \.self) { i in
+                    Linha(t: tarefas[i]).onTapGesture { tarefas[i].feita.toggle() }
+                }
+                Text("\(tarefas.filter { $0.feita }.count) de \(tarefas.count) feitas")
+            }
+            .navigationTitle("Tarefas")
+        }
+    }
+}

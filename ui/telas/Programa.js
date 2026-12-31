@@ -11,6 +11,7 @@ import { explica } from '../nucleo/linguas.js';
 import { api } from '../nucleo/ponte.js';
 import { pinta } from '../nucleo/cores.js';
 import { toca } from '../nucleo/som.js';
+import { celular, separa, comparaTelas } from '../nucleo/tela.js';
 import { aula } from './aula.js';
 import { abreLicao } from './Inicio.js';
 import { btRoda, aba, pronto } from './Codigo.js';
@@ -47,7 +48,8 @@ export default function Programa({ n, direto }) {
   let tent = 0,
     vivo = true,
     passou = false,
-    parou = false;
+    parou = false,
+    naTela = false;
   // Uma página tem até três arquivos. Um programa tem um
   const partes = pag ? Object.keys(l.m) : ['cod'],
     ini = k => (pag ? l.ini[k] || '' : l.ini),
@@ -61,7 +63,7 @@ export default function Programa({ n, direto }) {
     lista = h('ul.testes'),
     res = h('div.resultado', { role: 'status' });
   const poeTestes = T => troca(lista, T.map(([t, ok, det]) => h('li', { cls: ok === null ? '' : ok ? 'certo' : 'falta' }, h('span.bola'), h('span', {}, t, det && !ok && h('small', {}, det)))));
-  poeTestes([...(pag ? [[l.acoes ? 'A página faz o que foi pedido' : 'O conteúdo é o pedido', null], ...(l.ver ? [['A aparência é a pedida', null]] : [])] : l.ex ? l.ex.map(e => [e[0].join('') ? `Com ${e[0].slice(0, 4).join(', ')}${e[0].length > 4 ? '…' : ''}` : 'O resultado é o pedido', null]) : [['O resultado é o pedido', null]]), ...(l.usa || []).map(u => ['Usa ' + u, null])]);
+  poeTestes([...(pag ? [[l.acoes ? 'A página faz o que foi pedido' : 'O conteúdo é o pedido', null], ...(l.ver ? [['A aparência é a pedida', null]] : [])] : l.telas ? [[l.telas.length > 1 ? 'A tela faz o que foi pedido' : 'A tela tem as peças pedidas', null], ...(l.ver ? [['A aparência é a pedida', null]] : [])] : l.ex ? l.ex.map(e => [e[0].join('') ? `Com ${e[0].slice(0, 4).join(', ')}${e[0].length > 4 ? '…' : ''}` : 'O resultado é o pedido', null]) : [['O resultado é o pedido', null]]), ...(l.usa || []).map(u => ['Usa ' + u, null])]);
   const E = {};
   let previa = 0;
   for (const k of partes) {
@@ -83,8 +85,23 @@ export default function Programa({ n, direto }) {
   const R = btRoda(() => executa()),
     janela = h('div.pagina-v'),
     consola = h('div.terminal.baixo', { role: 'log', 'aria-label': 'Console' }),
-    vista = pag && h('section.vista.larga', { 'aria-label': 'Página' }, h('div.term-t', {}, 'Página'), janela, h('div.term-t', {}, 'Console'), consola);
+    fone = l.telas && celular(j === 'swift' ? 'ios' : 'android', x => api('responde', { texto: x }).catch(() => {})),
+    alvo = l.telas && celular(j === 'swift' ? 'ios' : 'android'),
+    vista = l.telas ? painel() : pag && h('section.vista.larga', { 'aria-label': 'Página' }, h('div.term-t', {}, 'Página'), janela, h('div.term-t', {}, 'Console'), consola);
   let cx = null;
+  // O celular da pessoa e, na outra aba, a tela que a lição pede
+  function painel() {
+    const abaF = (t, q) => h('button', { 'aria-pressed': String(!q), onclick: e => (e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))), (fone.el.hidden = q), (alvo.el.hidden = !q)) }, t),
+      tab = h('button.chave', { role: 'switch', 'aria-checked': 'false', onclick: () => [fone, alvo].forEach(f => f.forma(tab.getAttribute('aria-checked') === 'false')) || tab.setAttribute('aria-checked', String(tab.getAttribute('aria-checked') === 'false')) }, h('i'), 'Tablet');
+    alvo.mostra(l.telas[0]);
+    alvo.el.inert = true;
+    alvo.el.hidden = true;
+    espera_();
+    return h('section.vista.fone', { 'aria-label': 'Celular simulado' }, h('div.term-t', {}, h('span.segm', { role: 'group', 'aria-label': 'O que mostrar' }, abaF('Seu app', false), abaF('Como deve ficar', true)), h('span.vao'), tab), h('div.fone-l', {}, fone.el, alvo.el));
+  }
+  function espera_() {
+    fone.limpa(h('p.s-vazio', {}, 'Aperte Executar para ver a sua tela aqui.'));
+  }
   // A página de verdade, para a pessoa usar
   function mostraPagina() {
     if (!pag || !vivo) return;
@@ -131,6 +148,13 @@ export default function Programa({ n, direto }) {
   const ajuda = t => (troca(res, h('p', {}, t), tent > 1 && h('p.dica-c', {}, h('b', {}, 'Dica: '), l.d), tent > 2 && h('button.elo', { onclick: () => mostra('solução') }, 'Ver uma solução')), res.scrollIntoView({ block: 'nearest' }));
   async function confere() {
     const T = [];
+    if (l.telas) {
+      // O programa da pessoa continua aberto no celular. A conferência usa outra cópia dele
+      const r = await api('executa', { ling: motor, entradas: l.acoes || [] });
+      if (!vivo) return;
+      const meu = separa(r.saida).telas;
+      return resultado([...comparaTelas(meu, l.telas, l.acoes, l.ver), ...usos()]);
+    }
     for (const [e, P] of l.ex || [[[], null]]) {
       let r;
       if (motor === 'js') {
@@ -152,14 +176,17 @@ export default function Programa({ n, direto }) {
     !pag &&
     nativo({
       l: motor,
+      aoTela: l.telas && (t => fone.mostra(t)),
       arquivos: () => l.arquivos || {},
       aoFaltar: () => instala(),
-      async aoFim({ r, linha, parou: p, espera, falta: f }) {
-        R.poe(!!espera);
+      async aoFim({ r, linha, parou: p, espera, falta: f, tela }) {
+        naTela = !!tela;
+        R.poe(!!espera && !tela);
+        if (l.telas && (p || f)) espera_();
         if (p || f) return (parou = true);
         if (linha) E.cod.marca(linha);
-        if (espera) return;
-        if (r.erro) return (tent += 1), toca('erro'), tent > 2 && ajuda('Leia a mensagem no terminal: ela diz a linha e o motivo.');
+        if (espera && !tela) return;
+        if (r && r.erro) return (tent += 1), toca('erro'), tent > 2 && ajuda('Leia a mensagem no terminal: ela diz a linha e o motivo.');
         try {
           await confere();
         } catch (e) {
@@ -187,7 +214,12 @@ export default function Programa({ n, direto }) {
       }
       return;
     }
-    if (term.ocupado()) return term.para();
+    if (term.ocupado()) {
+      // Com a tela aberta, o botão recomeça com o código novo
+      if (!naTela) return term.para();
+      term.fecha();
+    }
+    naTela = false;
     const cod = E.cod.valor();
     if (!cod.trim()) return term.diz(h('span.fraco', {}, 'Escreva o código antes de executar.'));
     mostra('cod');
@@ -216,7 +248,7 @@ export default function Programa({ n, direto }) {
   mostra(primeira);
   const oficina = h(
     'div.oficina',
-    { cls: pag ? 'com-pagina' : '' },
+    { cls: pag ? 'com-pagina' : l.telas ? 'com-fone' : '' },
     h(
       'section.tarefa',
       { 'aria-label': 'Tarefa' },

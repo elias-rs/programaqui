@@ -1,0 +1,166 @@
+<h1>Grafos e caminhos em Kotlin</h1>
+<h2 id="l1">Ligações</h2>
+<p>Guardar quem conhece quem.</p>
+<p>Um grafo tem pontos e ligações, como cidades e estradas. Uma forma simples de guardar é uma lista de vizinhos para cada ponto.</p>
+<div class="lg"><pre><span class="k-chave">val</span> viz = listOf(listOf(<span class="k-num">1</span>, <span class="k-num">2</span>), listOf(<span class="k-num">0</span>), listOf(<span class="k-num">0</span>))
+println(viz[<span class="k-num">0</span>].size)
+<span class="k-chave">for</span> (v <span class="k-chave">in</span> viz[<span class="k-num">0</span>]) {
+    println(v)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>2
+1
+2</pre>
+<div class="note"><p>Lembrete: Se A liga com B, então B também liga com A.</p></div>
+<p><strong>Exercício:</strong> As cidades são Ilhéus 0, Itabuna 1, Uruçuca 2 e Una 3; Ilhéus liga com as outras três, e Itabuna liga com Uruçuca; Monte a lista de vizinhos, nos dois sentidos; Mostre quantas ligações cada cidade tem, assim: Ilhéus 3.</p>
+<h2 id="l2">Montar a partir de pares</h2>
+<p>Transformar dados em grafo.</p>
+<p>Os dados costumam vir em pares: este liga com aquele. Crie uma lista vazia para cada ponto e acrescente os dois lados de cada par.</p>
+<div class="lg"><pre><span class="k-chave">val</span> viz = mutableListOf&lt;MutableList&lt;<span class="k-chave">Int</span>&gt;&gt;()
+<span class="k-chave">for</span> (i <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;<span class="k-num">3</span>) {
+    viz.add(mutableListOf())
+}
+viz[<span class="k-num">0</span>].add(<span class="k-num">2</span>)
+viz[<span class="k-num">2</span>].add(<span class="k-num">0</span>)
+println(viz[<span class="k-num">2</span>].size)
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: Uma lista de pares, em que cada par é uma lista com dois números.</p></div>
+<p><strong>Exercício:</strong> São 5 pessoas, e os pares de amigos são 0 e 1, 0 e 2, 1 e 2, e 3 e 4; Monte a lista de amigos; Mostre os amigos de cada um, assim: 0: 1 2; Mostre quem tem mais amigos na menor posição, assim: Mais amigos: 0.</p>
+<h2 id="l3">Caminhar em largura</h2>
+<p>Visitar por camadas.</p>
+<p>Comece em um ponto, visite todos os vizinhos, depois os vizinhos deles. Uma fila guarda quem é o próximo, e uma marca evita visitar duas vezes.</p>
+<div class="lg"><pre><span class="k-chave">val</span> viz = listOf(listOf(<span class="k-num">1</span>, <span class="k-num">2</span>), listOf(<span class="k-num">0</span>, <span class="k-num">3</span>), listOf(<span class="k-num">0</span>), listOf(<span class="k-num">1</span>))
+<span class="k-chave">val</span> visto = MutableList(<span class="k-num">4</span>) { <span class="k-chave">false</span> }
+<span class="k-chave">val</span> fila = mutableListOf(<span class="k-num">0</span>)
+visto[<span class="k-num">0</span>] = <span class="k-chave">true</span>
+<span class="k-chave">while</span> (fila.size &gt; <span class="k-num">0</span>) {
+    <span class="k-chave">val</span> p = fila.removeAt(<span class="k-num">0</span>)
+    println(p)
+    <span class="k-chave">for</span> (v <span class="k-chave">in</span> viz[p]) {
+        <span class="k-chave">if</span> (!visto[v]) {
+            visto[v] = <span class="k-chave">true</span>
+            fila.add(v)
+        }
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>0
+1
+2
+3</pre>
+<div class="note"><p>Lembrete: Guarde a ordem em uma lista e devolva no fim.</p></div>
+<p><strong>Exercício:</strong> O mapa tem os vizinhos 1 e 2 para o 0, 0 e 3 para o 1, 0 e 4 para o 2, 1 para o 3 e 2 para o 4; Crie a função alcance, que recebe o mapa e o começo e devolve os pontos na ordem da visita; Mostre a ordem a partir do 0 e a partir do 3, separada por espaço.</p>
+<h2 id="l4">Distância</h2>
+<p>Contar os passos até cada ponto.</p>
+<p>Na busca em largura, a distância do vizinho é a do atual mais um. Menos um significa que ninguém chegou lá ainda.</p>
+<div class="lg"><pre><span class="k-chave">val</span> dist = MutableList(<span class="k-num">3</span>) { -<span class="k-num">1</span> }
+dist[<span class="k-num">0</span>] = <span class="k-num">0</span>
+dist[<span class="k-num">1</span>] = dist[<span class="k-num">0</span>] + <span class="k-num">1</span>
+println(dist.joinToString(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>0 1 -1</pre>
+<div class="note"><p>Lembrete: A própria lista de distâncias serve de marca de visitado.</p></div>
+<p><strong>Exercício:</strong> Crie a função distancias, que recebe o mapa e o começo e devolve a distância de cada ponto; O mapa é 1 para o 0, 0 e 2 para o 1, 1 e 3 para o 2, 2 para o 3, e nenhum para o 4; Mostre as distâncias a partir do 0, separadas por espaço.</p>
+<h2 id="l5">Caminhar em profundidade</h2>
+<p>Ir até o fim de cada caminho.</p>
+<p>Aqui você segue um caminho até não dar mais, volta e tenta o próximo. A recursão guarda o caminho de volta para você.</p>
+<div class="lg"><pre><span class="k-chave">fun</span> <span class="k-func">anda</span>(viz: List&lt;List&lt;<span class="k-chave">Int</span>&gt;&gt;, visto: MutableList&lt;<span class="k-chave">Boolean</span>&gt;, p: <span class="k-chave">Int</span>) {
+    visto[p] = <span class="k-chave">true</span>
+    println(p)
+    <span class="k-chave">for</span> (v <span class="k-chave">in</span> viz[p]) {
+        <span class="k-chave">if</span> (!visto[v]) {
+            anda(viz, visto, v)
+        }
+    }
+}
+
+<span class="k-chave">val</span> visto = MutableList(<span class="k-num">4</span>) { <span class="k-chave">false</span> }
+anda(listOf(listOf(<span class="k-num">1</span>, <span class="k-num">2</span>), listOf(<span class="k-num">0</span>, <span class="k-num">3</span>), listOf(<span class="k-num">0</span>), listOf(<span class="k-num">1</span>)), visto, <span class="k-num">0</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>0
+1
+3
+2</pre>
+<div class="note"><p>Lembrete: Conte 1 pelo ponto atual e some o que cada vizinho novo devolver.</p></div>
+<p><strong>Exercício:</strong> Crie a função tamanho, que devolve quantos pontos dá para alcançar a partir de um; O mapa é 1 e 2 para o 0, 0 para o 1, 0 para o 2, 4 para o 3 e 3 para o 4; Mostre o resultado a partir do 0; Mostre a partir do 3.</p>
+<h2 id="l6">Quantos grupos</h2>
+<p>Repetir a caminhada.</p>
+<p>Se a caminhada não alcança todo mundo, há mais de um grupo. Comece uma caminhada nova em cada ponto que ainda não foi visto e conte.</p>
+<div class="lg"><pre><span class="k-chave">val</span> visto = listOf(<span class="k-chave">true</span>, <span class="k-chave">true</span>, <span class="k-chave">false</span>)
+<span class="k-chave">for</span> (i <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;<span class="k-num">3</span>) {
+    <span class="k-chave">if</span> (!visto[i]) {
+        println(<span class="k-txt">"</span><span class="k-txt">Falta visitar o </span><span class="k-txt">$</span>i<span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Falta visitar o 2</pre>
+<div class="note"><p>Lembrete: Um laço por todos os pontos. Quem não foi visto começa um grupo.</p></div>
+<p><strong>Exercício:</strong> Crie a função marca, que visita tudo o que dá a partir de um ponto; Com o mapa 1 para o 0, 0 para o 1, nenhum para o 2, 4 para o 3 e 3 para o 4, conte os grupos; Mostre: 3 grupos, com o número certo.</p>
+<h2 id="l7">Labirinto</h2>
+<p>Andar em uma tabela.</p>
+<p>Uma tabela também é um grafo: cada casa liga com as quatro em volta. Duas listas com os passos evitam escrever quatro vezes a mesma coisa.</p>
+<div class="lg"><pre><span class="k-chave">val</span> di = listOf(<span class="k-num">1</span>, -<span class="k-num">1</span>, <span class="k-num">0</span>, <span class="k-num">0</span>)
+<span class="k-chave">val</span> dj = listOf(<span class="k-num">0</span>, <span class="k-num">0</span>, <span class="k-num">1</span>, -<span class="k-num">1</span>)
+<span class="k-chave">for</span> (k <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;<span class="k-num">4</span>) {
+    println(<span class="k-txt">"</span><span class="k-txt">${</span><span class="k-num">5</span> + di[k]<span class="k-txt">}</span><span class="k-txt"> </span><span class="k-txt">${</span><span class="k-num">5</span> + dj[k]<span class="k-txt">}</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>6 5
+4 5
+5 6
+5 4</pre>
+<div class="note"><p>Lembrete: Busca em largura com três listas: as linhas, as colunas e as distâncias.</p></div>
+<p><strong>Exercício:</strong> No labirinto, # é parede e ponto é caminho: as linhas são ..#., .#.. e ....; Descubra a menor quantidade de passos da casa 0 0 até a 0 3; Mostre o número.</p>
+<h2 id="l8">Refazer o caminho</h2>
+<p>Guardar de onde veio.</p>
+<p>Saber a distância é bom, mas você quer o caminho. Guarde, para cada ponto, de qual ele veio. Depois volte do fim até o começo.</p>
+<div class="lg"><pre><span class="k-chave">val</span> veio = listOf(-<span class="k-num">1</span>, <span class="k-num">0</span>, <span class="k-num">1</span>)
+<span class="k-chave">var</span> p = <span class="k-num">2</span>
+<span class="k-chave">val</span> caminho = mutableListOf&lt;<span class="k-chave">Int</span>&gt;()
+<span class="k-chave">while</span> (p != -<span class="k-num">1</span>) {
+    caminho.add(p)
+    p = veio[p]
+}
+caminho.reverse()
+println(caminho.joinToString(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>0 1 2</pre>
+<div class="note"><p>Lembrete: Marque o veio na hora em que o vizinho entra na fila.</p></div>
+<p><strong>Exercício:</strong> O mapa é 1 e 2 para o 0, 0 e 3 para o 1, 0 e 4 para o 2, 1 e 5 para o 3, 2 e 5 para o 4, e 3 e 4 para o 5; Ache o caminho do 0 ao 5 com busca em largura; Mostre os pontos, separados por espaço.</p>
+<h2 id="l9">Caminho mais barato</h2>
+<p>Considerar o peso de cada estrada.</p>
+<p>Quando as estradas têm custos diferentes, o menor número de passos nem sempre é o melhor. Escolha sempre o ponto mais barato ainda não fechado e melhore os vizinhos.</p>
+<div class="lg"><pre><span class="k-chave">val</span> custo = mutableListOf(<span class="k-num">0</span>, <span class="k-num">9</span>, <span class="k-num">4</span>)
+<span class="k-chave">val</span> novo = custo[<span class="k-num">2</span>] + <span class="k-num">3</span>
+<span class="k-chave">if</span> (novo &lt; custo[<span class="k-num">1</span>]) {
+    custo[<span class="k-num">1</span>] = novo
+}
+println(custo[<span class="k-num">1</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>7</pre>
+<div class="note"><p>Lembrete: Comece com um custo enorme, como 999, para todas, menos para a primeira.</p></div>
+<p><strong>Exercício:</strong> A tabela de custos entre 4 cidades é 0 4 1 0, 4 0 2 5, 1 2 0 8 e 0 5 8 0, e 0 significa sem estrada; Crie a função barato, que devolve o menor custo da cidade 0 até cada uma; Mostre os custos, separados por espaço.</p>
+<h2 id="l10">Desafio: ordem das tarefas</h2>
+<p>Respeitar o que vem antes.</p>
+<p>Algumas tarefas dependem de outras. Conte quantas faltam antes de cada uma. As que têm zero podem ser feitas. Ao terminar uma, diminua a conta das que esperavam por ela.</p>
+<div class="lg"><pre><span class="k-chave">val</span> falta = listOf(<span class="k-num">0</span>, <span class="k-num">1</span>, <span class="k-num">2</span>)
+<span class="k-chave">for</span> (i <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;<span class="k-num">3</span>) {
+    <span class="k-chave">if</span> (falta[i] == <span class="k-num">0</span>) {
+        println(<span class="k-txt">"</span><span class="k-txt">Pode fazer a </span><span class="k-txt">$</span>i<span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Pode fazer a 0</pre>
+<div class="note"><p>Lembrete: Repita: ache a primeira com zero que ainda não foi feita, mostre e libere as outras.</p></div>
+<p><strong>Exercício:</strong> As tarefas são massa 0, forno 1, assar 2 e servir 3; Os pares são 0 antes de 2, 1 antes de 2 e 2 antes de 3; Mostre uma ordem possível, um nome por linha, escolhendo sempre a de menor número.</p>

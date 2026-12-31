@@ -1,0 +1,499 @@
+=== Swift no dia a dia
+# Escolher com switch | Usar faixas e condições
+A: O switch compara com valores, faixas e vários casos juntos. Cada caso para sozinho, sem break. O where acrescenta uma condição.
+let nota = 8
+switch nota {
+case 10:
+    print("perfeito")
+case 7...9:
+    print("bom")
+default:
+    print("estude mais")
+}
+P: Crie dias, que recebe o mês e devolve 28, 30 ou 31, com switch; Fora de 1 a 12, devolva 0; Mostre para 2, 4, 12 e 15
+D: case 4, 6, 9, 11
+U: switch
+M:
+func dias(_ mes: Int) -> Int {
+    switch mes {
+    case 2: return 28
+    case 4, 6, 9, 11: return 30
+    case 1...12: return 31
+    default: return 0
+    }
+}
+---
+for m in [2, 4, 12, 15] { print(dias(m)) }
+# Nomes de fora e de dentro | Deixar a chamada legível
+A: Em Swift, cada parâmetro pode ter um nome para quem chama e outro para dentro. O traço baixo tira o nome da chamada. Um valor padrão torna o parâmetro opcional.
+func viaja(de origem: String, para destino: String, dias: Int = 1) {
+    print("\(origem) a \(destino), \(dias) dia")
+}
+---
+viaja(de: "Ilhéus", para: "Salvador")
+P: Crie pizza, em que o sabor não tem nome na chamada, tamanho tem padrão M e comBorda tem padrão false; Devolva Calabresa M, ou Calabresa M com borda; Mostre Calabresa; Mostre Queijo no tamanho G com borda; Mostre Milho só com borda
+D: pizza("Milho", comBorda: true)
+M:
+func pizza(_ sabor: String, tamanho: String = "M", comBorda: Bool = false) -> String {
+    "\(sabor) \(tamanho)" + (comBorda ? " com borda" : "")
+}
+---
+print(pizza("Calabresa"))
+print(pizza("Queijo", tamanho: "G", comBorda: true))
+print(pizza("Milho", comBorda: true))
+# Texto em várias linhas | Usar três aspas
+A: Três aspas abrem um texto com várias linhas. O recuo é medido pelas aspas que fecham. A interpolação continua valendo lá dentro.
+let nome = "Bia"
+let carta = """
+Oi, \(nome)!
+Até sábado.
+"""
+print(carta)
+print(carta.split(separator: "\n").count)
+P: Crie uma receita com três linhas: Receita, 2 ovos e 1 banana, em que o 2 vem de uma variável; Mostre o texto; Mostre a última linha em maiúsculas
+D: split devolve pedaços, e last devolve um opcional.
+U: """
+M:
+let ovos = 2
+let receita = """
+Receita
+\(ovos) ovos
+1 banana
+"""
+print(receita)
+print(receita.split(separator: "\n").last!.uppercased())
+# Sair cedo com guard | Tratar o que falta no começo
+A: O guard confere uma condição e, se falhar, sai da função. O valor que ele abre continua disponível depois. O caminho principal fica sem recuo.
+func dobro(_ t: String) -> String {
+    guard let n = Int(t) else { return "não é número" }
+    return "\(n * 2)"
+}
+---
+print(dobro("21"))
+print(dobro("x"))
+P: Crie saca, que recebe o saldo e um texto com o valor; Se não for número, devolva valor inválido; Se for maior que o saldo, devolva saldo insuficiente; Senão, devolva sobrou 70; Mostre com saldo 100 para 30, abc e 500
+D: Dois guards, um para cada problema.
+U: guard
+M:
+func saca(_ saldo: Int, _ texto: String) -> String {
+    guard let v = Int(texto) else { return "valor inválido" }
+    guard v <= saldo else { return "saldo insuficiente" }
+    return "sobrou \(saldo - v)"
+}
+---
+for t in ["30", "abc", "500"] { print(saca(100, t)) }
+# Tuplas | Devolver vários valores
+A: Uma tupla junta valores, e cada parte pode ter nome. Você abre em várias variáveis ou usa o nome com ponto.
+func limites(_ l: [Int]) -> (menor: Int, maior: Int) {
+    (l.min()!, l.max()!)
+}
+---
+let r = limites([4, 9, 2])
+print(r.menor)
+let (_, b) = r
+print(b)
+P: Crie divide, que devolve quociente e resto com nome; Divida 17 por 5; Mostre: 3 e sobra 2, usando os nomes
+D: O tipo de volta é (q: Int, r: Int).
+M:
+func divide(_ a: Int, _ b: Int) -> (q: Int, r: Int) {
+    (a / b, a % b)
+}
+---
+let d = divide(17, 5)
+print("\(d.q) e sobra \(d.r)")
+# Propriedades com regra | Calcular e observar
+A: Uma propriedade pode ser calculada na hora. Outra pode avisar quando muda, com didSet, que é um bom lugar para limitar o valor.
+struct Sala {
+    let largura: Int
+    let fundo: Int
+    var area: Int { largura * fundo }
+    var pessoas = 0 {
+        didSet { pessoas = min(pessoas, 30) }
+    }
+}
+---
+var s = Sala(largura: 5, fundo: 4)
+s.pessoas = 99
+print(s.area)
+print(s.pessoas)
+P: Crie Termometro, com celsius, que não fica abaixo de -273, e fahrenheit, calculado com celsius vezes 1.8 mais 32; Ponha 25 e mostre os dois; Ponha -500 e mostre celsius
+D: Dentro do didSet, use max.
+U: didSet
+M:
+struct Termometro {
+    var celsius = 0.0 {
+        didSet { celsius = max(celsius, -273) }
+    }
+    var fahrenheit: Double { celsius * 1.8 + 32 }
+}
+---
+var t = Termometro()
+t.celsius = 25
+print(t.celsius)
+print(t.fahrenheit)
+t.celsius = -500
+print(t.celsius)
+# Mudar um struct | Usar mutating
+A: Um struct é copiado, e os métodos dele não mudam os dados, a não ser que tenham mutating. Assim fica claro, na leitura, quem altera e quem só consulta.
+struct Placar {
+    var pontos = 0
+    mutating func marca(_ n: Int) { pontos += n }
+}
+---
+var a = Placar()
+a.marca(3)
+var b = a
+b.marca(10)
+print(a.pontos)
+print(b.pontos)
+P: Crie Fila, com uma lista de nomes; entra acrescenta; atende tira o primeiro e devolve um opcional; Ponha Ana e Rui; Copie para outra variável; Atenda um na original e mostre o nome; Mostre quantos há em cada uma
+D: isEmpty ajuda a devolver nil.
+U: mutating
+M:
+struct Fila {
+    var nomes: [String] = []
+    mutating func entra(_ n: String) { nomes.append(n) }
+    mutating func atende() -> String? {
+        nomes.isEmpty ? nil : nomes.removeFirst()
+    }
+}
+---
+var f = Fila()
+f.entra("Ana")
+f.entra("Rui")
+let copia = f
+print(f.atende() ?? "ninguém")
+print(f.nomes.count)
+print(copia.nomes.count)
+# Acrescentar a um tipo pronto | Usar extension
+A: Com extension, você dá novos poderes a um tipo que já existe, até aos da linguagem. Cuidado com o exagero: use quando o nome fizer sentido em todo o projeto.
+extension String {
+    var gritado: String { uppercased() + "!" }
+}
+---
+print("gol".gritado)
+P: Crie em Int a propriedade par, que responde se é par, e o método vezes, que executa um bloco essa quantidade de vezes; Mostre sim ou não para 7 e 10; Com 3.vezes, mostre oi três vezes
+D: O bloco é do tipo () -> Void.
+U: extension
+M:
+extension Int {
+    var par: Bool { self % 2 == 0 }
+    func vezes(_ faz: () -> Void) {
+        for _ in 0..<self { faz() }
+    }
+}
+---
+print(7.par ? "sim" : "não")
+print(10.par ? "sim" : "não")
+3.vezes { print("oi") }
+# Tratar erros | Usar throws, try e catch
+A: Uma função que pode falhar leva throws. Quem chama escreve try, dentro de um do, e o catch recebe o erro. Um enum descreve o que pode dar errado.
+enum Falha: Error { case vazio, longo(Int) }
+
+func confere(_ t: String) throws -> String {
+    if t.isEmpty { throw Falha.vazio }
+    if t.count > 5 { throw Falha.longo(t.count) }
+    return "ok"
+}
+---
+do {
+    print(try confere("oi"))
+    print(try confere("computador"))
+} catch Falha.longo(let n) {
+    print("\(n) letras é demais")
+}
+P: Crie ErroConta, com semSaldo, que leva o que falta, e valorInvalido; Crie saca, que recebe saldo e valor; Para 30, 150 e 0, com saldo 100, mostre: Sobrou 70, Faltam 50 e Valor inválido
+D: Um do para cada valor, dentro do laço.
+U: throws, try, catch
+M:
+enum ErroConta: Error { case semSaldo(Int), valorInvalido }
+
+func saca(_ saldo: Int, _ v: Int) throws -> Int {
+    guard v > 0 else { throw ErroConta.valorInvalido }
+    guard v <= saldo else { throw ErroConta.semSaldo(v - saldo) }
+    return saldo - v
+}
+---
+for v in [30, 150, 0] {
+    do {
+        print("Sobrou \(try saca(100, v))")
+    } catch ErroConta.semSaldo(let f) {
+        print("Faltam \(f)")
+    } catch {
+        print("Valor inválido")
+    }
+}
+# Desafio: relógio | Juntar as ferramentas
+A: Um tipo pode ensinar o sinal de mais e dizer como aparece na tela, com CustomStringConvertible. Ele passa a parecer um tipo da linguagem.
+struct Metros: CustomStringConvertible {
+    let v: Int
+    var description: String { "\(v) m" }
+    static func + (a: Metros, b: Metros) -> Metros {
+        Metros(v: a.v + b.v)
+    }
+}
+---
+print(Metros(v: 3) + Metros(v: 4))
+P: Crie Hora, guardada em minutos; O sinal + recebe minutos e volta a 0 depois de 23:59; Ela aparece como 08:05; Mostre 23:50; Mostre 23:50 mais 15; Mostre 7:55 mais 130
+D: String(format: "%02d:%02d", h, m)
+U: static func +, description
+M:
+struct Hora: CustomStringConvertible {
+    let total: Int
+    init(_ h: Int, _ m: Int) { total = (h * 60 + m) % 1440 }
+    var description: String { String(format: "%02d:%02d", total / 60, total % 60) }
+    static func + (a: Hora, min: Int) -> Hora { Hora(0, a.total + min) }
+}
+---
+print(Hora(23, 50))
+print(Hora(23, 50) + 15)
+print(Hora(7, 55) + 130)
+=== Coleções e contratos do Swift
+# Filtrar e transformar | Encadear filter e map
+A: Filter escolhe e map transforma. O cifrão zero é o item da vez, quando você não quer dar um nome. O compactMap descarta os que derem nil.
+let r = [1, 2, 3, 4]
+    .filter { $0 % 2 == 0 }
+    .map { $0 * 10 }
+print(r)
+print(["1", "x", "3"].compactMap { Int($0) })
+P: Com ana, roberto, bia e carolina, fique com os de mais de 3 letras e passe para maiúsculas; Mostre separados por vírgula e espaço; Com compactMap, some os números de 10, a, 5 e b e mostre
+D: reduce(0, +) soma a lista.
+U: filter, map, compactMap
+M:
+let n = ["ana", "roberto", "bia", "carolina"]
+print(n.filter { $0.count > 3 }.map { $0.uppercased() }.joined(separator: ", "))
+print(["10", "a", "5", "b"].compactMap { Int($0) }.reduce(0, +))
+# Agrupar | Criar um dicionário de uma lista
+A: O Dictionary com grouping junta os itens com a mesma chave. O mapValues transforma cada grupo. Ordene as chaves antes de mostrar, porque o dicionário não tem ordem.
+let p = ["sol", "mar", "casa"]
+let g = Dictionary(grouping: p) { $0.count }
+for k in g.keys.sorted() {
+    print("\(k): \(g[k]!.joined(separator: " "))")
+}
+P: Crie Venda, com loja e valor; Use centro 50, praia 30, centro 20 e praia 45; Agrupe por loja e mostre: centro: 70, em ordem de nome; Mostre a loja que mais vendeu
+D: max(by:) compara dois itens.
+U: grouping, mapValues
+M:
+struct Venda {
+    let loja: String
+    let valor: Int
+}
+---
+let v = [Venda(loja: "centro", valor: 50), Venda(loja: "praia", valor: 30),
+         Venda(loja: "centro", valor: 20), Venda(loja: "praia", valor: 45)]
+let t = Dictionary(grouping: v) { $0.loja }
+    .mapValues { l in l.reduce(0) { $0 + $1.valor } }
+for k in t.keys.sorted() { print("\(k): \(t[k]!)") }
+print(t.max { $0.value < $1.value }!.key)
+# Ordenar com desempate | Comparar tuplas
+A: Para ordenar por mais de um critério, compare tuplas. O Swift olha a primeira parte e, se empatar, olha a segunda.
+let p = ["mar", "casa", "sol"]
+print(p.sorted { ($0.count, $0) < ($1.count, $1) })
+P: Crie Atleta, com nome e medalhas; Use Rui 2, Ana 5, Bia 2 e Leo 5; Ordene por medalhas, da maior para a menor, e depois por nome; Mostre: Ana 5
+D: Troque os lados só das medalhas dentro das tuplas.
+U: sorted
+M:
+struct Atleta {
+    let nome: String
+    let medalhas: Int
+}
+---
+let l = [Atleta(nome: "Rui", medalhas: 2), Atleta(nome: "Ana", medalhas: 5),
+         Atleta(nome: "Bia", medalhas: 2), Atleta(nome: "Leo", medalhas: 5)]
+for a in l.sorted(by: { ($1.medalhas, $0.nome) < ($0.medalhas, $1.nome) }) {
+    print("\(a.nome) \(a.medalhas)")
+}
+# Andar em duas listas | Usar zip e enumerated
+A: O zip junta duas listas, item a item. O enumerated traz a posição junto com o valor. Os dois funcionam direto no laço.
+for (i, c) in "sol".enumerated() {
+    print("\(i) \(c)")
+}
+for (n, p) in zip(["Ana", "Rui"], [9, 7]) {
+    print("\(n): \(p)")
+}
+P: Com Ana, Rui e Bia e as notas 9, 6 e 8, mostre: 1. Ana 9, com a posição começando em 1; Com as temperaturas 20, 22, 21 e 25, mostre quantas vezes subiu, com zip da lista com ela mesma sem o primeiro
+D: zip(t, t.dropFirst())
+U: zip, enumerated
+M:
+for (i, (n, p)) in zip(["Ana", "Rui", "Bia"], [9, 6, 8]).enumerated() {
+    print("\(i + 1). \(n) \(p)")
+}
+let t = [20, 22, 21, 25]
+print(zip(t, t.dropFirst()).filter { $1 > $0 }.count)
+# Conjuntos | Comparar grupos
+A: Um Set guarda cada valor uma vez. Você une, cruza e subtrai grupos com um método. Ordene antes de mostrar.
+let a: Set = [1, 2, 3]
+let b: Set = [3, 4]
+print(a.union(b).sorted())
+print(a.intersection(b).sorted())
+print(a.subtracting(b).sorted())
+P: Ana gosta de rock, samba e forró, e Rui gosta de samba, funk e forró; Mostre do que os dois gostam; Mostre todos os estilos; Mostre só os de Ana; Em ordem, separados por espaço
+D: O resultado ordenado é uma lista, que tem joined.
+U: Set, intersection, union
+M:
+let ana: Set = ["rock", "samba", "forró"]
+let rui: Set = ["samba", "funk", "forró"]
+print(ana.intersection(rui).sorted().joined(separator: " "))
+print(ana.union(rui).sorted().joined(separator: " "))
+print(ana.subtracting(rui).sorted().joined(separator: " "))
+# Protocolos com método pronto | Combinar contrato e extension
+A: Um protocolo diz o que é preciso ter. A extension do protocolo dá métodos prontos a todos que assinam, e cada tipo pode trocar o seu.
+protocol Bicho {
+    var nome: String { get }
+}
+
+extension Bicho {
+    func chama() -> String { "Vem, \(nome)!" }
+}
+
+struct Gato: Bicho { let nome = "Mimi" }
+---
+print(Gato().chama())
+P: Crie o protocolo Conta, com preco e comTaxa; Na extension, comTaxa soma 10%; Crie Pizza, com 50, e Agua, com 5, que troca comTaxa para não cobrar nada; Percorra uma lista com as duas e mostre comTaxa
+D: Declare comTaxa também no protocolo, para a troca valer na lista.
+U: protocol, extension
+M:
+protocol Conta {
+    var preco: Int { get }
+    func comTaxa() -> Int
+}
+
+extension Conta {
+    func comTaxa() -> Int { preco + preco / 10 }
+}
+
+struct Pizza: Conta { let preco = 50 }
+
+struct Agua: Conta {
+    let preco = 5
+    func comTaxa() -> Int { preco }
+}
+---
+let l: [any Conta] = [Pizza(), Agua()]
+for c in l { print(c.comTaxa()) }
+# Tipos genéricos | Servir para qualquer valor
+A: Um tipo entre os sinais de menor e maior é preenchido na hora de usar. Depois de dois pontos, vem o que ele precisa saber, como comparar.
+struct Pilha<T> {
+    var itens: [T] = []
+    mutating func poe(_ x: T) { itens.append(x) }
+    var topo: T? { itens.last }
+}
+
+func maior<T: Comparable>(_ a: T, _ b: T) -> T { a > b ? a : b }
+---
+var p = Pilha<String>()
+p.poe("a")
+print(p.topo ?? "vazia")
+print(maior(3, 9))
+P: Crie Historico<T>, com guarda e o método ultimos, que recebe n e devolve um texto com os n últimos, separados por espaço; Use com 1, 2, 3 e 4 e mostre os 2 últimos; Use com a e b e mostre o último
+D: suffix(n) pega o fim. Interpole cada item para virar texto.
+U: <T>
+M:
+struct Historico<T> {
+    var itens: [T] = []
+    mutating func guarda(_ x: T) { itens.append(x) }
+    func ultimos(_ n: Int) -> String {
+        itens.suffix(n).map { "\($0)" }.joined(separator: " ")
+    }
+}
+---
+var n = Historico<Int>()
+for i in 1...4 { n.guarda(i) }
+print(n.ultimos(2))
+var t = Historico<String>()
+t.guarda("a")
+t.guarda("b")
+print(t.ultimos(1))
+# Dados em JSON | Usar Codable
+A: Com Codable, um struct vira texto em JSON e volta, sem você escrever a conversão. É assim que aplicativos conversam com servidores.
+struct Ponto: Codable { let x: Int; let y: Int }
+---
+let texto = #"{"x": 3, "y": 7}"#
+let p = try JSONDecoder().decode(Ponto.self, from: Data(texto.utf8))
+print(p.x + p.y)
+P: Crie Aluno, com nome e nota, com Codable; Leia a lista [{"nome": "Ana", "nota": 9}, {"nome": "Rui", "nota": 6}]; Mostre o nome de cada um; Mostre a soma das notas; Transforme o primeiro em JSON, com as chaves em ordem, e mostre
+D: encoder.outputFormatting = .sortedKeys
+U: Codable, JSONDecoder, JSONEncoder
+M:
+struct Aluno: Codable {
+    let nome: String
+    let nota: Int
+}
+---
+let texto = #"[{"nome": "Ana", "nota": 9}, {"nome": "Rui", "nota": 6}]"#
+let l = try JSONDecoder().decode([Aluno].self, from: Data(texto.utf8))
+for a in l { print(a.nome) }
+print(l.reduce(0) { $0 + $1.nota })
+let e = JSONEncoder()
+e.outputFormatting = .sortedKeys
+print(String(data: try e.encode(l[0]), encoding: .utf8)!)
+# Esperar sem travar | Usar async e await
+A: Uma função com async pode pausar sem travar o aplicativo. Quem chama escreve await. Com async let, duas tarefas andam ao mesmo tempo.
+func busca(_ n: Int) async -> Int {
+    try? await Task.sleep(nanoseconds: 20_000_000)
+    return n * 10
+}
+---
+async let a = busca(1)
+async let b = busca(2)
+print(await a + b)
+P: Crie prepara, que recebe um nome e os milissegundos, espera e devolve pão pronto; Peça pão com 60 e café com 30 ao mesmo tempo; Mostre os dois resultados, um por linha, na ordem em que foram pedidos
+D: Milissegundos vezes um milhão dá nanossegundos.
+U: async, await
+M:
+func prepara(_ nome: String, _ ms: UInt64) async -> String {
+    try? await Task.sleep(nanoseconds: ms * 1_000_000)
+    return "\(nome) pronto"
+}
+---
+async let a = prepara("pão", 60)
+async let b = prepara("café", 30)
+print(await a)
+print(await b)
+# Projeto: diário de treinos | Fazer um programa inteiro
+A: O projeto junta struct, coleções, guard e um menu. Cada comando é um caso do switch, e o valor é conferido antes de usar.
+struct Treino { let tipo: String; let min: Int }
+---
+let l = [
+    Treino(tipo: "corrida", min: 30), Treino(tipo: "bike", min: 45)
+]
+print(l.reduce(0) { $0 + $1.min })
+P: Leia comandos até vir sair; treino corrida 30 guarda; total mostra os minutos; tipos mostra cada tipo e a soma, do maior para o menor: bike 45; meta 100 mostra Faltam 25 ou Meta cumprida; Minutos que não são número mostram Minutos inválidos
+D: Agrupe com Dictionary e ordene pelo valor.
+E: treino corrida 30;treino bike 45;treino corrida 10;total;tipos;meta 100;sair => 85 | bike 45 | corrida 40 | Faltam 15
+E: treino bike x;treino bike 60;meta 50;sair => Minutos inválidos | Meta cumprida
+U: struct, switch
+M:
+struct Treino {
+    let tipo: String
+    let min: Int
+}
+---
+var l: [Treino] = []
+var total: Int { l.reduce(0) { $0 + $1.min } }
+laco: while true {
+    print("Comando? ", terminator: "")
+    let p = (readLine() ?? "sair").split(separator: " ").map(String.init)
+    let n = Int(p.last ?? "")
+    switch p.first {
+    case "sair":
+        break laco
+    case "treino":
+        if let n {
+            l.append(Treino(tipo: p[1], min: n))
+        } else {
+            print("Minutos inválidos")
+        }
+    case "total":
+        print(total)
+    case "tipos":
+        let g = Dictionary(grouping: l) { $0.tipo }
+            .mapValues { x in x.reduce(0) { $0 + $1.min } }
+        for (t, m) in g.sorted(by: { $0.value > $1.value }) { print("\(t) \(m)") }
+    case "meta":
+        let falta = (n ?? 0) - total
+        print(falta > 0 ? "Faltam \(falta)" : "Meta cumprida")
+    default:
+        print("Não conheço")
+    }
+}

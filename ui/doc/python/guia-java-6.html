@@ -14,6 +14,7 @@ System.out.println(p.x());
 true
 3</pre>
 <div class="note"><p>Lembrete: Para ler um dado do record, use o nome dele com parênteses.</p></div>
+<p><strong>Exercício:</strong> Crie o record Livro, com titulo e paginas; Crie Iracema com 120 páginas; Mostre o livro inteiro; Mostre só o título.</p>
 <h2 id="l2">Listas com stream</h2>
 <p>Resolver em uma sequência.</p>
 <p>O stream passa cada item por uma sequência de etapas: filtrar, transformar, ordenar e, no fim, juntar ou somar.</p>
@@ -26,6 +27,7 @@ System.out.println(soma);
 <p>Mostra:</p>
 <pre>13</pre>
 <div class="note"><p>Lembrete: filter, map com toUpperCase, sorted e collect com Collectors.joining.</p></div>
+<p><strong>Exercício:</strong> Da lista uva, abacaxi, caju e melancia, fique com as palavras de mais de 4 letras; Deixe em maiúsculas; Ordene; Mostre em uma linha, separadas por vírgula e espaço.</p>
 <h2 id="l3">Optional</h2>
 <p>Dizer que pode não haver resposta.</p>
 <p>O Optional é uma caixa que pode estar vazia. Quem recebe é obrigado a pensar no caso em que não há nada.</p>
@@ -38,6 +40,7 @@ System.out.println(r.orElse(<span class="k-num">0</span>));
 <pre>true
 9</pre>
 <div class="note"><p>Lembrete: findFirst devolve um Optional, e orElse dá o valor para o caso vazio.</p></div>
+<p><strong>Exercício:</strong> Crie o método busca, que recebe uma letra e devolve um Optional com o primeiro nome da lista Ana, Bia e Caio que começa com ela; Mostre a busca de B, ou ninguém; Mostre a busca de Z, ou ninguém.</p>
 <h2 id="l4">Herança</h2>
 <p>Aproveitar uma classe pronta.</p>
 <p>Com extends, uma classe recebe tudo da outra e muda só o que for diferente. O super chama a versão da classe mãe.</p>
@@ -55,6 +58,7 @@ System.out.println(<span class="k-chave">new</span> Gato().fala());
 <p>Mostra:</p>
 <pre>miau...</pre>
 <div class="note"><p>Lembrete: O construtor da filha chama super(salario).</p></div>
+<p><strong>Exercício:</strong> Crie Funcionario, que recebe o salario, com o método pagamento; Crie Gerente, que herda dele e recebe 1000 a mais no pagamento; Mostre o pagamento de um funcionário com 3000; Mostre o de um gerente com 3000.</p>
 <h2 id="l5">Arquivos</h2>
 <p>Gravar e ler um texto.</p>
 <p>A classe Files lê e grava arquivos. Como o disco pode falhar, o Java pede que você trate esse erro com try e catch.</p>
@@ -69,6 +73,7 @@ System.out.println(<span class="k-chave">new</span> Gato().fala());
 <p>Mostra:</p>
 <pre>2</pre>
 <div class="note"><p>Lembrete: Files.writeString grava, e Files.readAllLines devolve uma lista.</p></div>
+<p><strong>Exercício:</strong> Grave no arquivo lista.txt as linhas pão, leite e café; Leia de volta; Mostre cada linha com um traço na frente, assim: - pão; Se der erro, mostre Falhou.</p>
 <h2 id="l6">Projeto: agenda de tarefas</h2>
 <p>Fazer um programa inteiro.</p>
 <p>Junte tudo: um record para a tarefa, uma lista, um menu que repete e um switch para escolher a ação.</p>
@@ -82,3 +87,4 @@ System.out.println(t.get(<span class="k-num">0</span>).feita() ? <span class="k-
 <p>Mostra:</p>
 <pre>feita</pre>
 <div class="note"><p>Lembrete: A posição na lista é o número menos um.</p></div>
+<p><strong>Exercício:</strong> Pergunte o comando até vir sair; nova pergunta o texto e guarda; ver mostra cada tarefa com o número, assim: 1. [ ] Estudar, ou [x] quando estiver feita; feita pergunta o número e marca; No fim, mostre Até logo.</p>

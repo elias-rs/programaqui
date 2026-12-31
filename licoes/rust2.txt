@@ -1,0 +1,1127 @@
+=== Rust no dia a dia
+# Os tipos de número | Escolher o tamanho certo
+A: O i32 aceita negativos. O u8 vai de zero a duzentos e cinquenta e cinco. O usize serve para posições e tamanhos. Para trocar de um para outro, use as.
+let idade: u8 = 200;
+let soma = idade as i32 + 100;
+println!("{soma}");
+println!("{}", u8::MAX);
+P: Crie altura como f64 com 1.75; Crie passos como u32 com 8000; Mostre os metros andados, com cada passo valendo 0.7, sem casas; Mostre o maior i32 que existe
+D: Transforme passos em f64 antes de multiplicar. {:.0} tira as casas.
+U: as
+M:
+let altura: f64 = 1.75;
+let passos: u32 = 8000;
+println!("{altura}");
+println!("{:.0}", passos as f64 * 0.7);
+println!("{}", i32::MAX);
+# Usar o mesmo nome de novo | Fazer sombra
+A: Em Rust, você pode criar outra variável com o mesmo nome, até de outro tipo. A nova esconde a antiga. É comum ao transformar um texto em número.
+let n = "42";
+let n: i32 = n.parse().unwrap();
+let n = n + 1;
+println!("{n}");
+P: Crie linha com um texto que tem espaços nas pontas: "  7  "; Refaça linha sem os espaços, com trim; Refaça linha como i32; Mostre o dobro
+D: O nome é sempre linha, com um let novo.
+U: let linha, trim
+M:
+let linha = "  7  ";
+let linha = linha.trim();
+let linha: i32 = linha.parse().unwrap();
+println!("{}", linha * 2);
+# Tudo tem valor | Usar blocos e if como expressão
+A: Em Rust, um bloco devolve o valor da última linha, se ela não tiver ponto e vírgula. O if também devolve um valor, e pode ir direto para a variável.
+let preco = {
+    let base = 10;
+    base * 3
+};
+let t = if preco > 20 { "caro" } else { "barato" };
+println!("{t}");
+P: Crie area com um bloco que tem largura 6 e altura 7; Crie tamanho com um if: grande a partir de 40, ou pequena; Mostre a área; Mostre o tamanho
+D: Não ponha ponto e vírgula no valor que sai do bloco.
+M:
+let area = {
+    let largura = 6;
+    let altura = 7;
+    largura * altura
+};
+let tamanho = if area >= 40 { "grande" } else { "pequena" };
+println!("{area}");
+println!("{tamanho}");
+# Tuplas | Juntar valores diferentes
+A: Uma tupla junta valores de tipos diferentes. Você separa com let, ou pega pela posição, com ponto e o número. Uma função pode devolver uma tupla.
+fn limites(l: &[i32]) -> (i32, i32) {
+    (*l.iter().min().unwrap(), *l.iter().max().unwrap())
+}
+---
+let (a, b) = limites(&[4, 9, 2]);
+println!("{a} {b}");
+let p = ("Ana", 9);
+println!("{}", p.0);
+P: Crie divide, que recebe dois inteiros e devolve o quociente e o resto; Divida 17 por 5; Mostre: 3 e sobra 2
+D: O tipo de volta é (i32, i32).
+M:
+fn divide(a: i32, b: i32) -> (i32, i32) {
+    (a / b, a % b)
+}
+---
+let (q, r) = divide(17, 5);
+println!("{q} e sobra {r}");
+# Vetores fixos e fatias | Emprestar um pedaço
+A: O vetor entre colchetes tem tamanho fixo. Uma fatia é um pedaço emprestado, sem copiar nada. A função que recebe uma fatia serve para qualquer tamanho.
+fn soma(l: &[i32]) -> i32 {
+    l.iter().sum()
+}
+---
+let n = [1, 2, 3, 4];
+println!("{}", soma(&n));
+println!("{}", soma(&n[1..3]));
+P: Crie media, que recebe uma fatia de f64 e devolve a média; Com 7.0, 9.0, 5.0 e 10.0, mostre a média de todos, com duas casas; Mostre a média só dos dois últimos
+D: &n[2..] pega do terceiro até o fim.
+U: &[f64]
+M:
+fn media(l: &[f64]) -> f64 {
+    l.iter().sum::<f64>() / l.len() as f64
+}
+---
+let n = [7.0, 9.0, 5.0, 10.0];
+println!("{:.2}", media(&n));
+println!("{:.2}", media(&n[2..]));
+# String e str | Entender os dois textos
+A: String é um texto seu, que pode crescer. O str emprestado só olha um texto que já existe. Funções que só leem devem receber o emprestado.
+fn oi(nome: &str) -> String {
+    format!("Oi, {nome}")
+}
+---
+let mut s = String::from("Ana");
+s.push_str(" Lima");
+println!("{}", oi(&s));
+println!("{}", oi("Rui"));
+P: Crie grita, que recebe um texto emprestado e devolve uma String em maiúsculas com !; Crie uma String com gol; Acrescente aço com push_str; Mostre grita dela; Mostre grita de ola
+D: Empreste a String com &.
+U: &str, push_str
+M:
+fn grita(t: &str) -> String {
+    format!("{}!", t.to_uppercase())
+}
+---
+let mut s = String::from("gol");
+s.push_str("aço");
+println!("{}", grita(&s));
+println!("{}", grita("ola"));
+# Letras e bytes | Percorrer um texto com acentos
+A: Uma letra com acento ocupa mais de um byte. O len conta bytes. Para contar letras, use chars e count. O enumerate traz a posição junto.
+let t = "maçã";
+println!("{}", t.len());
+println!("{}", t.chars().count());
+for (i, c) in t.chars().enumerate() {
+    println!("{i} {c}");
+}
+P: Com o texto pão de açúcar, mostre a quantidade de letras, contando os espaços; Mostre a quantidade de bytes; Mostre as posições dos espaços, uma por linha
+D: Compare o caractere com ' ', entre aspas simples.
+U: chars, enumerate
+M:
+let t = "pão de açúcar";
+println!("{}", t.chars().count());
+println!("{}", t.len());
+for (i, c) in t.chars().enumerate() {
+    if c == ' ' {
+        println!("{i}");
+    }
+}
+# Escolher com match | Tratar faixas e condições
+A: O match compara com valores, com faixas e com vários casos de uma vez, separados por barra. Uma condição extra vem com if. O traço baixo é o resto.
+let n = 15;
+let t = match n {
+    0 => "zero",
+    1..=9 => "um dígito",
+    x if x % 5 == 0 => "múltiplo de cinco",
+    _ => "outro",
+};
+println!("{t}");
+P: Crie dias, que recebe o mês e devolve 28, 30 ou 31, com match; Meses fora de 1 a 12 devolvem 0; Mostre para 2, 4, 12 e 15
+D: 4 | 6 | 9 | 11 junta os quatro.
+U: match
+M:
+fn dias(mes: u32) -> u32 {
+    match mes {
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => 0,
+    }
+}
+---
+for m in [2, 4, 12, 15] {
+    println!("{}", dias(m));
+}
+# Sair com um valor | Usar loop e rótulos
+A: O loop repete até o break, e o break pode levar um valor para fora. Com um rótulo, você sai do laço de fora de uma vez.
+let mut n = 1;
+let achado = loop {
+    n *= 3;
+    if n > 50 {
+        break n;
+    }
+};
+println!("{achado}");
+P: Com loop, ache o primeiro número maior que 100 que divide por 7 e por 4, começando em 101; Guarde o valor que sai do break; Mostre o número; Com dois laços de 1 a 9 e um rótulo, ache o primeiro par em que a vezes b dá 42 e mostre: 6 x 7
+D: O rótulo é escrito assim: 'fora: for
+U: loop, break
+M:
+let mut n = 101;
+let achado = loop {
+    if n % 7 == 0 && n % 4 == 0 {
+        break n;
+    }
+    n += 1;
+};
+println!("{achado}");
+'fora: for a in 1..10 {
+    for b in 1..10 {
+        if a * b == 42 {
+            println!("{a} x {b}");
+            break 'fora;
+        }
+    }
+}
+# Desafio: analisador de texto | Juntar as ferramentas
+A: Funções pequenas que recebem textos emprestados e devolvem tuplas formam uma boa base. O programa principal só mostra os resultados.
+fn conta(t: &str) -> (usize, usize) {
+    (t.chars().count(), t.split_whitespace().count())
+}
+---
+println!("{:?}", conta("bom dia"));
+P: Crie analisa, que recebe um texto e devolve uma tupla com letras sem contar espaços, palavras e a maior palavra, como String; Use o rio corre para o oceano; Mostre cada valor em uma linha
+D: is_whitespace responde se um char é espaço.
+M:
+fn analisa(t: &str) -> (usize, usize, String) {
+    let letras = t.chars().filter(|c| !c.is_whitespace()).count();
+    let mut maior = "";
+    let mut palavras = 0;
+    for p in t.split_whitespace() {
+        palavras += 1;
+        if p.chars().count() > maior.chars().count() {
+            maior = p;
+        }
+    }
+    (letras, palavras, maior.to_string())
+}
+---
+let (l, p, m) = analisa("o rio corre para o oceano");
+println!("{l}");
+println!("{p}");
+println!("{m}");
+=== Dono e empréstimo a fundo
+# Quando o valor sai de cena | Entender o escopo
+A: Cada valor vive até o fim do bloco em que o dono está. Nessa hora ele é liberado sozinho. O Drop mostra o momento exato.
+struct Balao(&'static str);
+
+impl Drop for Balao {
+    fn drop(&mut self) {
+        println!("{} estourou", self.0);
+    }
+}
+---
+let _a = Balao("azul");
+{
+    let _b = Balao("verde");
+    println!("dentro");
+}
+println!("fora");
+P: Crie Luz, com um nome, que mostra: sala apagou quando é liberada; Crie sala no main; Crie cozinha dentro de um bloco; Mostre jantar dentro do bloco; Mostre dormir depois dele
+D: A ordem mostra quem vive mais.
+U: Drop
+M:
+struct Luz(&'static str);
+
+impl Drop for Luz {
+    fn drop(&mut self) {
+        println!("{} apagou", self.0);
+    }
+}
+---
+let _sala = Luz("sala");
+{
+    let _cozinha = Luz("cozinha");
+    println!("jantar");
+}
+println!("dormir");
+# Entregar para uma função | Perder e receber de volta
+A: Passar uma String para uma função entrega a posse. Quem chamou não pode mais usar. A função pode devolver o valor, ou só pegar emprestado, que é melhor.
+fn enfeita(mut t: String) -> String {
+    t.push('*');
+    t
+}
+---
+let a = String::from("oi");
+let b = enfeita(a);
+println!("{b}");
+P: O código não compila, porque mostra fica com o texto; Mude mostra para pegar emprestado; As duas linhas aparecem: Ana e Ana de novo
+D: O parâmetro vira &str, e a chamada usa &nome.
+U: &
+I:
+fn mostra(t: String) {
+    println!("{t}");
+}
+---
+let nome = String::from("Ana");
+mostra(nome);
+println!("{nome} de novo");
+M:
+fn mostra(t: &str) {
+    println!("{t}");
+}
+---
+let nome = String::from("Ana");
+mostra(&nome);
+println!("{nome} de novo");
+# Um muda ou muitos leem | A regra dos empréstimos
+A: Em cada momento, ou uma pessoa muda, ou várias leem. Nunca as duas coisas. Essa regra evita defeitos que em outras linguagens só aparecem com o programa rodando.
+let mut l = vec![1, 2];
+let primeiro = l[0];
+l.push(3);
+println!("{primeiro} {}", l.len());
+P: O código não compila, porque lê a lista emprestada enquanto acrescenta; Conserte copiando o número antes de acrescentar; Mostre 10; Mostre 4
+D: Tire o & e o empréstimo acaba na mesma linha.
+I:
+let mut l = vec![10, 20, 30];
+let primeiro = &l[0];
+l.push(40);
+println!("{primeiro}");
+println!("{}", l.len());
+M:
+let mut l = vec![10, 20, 30];
+let primeiro = l[0];
+l.push(40);
+println!("{primeiro}");
+println!("{}", l.len());
+# Copiar é de graça às vezes | Diferenciar Copy e Clone
+A: Números, letras e verdadeiro ou falso são copiados sozinhos. Textos e listas não. Um tipo seu pode pedir as duas coisas, se só tiver dados simples.
+#[derive(Clone, Copy)]
+struct Ponto { x: i32, y: i32 }
+---
+let a = Ponto { x: 1, y: 2 };
+let mut b = a;
+b.x = 9;
+println!("{} {} {}", a.x, b.x, a.y);
+P: Crie Cor, com r, g e b do tipo u8, que pode ser copiada; Crie preto com 0 0 0; Copie para cinza e mude os três para 128; Mostre o r de cada um
+D: O derive vai na linha de cima do struct.
+U: derive, Copy
+M:
+#[derive(Clone, Copy)]
+struct Cor { r: u8, g: u8, b: u8 }
+---
+let preto = Cor { r: 0, g: 0, b: 0 };
+let mut cinza = preto;
+cinza.r = 128;
+cinza.g = 128;
+cinza.b = 128;
+println!("{}", preto.r);
+println!("{}", cinza.r);
+# Guardar algo emprestado | Usar tempos de vida
+A: Se um struct guarda um texto emprestado, o Rust precisa saber que o texto vive pelo menos o mesmo tempo. A marca com apóstrofo e uma letra diz isso.
+struct Trecho<'a> {
+    texto: &'a str,
+}
+---
+let livro = String::from("Era uma vez. Fim.");
+let t = Trecho { texto: livro.split('.').next().unwrap() };
+println!("{}", t.texto);
+P: Crie maior, que recebe dois textos emprestados e devolve o mais comprido, também emprestado, com o tempo de vida 'a; Mostre o maior entre casa e apartamento; Mostre o maior entre lua e sol grande
+D: fn maior<'a>(a: &'a str, b: &'a str) -> &'a str
+U: 'a
+M:
+fn maior<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}
+---
+println!("{}", maior("casa", "apartamento"));
+println!("{}", maior("lua", "sol grande"));
+# Mudar o que foi emprestado | Usar referências que mudam
+A: Com uma referência que muda, o asterisco acessa o valor de verdade. Em uma lista, o iter mut entrega cada item pronto para ser alterado.
+fn soma_um(n: &mut i32) {
+    *n += 1;
+}
+---
+let mut x = 5;
+soma_um(&mut x);
+println!("{x}");
+P: Crie troca, que recebe duas referências de i32 que mudam e troca os valores; Com a 1 e b 2, troque e mostre os dois; Com a lista 1, 2 e 3, some 10 em cada item com iter_mut e mostre com {:?}
+D: Guarde um dos valores antes de trocar.
+U: &mut, iter_mut
+M:
+fn troca(a: &mut i32, b: &mut i32) {
+    let t = *a;
+    *a = *b;
+    *b = t;
+}
+---
+let (mut a, mut b) = (1, 2);
+troca(&mut a, &mut b);
+println!("{a} {b}");
+let mut l = vec![1, 2, 3];
+for x in l.iter_mut() {
+    *x += 10;
+}
+println!("{l:?}");
+# Guardar em outro lugar | Usar Box
+A: O Box guarda o valor em outra parte da memória e fica só com o endereço. É assim que um tipo pode conter ele mesmo, como em uma lista ligada.
+enum Lista {
+    Item(i32, Box<Lista>),
+    Fim,
+}
+
+fn soma(l: &Lista) -> i32 {
+    match l {
+        Lista::Item(v, resto) => v + soma(resto),
+        Lista::Fim => 0,
+    }
+}
+---
+let l = Lista::Item(1, Box::new(Lista::Item(2, Box::new(Lista::Fim))));
+println!("{}", soma(&l));
+P: Use a mesma Lista; Crie tamanho, que conta os itens com recursão; Monte a lista 5, 6 e 7; Mostre o tamanho; Mostre a soma
+D: O tamanho é 1 mais o tamanho do resto.
+U: Box
+M:
+enum Lista {
+    Item(i32, Box<Lista>),
+    Fim,
+}
+
+fn tamanho(l: &Lista) -> i32 {
+    match l {
+        Lista::Item(_, resto) => 1 + tamanho(resto),
+        Lista::Fim => 0,
+    }
+}
+
+fn soma(l: &Lista) -> i32 {
+    match l {
+        Lista::Item(v, resto) => v + soma(resto),
+        Lista::Fim => 0,
+    }
+}
+---
+let mut l = Lista::Fim;
+for n in [7, 6, 5] {
+    l = Lista::Item(n, Box::new(l));
+}
+println!("{}", tamanho(&l));
+println!("{}", soma(&l));
+# Mais de um dono | Usar Rc e RefCell
+A: Às vezes duas partes precisam do mesmo valor. O Rc conta quantos donos há. O RefCell deixa mudar por dentro, conferindo a regra com o programa rodando.
+use std::cell::RefCell;
+use std::rc::Rc;
+---
+let conta = Rc::new(RefCell::new(10));
+let outra = Rc::clone(&conta);
+*outra.borrow_mut() += 5;
+println!("{}", conta.borrow());
+println!("{}", Rc::strong_count(&conta));
+P: Crie um cofre compartilhado, com 100; Crie os clones ana e rui; Ana põe 50 e Rui tira 30; Mostre o valor do cofre; Mostre quantos donos existem
+D: borrow_mut para mudar e borrow para ler.
+U: Rc, RefCell
+M:
+use std::cell::RefCell;
+use std::rc::Rc;
+---
+let cofre = Rc::new(RefCell::new(100));
+let ana = Rc::clone(&cofre);
+let rui = Rc::clone(&cofre);
+*ana.borrow_mut() += 50;
+*rui.borrow_mut() -= 30;
+println!("{}", cofre.borrow());
+println!("{}", Rc::strong_count(&cofre));
+# Uma árvore de verdade | Usar Option e Box juntos
+A: Cada nó pode ter ou não ter um filho de cada lado. Option diz que pode faltar, e Box guarda o filho. O match cuida dos dois casos.
+struct No {
+    v: i32,
+    esq: Option<Box<No>>,
+    dir: Option<Box<No>>,
+}
+---
+let folha = No { v: 1, esq: None, dir: None };
+let raiz = No { v: 5, esq: Some(Box::new(folha)), dir: None };
+println!("{}", raiz.v);
+println!("{}", raiz.esq.unwrap().v);
+println!("{}", raiz.dir.is_none());
+P: Use o mesmo No; Crie insere, que recebe &mut Option<Box<No>> e um valor e põe no lugar certo: menores à esquerda; Crie mostra, que mostra em ordem; Insira 50, 30, 70 e 40; Mostre tudo
+D: No caso None, troque o conteúdo por Some de um nó novo.
+U: Option, Box
+M:
+struct No {
+    v: i32,
+    esq: Option<Box<No>>,
+    dir: Option<Box<No>>,
+}
+
+fn insere(lugar: &mut Option<Box<No>>, v: i32) {
+    match lugar {
+        None => *lugar = Some(Box::new(No { v, esq: None, dir: None })),
+        Some(n) if v < n.v => insere(&mut n.esq, v),
+        Some(n) => insere(&mut n.dir, v),
+    }
+}
+
+fn mostra(lugar: &Option<Box<No>>) {
+    if let Some(n) = lugar {
+        mostra(&n.esq);
+        println!("{}", n.v);
+        mostra(&n.dir);
+    }
+}
+---
+let mut raiz = None;
+for v in [50, 30, 70, 40] {
+    insere(&mut raiz, v);
+}
+mostra(&raiz);
+# Desafio: pilha com regras | Juntar posse e empréstimo
+A: Decida para cada método se ele lê, muda ou consome. O primeiro parâmetro conta isso: emprestado, emprestado para mudar, ou o valor inteiro.
+struct Caixa { itens: Vec<String> }
+
+impl Caixa {
+    fn abre(self) -> Vec<String> {
+        self.itens
+    }
+}
+---
+let c = Caixa { itens: vec!["livro".to_string()] };
+let dentro = c.abre();
+println!("{}", dentro[0]);
+P: Crie Pilha, com uma lista de String; O método poe recebe um texto emprestado; O método topo devolve Option<&String>, sem tirar; O método tira devolve Option<String>; O método esvazia consome a pilha e devolve a quantidade; Ponha a, b e c; Mostre o topo; Tire um; Mostre o topo; Mostre quantos havia ao esvaziar
+D: last devolve um Option com o último, emprestado.
+U: Option, self
+M:
+struct Pilha { itens: Vec<String> }
+
+impl Pilha {
+    fn poe(&mut self, t: &str) {
+        self.itens.push(t.to_string());
+    }
+
+    fn topo(&self) -> Option<&String> {
+        self.itens.last()
+    }
+
+    fn tira(&mut self) -> Option<String> {
+        self.itens.pop()
+    }
+
+    fn esvazia(self) -> usize {
+        self.itens.len()
+    }
+}
+---
+let mut p = Pilha { itens: Vec::new() };
+for t in ["a", "b", "c"] {
+    p.poe(t);
+}
+println!("{}", p.topo().unwrap());
+p.tira();
+println!("{}", p.topo().unwrap());
+println!("{}", p.esvazia());
+=== Traits e iteradores
+# Derivar capacidades | Ganhar código pronto
+A: O derive escreve código por você. Debug mostra o conteúdo, PartialEq compara, Clone copia, e Default cria um valor inicial.
+#[derive(Debug, Clone, PartialEq, Default)]
+struct Jogador { nome: String, pontos: u32 }
+---
+let a = Jogador::default();
+println!("{a:?}");
+let b = Jogador { pontos: 5, ..a.clone() };
+println!("{}", a == b);
+P: Crie Livro, com título e páginas, com Debug, Clone e PartialEq; Crie Lua com 100 páginas; Faça uma cópia com 120 páginas, usando ..; Mostre as duas com {:?}; Mostre se são iguais
+D: ..a.clone() completa os campos que você não escreveu.
+U: derive
+M:
+#[derive(Debug, Clone, PartialEq)]
+struct Livro { titulo: String, paginas: u32 }
+---
+let a = Livro { titulo: "Lua".to_string(), paginas: 100 };
+let b = Livro { paginas: 120, ..a.clone() };
+println!("{a:?}");
+println!("{b:?}");
+println!("{}", a == b);
+# Mostrar do seu jeito | Escrever Display
+A: O Display diz como o seu tipo aparece entre chaves. Você escreve o método fmt, e ele usa write, que funciona como o print.
+use std::fmt;
+
+struct Hora(u32, u32);
+
+impl fmt::Display for Hora {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{:02}:{:02}", self.0, self.1)
+    }
+}
+---
+println!("{}", Hora(8, 5));
+P: Crie Dinheiro, com os centavos em i64; Escreva Display para mostrar R$ 12,05; Mostre 1205; Mostre 99; Mostre 100000
+D: A divisão por 100 dá os reais, e o resto, os centavos.
+U: Display
+M:
+use std::fmt;
+
+struct Dinheiro(i64);
+
+impl fmt::Display for Dinheiro {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "R$ {},{:02}", self.0 / 100, self.0 % 100)
+    }
+}
+---
+for c in [1205, 99, 100000] {
+    println!("{}", Dinheiro(c));
+}
+# Somar os seus tipos | Ensinar operadores
+A: O sinal de mais também é um trait, chamado Add. Escreva como somar o seu tipo, e ele passa a aceitar a conta como se fosse um número.
+use std::ops::Add;
+
+#[derive(Debug, Clone, Copy)]
+struct Vetor { x: i32, y: i32 }
+
+impl Add for Vetor {
+    type Output = Vetor;
+    fn add(self, o: Vetor) -> Vetor {
+        Vetor { x: self.x + o.x, y: self.y + o.y }
+    }
+}
+---
+let a = Vetor { x: 1, y: 2 };
+println!("{:?}", a + Vetor { x: 10, y: 20 });
+P: Crie Tempo, com minutos e segundos; Escreva Add, passando para minutos o que passar de 59 segundos; Some 3 min 40 com 2 min 35; Mostre: 6:15
+D: Some os segundos, divida por 60 e guarde o resto.
+U: Add
+M:
+use std::ops::Add;
+
+struct Tempo { min: u32, seg: u32 }
+
+impl Add for Tempo {
+    type Output = Tempo;
+    fn add(self, o: Tempo) -> Tempo {
+        let s = self.seg + o.seg;
+        Tempo { min: self.min + o.min + s / 60, seg: s % 60 }
+    }
+}
+---
+let t = Tempo { min: 3, seg: 40 } + Tempo { min: 2, seg: 35 };
+println!("{}:{:02}", t.min, t.seg);
+# Traits com método pronto | Reaproveitar comportamento
+A: Um trait pode trazer métodos já escritos, que usam os outros. Quem assina ganha esses métodos, e pode trocar se quiser.
+trait Bicho {
+    fn nome(&self) -> String;
+    fn chama(&self) -> String {
+        format!("Vem, {}!", self.nome())
+    }
+}
+
+struct Gato;
+
+impl Bicho for Gato {
+    fn nome(&self) -> String { "Mimi".to_string() }
+}
+---
+println!("{}", Gato.chama());
+P: Crie o trait Conta, com preco e o método pronto com_taxa, que soma 10% com inteiros; Crie Pizza, com preço 50, e Agua, com preço 5, que troca com_taxa para não cobrar nada; Mostre com_taxa das duas
+D: Na Agua, com_taxa devolve o próprio preço.
+U: trait
+M:
+trait Conta {
+    fn preco(&self) -> i32;
+    fn com_taxa(&self) -> i32 {
+        self.preco() + self.preco() / 10
+    }
+}
+
+struct Pizza;
+struct Agua;
+
+impl Conta for Pizza {
+    fn preco(&self) -> i32 { 50 }
+}
+
+impl Conta for Agua {
+    fn preco(&self) -> i32 { 5 }
+    fn com_taxa(&self) -> i32 { self.preco() }
+}
+---
+println!("{}", Pizza.com_taxa());
+println!("{}", Agua.com_taxa());
+# Tipos genéricos | Servir para qualquer valor
+A: Um tipo entre os sinais de menor e maior é preenchido na hora de usar. O limite diz o que ele precisa saber fazer, como comparar ou aparecer na tela.
+fn maior<T: PartialOrd + Copy>(l: &[T]) -> T {
+    let mut m = l[0];
+    for &x in l {
+        if x > m { m = x; }
+    }
+    m
+}
+---
+println!("{}", maior(&[3, 9, 4]));
+println!("{}", maior(&[1.5, 0.2]));
+P: Crie Par<T>, com dois valores do mesmo tipo; Para T que compara e aparece na tela, crie o método mostra_maior, que mostra: maior: 9; Use com 4 e 9; Use com os textos ana e rui
+D: impl<T: PartialOrd + std::fmt::Display> Par<T>
+U: <T
+M:
+struct Par<T> { a: T, b: T }
+
+impl<T: PartialOrd + std::fmt::Display> Par<T> {
+    fn mostra_maior(&self) {
+        if self.a > self.b {
+            println!("maior: {}", self.a);
+        } else {
+            println!("maior: {}", self.b);
+        }
+    }
+}
+---
+Par { a: 4, b: 9 }.mostra_maior();
+Par { a: "ana", b: "rui" }.mostra_maior();
+# Encadear operações | Usar iteradores
+A: Um iterador entrega um item por vez. Filter escolhe, map transforma e collect junta em uma coleção. Nada acontece até alguém pedir os itens.
+let r: Vec<i32> = (1..=6)
+    .filter(|n| n % 2 == 0)
+    .map(|n| n * n)
+    .collect();
+println!("{r:?}");
+P: Com os nomes ana, roberto, bia e carolina, fique com os de mais de 3 letras; Passe para maiúsculas; Junte em um Vec<String>; Mostre com join, separados por vírgula e espaço
+D: No filter, o item chega como uma referência.
+U: filter, map, collect
+M:
+let nomes = ["ana", "roberto", "bia", "carolina"];
+let r: Vec<String> = nomes.iter()
+    .filter(|n| n.len() > 3)
+    .map(|n| n.to_uppercase())
+    .collect();
+println!("{}", r.join(", "));
+# Resumir uma sequência | Usar fold, any e position
+A: O fold carrega um valor de volta em volta. Any responde se algum passa, all, se todos passam, e position diz onde está o primeiro.
+let l = [3, 8, 5];
+println!("{}", l.iter().fold(0, |s, x| s + x));
+println!("{}", l.iter().any(|&x| x > 7));
+println!("{:?}", l.iter().position(|&x| x == 5));
+P: Com 2, 3, 4 e 5, mostre o produto com fold; Mostre se todos são maiores que 1; Mostre a posição do primeiro ímpar com {:?}; Mostre a soma só dos pares
+D: O produto começa em 1.
+U: fold, all, position
+M:
+let l = [2, 3, 4, 5];
+println!("{}", l.iter().fold(1, |p, x| p * x));
+println!("{}", l.iter().all(|&x| x > 1));
+println!("{:?}", l.iter().position(|x| x % 2 == 1));
+println!("{}", l.iter().filter(|x| *x % 2 == 0).sum::<i32>());
+# Andar em pares e janelas | Usar zip e windows
+A: O zip junta duas sequências, item a item. O windows mostra grupos de vizinhos, e o chunks corta a lista em blocos.
+let l = [1, 4, 9, 16];
+for w in l.windows(2) {
+    println!("{}", w[1] - w[0]);
+}
+for b in l.chunks(3) {
+    println!("{b:?}");
+}
+P: Com os nomes Ana, Rui e Bia e as notas 9, 6 e 8, mostre com zip: Ana 9; Com as temperaturas 20, 22, 21 e 25, use windows para contar quantas vezes subiu e mostre o número
+D: Compare w[1] com w[0] dentro de um filter.
+U: zip, windows
+M:
+let nomes = ["Ana", "Rui", "Bia"];
+let notas = [9, 6, 8];
+for (n, p) in nomes.iter().zip(notas) {
+    println!("{n} {p}");
+}
+let t = [20, 22, 21, 25];
+println!("{}", t.windows(2).filter(|w| w[1] > w[0]).count());
+# Criar o seu iterador | Escrever o método next
+A: Para criar um iterador, escreva next, que devolve Some com o próximo valor ou None quando acabar. Em troca, você ganha todos os outros métodos.
+struct Conta(u32);
+
+impl Iterator for Conta {
+    type Item = u32;
+    fn next(&mut self) -> Option<u32> {
+        if self.0 == 0 { return None; }
+        self.0 -= 1;
+        Some(self.0 + 1)
+    }
+}
+---
+for n in Conta(3) {
+    println!("{n}");
+}
+P: Crie Fib, um iterador sem fim com a sequência 1, 1, 2, 3, 5; Mostre os 8 primeiros com {:?}; Mostre a soma dos menores que 100, com take_while
+D: Guarde os dois próximos números no struct.
+U: Iterator, take_while
+M:
+struct Fib { a: u32, b: u32 }
+
+impl Iterator for Fib {
+    type Item = u32;
+    fn next(&mut self) -> Option<u32> {
+        let v = self.a;
+        self.a = self.b;
+        self.b += v;
+        Some(v)
+    }
+}
+---
+let l: Vec<u32> = Fib { a: 1, b: 1 }.take(8).collect();
+println!("{l:?}");
+println!("{}", Fib { a: 1, b: 1 }.take_while(|n| *n < 100).sum::<u32>());
+# Desafio: loja de formas | Juntar trait, genéricos e iteradores
+A: Uma lista de caixas com um trait guarda tipos diferentes. Os iteradores trabalham com ela sem saber qual tipo está em cada caixa.
+trait Forma {
+    fn area(&self) -> f64;
+}
+
+struct Quadrado(f64);
+
+impl Forma for Quadrado {
+    fn area(&self) -> f64 { self.0 * self.0 }
+}
+---
+let l: Vec<Box<dyn Forma>> = vec![Box::new(Quadrado(3.0))];
+println!("{}", l.iter().map(|f| f.area()).sum::<f64>());
+P: Crie o trait Produto, com nome e preco; Crie Livro, com título e páginas, que custa 10 mais as páginas divididas por 10, e Caderno, que custa 15 e se chama Caderno; Monte a lista com Lua de 200 páginas, Caderno e Sol de 80; Mostre cada um: Lua 30; Mostre o total; Mostre o nome do mais caro, com max_by_key
+D: Vec<Box<dyn Produto>>
+U: dyn, max_by_key
+M:
+trait Produto {
+    fn nome(&self) -> String;
+    fn preco(&self) -> u32;
+}
+
+struct Livro { titulo: String, paginas: u32 }
+struct Caderno;
+
+impl Produto for Livro {
+    fn nome(&self) -> String { self.titulo.clone() }
+    fn preco(&self) -> u32 { 10 + self.paginas / 10 }
+}
+
+impl Produto for Caderno {
+    fn nome(&self) -> String { "Caderno".to_string() }
+    fn preco(&self) -> u32 { 15 }
+}
+---
+let l: Vec<Box<dyn Produto>> = vec![
+    Box::new(Livro { titulo: "Lua".to_string(), paginas: 200 }),
+    Box::new(Caderno),
+    Box::new(Livro { titulo: "Sol".to_string(), paginas: 80 }),
+];
+for p in &l {
+    println!("{} {}", p.nome(), p.preco());
+}
+println!("{}", l.iter().map(|p| p.preco()).sum::<u32>());
+println!("{}", l.iter().max_by_key(|p| p.preco()).unwrap().nome());
+=== Rust de verdade
+# Seu próprio erro | Criar um enum de erros
+A: Um enum de erros diz tudo o que pode dar errado. O match obriga quem chama a pensar em cada caso, e a mensagem fica em um lugar só.
+#[derive(Debug)]
+enum Erro { Vazio, Longo(usize) }
+
+fn confere(t: &str) -> Result<(), Erro> {
+    match t.len() {
+        0 => Err(Erro::Vazio),
+        n if n > 5 => Err(Erro::Longo(n)),
+        _ => Ok(()),
+    }
+}
+---
+println!("{:?}", confere("oi"));
+println!("{:?}", confere("computador"));
+P: Crie ErroConta, com SemSaldo, que leva o que falta, e ValorInvalido; Crie saca, que recebe saldo e valor e devolve o saldo novo ou o erro; Valor até 0 é inválido; Mostre o resultado de 100 e 30, 100 e 150 e 100 e 0, assim: Sobrou 70, Faltam 50 e Valor inválido
+D: Um match no resultado, com três casos.
+U: enum, Result
+M:
+enum ErroConta { SemSaldo(i32), ValorInvalido }
+
+fn saca(saldo: i32, v: i32) -> Result<i32, ErroConta> {
+    if v <= 0 {
+        return Err(ErroConta::ValorInvalido);
+    }
+    if v > saldo {
+        return Err(ErroConta::SemSaldo(v - saldo));
+    }
+    Ok(saldo - v)
+}
+---
+for v in [30, 150, 0] {
+    match saca(100, v) {
+        Ok(s) => println!("Sobrou {s}"),
+        Err(ErroConta::SemSaldo(f)) => println!("Faltam {f}"),
+        Err(ErroConta::ValorInvalido) => println!("Valor inválido"),
+    }
+}
+# Caminhos curtos | Usar if let, let else e ok_or
+A: Nem sempre você precisa de um match inteiro. If let trata um caso só. Let else sai cedo se não der certo. Ok or transforma ausência em erro.
+fn dobro(t: &str) -> i32 {
+    let Ok(n) = t.parse::<i32>() else {
+        return 0;
+    };
+    n * 2
+}
+---
+println!("{}", dobro("21"));
+println!("{}", dobro("x"));
+P: Crie idade, que recebe um texto como Ana:12 e devolve Option<u32>; Use split_once para separar e let else para sair se não houver dois pontos; Com if let, mostre: Ana tem 12, para Ana:12; Para Rui sem número, mostre sem idade
+D: split_once(':') devolve Option com as duas partes.
+U: let Some, else, if let
+M:
+fn idade(t: &str) -> Option<u32> {
+    let Some((_, n)) = t.split_once(':') else {
+        return None;
+    };
+    n.parse().ok()
+}
+---
+for t in ["Ana:12", "Rui"] {
+    if let Some(n) = idade(t) {
+        println!("Ana tem {n}");
+    } else {
+        println!("sem idade");
+    }
+}
+# Guardar funções | Usar closures
+A: Uma closure é uma função sem nome que enxerga as variáveis em volta. Fn só lê, FnMut muda, e FnOnce consome. Uma função pode receber ou devolver uma closure.
+fn soma(n: i32) -> impl Fn(i32) -> i32 {
+    move |x| x + n
+}
+---
+let mais_dez = soma(10);
+println!("{}", mais_dez(5));
+let mut total = 0;
+let mut junta = |x| total += x;
+junta(3);
+junta(4);
+println!("{total}");
+P: Crie aplica, que recebe uma fatia de i32 e uma closure de i32 para i32 e devolve um Vec novo; Use com 1, 2 e 3 para triplicar e mostre com {:?}; Crie um desconto de 5 em uma variável e use a closure para tirar esse valor de 10 e 20
+D: impl Fn(i32) -> i32 no parâmetro.
+U: Fn
+M:
+fn aplica(l: &[i32], f: impl Fn(i32) -> i32) -> Vec<i32> {
+    l.iter().map(|&x| f(x)).collect()
+}
+---
+println!("{:?}", aplica(&[1, 2, 3], |x| x * 3));
+let desconto = 5;
+println!("{:?}", aplica(&[10, 20], |x| x - desconto));
+# Dividir em módulos | Escolher o que é público
+A: Um módulo agrupa código e esconde o que é interno. Só o que tem pub pode ser usado de fora. Em um projeto, cada arquivo é um módulo.
+mod banco {
+    pub struct Conta { saldo: i32 }
+
+    impl Conta {
+        pub fn nova() -> Conta { Conta { saldo: 0 } }
+        pub fn poe(&mut self, v: i32) { self.saldo += v; }
+        pub fn saldo(&self) -> i32 { self.saldo }
+    }
+}
+---
+let mut c = banco::Conta::nova();
+c.poe(50);
+println!("{}", c.saldo());
+P: Crie o módulo medidas, com a função pública em_metros, que recebe quilômetros em f64, e a função interna mil, que devolve 1000.0; Crie dentro dele o módulo público tempo, com em_segundos, que recebe minutos em u32; Mostre em_metros de 2.5; Mostre em_segundos de 3
+D: medidas::tempo::em_segundos
+U: mod, pub
+M:
+mod medidas {
+    fn mil() -> f64 { 1000.0 }
+
+    pub fn em_metros(km: f64) -> f64 { km * mil() }
+
+    pub mod tempo {
+        pub fn em_segundos(min: u32) -> u32 { min * 60 }
+    }
+}
+---
+println!("{}", medidas::em_metros(2.5));
+println!("{}", medidas::tempo::em_segundos(3));
+# Ler e gravar arquivos | Cuidar do que pode falhar
+A: Gravar e ler podem falhar: o disco enche, o arquivo some. As funções devolvem Result. O lines percorre o texto linha por linha.
+use std::fs;
+---
+fs::write("notas.txt", "um\ndois").unwrap();
+match fs::read_to_string("notas.txt") {
+    Ok(t) => println!("{}", t.lines().count()),
+    Err(_) => println!("não abriu"),
+}
+println!("{}", fs::read_to_string("sumiu.txt").is_err());
+P: Grave Ana;9 e Rui;6 em notas.csv, uma por linha; Leia de volta; Mostre cada nome e nota: Ana tirou 9; Mostre a soma das notas; Tente ler outro.csv e mostre Arquivo não encontrado
+D: split_once(';') separa cada linha.
+U: fs::
+M:
+use std::fs;
+---
+fs::write("notas.csv", "Ana;9\nRui;6").unwrap();
+let texto = fs::read_to_string("notas.csv").unwrap();
+let mut soma = 0;
+for l in texto.lines() {
+    let (nome, nota) = l.split_once(';').unwrap();
+    println!("{nome} tirou {nota}");
+    soma += nota.parse::<i32>().unwrap();
+}
+println!("{soma}");
+if fs::read_to_string("outro.csv").is_err() {
+    println!("Arquivo não encontrado");
+}
+# Fazer ao mesmo tempo | Usar threads
+A: O spawn começa uma linha de execução, e o join espera e pega o resultado. O move entrega os dados para ela. O compilador não deixa dois mexerem no mesmo dado sem proteção.
+use std::thread;
+---
+let t = thread::spawn(|| (1..=100).sum::<i32>());
+println!("esperando");
+println!("{}", t.join().unwrap());
+P: Crie 3 threads, em que a de número i soma de 1 até 1000 vezes i, com i de 1 a 3; Guarde em um Vec; Espere todas e some os resultados; Mostre o total
+D: O move leva o i para dentro da closure.
+U: thread::spawn, join
+M:
+use std::thread;
+---
+let mut l = Vec::new();
+for i in 1..=3 {
+    l.push(thread::spawn(move || (1..=1000 * i).sum::<i32>()));
+}
+let mut total = 0;
+for t in l {
+    total += t.join().unwrap();
+}
+println!("{total}");
+# Compartilhar com segurança | Usar Arc e Mutex
+A: O Mutex guarda um valor e deixa entrar um de cada vez. O Arc permite vários donos entre threads. Juntos, resolvem a contagem compartilhada.
+use std::sync::{Arc, Mutex};
+use std::thread;
+---
+let c = Arc::new(Mutex::new(0));
+let d = Arc::clone(&c);
+thread::spawn(move || *d.lock().unwrap() += 5).join().unwrap();
+println!("{}", *c.lock().unwrap());
+P: Crie 4 threads, e cada uma soma 1 mil vezes no mesmo Mutex; Espere todas; Mostre o total, que precisa ser 4000
+D: Clone o Arc antes de cada thread.
+U: Arc, Mutex
+M:
+use std::sync::{Arc, Mutex};
+use std::thread;
+---
+let c = Arc::new(Mutex::new(0));
+let mut l = Vec::new();
+for _ in 0..4 {
+    let c = Arc::clone(&c);
+    l.push(thread::spawn(move || {
+        for _ in 0..1000 {
+            *c.lock().unwrap() += 1;
+        }
+    }));
+}
+for t in l {
+    t.join().unwrap();
+}
+println!("{}", *c.lock().unwrap());
+# Mandar mensagens | Usar canais
+A: Em vez de dividir memória, as threads podem conversar. Um canal tem quem manda e quem recebe. Quando todos os que mandam terminam, o laço acaba.
+use std::sync::mpsc;
+use std::thread;
+---
+let (manda, recebe) = mpsc::channel();
+thread::spawn(move || {
+    for i in 1..=3 {
+        manda.send(i * 10).unwrap();
+    }
+});
+for v in recebe {
+    println!("{v}");
+}
+P: Crie um canal; Uma thread manda os nomes ana, rui e bia; No main, receba cada um e mostre em maiúsculas; No fim, mostre quantos chegaram
+D: Conte dentro do laço que recebe.
+U: channel
+M:
+use std::sync::mpsc;
+use std::thread;
+---
+let (manda, recebe) = mpsc::channel();
+thread::spawn(move || {
+    for n in ["ana", "rui", "bia"] {
+        manda.send(n).unwrap();
+    }
+});
+let mut q = 0;
+for n in recebe {
+    println!("{}", n.to_uppercase());
+    q += 1;
+}
+println!("{q}");
+# Qualidade do código | Usar clippy, fmt e documentação
+A: O cargo traz ferramentas que deixam o código no padrão da comunidade. Rode antes de publicar, e os outros vão ler o seu projeto com facilidade.
+- cargo fmt: arruma o formato
+- cargo clippy: aponta o que pode melhorar
+- cargo doc: cria a documentação
+A: Comentários com três barras viram documentação. Se tiverem um exemplo, o cargo test executa o exemplo e avisa se ele parar de funcionar.
+- /// Devolve o dobro de n
+- fn dobro(n: i32) -> i32
+- cargo doc --open: abre no navegador
+Q: O que o clippy faz? | Dá sugestões para melhorar o código | Compila mais rápido | Baixa bibliotecas | Ele conhece centenas de erros comuns.
+Q: Como se escreve um comentário que vira documentação? | Com três barras | Com cerquilha | Com aspas | Ele fica em cima da função ou do tipo.
+O: Coloque em ordem, antes de publicar. | Escrever o código | cargo fmt | cargo clippy | cargo test | Publicar
+# Projeto: controle de estoque | Fazer um programa inteiro
+A: O projeto junta mapa, erros com nome, Display e um menu. Os métodos devolvem Result, e só o main decide o que mostrar.
+use std::collections::BTreeMap;
+---
+let mut e: BTreeMap<String, u32> = BTreeMap::new();
+*e.entry("pão".to_string()).or_insert(0) += 5;
+*e.entry("pão".to_string()).or_insert(0) += 2;
+println!("{e:?}");
+P: Leia comandos até vir sair; entra pão 5 soma no estoque; tira pão 3 diminui; lista mostra em ordem de nome: pão 2; Tirar mais do que há mostra Só há 2; Produto que não existe mostra Não encontrei; Número errado mostra Quantidade inválida
+D: Um enum de erros com três casos e o operador ? para passar adiante.
+E: entra pão 5;tira pão 3;tira pão 9;entra café 1;lista;sair => Só há 2 | café 1 | pão 2
+E: tira uva 1;entra pão x;lista;sair => Não encontrei | Quantidade inválida
+U: Result, ?
+M:
+use std::collections::BTreeMap;
+use std::fmt;
+@@pergunta
+
+enum Erro { Falta(u32), NaoAchei, Numero }
+
+impl fmt::Display for Erro {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Erro::Falta(n) => write!(f, "Só há {n}"),
+            Erro::NaoAchei => write!(f, "Não encontrei"),
+            Erro::Numero => write!(f, "Quantidade inválida"),
+        }
+    }
+}
+
+type Estoque = BTreeMap<String, u32>;
+
+fn executa(e: &mut Estoque, p: &[&str]) -> Result<(), Erro> {
+    let n: u32 = p[2].parse().map_err(|_| Erro::Numero)?;
+    if p[0] == "entra" {
+        *e.entry(p[1].to_string()).or_insert(0) += n;
+        return Ok(());
+    }
+    let atual = e.get_mut(p[1]).ok_or(Erro::NaoAchei)?;
+    if n > *atual {
+        return Err(Erro::Falta(*atual));
+    }
+    *atual -= n;
+    Ok(())
+}
+---
+let mut e = Estoque::new();
+loop {
+    let linha = pergunta("Comando? ");
+    let p: Vec<&str> = linha.split_whitespace().collect();
+    match p.as_slice() {
+        ["sair"] => break,
+        ["lista"] => {
+            for (nome, n) in &e {
+                println!("{nome} {n}");
+            }
+        }
+        ["entra" | "tira", _, _] => {
+            if let Err(x) = executa(&mut e, &p) {
+                println!("{x}");
+            }
+        }
+        _ => println!("Não conheço"),
+    }
+}

@@ -1,0 +1,131 @@
+<h1>Coleções e streams em Java</h1>
+<h2 id="l1">Listas que não mudam</h2>
+<p>Escolher entre List.of e ArrayList.</p>
+<p>List.of cria uma lista fixa: tentar mudar causa erro na hora. Para uma lista que cresce, crie um ArrayList, que pode começar com uma cópia da fixa.</p>
+<div class="lg"><pre>List&lt;String&gt; fixa = List.of(<span class="k-txt">"</span><span class="k-txt">a</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">b</span><span class="k-txt">"</span>);
+List&lt;String&gt; viva = <span class="k-chave">new</span> ArrayList&lt;&gt;(fixa);
+viva.add(<span class="k-txt">"</span><span class="k-txt">c</span><span class="k-txt">"</span>);
+System.out.println(viva.size());
+System.out.println(fixa.size());
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+2</pre>
+<div class="note"><p>Lembrete: Mostrar uma lista direto já usa colchetes e vírgulas.</p></div>
+<p><strong>Exercício:</strong> Crie uma lista fixa com seg, ter e qua; Tente acrescentar qui dentro de um try; Se der UnsupportedOperationException, mostre Lista fixa; Crie uma cópia que muda, acrescente qui e mostre a cópia.</p>
+<h2 id="l2">Três tipos de mapa</h2>
+<p>Escolher pela ordem.</p>
+<p>O HashMap não garante ordem. O TreeMap mantém as chaves ordenadas. O LinkedHashMap lembra a ordem em que você acrescentou.</p>
+<div class="lg"><pre>Map&lt;String, Integer&gt; m = <span class="k-chave">new</span> TreeMap&lt;&gt;();
+m.put(<span class="k-txt">"</span><span class="k-txt">uva</span><span class="k-txt">"</span>, <span class="k-num">3</span>);
+m.put(<span class="k-txt">"</span><span class="k-txt">caju</span><span class="k-txt">"</span>, <span class="k-num">5</span>);
+System.out.println(m);
+</pre></div>
+<p>Mostra:</p>
+<pre>{caju=5, uva=3}</pre>
+<div class="note"><p>Lembrete: Os dois são criados do mesmo jeito.</p></div>
+<p><strong>Exercício:</strong> Ponha manga 4, abacaxi 2 e caju 7 em um TreeMap e mostre; Faça o mesmo em um LinkedHashMap e mostre.</p>
+<h2 id="l3">Percorrer chave e valor</h2>
+<p>Usar entrySet.</p>
+<p>O entrySet entrega cada par inteiro. Com getKey e getValue, você não precisa buscar o valor de novo.</p>
+<div class="lg"><pre>Map&lt;String, Integer&gt; m = <span class="k-chave">new</span> TreeMap&lt;&gt;(Map.of(<span class="k-txt">"</span><span class="k-txt">a</span><span class="k-txt">"</span>, <span class="k-num">1</span>, <span class="k-txt">"</span><span class="k-txt">b</span><span class="k-txt">"</span>, <span class="k-num">2</span>));
+<span class="k-chave">for</span> (Map.Entry&lt;String, Integer&gt; e : m.entrySet()) {
+    System.out.println(e.getKey() + <span class="k-txt">"</span><span class="k-txt">=</span><span class="k-txt">"</span> + e.getValue());
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>a=1
+b=2</pre>
+<div class="note"><p>Lembrete: Some dentro do laço, fora do se.</p></div>
+<p><strong>Exercício:</strong> Use um TreeMap com Ana 9, Rui 6 e Bia 8; Mostre só quem tirou mais de 7, assim: Ana tirou 9; Mostre a soma de todas as notas.</p>
+<h2 id="l4">Contar com merge</h2>
+<p>Atualizar em uma linha.</p>
+<p>O merge junta o valor novo com o que já existe. Se a chave não existe, ele guarda o novo. Com Integer dois pontos sum, vira um contador.</p>
+<div class="lg"><pre>Map&lt;String, Integer&gt; c = <span class="k-chave">new</span> TreeMap&lt;&gt;();
+<span class="k-chave">for</span> (String p : <span class="k-txt">"</span><span class="k-txt">sol mar sol</span><span class="k-txt">"</span>.split(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>)) {
+    c.merge(p, <span class="k-num">1</span>, Integer::sum);
+}
+System.out.println(c);
+</pre></div>
+<p>Mostra:</p>
+<pre>{mar=1, sol=2}</pre>
+<div class="note"><p>Lembrete: split("") separa letra por letra.</p></div>
+<p><strong>Exercício:</strong> Conte as letras de banana com merge, em um TreeMap; A chave é um texto de uma letra; Mostre o mapa.</p>
+<h2 id="l5">Transformar com map</h2>
+<p>Encadear operações.</p>
+<p>O map do stream troca cada item por outro. O toList guarda o resultado. Dois pontos duplos apontam para um método que já existe.</p>
+<div class="lg"><pre>List&lt;String&gt; nomes = List.of(<span class="k-txt">"</span><span class="k-txt">ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">rui</span><span class="k-txt">"</span>);
+List&lt;String&gt; maior = nomes.stream()
+    .map(String::toUpperCase)
+    .toList();
+System.out.println(maior);
+</pre></div>
+<p>Mostra:</p>
+<pre>[ANA, RUI]</pre>
+<div class="note"><p>Lembrete: String::length devolve o tamanho.</p></div>
+<p><strong>Exercício:</strong> Com os nomes caju, uva e melancia, crie uma lista com o tamanho de cada um; Mostre a lista; Crie outra com cada nome seguido de um ponto de exclamação; Mostre.</p>
+<h2 id="l6">Perguntar ao grupo</h2>
+<p>Usar anyMatch e allMatch.</p>
+<p>Para saber se algum item passa em um teste, use anyMatch. Para saber se todos passam, allMatch. Eles param assim que têm a resposta.</p>
+<div class="lg"><pre>List&lt;Integer&gt; n = List.of(<span class="k-num">4</span>, <span class="k-num">7</span>, <span class="k-num">10</span>);
+System.out.println(n.stream().anyMatch(x -&gt; x &gt; <span class="k-num">9</span>));
+System.out.println(n.stream().allMatch(x -&gt; x &gt; <span class="k-num">5</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>true
+false</pre>
+<div class="note"><p>Lembrete: O count vem depois de um filter.</p></div>
+<p><strong>Exercício:</strong> Com as idades 12, 17, 15 e 20, mostre se há algum maior de idade; Mostre se todos têm mais de 10 anos; Mostre quantos têm menos de 18, com count.</p>
+<h2 id="l7">Agrupar</h2>
+<p>Usar groupingBy.</p>
+<p>O groupingBy separa os itens em grupos. Você diz qual é a chave, e ele devolve um mapa com uma lista para cada uma.</p>
+<div class="lg"><pre>List&lt;String&gt; p = List.of(<span class="k-txt">"</span><span class="k-txt">sol</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">mar</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">casa</span><span class="k-txt">"</span>);
+Map&lt;Integer, List&lt;String&gt;&gt; g = p.stream()
+    .collect(Collectors.groupingBy(String::length));
+System.out.println(g);
+</pre></div>
+<p>Mostra:</p>
+<pre>{3=[sol, mar], 4=[casa]}</pre>
+<div class="note"><p>Lembrete: groupingBy aceita três partes: a chave, TreeMap::new e o que fazer com o grupo.</p></div>
+<p><strong>Exercício:</strong> Crie o record Aluno, com nome e turma; Com Ana na A, Rui na B e Bia na A, conte quantos há em cada turma, com groupingBy e Collectors.counting; Use um TreeMap para manter a ordem; Mostre o mapa.</p>
+<h2 id="l8">Resumo de números</h2>
+<p>Usar IntStream.</p>
+<p>O mapToInt cria um stream de números, que já sabe somar, achar o maior e calcular a média. O summaryStatistics traz tudo de uma vez.</p>
+<div class="lg"><pre><span class="k-chave">var</span> r = List.of(<span class="k-num">3</span>, <span class="k-num">8</span>, <span class="k-num">4</span>).stream()
+    .mapToInt(x -&gt; x)
+    .summaryStatistics();
+System.out.println(r.getMax());
+System.out.println(r.getAverage());
+</pre></div>
+<p>Mostra:</p>
+<pre>8
+5.0</pre>
+<div class="note"><p>Lembrete: rangeClosed inclui o último número.</p></div>
+<p><strong>Exercício:</strong> Some os números de 1 a 100 com IntStream.rangeClosed; Mostre a soma; Com as notas 7, 9 e 5, mostre a menor e a média, com summaryStatistics.</p>
+<h2 id="l9">Ordenar com Comparator</h2>
+<p>Combinar critérios.</p>
+<p>O Comparator diz como comparar. Com thenComparing, você cria o desempate. O reversed vira a ordem.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Time</span>(String nome, <span class="k-chave">int</span> pontos) {}
+
+List&lt;Time&gt; t = <span class="k-chave">new</span> ArrayList&lt;&gt;(List.of(
+    <span class="k-chave">new</span> Time(<span class="k-txt">"</span><span class="k-txt">Verde</span><span class="k-txt">"</span>, <span class="k-num">7</span>), <span class="k-chave">new</span> Time(<span class="k-txt">"</span><span class="k-txt">Azul</span><span class="k-txt">"</span>, <span class="k-num">7</span>)));
+t.sort(Comparator.comparing(Time::pontos)
+    .thenComparing(Time::nome));
+System.out.println(t.get(<span class="k-num">0</span>).nome());
+</pre></div>
+<p>Mostra:</p>
+<pre>Azul</pre>
+<div class="note"><p>Lembrete: O reversed vem antes do thenComparing.</p></div>
+<p><strong>Exercício:</strong> Crie o record Filme, com nome e nota; Ordene Lua 8, Sol 9 e Mar 8 pela nota, da maior para a menor, e desempate pelo nome; Mostre os nomes, um por linha.</p>
+<h2 id="l10">Desafio: relatório da escola</h2>
+<p>Fazer tudo com streams.</p>
+<p>Vários passos em sequência contam uma história: pegue os alunos, fique com os aprovados, ordene e junte os nomes em um texto.</p>
+<div class="lg"><pre>String s = List.of(<span class="k-txt">"</span><span class="k-txt">rui</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">ana</span><span class="k-txt">"</span>).stream()
+    .sorted()
+    .collect(Collectors.joining(<span class="k-txt">"</span><span class="k-txt"> e </span><span class="k-txt">"</span>));
+System.out.println(s);
+</pre></div>
+<p>Mostra:</p>
+<pre>ana e rui</pre>
+<div class="note"><p>Lembrete: groupingBy com TreeMap::new e averagingInt.</p></div>
+<p><strong>Exercício:</strong> Crie o record Prova, com aluno, matéria e nota; Os dados são Ana, arte, 9, Rui, arte, 5, Ana, física, 7 e Rui, física, 8; Mostre a média de cada aluno em um TreeMap, com averagingInt; Mostre os aprovados em arte, com 6 ou mais; Mostre a melhor nota de todas.</p>

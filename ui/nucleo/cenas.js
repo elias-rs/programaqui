@@ -7,6 +7,7 @@ import { roda } from './python.js';
 import { prepara } from './git.js';
 import { caixa } from './caixa.js';
 import { historia, github } from './grafo.js';
+import { celular } from './tela.js';
 
 const passos = (L, ruim) => {
   const el = h('ol.c-passos', {}, L.map((t, i) => h('li', { cls: i === ruim ? 'ruim' : '' }, h('span.bola', {}, i + 1), t)));
@@ -172,7 +173,7 @@ const terminal = (prep, C) => {
 };
 // Código das outras linguagens e o que ele mostra
 const prog = (L, S, l) => {
-  const el = h('div.c-codigo.c-prog', {}, h('div.cod', {}, L.map((t, i) => h('div.ln', {}, h('span.num', {}, i + 1), h('span', {}, pinta(t, l)))))),
+  const el = h('div.c-codigo.c-prog', { cls: L.length > 17 ? 'longo' : '' }, h('div.cod', {}, L.map((t, i) => h('div.ln', {}, h('span.num', {}, i + 1), h('span', {}, pinta(t, l)))))),
     sai = h('pre.sai', { 'aria-label': 'Saída' }),
     tem = S.length > 0;
   if (tem) el.append(h('div.lado', {}, sai));
@@ -190,5 +191,19 @@ const pagina = P => {
     sai: () => (c && c.fecha(), (c = null))
   };
 };
-const TIPOS = { prog, pagina, passos, maquina, luz, codigo, janela: comJanela, terminal, fluxo, robo };
+// O código de uma tela e, ao lado, o celular com os toques acontecendo
+const ROT = { toca: 'Toque em', digita: 'Escreva em', liga: 'Mude', desliza: 'Mova' };
+export const conta = a => {
+  const [, v, r] = /^(\w+) ?(.*)$/.exec(a),
+    [q, x] = r.split('|');
+  return `${ROT[v]} ${q || 'a peça'}${x === undefined ? '' : `: ${x || '(vazio)'}`}`;
+};
+const tela = (L, T, A, l) => {
+  const c = celular(l === 'swift' ? 'ios' : 'android'),
+    faz = h('p.c-toque', { 'aria-live': 'off' }),
+    el = h('div.c-codigo.c-prog.c-tela', { cls: L.length > 15 ? 'longo' : '' }, h('div.cod', {}, L.map((t, i) => h('div.ln', {}, h('span.num', {}, i + 1), h('span', {}, pinta(t, l))))), h('div.lado', {}, c.el, A.length > 0 && faz));
+  c.el.inert = true;
+  return { el, n: T.length, vai: i => (c.mostra(T[i]), (faz.textContent = i ? conta(A[i - 1]) : '\u200b')) };
+};
+const TIPOS = { tela, prog, pagina, passos, maquina, luz, codigo, janela: comJanela, terminal, fluxo, robo };
 export const cena = ([k, ...a]) => TIPOS[k](...a);

@@ -1,0 +1,139 @@
+<h1>Trabalhar com textos em Java</h1>
+<h2 id="l1">Tamanho e posições</h2>
+<p>Pegar uma letra pelo número.</p>
+<p>Um texto é uma fila de letras. A primeira fica na posição zero, e a última fica no tamanho menos um. Pedir uma posição que não existe causa erro.</p>
+<div class="lg"><pre>String nome = <span class="k-txt">"</span><span class="k-txt">Bahia</span><span class="k-txt">"</span>;
+System.out.println(nome.length());
+System.out.println(nome.charAt(<span class="k-num">0</span>));
+System.out.println(nome.charAt(nome.length() - <span class="k-num">1</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>5
+B
+a</pre>
+<div class="note"><p>Lembrete: A última posição é o tamanho menos um.</p></div>
+<p><strong>Exercício:</strong> Guarde a palavra girassol; Mostre quantas letras ela tem; Mostre a primeira letra; Mostre a última letra.</p>
+<h2 id="l2">Letra por letra</h2>
+<p>Percorrer um texto.</p>
+<p>O laço também passa por textos. A cada volta, a variável recebe uma letra. Dá para mostrar, comparar ou contar.</p>
+<div class="lg"><pre><span class="k-chave">for</span> (<span class="k-chave">char</span> letra : <span class="k-txt">"</span><span class="k-txt">sol</span><span class="k-txt">"</span>.toCharArray()) {
+    System.out.println(letra);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>s
+o
+l</pre>
+<div class="note"><p>Lembrete: Junte o traço, um espaço e a letra.</p></div>
+<p><strong>Exercício:</strong> Percorra a palavra mar; Mostre cada letra com um traço antes, assim: - m.</p>
+<h2 id="l3">Contar uma letra</h2>
+<p>Usar um contador dentro do laço.</p>
+<p>Para contar, comece com zero antes do laço. Quando a letra for a procurada, some um. O resultado sai depois do laço.</p>
+<div class="lg"><pre><span class="k-chave">int</span> vezes = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">char</span> letra : <span class="k-txt">"</span><span class="k-txt">arara</span><span class="k-txt">"</span>.toCharArray()) {
+    <span class="k-chave">if</span> (letra == <span class="k-txt">'r'</span>) {
+        vezes++;
+    }
+}
+System.out.println(vezes);
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: O contador nasce antes do laço e aparece depois dele.</p></div>
+<p><strong>Exercício:</strong> Conte quantas letras a existem em banana; Mostre: A letra a aparece 3 vezes, com o número contado.</p>
+<h2 id="l4">Vogais</h2>
+<p>Ver se uma letra está em um grupo.</p>
+<p>Em vez de comparar com cinco letras, pergunte se a letra está dentro de um texto com as cinco. A função devolve o total.</p>
+<div class="lg"><pre><span class="k-chave">static</span> <span class="k-chave">int</span> <span class="k-func">vogais</span>(String texto) {
+    <span class="k-chave">int</span> n = <span class="k-num">0</span>;
+    <span class="k-chave">for</span> (<span class="k-chave">char</span> c : texto.toCharArray()) {
+        <span class="k-chave">if</span> (<span class="k-txt">"</span><span class="k-txt">aeiou</span><span class="k-txt">"</span>.indexOf(c) &gt;= <span class="k-num">0</span>) {
+            n++;
+        }
+    }
+    <span class="k-chave">return</span> n;
+}
+
+System.out.println(vogais(<span class="k-txt">"</span><span class="k-txt">escola</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>3</pre>
+<div class="note"><p>Lembrete: É a mesma ideia da aula, com a condição ao contrário.</p></div>
+<p><strong>Exercício:</strong> Crie a função consoantes, que recebe um texto e devolve quantas letras não são vogais; Mostre o resultado de caderno; Mostre o resultado de lousa.</p>
+<h2 id="l5">Maiúsculas e minúsculas</h2>
+<p>Comparar sem ligar para o tamanho.</p>
+<p>Para o computador, Sim e sim são textos diferentes. Passe os dois para minúsculas antes de comparar, e a pessoa pode escrever como quiser.</p>
+<div class="lg"><pre>String resposta = <span class="k-txt">"</span><span class="k-txt">SIM</span><span class="k-txt">"</span>;
+System.out.println(resposta.toLowerCase());
+<span class="k-chave">if</span> (resposta.toLowerCase().equals(<span class="k-txt">"</span><span class="k-txt">sim</span><span class="k-txt">"</span>)) {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">Combinado</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>sim
+Combinado</pre>
+<div class="note"><p>Lembrete: A mudança devolve um texto novo. O antigo continua igual.</p></div>
+<p><strong>Exercício:</strong> Guarde a cidade ilhéus e a sigla ba; Mostre a cidade em maiúsculas; Mostre a sigla em maiúsculas; Se a sigla em maiúsculas for BA, mostre Bahia.</p>
+<h2 id="l6">Procurar um pedaço</h2>
+<p>Saber se um texto contém outro.</p>
+<p>Você pode perguntar se um pedaço existe dentro do texto, se ele começa de um jeito ou se termina de outro. A resposta é verdadeiro ou falso.</p>
+<div class="lg"><pre>String arquivo = <span class="k-txt">"</span><span class="k-txt">foto.png</span><span class="k-txt">"</span>;
+<span class="k-chave">if</span> (arquivo.endsWith(<span class="k-txt">"</span><span class="k-txt">.png</span><span class="k-txt">"</span>)) {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">É uma imagem</span><span class="k-txt">"</span>);
+}
+<span class="k-chave">if</span> (arquivo.contains(<span class="k-txt">"</span><span class="k-txt">foto</span><span class="k-txt">"</span>)) {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">Tem foto no nome</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>É uma imagem
+Tem foto no nome</pre>
+<div class="note"><p>Lembrete: Conte dentro da mesma condição que mostra o nome.</p></div>
+<p><strong>Exercício:</strong> Percorra a lista nota.txt, praia.png, conta.txt e mapa.png; Mostre só os nomes que terminam com .txt; No fim, mostre a quantidade: 2 textos.</p>
+<h2 id="l7">Trocar um pedaço</h2>
+<p>Criar um texto corrigido.</p>
+<p>A troca procura um pedaço e põe outro no lugar, em todas as vezes que ele aparece. O texto original não muda: guarde o resultado.</p>
+<div class="lg"><pre>String frase = <span class="k-txt">"</span><span class="k-txt">eu gosto de xá</span><span class="k-txt">"</span>;
+String certa = frase.replace(<span class="k-txt">"</span><span class="k-txt">xá</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">chá</span><span class="k-txt">"</span>);
+System.out.println(certa);
+</pre></div>
+<p>Mostra:</p>
+<pre>eu gosto de chá</pre>
+<div class="note"><p>Lembrete: Nada é um texto vazio: duas aspas juntas.</p></div>
+<p><strong>Exercício:</strong> Guarde 12/05/2027; Troque as barras por traços e mostre; Guarde ana maria; Tire o espaço, trocando por nada, e mostre.</p>
+<h2 id="l8">Separar em palavras</h2>
+<p>Transformar um texto em lista.</p>
+<p>Separar corta o texto em pedaços sempre que encontra um sinal, como o espaço ou a vírgula. O resultado é uma lista, e você escolhe o pedaço pela posição.</p>
+<div class="lg"><pre>String frase = <span class="k-txt">"</span><span class="k-txt">o mar estava calmo</span><span class="k-txt">"</span>;
+List&lt;String&gt; palavras = <span class="k-chave">new</span> ArrayList&lt;&gt;(List.of(frase.split(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>)));
+System.out.println(palavras.size());
+System.out.println(palavras.get(<span class="k-num">1</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>4
+mar</pre>
+<div class="note"><p>Lembrete: O nome está na posição 0 e a cidade está na posição 2.</p></div>
+<p><strong>Exercício:</strong> Guarde Ana; 9; Salvador; Separe pelo ponto e vírgula; Mostre: Ana mora em Salvador, usando os pedaços; Mostre quantos pedaços são.</p>
+<h2 id="l9">Juntar uma lista</h2>
+<p>Transformar uma lista em texto.</p>
+<p>Juntar é o contrário de separar. Você escolhe o que vai entre um item e outro. Fica bem melhor do que somar os textos em um laço.</p>
+<div class="lg"><pre>List&lt;String&gt; frutas = List.of(<span class="k-txt">"</span><span class="k-txt">caju</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">manga</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">uva</span><span class="k-txt">"</span>);
+System.out.println(String.join(<span class="k-txt">"</span><span class="k-txt">, </span><span class="k-txt">"</span>, frutas));
+System.out.println(String.join(<span class="k-txt">"</span><span class="k-txt"> e </span><span class="k-txt">"</span>, frutas));
+</pre></div>
+<p>Mostra:</p>
+<pre>caju, manga, uva
+caju e manga e uva</pre>
+<div class="note"><p>Lembrete: Para grudar, o separador é um texto vazio.</p></div>
+<p><strong>Exercício:</strong> Guarde a lista casa, mar e sol; Mostre os itens separados por um traço com espaços, assim: casa - mar - sol; Mostre tudo grudado.</p>
+<h2 id="l10">Desafio: palíndromo</h2>
+<p>Ler de trás para a frente.</p>
+<p>Um palíndromo é igual nos dois sentidos, como ovo e arara. Uma forma de descobrir é inverter o texto e comparar com o original.</p>
+<div class="lg"><pre>String palavra = <span class="k-txt">"</span><span class="k-txt">roma</span><span class="k-txt">"</span>;
+String virada = <span class="k-chave">new</span> StringBuilder(palavra).reverse().toString();
+System.out.println(virada);
+</pre></div>
+<p>Mostra:</p>
+<pre>amor</pre>
+<div class="note"><p>Lembrete: Passe para minúsculas antes de inverter.</p></div>
+<p><strong>Exercício:</strong> Crie a função palindromo, que recebe um texto e responde verdadeiro se ele for igual ao contrário; Para radar, casa e osso, mostre o texto seguido de sim ou não, assim: radar sim; Letras maiúsculas não importam: teste também com Ana.</p>

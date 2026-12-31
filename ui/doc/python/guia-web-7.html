@@ -10,6 +10,7 @@
 p.textContent = <span class="k-txt">"Mudei pelo código"</span>;
 </pre></div>
 <div class="note"><p>Lembrete: Um id começa com sustenido no querySelector.</p></div>
+<p><strong>Exercício:</strong> Com JavaScript, mude o h1 para Bem-vinda, Ana; Mude o elemento de id pontos para 100.</p>
 <h2 id="l2">Reagir ao clique</h2>
 <p>Usar addEventListener.</p>
 <p>O addEventListener fica esperando um acontecimento. Quando ele chega, a função roda. O mais comum é o click.</p>
@@ -23,6 +24,7 @@ p.textContent = <span class="k-txt">"Mudei pelo código"</span>;
 });
 </pre></div>
 <div class="note"><p>Lembrete: Um addEventListener para cada botão.</p></div>
+<p><strong>Exercício:</strong> O botão de id mais soma 1; O botão de id zera volta para 0; O texto de id n mostra o número.</p>
 <h2 id="l3">Ler o que foi digitado</h2>
 <p>Usar value.</p>
 <p>O value de uma caixa é o texto que está nela. Ele vem sempre como texto, então transforme com Number antes de fazer conta.</p>
@@ -36,6 +38,7 @@ p.textContent = <span class="k-txt">"Mudei pelo código"</span>;
 });
 </pre></div>
 <div class="note"><p>Lembrete: Number.isNaN(a + b) descobre se algo não é número.</p></div>
+<p><strong>Exercício:</strong> No clique, mostre no parágrafo a soma das duas caixas; Se alguma não for número, mostre Digite dois números.</p>
 <h2 id="l4">Mudar a aparência</h2>
 <p>Ligar e desligar classes.</p>
 <p>Deixe as cores no CSS e, pelo JavaScript, só ligue ou desligue uma classe. O toggle troca: se tem, tira; se não tem, põe.</p>
@@ -49,6 +52,7 @@ p.textContent = <span class="k-txt">"Mudei pelo código"</span>;
 });
 </pre></div>
 <div class="note"><p>Lembrete: classList.toggle("aceso")</p></div>
+<p><strong>Exercício:</strong> No clique, ligue ou desligue a classe aceso na div de id lampada.</p>
 <h2 id="l5">Criar elementos</h2>
 <p>Montar a página a partir de uma lista.</p>
 <p>O createElement cria um elemento, e o append põe dentro de outro. Com um laço, uma lista de dados vira uma lista na tela.</p>
@@ -62,6 +66,7 @@ p.textContent = <span class="k-txt">"Mudei pelo código"</span>;
 }
 </pre></div>
 <div class="note"><p>Lembrete: Crie, escreva o texto e só depois ponha na lista.</p></div>
+<p><strong>Exercício:</strong> Para cada produto da lista, crie um li com o texto pão: R$ 2; Ponha todos no ol; Mude o parágrafo para 3 produtos, com a quantidade certa.</p>
 <h2 id="l6">Teclado</h2>
 <p>Reagir a uma tecla.</p>
 <p>O keydown acontece quando uma tecla é apertada, e o key diz qual foi. No formulário, o submit cuida do Enter e do botão de uma vez. O preventDefault impede a página de recarregar.</p>
@@ -75,6 +80,7 @@ p.textContent = <span class="k-txt">"Mudei pelo código"</span>;
 });
 </pre></div>
 <div class="note"><p>Lembrete: Ponha o keydown no document e compare e.key.</p></div>
+<p><strong>Exercício:</strong> A seta para cima, ArrowUp, soma 1 no texto; A seta para baixo, ArrowDown, tira 1; A tecla 0 volta para 0.</p>
 <h2 id="l7">Tempo</h2>
 <p>Fazer algo daqui a pouco.</p>
 <p>O setTimeout espera e faz uma vez. O setInterval repete, até você parar com clearInterval. O tempo é em milissegundos.</p>
@@ -88,6 +94,7 @@ p.textContent = <span class="k-txt">"Mudei pelo código"</span>;
 }, <span class="k-num">1000</span>);
 </pre></div>
 <div class="note"><p>Lembrete: Guarde o que o setInterval devolve, para poder parar.</p></div>
+<p><strong>Exercício:</strong> O h1 começa em 3; A cada 100 milissegundos, diminui 1; Quando chegar a zero, mostre Fogo! e pare.</p>
 <h2 id="l8">Guardar no navegador</h2>
 <p>Lembrar com localStorage.</p>
 <p>O localStorage guarda textos no navegador, e eles continuam lá depois de fechar a página. Para guardar listas e objetos, transforme em texto com JSON.</p>
@@ -100,6 +107,7 @@ localStorage.setItem(<span class="k-txt">"notas"</span>, <span class="k-func">JS
   localStorage.getItem(<span class="k-txt">"nome"</span>) + <span class="k-txt">" "</span> + notas[<span class="k-num">1</span>];
 </pre></div>
 <div class="note"><p>Lembrete: getItem devolve null quando a chave não existe. Use ?? para o reserva.</p></div>
+<p><strong>Exercício:</strong> No clique em Guardar, grave o que está na caixa com a chave recado; No clique em Ver, mostre no parágrafo o que está guardado, ou Nada guardado.</p>
 <h2 id="l9">Buscar dados</h2>
 <p>Entender fetch e await.</p>
 <p>O fetch busca dados em outro endereço. Como demora, usamos await para esperar a resposta sem travar a página. Aqui no programa não há internet, então veja a ideia.</p>
@@ -126,3 +134,4 @@ li.textContent = (tarefas[<span class="k-num">0</span>].feita ? <span class="k-t
 <span class="k-func">document</span>.querySelector(<span class="k-txt">"ul"</span>).append(li);
 </pre></div>
 <div class="note"><p>Lembrete: Uma função mostra() limpa o ul com replaceChildren() e cria tudo de novo.</p></div>
+<p><strong>Exercício:</strong> No envio do formulário, ponha uma tarefa nova na lista, com ○ na frente, e limpe a caixa; Caixa vazia não faz nada; Clicar em uma tarefa troca ○ por ✓ e de volta; O parágrafo mostra 1 de 2 feitas, com os números certos.</p>

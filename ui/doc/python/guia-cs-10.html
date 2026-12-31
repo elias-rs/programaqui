@@ -1,0 +1,179 @@
+<h1>Funções na prática em C#</h1>
+<h2 id="l1">Perguntas de sim ou não</h2>
+<p>Devolver verdadeiro ou falso.</p>
+<p>Uma função pode responder uma pergunta. O nome dela já parece uma pergunta, e o se fica fácil de ler.</p>
+<div class="lg"><pre><span class="k-chave">bool</span> <span class="k-func">MaiorDeIdade</span>(<span class="k-chave">int</span> idade)
+{
+    <span class="k-chave">return</span> idade &gt;= <span class="k-num">18</span>;
+}
+
+<span class="k-chave">if</span> (MaiorDeIdade(<span class="k-num">20</span>))
+{
+    Console.WriteLine(<span class="k-txt">"Pode votar"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Pode votar</pre>
+<div class="note"><p>Lembrete: A própria comparação já é a resposta: devolva direto.</p></div>
+<p><strong>Exercício:</strong> Crie a função aprovado, que recebe a nota inteira e a frequência e responde se a nota é 6 ou mais e a frequência é 75 ou mais; Para 7 e 80, 9 e 60, e 5 e 90, mostre aprovado ou reprovado.</p>
+<h2 id="l2">Fazer ou devolver</h2>
+<p>Escolher o papel da função.</p>
+<p>Uma função pode mostrar algo na tela ou devolver um valor. A que devolve serve em mais lugares, porque quem chama decide o que fazer com o resultado.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Dobro</span>(<span class="k-chave">int</span> n)
+{
+    <span class="k-chave">return</span> n * <span class="k-num">2</span>;
+}
+
+<span class="k-chave">void</span> <span class="k-func">Mostra</span>(<span class="k-chave">int</span> n)
+{
+    Console.WriteLine(<span class="k-txt">$"Valor: {n}"</span>);
+}
+
+Mostra(Dobro(<span class="k-num">4</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>Valor: 8</pre>
+<div class="note"><p>Lembrete: Passe o resultado de area direto para etiqueta.</p></div>
+<p><strong>Exercício:</strong> Crie a função area, que devolve largura vezes altura; Crie a função etiqueta, que recebe um nome e uma área e mostra Sala: 20 m2; Use as duas para Sala, 4 por 5, e Quarto, 3 por 3.</p>
+<h2 id="l3">Sair mais cedo</h2>
+<p>Evitar muitos recuos.</p>
+<p>Trate primeiro os casos simples e saia da função na hora. O caminho principal fica sem recuo, e a leitura melhora.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Frete</span>(<span class="k-chave">int</span> total)
+{
+    <span class="k-chave">if</span> (total &gt;= <span class="k-num">100</span>)
+    {
+        <span class="k-chave">return</span> <span class="k-num">0</span>;
+    }
+    <span class="k-chave">if</span> (total &gt;= <span class="k-num">50</span>)
+    {
+        <span class="k-chave">return</span> <span class="k-num">10</span>;
+    }
+    <span class="k-chave">return</span> <span class="k-num">20</span>;
+}
+
+Console.WriteLine(Frete(<span class="k-num">70</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: Cada se devolve um texto. O último caso não precisa de condição.</p></div>
+<p><strong>Exercício:</strong> Crie a função faixa, que recebe a idade e devolve criança até 11, adolescente até 17, adulto até 59 e idoso acima disso; Mostre o resultado para 8, 15, 30 e 70.</p>
+<h2 id="l4">Uma função usa a outra</h2>
+<p>Dividir o problema.</p>
+<p>Quando a conta tem etapas, faça uma função para cada uma. Assim você testa as partes separadas, e o programa principal vira um resumo.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Soma</span>(<span class="k-chave">int</span> a, <span class="k-chave">int</span> b)
+{
+    <span class="k-chave">return</span> a + b;
+}
+
+<span class="k-chave">int</span> <span class="k-func">SomaTres</span>(<span class="k-chave">int</span> a, <span class="k-chave">int</span> b, <span class="k-chave">int</span> c)
+{
+    <span class="k-chave">return</span> <span class="k-func">Soma</span>(Soma(a, b), c);
+}
+
+Console.WriteLine(SomaTres(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>6</pre>
+<div class="note"><p>Lembrete: O maior de três é o maior entre o terceiro e o maior dos dois primeiros.</p></div>
+<p><strong>Exercício:</strong> Crie maior, que recebe dois inteiros e devolve o maior; Crie maiorDeTres, que usa a função maior; Mostre o maior de 4, 9 e 7; Mostre o maior de 5, 5 e 2.</p>
+<h2 id="l5">Receber uma lista</h2>
+<p>Trabalhar com qualquer quantidade.</p>
+<p>Quando a função recebe uma lista, ela serve para três valores ou para três mil. Lá dentro, use um laço, como sempre.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Total</span>(List&lt;<span class="k-chave">int</span>&gt; precos)
+{
+    <span class="k-chave">int</span> soma = <span class="k-num">0</span>;
+    <span class="k-chave">foreach</span> (<span class="k-chave">int</span> p <span class="k-chave">in</span> precos)
+    {
+        soma += p;
+    }
+    <span class="k-chave">return</span> soma;
+}
+
+Console.WriteLine(Total([<span class="k-num">5</span>, <span class="k-num">8</span>, <span class="k-num">2</span>]));
+</pre></div>
+<p>Mostra:</p>
+<pre>15</pre>
+<div class="note"><p>Lembrete: Guarde a lista em uma variável para usar duas vezes.</p></div>
+<p><strong>Exercício:</strong> Crie a função acima, que recebe uma lista de notas e um limite e devolve quantas notas passam do limite; Mostre quantas passam de 7 em 8, 6, 10, 7 e 9; Mostre quantas passam de 9 na mesma lista.</p>
+<h2 id="l6">Montar um texto</h2>
+<p>Devolver a frase pronta.</p>
+<p>Uma função pode montar um texto e devolver. Quem chama pode mostrar, gravar em um arquivo ou mandar pela internet.</p>
+<div class="lg"><pre><span class="k-chave">string</span> <span class="k-func">Saudacao</span>(<span class="k-chave">string</span> nome, <span class="k-chave">int</span> hora)
+{
+    <span class="k-chave">if</span> (hora &lt; <span class="k-num">12</span>)
+    {
+        <span class="k-chave">return</span> <span class="k-txt">$"Bom dia, {nome}"</span>;
+    }
+    <span class="k-chave">return</span> <span class="k-txt">$"Boa tarde, {nome}"</span>;
+}
+
+Console.WriteLine(Saudacao(<span class="k-txt">"Lia"</span>, <span class="k-num">9</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>Bom dia, Lia</pre>
+<div class="note"><p>Lembrete: Se o número for menor que 10, ponha um 0 na frente.</p></div>
+<p><strong>Exercício:</strong> Crie a função relogio, que recebe horas e minutos e devolve no formato 08:05; Mostre 8 e 5; Mostre 14 e 30; Mostre 0 e 0.</p>
+<h2 id="l7">Conferir o que chega</h2>
+<p>Proteger a função.</p>
+<p>Uma função robusta confere os valores antes de usar. Se algo estiver errado, ela devolve um resultado combinado, em vez de quebrar.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Divide</span>(<span class="k-chave">int</span> a, <span class="k-chave">int</span> b)
+{
+    <span class="k-chave">if</span> (b == <span class="k-num">0</span>)
+    {
+        <span class="k-chave">return</span> <span class="k-num">0</span>;
+    }
+    <span class="k-chave">return</span> a / b;
+}
+
+Console.WriteLine(Divide(<span class="k-num">9</span>, <span class="k-num">2</span>));
+Console.WriteLine(Divide(<span class="k-num">9</span>, <span class="k-num">0</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>4
+0</pre>
+<div class="note"><p>Lembrete: Limitar um valor entre dois extremos é muito comum em jogos.</p></div>
+<p><strong>Exercício:</strong> Crie a função notaValida, que devolve 0 se a nota for negativa, 10 se passar de 10 e a própria nota nos outros casos; Mostre o resultado para -3, 14 e 7.</p>
+<h2 id="l8">Converter medidas</h2>
+<p>Usar números com vírgula.</p>
+<p>Funções de conversão são pequenas e muito úteis. O nome diz de onde e para onde vai o valor.</p>
+<div class="lg"><pre><span class="k-chave">double</span> <span class="k-func">MetrosEmPes</span>(<span class="k-chave">double</span> m)
+{
+    <span class="k-chave">return</span> m * <span class="k-num">3.28</span>;
+}
+
+Console.WriteLine(<span class="k-txt">$"{MetrosEmPes(2.0):F1}"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>6.6</pre>
+<div class="note"><p>Lembrete: Percorra uma lista de números com vírgula.</p></div>
+<p><strong>Exercício:</strong> Crie celsiusEmFahrenheit: multiplique por 1.8 e some 32; Mostre 0, 25 e 100 graus, assim: 25.0 C = 77.0 F, com uma casa.</p>
+<h2 id="l9">Mudar a lista recebida</h2>
+<p>Entender o que é compartilhado.</p>
+<p>Uma lista entregue a uma função é a mesma lista, e não uma cópia. Se a função mexe nela, quem chamou também vê a mudança.</p>
+<div class="lg"><pre><span class="k-chave">void</span> <span class="k-func">ZeraPrimeiro</span>(List&lt;<span class="k-chave">int</span>&gt; l)
+{
+    l[<span class="k-num">0</span>] = <span class="k-num">0</span>;
+}
+
+List&lt;<span class="k-chave">int</span>&gt; notas = [<span class="k-num">9</span>, <span class="k-num">8</span>];
+ZeraPrimeiro(notas);
+Console.WriteLine(notas[<span class="k-num">0</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>0</pre>
+<div class="note"><p>Lembrete: Percorra pelas posições, porque é preciso trocar o valor guardado.</p></div>
+<p><strong>Exercício:</strong> Crie a função dobraTodos, que recebe uma lista de inteiros e dobra cada item dentro dela mesma; Chame com 3, 5 e 8; Mostre os itens depois da chamada, um por linha.</p>
+<h2 id="l10">Desafio: caixa de ferramentas</h2>
+<p>Criar um conjunto de funções.</p>
+<p>Bibliotecas nascem assim: funções pequenas, bem nomeadas, que trabalham juntas. Antes de escrever, diga em uma frase o que cada uma faz.</p>
+<div class="lg"><pre><span class="k-chave">int</span> <span class="k-func">Quadrado</span>(<span class="k-chave">int</span> n)
+{
+    <span class="k-chave">return</span> n * n;
+}
+
+Console.WriteLine(Quadrado(<span class="k-num">3</span>) + Quadrado(<span class="k-num">4</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>25</pre>
+<div class="note"><p>Lembrete: Comece com o primeiro item da lista e compare com os outros.</p></div>
+<p><strong>Exercício:</strong> Crie menorValor e maiorValor, que recebem uma lista de inteiros; Crie amplitude, que usa as duas e devolve a diferença; Com as temperaturas 22, 31, 19 e 27, mostre o menor, o maior e a amplitude, um por linha.</p>

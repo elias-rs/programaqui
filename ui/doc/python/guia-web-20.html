@@ -1,0 +1,249 @@
+<h1>Objetos que trabalham juntos</h1>
+<h2 id="l1">Objeto dentro de objeto</h2>
+<p>Montar com peças.</p>
+<p>Um objeto pode ter outro como parte. O carro tem um motor. Para ligar o carro, ele pede ao motor.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Motor {
+  <span class="k-chave">constructor</span>() {
+    <span class="k-chave">this</span>.ligado = <span class="k-chave">false</span>;
+  }
+
+  liga() {
+    <span class="k-chave">this</span>.ligado = <span class="k-chave">true</span>;
+  }
+}
+
+<span class="k-chave">class</span> Carro {
+  <span class="k-chave">constructor</span>(motor) {
+    <span class="k-chave">this</span>.motor = motor;
+  }
+
+  parte() {
+    <span class="k-chave">this</span>.motor.liga();
+    <span class="k-chave">return</span> <span class="k-txt">"Andando"</span>;
+  }
+}
+
+<span class="k-chave">const</span> c = <span class="k-chave">new</span> Carro(<span class="k-chave">new</span> Motor());
+console.log(c.parte());
+</pre></div>
+<p>Mostra:</p>
+<pre>Andando</pre>
+<div class="note"><p>Lembrete: O celular nunca mexe na carga direto: ele pede para a bateria.</p></div>
+<p><strong>Exercício:</strong> Crie Bateria, com carga; O método gasta recebe um número e diminui a carga; Crie Celular, que tem uma bateria; O método liga gasta 5, e o método video gasta 20; Comece com 100, faça 3 vídeos e 2 ligações; Mostre a carga que sobrou.</p>
+<h2 id="l2">Um para muitos</h2>
+<p>Guardar objetos em um objeto.</p>
+<p>Uma escola tem muitos alunos. O objeto maior guarda a lista dos menores e responde perguntas sobre o grupo.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Livro {
+  <span class="k-chave">constructor</span>(titulo, paginas) {
+    <span class="k-chave">this</span>.titulo = titulo;
+    <span class="k-chave">this</span>.paginas = paginas;
+  }
+}
+
+<span class="k-chave">class</span> Estante {
+  <span class="k-chave">constructor</span>() {
+    <span class="k-chave">this</span>.livros = [];
+  }
+
+  poe(l) {
+    <span class="k-chave">this</span>.livros.push(l);
+  }
+}
+
+<span class="k-chave">const</span> e = <span class="k-chave">new</span> Estante();
+e.poe(<span class="k-chave">new</span> Livro(<span class="k-txt">"Iracema"</span>, <span class="k-num">120</span>));
+console.log(e.livros.length);
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: O método poe cria o objeto lá dentro.</p></div>
+<p><strong>Exercício:</strong> Crie Item, com nome, preço e quantidade; Crie Carrinho, com uma lista de itens; O método poe recebe nome, preço e quantidade, cria o item e guarda; O método total soma preço vezes quantidade; Ponha pão 2 x 6, queijo 20 x 1 e suco 8 x 2, em que o primeiro número é o preço; Mostre quantos itens há e o total.</p>
+<h2 id="l3">Procurar dentro do objeto</h2>
+<p>Devolver a posição.</p>
+<p>Para mexer em um item do grupo, primeiro ache onde ele está. Um método de busca devolve a posição, ou menos um se não achar.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Lista {
+  <span class="k-chave">constructor</span>() {
+    <span class="k-chave">this</span>.nomes = [];
+  }
+
+  onde(nome) {
+    <span class="k-chave">for</span> (<span class="k-chave">let</span> i = <span class="k-num">0</span>; i &lt; <span class="k-chave">this</span>.nomes.length; i++) {
+      <span class="k-chave">if</span> (<span class="k-chave">this</span>.nomes[i] === nome) {
+        <span class="k-chave">return</span> i;
+      }
+    }
+    <span class="k-chave">return</span> -<span class="k-num">1</span>;
+  }
+}
+
+<span class="k-chave">const</span> l = <span class="k-chave">new</span> Lista();
+l.nomes.push(<span class="k-txt">"Ana"</span>);
+console.log(l.onde(<span class="k-txt">"Ana"</span>));
+console.log(l.onde(<span class="k-txt">"Rui"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>0
+-1</pre>
+<div class="note"><p>Lembrete: Os dois métodos usam a mesma busca.</p></div>
+<p><strong>Exercício:</strong> Crie Contato, com nome e telefone; Crie Agenda, com uma lista de contatos; O método guarda acrescenta, ou troca o telefone se o nome já existir; O método telefone devolve o número ou não achei; Guarde Ana 1111, Rui 2222 e Ana 3333; Mostre o telefone de Ana, o de Bia e a quantidade de contatos.</p>
+<h2 id="l4">Cada um com o seu trabalho</h2>
+<p>Separar cálculo e tela.</p>
+<p>Um objeto que calcula não deveria mostrar nada na tela. Outro cuida de mostrar. Assim o cálculo serve também para um site ou um aplicativo.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Medidas {
+  <span class="k-chave">constructor</span>(valores) {
+    <span class="k-chave">this</span>.valores = valores;
+  }
+
+  maior() {
+    <span class="k-chave">return</span> <span class="k-func">Math</span>.max(...<span class="k-chave">this</span>.valores);
+  }
+}
+
+<span class="k-chave">function</span> mostra(m) {
+  console.log(<span class="k-txt">`</span><span class="k-txt">Maior: </span><span class="k-txt">${</span>m.maior()<span class="k-txt">}</span><span class="k-txt">`</span>);
+}
+
+mostra(<span class="k-chave">new</span> Medidas([<span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">2</span>]));
+</pre></div>
+<p>Mostra:</p>
+<pre>Maior: 9</pre>
+<div class="note"><p>Lembrete: A função usa os métodos e só monta a frase.</p></div>
+<p><strong>Exercício:</strong> Crie Boletim, com nome e uma lista de notas inteiras; Os métodos media, com vírgula, e situacao, que devolve aprovado a partir de 6, não mostram nada; Crie a função imprime, que mostra: Ana: 7.5 (aprovado); Use para Ana, 7 e 8, e Rui, 4 e 5.</p>
+<h2 id="l5">Estados</h2>
+<p>Dizer o que pode acontecer agora.</p>
+<p>Um pedido passa por etapas, e nem toda ação vale em toda etapa. Guarde o estado e deixe cada método conferir se ele é o certo.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Porta {
+  <span class="k-chave">constructor</span>() {
+    <span class="k-chave">this</span>.estado = <span class="k-txt">"fechada"</span>;
+  }
+
+  abre() {
+    <span class="k-chave">if</span> (<span class="k-chave">this</span>.estado === <span class="k-txt">"fechada"</span>) {
+      <span class="k-chave">this</span>.estado = <span class="k-txt">"aberta"</span>;
+    }
+  }
+}
+
+<span class="k-chave">const</span> p = <span class="k-chave">new</span> Porta();
+p.abre();
+console.log(p.estado);
+</pre></div>
+<p>Mostra:</p>
+<pre>aberta</pre>
+<div class="note"><p>Lembrete: Cada método começa conferindo o estado.</p></div>
+<p><strong>Exercício:</strong> Crie Pedido, que começa como novo; O método paga só vale se for novo e muda para pago; O método envia só vale se for pago e muda para enviado; O que não vale não muda nada; Chame envia, paga, paga e envia, mostrando o estado depois de cada um.</p>
+<h2 id="l6">Guardar o histórico</h2>
+<p>Registrar cada mudança.</p>
+<p>Sistemas sérios guardam o que aconteceu, e não só o resultado. Cada ação acrescenta uma linha no histórico.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Termostato {
+  <span class="k-chave">constructor</span>() {
+    <span class="k-chave">this</span>.graus = <span class="k-num">20</span>;
+    <span class="k-chave">this</span>.historico = [];
+  }
+
+  muda(n) {
+    <span class="k-chave">this</span>.historico.push(<span class="k-txt">`</span><span class="k-txt">${</span><span class="k-chave">this</span>.graus<span class="k-txt">}</span><span class="k-txt"> para </span><span class="k-txt">${</span>n<span class="k-txt">}</span><span class="k-txt">`</span>);
+    <span class="k-chave">this</span>.graus = n;
+  }
+}
+
+<span class="k-chave">const</span> t = <span class="k-chave">new</span> Termostato();
+t.muda(<span class="k-num">23</span>);
+console.log(t.historico[<span class="k-num">0</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>20 para 23</pre>
+<div class="note"><p>Lembrete: Registre dentro de cada caminho do se.</p></div>
+<p><strong>Exercício:</strong> Crie Estoque, com quantidade 0 e um histórico; O método entra soma e registra +10; O método sai diminui, se houver, e registra -4, ou registra faltou; Faça entra 10, sai 4, sai 9 e entra 5; Mostre o histórico, uma linha para cada; Mostre a quantidade.</p>
+<h2 id="l7">Simular o tempo</h2>
+<p>Fazer o mundo andar em passos.</p>
+<p>Uma simulação avança um passo de cada vez. Em cada passo, todos os objetos fazem o que têm que fazer.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Bola {
+  <span class="k-chave">constructor</span>() {
+    <span class="k-chave">this</span>.y = <span class="k-num">0</span>;
+    <span class="k-chave">this</span>.vel = <span class="k-num">2</span>;
+  }
+
+  passo() {
+    <span class="k-chave">this</span>.y += <span class="k-chave">this</span>.vel;
+  }
+}
+
+<span class="k-chave">const</span> b = <span class="k-chave">new</span> Bola();
+<span class="k-chave">for</span> (<span class="k-chave">let</span> i = <span class="k-num">0</span>; i &lt; <span class="k-num">3</span>; i++) {
+  b.passo();
+}
+console.log(b.y);
+</pre></div>
+<p>Mostra:</p>
+<pre>6</pre>
+<div class="note"><p>Lembrete: Dentro do laço, decida se o coelho anda pelo número do passo.</p></div>
+<p><strong>Exercício:</strong> Crie Coelho, com posição 0 e salto 3, e o método anda, que soma o salto; Crie Tartaruga, com posição 0, e o método anda, que soma 1; O coelho dorme nos passos 4 a 12; Faça 14 passos; Mostre as posições dos dois e quem está na frente.</p>
+<h2 id="l8">Um gerador de números</h2>
+<p>Sortear sempre igual.</p>
+<p>O computador sorteia com uma conta. Partindo do mesmo número, a sequência é sempre a mesma. Isso ajuda a testar jogos.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Sorteio {
+  <span class="k-chave">constructor</span>(semente) {
+    <span class="k-chave">this</span>.semente = semente;
+  }
+
+  proximo() {
+    <span class="k-chave">this</span>.semente = (<span class="k-chave">this</span>.semente * <span class="k-num">17</span> + <span class="k-num">43</span>) % <span class="k-num">100</span>;
+    <span class="k-chave">return</span> <span class="k-chave">this</span>.semente;
+  }
+}
+
+<span class="k-chave">const</span> s = <span class="k-chave">new</span> Sorteio(<span class="k-num">7</span>);
+console.log(s.proximo());
+console.log(s.proximo());
+</pre></div>
+<p>Mostra:</p>
+<pre>62
+97</pre>
+<div class="note"><p>Lembrete: Atualize a semente antes de calcular o resultado.</p></div>
+<p><strong>Exercício:</strong> Crie Dado, com uma semente, que a cada jogada faz semente vezes 29 mais 11, com resto por 97; O método joga devolve de 1 a 6: o resto da semente por 6, mais 1; Com semente 5, jogue 6 vezes e mostre cada resultado; Mostre a soma.</p>
+<h2 id="l9">Ler e escrever objetos</h2>
+<p>Transformar em texto e voltar.</p>
+<p>Para guardar objetos em um arquivo, transforme cada um em uma linha de texto. Para ler, separe a linha e crie o objeto de novo.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Ponto {
+  <span class="k-chave">constructor</span>(x, y) {
+    <span class="k-chave">this</span>.x = x;
+    <span class="k-chave">this</span>.y = y;
+  }
+
+  linha() {
+    <span class="k-chave">return</span> <span class="k-txt">`</span><span class="k-txt">${</span><span class="k-chave">this</span>.x<span class="k-txt">}</span><span class="k-txt">;</span><span class="k-txt">${</span><span class="k-chave">this</span>.y<span class="k-txt">}</span><span class="k-txt">`</span>;
+  }
+}
+
+<span class="k-chave">function</span> le(t) {
+  <span class="k-chave">const</span> p = t.split(<span class="k-txt">";"</span>);
+  <span class="k-chave">return</span> <span class="k-chave">new</span> Ponto(<span class="k-func">Number</span>(p[<span class="k-num">0</span>]), <span class="k-func">Number</span>(p[<span class="k-num">1</span>]));
+}
+
+console.log(le(<span class="k-txt">"3;7"</span>).y);
+console.log(<span class="k-chave">new</span> Ponto(<span class="k-num">1</span>, <span class="k-num">2</span>).linha());
+</pre></div>
+<p>Mostra:</p>
+<pre>7
+1;2</pre>
+<div class="note"><p>Lembrete: O segundo pedaço precisa virar número.</p></div>
+<p><strong>Exercício:</strong> Crie Aluno, com nome e nota, e o método linha, que devolve Ana; 9; Crie a função leAluno, que faz o contrário; Leia as linhas Ana; 9 e Rui; 6; Some 1 na nota de cada um; Mostre as linhas novas.</p>
+<h2 id="l10">Desafio: biblioteca</h2>
+<p>Emprestar e devolver.</p>
+<p>Um sistema pequeno já tem as peças de um grande: objetos, regras, busca e mensagens claras. Comece pelas perguntas que ele precisa responder.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Livro {
+  <span class="k-chave">constructor</span>(titulo) {
+    <span class="k-chave">this</span>.titulo = titulo;
+    <span class="k-chave">this</span>.livre = <span class="k-chave">true</span>;
+  }
+}
+
+<span class="k-chave">const</span> l = <span class="k-chave">new</span> Livro(<span class="k-txt">"Iracema"</span>);
+l.livre = <span class="k-chave">false</span>;
+console.log(l.livre ? <span class="k-txt">"na estante"</span> : <span class="k-txt">"emprestado"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>emprestado</pre>
+<div class="note"><p>Lembrete: Use uma busca que devolve a posição do livro.</p></div>
+<p><strong>Exercício:</strong> Crie Livro, com título e quem está com ele, vazio no começo; Crie Biblioteca, com os livros; O método empresta recebe título e pessoa e devolve ok, já saiu ou não existe; O método devolve libera o livro; Cadastre Iracema e Vidas Secas; Empreste Iracema para Ana, depois para Rui, e Dom Casmurro para Rui; Devolva Iracema e empreste para Rui; Mostre a resposta de cada empréstimo.</p>

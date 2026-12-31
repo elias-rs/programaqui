@@ -108,20 +108,21 @@ aplica(listOf(1, 2, 3)) { it + 10 }
 # Pensar em Compose | Entender as telas do Android
 A: No Jetpack Compose, a tela é feita de funções. Cada função descreve uma peça, e quando os dados mudam, a tela se redesenha sozinha.
 @Composable
-fun Contador() {
+fun Tela() {
     var n by remember { mutableStateOf(0) }
     Column {
         Text("Cliques: $n")
         Button(onClick = { n++ }) { Text("Somar") }
     }
 }
-A: Para ver uma tela do Compose funcionando, use o Android Studio, que é gratuito e tem um celular simulado. Aqui, treinamos a ideia: o estado muda, e a tela é escrita de novo.
+E: toca Somar;toca Somar
+A: O estado guarda os dados. O clique muda o estado, e a função é chamada de novo para desenhar a tela. Mais adiante, você cria telas assim no celular simulado.
 - Estado: os dados que mudam
 - Função de tela: lê o estado e descreve as peças
 - Clique: muda o estado
 Q: Em Compose, o que faz a tela mudar? | Mudar o estado | Chamar print | Reiniciar o celular | A função é chamada de novo com os dados novos.
 Q: O que o Column faz? | Põe as peças uma embaixo da outra | Soma os números | Grava um arquivo | Para pôr lado a lado, existe o Row.
-Q: Onde ver uma tela de Compose rodando? | No Android Studio | No terminal | No bloco de notas | O Android Studio tem a prévia e o celular simulado.
+Q: O que o remember faz? | Guarda o valor entre um desenho e outro | Apaga a tela | Cria um botão | Sem ele, o contador voltaria a zero a cada desenho.
 # Projeto: contador com telas de texto | Treinar estado e tela
 A: Vamos imitar o Compose no terminal. Uma função recebe o estado e mostra a tela. O laço lê o comando, cria o estado novo e chama a função de novo.
 data class Estado(val n: Int = 0)

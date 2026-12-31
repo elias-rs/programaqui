@@ -1,0 +1,1157 @@
+=== Objetos na prática
+# Objetos que mudam | Atualizar dados com métodos
+A: Um objeto junta os dados e as ações que mexem neles. O resto do programa pede a ação, sem mudar os dados por fora.
+class Placar:
+    pontos: int = 0
+    def marca(self, n: int):
+        self.pontos += n
+
+p = Placar()
+p.marca(3)
+p.marca(2)
+print(p.pontos)
+P: Crie o tipo Lampada, que começa apagada e conta quantas vezes foi trocada; O método troca acende ou apaga e soma 1 na contagem; Troque três vezes; Mostre acesa ou apagada; Mostre a contagem
+D: Trocar é guardar o contrário do valor atual.
+M:
+class Lampada:
+    acesa: bool = False
+    trocas: int = 0
+    def troca(self):
+        self.acesa = not self.acesa
+        self.trocas += 1
+
+l = Lampada()
+for i in range(3):
+    l.troca()
+print("acesa" if l.acesa else "apagada")
+print(l.trocas)
+# Regras dentro do objeto | Recusar o que não pode
+A: O método é o lugar certo para as regras. Ele confere, muda se puder e responde se deu certo.
+class Tanque:
+    limite: int
+    litros: int = 0
+    def enche(self, n: int) -> bool:
+        if self.litros + n > self.limite:
+            return False
+        self.litros += n
+        return True
+
+t = Tanque(50)
+if not t.enche(80):
+    print("Não cabe")
+print(t.litros)
+P: Crie o tipo Onibus, com a quantidade de lugares; O método sobe recebe quantas pessoas querem entrar e só deixa se couberem todas; Com 40 lugares, tente 25, depois 20 e depois 15; Para cada um, mostre subiram ou lotado; No fim, mostre quantos lugares sobram
+D: Guarde os ocupados e compare com os lugares.
+M:
+class Onibus:
+    lugares: int
+    ocupados: int = 0
+    def sobe(self, n: int) -> bool:
+        if self.ocupados + n > self.lugares:
+            return False
+        self.ocupados += n
+        return True
+
+o = Onibus(40)
+for n in [25, 20, 15]:
+    print("subiram" if o.sobe(n) else "lotado")
+print(o.lugares - o.ocupados)
+# O objeto se apresenta | Montar um resumo
+A: Um método que devolve um texto evita repetir a mesma frase pelo programa. Se o formato mudar, você mexe em um lugar só.
+class Musica:
+    nome: str
+    segundos: int
+    def resumo(self) -> str:
+        return f"{self.nome}: {self.segundos // 60} min"
+
+m = Musica("Aquarela", 250)
+print(m.resumo())
+P: Crie o tipo Filme, com título, ano e nota; O método ficha devolve: Central do Brasil (1998), nota 9; Crie esse filme e O Auto da Compadecida, de 2000, com nota 10; Mostre as duas fichas
+D: O método devolve o texto, e quem chama mostra.
+M:
+class Filme:
+    titulo: str
+    ano: int
+    nota: int
+    def ficha(self) -> str:
+        return f"{self.titulo} ({self.ano}), nota {self.nota}"
+
+a = Filme("Central do Brasil", 1998, 9)
+b = Filme("O Auto da Compadecida", 2000, 10)
+print(a.ficha())
+print(b.ficha())
+# Um método usa o outro | Reaproveitar dentro do objeto
+A: Dentro do objeto, um método pode chamar outro. Assim a regra fica escrita uma vez, e os outros métodos aproveitam.
+class Quadrado:
+    lado: int
+    def area(self) -> int:
+        return self.lado * self.lado
+    def grande(self) -> bool:
+        return self.area() > 100
+
+q = Quadrado(12)
+print("grande" if q.grande() else "pequeno")
+P: Crie o tipo Produto, com nome, preço e quantidade; O método total devolve preço vezes quantidade; O método linha usa total e devolve: caneta: 3 x 2 = 6; Crie caneta, preço 2, quantidade 3, e caderno, preço 15, quantidade 2; Mostre as duas linhas
+D: Primeiro a quantidade, depois o preço.
+M:
+class Produto:
+    nome: str
+    preco: int
+    quantidade: int
+    def total(self) -> int:
+        return self.preco * self.quantidade
+    def linha(self) -> str:
+        return f"{self.nome}: {self.quantidade} x {self.preco} = {self.total()}"
+
+a = Produto("caneta", 2, 3)
+b = Produto("caderno", 15, 2)
+print(a.linha())
+print(b.linha())
+# Objeto com lista | Guardar muitos itens
+A: Um dos dados do objeto pode ser uma lista. Ela nasce vazia, e os métodos cuidam de acrescentar e de contar.
+class Turma:
+    alunos: list[str] = []
+    def entra(self, nome: str):
+        self.alunos.append(nome)
+
+t = Turma()
+t.entra("Ana")
+t.entra("Rui")
+print(len(t.alunos))
+P: Crie o tipo Cofrinho, com uma lista de moedas em centavos; O método guarda acrescenta uma moeda; O método total devolve a soma; Guarde 50, 25, 100 e 5; Mostre quantas moedas há; Mostre o total
+D: A soma percorre a lista do próprio objeto.
+M:
+class Cofrinho:
+    moedas: list[int] = []
+    def guarda(self, valor: int):
+        self.moedas.append(valor)
+    def total(self) -> int:
+        soma = 0
+        for m in self.moedas:
+            soma += m
+        return soma
+
+c = Cofrinho()
+for v in [50, 25, 100, 5]:
+    c.guarda(v)
+print(len(c.moedas))
+print(c.total())
+# Lista de objetos | Escolher pelo que cada um tem
+A: Percorra a lista e pergunte a cada objeto. A resposta pode vir de um dado ou de um método.
+class Cao:
+    nome: str
+    peso: int
+
+for c in [Cao("Bob", 8), Cao("Thor", 35)]:
+    if c.peso > 20:
+        print(f"{c.nome} é grande")
+P: Crie o tipo Planta, com nome e dias sem água; O método sede responde se passaram 3 dias ou mais; Crie samambaia 4, cacto 1 e manjericão 3 em uma lista; Mostre: Regar samambaia, só para as que precisam; Mostre quantas são
+D: Conte dentro do mesmo se.
+M:
+class Planta:
+    nome: str
+    dias: int
+    def sede(self) -> bool:
+        return self.dias >= 3
+
+plantas = [Planta("samambaia", 4), Planta("cacto", 1), Planta("manjericão", 3)]
+n = 0
+for p in plantas:
+    if p.sede():
+        print(f"Regar {p.nome}")
+        n += 1
+print(n)
+# Mudar todos da lista | Passar uma ordem para cada um
+A: Um laço também serve para mandar todos os objetos fazerem algo. Cada um muda os seus próprios dados.
+class Carro:
+    km: int
+    def anda(self, n: int):
+        self.km += n
+
+carros = [Carro(100), Carro(5000)]
+for c in carros:
+    c.anda(50)
+print(carros[0].km)
+print(carros[1].km)
+P: Crie o tipo Funcionario, com nome e salário inteiro; O método aumenta recebe uma porcentagem inteira e soma ao salário; Crie Ana, 2000, e Rui, 3000; Dê 10% para os dois; Mostre: Ana: 2200, e o mesmo para o Rui
+D: Salário vezes a porcentagem, dividido por 100.
+M:
+class Funcionario:
+    nome: str
+    salario: int
+    def aumenta(self, porcento: int):
+        self.salario += self.salario * porcento // 100
+
+equipe = [Funcionario("Ana", 2000), Funcionario("Rui", 3000)]
+for f in equipe:
+    f.aumenta(10)
+for f in equipe:
+    print(f"{f.nome}: {f.salario}")
+# Ordenar objetos | Escolher o critério
+A: Para ordenar objetos, diga qual dado vale na comparação. O mesmo grupo pode aparecer por nome ou por idade.
+class Time:
+    nome: str
+    pontos: int
+
+times = [Time("Azul", 7), Time("Verde", 12)]
+times.sort(key=lambda t: t.pontos, reverse=True)
+print(times[0].nome)
+P: Crie o tipo Corredor, com nome e tempo em segundos; Crie Lia 62, Davi 58 e Téo 71; Ordene do menor tempo para o maior; Mostre: 1. Davi 58, e assim por diante; Depois ordene por nome e mostre só o primeiro nome
+D: Ordene duas vezes, cada uma com o seu critério.
+M:
+class Corredor:
+    nome: str
+    tempo: int
+
+c = [Corredor("Lia", 62), Corredor("Davi", 58), Corredor("Téo", 71)]
+c.sort(key=lambda x: x.tempo)
+for i in range(len(c)):
+    print(f"{i + 1}. {c[i].nome} {c[i].tempo}")
+c.sort(key=lambda x: x.nome)
+print(c[0].nome)
+# Um objeto recebe outro | Fazer os dois conversarem
+A: Um método pode receber outro objeto. Assim dois objetos trabalham juntos, e cada um cuida dos seus dados.
+class Copo:
+    ml: int
+    def despeja(self, outro: Copo):
+        outro.ml += self.ml
+        self.ml = 0
+
+a = Copo(200)
+b = Copo(50)
+a.despeja(b)
+print(a.ml)
+print(b.ml)
+P: Crie o tipo Conta, com dono e saldo; O método transfere recebe outra conta e um valor, e só passa se houver saldo, respondendo se deu certo; Ana tem 100 e Rui tem 20; Passe 70 de Ana para Rui; Tente passar mais 50; Mostre feito ou recusado a cada vez; Mostre os dois saldos
+D: Tire de um e ponha no outro no mesmo método.
+M:
+class Conta:
+    dono: str
+    saldo: int
+    def transfere(self, outra: Conta, valor: int) -> bool:
+        if valor > self.saldo:
+            return False
+        self.saldo -= valor
+        outra.saldo += valor
+        return True
+
+ana = Conta("Ana", 100)
+rui = Conta("Rui", 20)
+for v in [70, 50]:
+    print("feito" if ana.transfere(rui, v) else "recusado")
+print(ana.saldo)
+print(rui.saldo)
+# Desafio: máquina de lanches | Juntar estado e regras
+A: Uma máquina guarda o dinheiro que entrou e o que há para vender. Cada botão é um método, e ele decide se a venda acontece.
+class Maquina:
+    credito: int = 0
+    def moeda(self, v: int):
+        self.credito += v
+
+m = Maquina()
+m.moeda(100)
+m.moeda(50)
+print(m.credito)
+P: Crie o tipo Maquina, com crédito e a quantidade de sucos, que começa em 2; O método moeda soma o crédito; O método compra custa 150 centavos e devolve suco, sem dinheiro ou acabou; Compre sem dinheiro; Ponha 200 e compre; Ponha 100 e compre; Ponha 300 e compre; Mostre cada resposta e, no fim, o crédito
+D: Confira primeiro se acabou, depois se há dinheiro.
+M:
+class Maquina:
+    credito: int = 0
+    sucos: int = 2
+    def moeda(self, v: int):
+        self.credito += v
+    def compra(self) -> str:
+        if self.sucos == 0:
+            return "acabou"
+        if self.credito < 150:
+            return "sem dinheiro"
+        self.sucos -= 1
+        self.credito -= 150
+        return "suco"
+
+m = Maquina()
+print(m.compra())
+for v in [200, 100, 300]:
+    m.moeda(v)
+    print(m.compra())
+print(m.credito)
+=== Objetos que trabalham juntos
+# Objeto dentro de objeto | Montar com peças
+A: Um objeto pode ter outro como parte. O carro tem um motor. Para ligar o carro, ele pede ao motor.
+class Motor:
+    ligado: bool = False
+    def liga(self):
+        self.ligado = True
+
+class Carro:
+    motor: Motor
+    def parte(self) -> str:
+        self.motor.liga()
+        return "Andando"
+
+c = Carro(Motor())
+print(c.parte())
+P: Crie Bateria, com carga; O método gasta recebe um número e diminui a carga; Crie Celular, que tem uma bateria; O método liga gasta 5, e o método video gasta 20; Comece com 100, faça 3 vídeos e 2 ligações; Mostre a carga que sobrou
+D: O celular nunca mexe na carga direto: ele pede para a bateria.
+M:
+class Bateria:
+    carga: int
+    def gasta(self, n: int):
+        self.carga -= n
+
+class Celular:
+    bateria: Bateria
+    def liga(self):
+        self.bateria.gasta(5)
+    def video(self):
+        self.bateria.gasta(20)
+
+c = Celular(Bateria(100))
+for i in range(3):
+    c.video()
+for i in range(2):
+    c.liga()
+print(c.bateria.carga)
+# Um para muitos | Guardar objetos em um objeto
+A: Uma escola tem muitos alunos. O objeto maior guarda a lista dos menores e responde perguntas sobre o grupo.
+class Livro:
+    titulo: str
+    paginas: int
+
+class Estante:
+    livros: list[Livro] = []
+    def poe(self, l: Livro):
+        self.livros.append(l)
+
+e = Estante()
+e.poe(Livro("Iracema", 120))
+print(len(e.livros))
+P: Crie Item, com nome, preço e quantidade; Crie Carrinho, com uma lista de itens; O método poe recebe nome, preço e quantidade, cria o item e guarda; O método total soma preço vezes quantidade; Ponha pão 2 x 6, queijo 20 x 1 e suco 8 x 2, em que o primeiro número é o preço; Mostre quantos itens há e o total
+D: O método poe cria o objeto lá dentro.
+M:
+class Item:
+    nome: str
+    preco: int
+    quantidade: int
+
+class Carrinho:
+    itens: list[Item] = []
+    def poe(self, nome: str, preco: int, quantidade: int):
+        self.itens.append(Item(nome, preco, quantidade))
+    def total(self) -> int:
+        soma = 0
+        for i in self.itens:
+            soma += i.preco * i.quantidade
+        return soma
+
+c = Carrinho()
+c.poe("pão", 2, 6)
+c.poe("queijo", 20, 1)
+c.poe("suco", 8, 2)
+print(len(c.itens))
+print(c.total())
+# Procurar dentro do objeto | Devolver a posição
+A: Para mexer em um item do grupo, primeiro ache onde ele está. Um método de busca devolve a posição, ou menos um se não achar.
+class Lista:
+    nomes: list[str] = []
+    def onde(self, nome: str) -> int:
+        for i in range(len(self.nomes)):
+            if self.nomes[i] == nome:
+                return i
+        return -1
+
+l = Lista()
+l.nomes.append("Ana")
+print(l.onde("Ana"))
+print(l.onde("Rui"))
+P: Crie Contato, com nome e telefone; Crie Agenda, com uma lista de contatos; O método guarda acrescenta, ou troca o telefone se o nome já existir; O método telefone devolve o número ou não achei; Guarde Ana 1111, Rui 2222 e Ana 3333; Mostre o telefone de Ana, o de Bia e a quantidade de contatos
+D: Os dois métodos usam a mesma busca.
+M:
+class Contato:
+    nome: str
+    fone: str
+
+class Agenda:
+    contatos: list[Contato] = []
+    def onde(self, nome: str) -> int:
+        for i in range(len(self.contatos)):
+            if self.contatos[i].nome == nome:
+                return i
+        return -1
+    def guarda(self, nome: str, fone: str):
+        i = self.onde(nome)
+        if i >= 0:
+            del self.contatos[i]
+        self.contatos.append(Contato(nome, fone))
+    def telefone(self, nome: str) -> str:
+        i = self.onde(nome)
+        if i < 0:
+            return "não achei"
+        return self.contatos[i].fone
+
+a = Agenda()
+a.guarda("Ana", "1111")
+a.guarda("Rui", "2222")
+a.guarda("Ana", "3333")
+print(a.telefone("Ana"))
+print(a.telefone("Bia"))
+print(len(a.contatos))
+# Cada um com o seu trabalho | Separar cálculo e tela
+A: Um objeto que calcula não deveria mostrar nada na tela. Outro cuida de mostrar. Assim o cálculo serve também para um site ou um aplicativo.
+class Medidas:
+    valores: list[int]
+    def maior(self) -> int:
+        return max(self.valores)
+
+def mostra(m: Medidas):
+    print(f"Maior: {m.maior()}")
+
+mostra(Medidas([4, 9, 2]))
+P: Crie Boletim, com nome e uma lista de notas inteiras; Os métodos media, com vírgula, e situacao, que devolve aprovado a partir de 6, não mostram nada; Crie a função imprime, que mostra: Ana: 7.5 (aprovado); Use para Ana, 7 e 8, e Rui, 4 e 5
+D: A função usa os métodos e só monta a frase.
+M:
+class Boletim:
+    nome: str
+    notas: list[int]
+    def media(self) -> float:
+        return float(sum(self.notas)) / float(len(self.notas))
+    def situacao(self) -> str:
+        if self.media() >= 6.0:
+            return "aprovado"
+        return "reprovado"
+
+def imprime(b: Boletim):
+    print(f"{b.nome}: {b.media():.1f} ({b.situacao()})")
+
+imprime(Boletim("Ana", [7, 8]))
+imprime(Boletim("Rui", [4, 5]))
+# Estados | Dizer o que pode acontecer agora
+A: Um pedido passa por etapas, e nem toda ação vale em toda etapa. Guarde o estado e deixe cada método conferir se ele é o certo.
+class Porta:
+    estado: str = "fechada"
+    def abre(self):
+        if self.estado == "fechada":
+            self.estado = "aberta"
+
+p = Porta()
+p.abre()
+print(p.estado)
+P: Crie Pedido, que começa como novo; O método paga só vale se for novo e muda para pago; O método envia só vale se for pago e muda para enviado; O que não vale não muda nada; Chame envia, paga, paga e envia, mostrando o estado depois de cada um
+D: Cada método começa conferindo o estado.
+M:
+class Pedido:
+    estado: str = "novo"
+    def paga(self):
+        if self.estado == "novo":
+            self.estado = "pago"
+    def envia(self):
+        if self.estado == "pago":
+            self.estado = "enviado"
+
+p = Pedido()
+p.envia()
+print(p.estado)
+p.paga()
+print(p.estado)
+p.paga()
+print(p.estado)
+p.envia()
+print(p.estado)
+# Guardar o histórico | Registrar cada mudança
+A: Sistemas sérios guardam o que aconteceu, e não só o resultado. Cada ação acrescenta uma linha no histórico.
+class Termostato:
+    graus: int = 20
+    historico: list[str] = []
+    def muda(self, n: int):
+        self.historico.append(f"{self.graus} para {n}")
+        self.graus = n
+
+t = Termostato()
+t.muda(23)
+print(t.historico[0])
+P: Crie Estoque, com quantidade 0 e um histórico; O método entra soma e registra +10; O método sai diminui, se houver, e registra -4, ou registra faltou; Faça entra 10, sai 4, sai 9 e entra 5; Mostre o histórico, uma linha para cada; Mostre a quantidade
+D: Registre dentro de cada caminho do se.
+M:
+class Estoque:
+    quantidade: int = 0
+    historico: list[str] = []
+    def entra(self, n: int):
+        self.quantidade += n
+        self.historico.append(f"+{n}")
+    def sai(self, n: int):
+        if n > self.quantidade:
+            self.historico.append("faltou")
+        else:
+            self.quantidade -= n
+            self.historico.append(f"-{n}")
+
+e = Estoque()
+e.entra(10)
+e.sai(4)
+e.sai(9)
+e.entra(5)
+for linha in e.historico:
+    print(linha)
+print(e.quantidade)
+# Simular o tempo | Fazer o mundo andar em passos
+A: Uma simulação avança um passo de cada vez. Em cada passo, todos os objetos fazem o que têm que fazer.
+class Bola:
+    y: int = 0
+    vel: int = 2
+    def passo(self):
+        self.y += self.vel
+
+b = Bola()
+for i in range(3):
+    b.passo()
+print(b.y)
+P: Crie Coelho, com posição 0 e salto 3, e o método anda, que soma o salto; Crie Tartaruga, com posição 0, e o método anda, que soma 1; O coelho dorme nos passos 4 a 12; Faça 14 passos; Mostre as posições dos dois e quem está na frente
+D: Dentro do laço, decida se o coelho anda pelo número do passo.
+M:
+class Coelho:
+    pos: int = 0
+    salto: int = 3
+    def anda(self):
+        self.pos += self.salto
+
+class Tartaruga:
+    pos: int = 0
+    def anda(self):
+        self.pos += 1
+
+c = Coelho()
+t = Tartaruga()
+for passo in range(1, 15):
+    if passo < 4 or passo > 12:
+        c.anda()
+    t.anda()
+print(c.pos)
+print(t.pos)
+if c.pos > t.pos:
+    print("Coelho na frente")
+elif t.pos > c.pos:
+    print("Tartaruga na frente")
+else:
+    print("Empate")
+# Um gerador de números | Sortear sempre igual
+A: O computador sorteia com uma conta. Partindo do mesmo número, a sequência é sempre a mesma. Isso ajuda a testar jogos.
+class Sorteio:
+    semente: int
+    def proximo(self) -> int:
+        self.semente = (self.semente * 17 + 43) % 100
+        return self.semente
+
+s = Sorteio(7)
+print(s.proximo())
+print(s.proximo())
+P: Crie Dado, com uma semente, que a cada jogada faz semente vezes 29 mais 11, com resto por 97; O método joga devolve de 1 a 6: o resto da semente por 6, mais 1; Com semente 5, jogue 6 vezes e mostre cada resultado; Mostre a soma
+D: Atualize a semente antes de calcular o resultado.
+M:
+class Dado:
+    semente: int
+    def joga(self) -> int:
+        self.semente = (self.semente * 29 + 11) % 97
+        return self.semente % 6 + 1
+
+d = Dado(5)
+soma = 0
+for i in range(6):
+    n = d.joga()
+    print(n)
+    soma += n
+print(soma)
+# Ler e escrever objetos | Transformar em texto e voltar
+A: Para guardar objetos em um arquivo, transforme cada um em uma linha de texto. Para ler, separe a linha e crie o objeto de novo.
+class Ponto:
+    x: int
+    y: int
+    def linha(self) -> str:
+        return f"{self.x};{self.y}"
+
+def le(t: str) -> Ponto:
+    p = t.split(";")
+    return Ponto(int(p[0]), int(p[1]))
+
+print(le("3;7").y)
+print(Ponto(1, 2).linha())
+P: Crie Aluno, com nome e nota, e o método linha, que devolve Ana;9; Crie a função le_aluno, que faz o contrário; Leia as linhas Ana;9 e Rui;6; Some 1 na nota de cada um; Mostre as linhas novas
+D: O segundo pedaço precisa virar número.
+M:
+class Aluno:
+    nome: str
+    nota: int
+    def linha(self) -> str:
+        return f"{self.nome};{self.nota}"
+
+def le_aluno(t: str) -> Aluno:
+    p = t.split(";")
+    return Aluno(p[0], int(p[1]))
+
+for t in ["Ana;9", "Rui;6"]:
+    a = le_aluno(t)
+    a.nota += 1
+    print(a.linha())
+# Desafio: biblioteca | Emprestar e devolver
+A: Um sistema pequeno já tem as peças de um grande: objetos, regras, busca e mensagens claras. Comece pelas perguntas que ele precisa responder.
+class Livro:
+    titulo: str
+    livre: bool = True
+
+l = Livro("Iracema")
+l.livre = False
+print("na estante" if l.livre else "emprestado")
+P: Crie Livro, com título e quem está com ele, vazio no começo; Crie Biblioteca, com os livros; O método empresta recebe título e pessoa e devolve ok, já saiu ou não existe; O método devolve libera o livro; Cadastre Iracema e Vidas Secas; Empreste Iracema para Ana, depois para Rui, e Dom Casmurro para Rui; Devolva Iracema e empreste para Rui; Mostre a resposta de cada empréstimo
+D: Use uma busca que devolve a posição do livro.
+M:
+class Livro:
+    titulo: str
+    com: str = ""
+
+class Biblioteca:
+    livros: list[Livro] = []
+    def onde(self, titulo: str) -> int:
+        for i in range(len(self.livros)):
+            if self.livros[i].titulo == titulo:
+                return i
+        return -1
+    def empresta(self, titulo: str, pessoa: str) -> str:
+        i = self.onde(titulo)
+        if i < 0:
+            return "não existe"
+        if self.livros[i].com != "":
+            return "já saiu"
+        self.livros[i].com = pessoa
+        return "ok"
+    def devolve(self, titulo: str):
+        i = self.onde(titulo)
+        if i >= 0:
+            self.livros[i].com = ""
+
+b = Biblioteca()
+b.livros.append(Livro("Iracema"))
+b.livros.append(Livro("Vidas Secas"))
+print(b.empresta("Iracema", "Ana"))
+print(b.empresta("Iracema", "Rui"))
+print(b.empresta("Dom Casmurro", "Rui"))
+b.devolve("Iracema")
+print(b.empresta("Iracema", "Rui"))
+=== Árvores e listas ligadas
+# Lista ligada | Seguir de um para o outro
+A: Em uma lista ligada, cada item diz onde está o próximo. A ordem não depende do lugar em que foram guardados. Menos um marca o fim.
+valor = [30, 10, 20]
+proximo = [-1, 2, 0]
+p = 1
+while p != -1:
+    print(valor[p])
+    p = proximo[p]
+P: Os vagões são carga, motor e leito, guardados nessa ordem; O motor vem primeiro, depois o leito e depois a carga; Crie a lista de próximos; Percorra a partir do motor e mostre um por linha
+D: O próximo do motor, posição 1, é o leito, posição 2.
+M:
+vagao = ["carga", "motor", "leito"]
+proximo = [-1, 2, 0]
+p = 1
+while p != -1:
+    print(vagao[p])
+    p = proximo[p]
+# Inserir no meio | Mudar só duas ligações
+A: Para inserir entre dois itens, ninguém precisa andar. O novo aponta para o seguinte, e o anterior passa a apontar para o novo.
+valor = ["a", "c"]
+proximo = [1, -1]
+valor.append("b")
+proximo.append(proximo[0])
+proximo[0] = 2
+print(proximo[0])
+print(proximo[2])
+P: Comece com ler, dormir, ligados nessa ordem; Insira jantar entre os dois, sem mudar as posições dos outros; Insira escovar depois de jantar; Mostre a sequência, um por linha
+D: Crie a função insere, que recebe as duas listas, a posição do anterior e o valor novo.
+M:
+def insere(v: list[str], prox: list[int], ant: int, novo: str):
+    v.append(novo)
+    prox.append(prox[ant])
+    prox[ant] = len(v) - 1
+
+valor = ["ler", "dormir"]
+proximo = [1, -1]
+insere(valor, proximo, 0, "jantar")
+insere(valor, proximo, 2, "escovar")
+p = 0
+while p != -1:
+    print(valor[p])
+    p = proximo[p]
+# Remover da lista ligada | Pular um item
+A: Remover é fazer o anterior apontar para o seguinte. O item continua guardado, mas ninguém mais chega nele.
+proximo = [1, 2, -1]
+proximo[0] = proximo[1]
+p = 0
+while p != -1:
+    print(p)
+    p = proximo[p]
+P: A sequência é A, B, C, D, ligada em ordem; Crie a função remove, que recebe as ligações e a posição do anterior e tira o seguinte; Remova o C; Mostre os que restaram, um por linha
+D: O anterior do C é o B, na posição 1.
+M:
+def remove(prox: list[int], ant: int):
+    prox[ant] = prox[prox[ant]]
+
+valor = ["A", "B", "C", "D"]
+proximo = [1, 2, 3, -1]
+remove(proximo, 1)
+p = 0
+while p != -1:
+    print(valor[p])
+    p = proximo[p]
+# Árvore | Dar dois caminhos a cada item
+A: Em uma árvore, cada item pode ter filhos. Na árvore binária, são no máximo dois: um à esquerda e um à direita. O de cima é a raiz.
+valor = ["raiz", "esq", "dir"]
+esquerda = [1, -1, -1]
+direita = [2, -1, -1]
+print(valor[esquerda[0]])
+print(valor[direita[0]])
+P: Monte a árvore da empresa: Ana manda em Rui, à esquerda, e Bia, à direita; Rui manda em Leo, à esquerda; Mostre quem está à esquerda de Rui; Conte e mostre quantas pessoas não mandam em ninguém
+D: Quem não manda em ninguém tem menos um nos dois lados.
+M:
+valor = ["Ana", "Rui", "Bia", "Leo"]
+esquerda = [1, 3, -1, -1]
+direita = [2, -1, -1, -1]
+print(valor[esquerda[1]])
+n = 0
+for i in range(len(valor)):
+    if esquerda[i] == -1 and direita[i] == -1:
+        n += 1
+print(n)
+# Percorrer a árvore | Visitar tudo com recursão
+A: Para visitar uma árvore, visite o item, depois tudo à esquerda e depois tudo à direita. A função chama a si mesma para cada lado.
+def visita(v: list[str], e: list[int], d: list[int], i: int):
+    if i == -1:
+        return
+    print(v[i])
+    visita(v, e, d, e[i])
+    visita(v, e, d, d[i])
+
+visita(["a", "b", "c"], [1, -1, -1], [2, -1, -1], 0)
+P: A árvore tem 8 na raiz, 3 à esquerda e 10 à direita, e o 3 tem 1 à esquerda e 6 à direita; Mostre em ordem: primeiro tudo à esquerda, depois o item, depois tudo à direita
+D: É a mesma função, com o print no meio.
+M:
+def em_ordem(v: list[int], e: list[int], d: list[int], i: int):
+    if i == -1:
+        return
+    em_ordem(v, e, d, e[i])
+    print(v[i])
+    em_ordem(v, e, d, d[i])
+
+valor = [8, 3, 10, 1, 6]
+esquerda = [1, 3, -1, -1, -1]
+direita = [2, 4, -1, -1, -1]
+em_ordem(valor, esquerda, direita, 0)
+# Altura da árvore | Pegar o lado mais fundo
+A: A altura é o tamanho do maior caminho da raiz até o fim. Para cada item, é um mais a maior altura entre os dois lados.
+def altura(e: list[int], d: list[int], i: int) -> int:
+    if i == -1:
+        return 0
+    return 1 + max(altura(e, d, e[i]), altura(e, d, d[i]))
+
+print(altura([1, -1], [-1, -1], 0))
+P: Escreva a função altura; Escreva a função conta, que devolve quantos itens a árvore tem; Use as ligações da esquerda 1, 3, -1, -1 e -1, e da direita 2, 4, -1, -1 e -1; Mostre a altura e a quantidade
+D: Contar é 1 mais os da esquerda mais os da direita.
+M:
+def altura(e: list[int], d: list[int], i: int) -> int:
+    if i == -1:
+        return 0
+    return 1 + max(altura(e, d, e[i]), altura(e, d, d[i]))
+
+def conta(e: list[int], d: list[int], i: int) -> int:
+    if i == -1:
+        return 0
+    return 1 + conta(e, d, e[i]) + conta(e, d, d[i])
+
+esq = [1, 3, -1, -1, -1]
+dir = [2, 4, -1, -1, -1]
+print(altura(esq, dir, 0))
+print(conta(esq, dir, 0))
+# Árvore de busca | Menores à esquerda
+A: Na árvore de busca, tudo o que é menor fica à esquerda, e tudo o que é maior, à direita. Para procurar, compare e escolha um lado.
+valor = [50, 30, 70]
+esquerda = [1, -1, -1]
+direita = [2, -1, -1]
+p = 0
+if 70 > valor[p]:
+    p = direita[p]
+print(valor[p])
+P: A árvore tem os valores 50, 30, 70, 20 e 40; À esquerda: 1, 3, -1, -1 e -1; À direita: 2, 4, -1, -1 e -1; Crie a função tem, que procura um valor sem visitar tudo; Mostre sim ou não para 40, 70 e 60
+D: Ande até achar ou até chegar em menos um.
+M:
+def tem(v: list[int], e: list[int], d: list[int], x: int) -> bool:
+    p = 0
+    while p != -1:
+        if v[p] == x:
+            return True
+        if x < v[p]:
+            p = e[p]
+        else:
+            p = d[p]
+    return False
+
+valor = [50, 30, 70, 20, 40]
+esq = [1, 3, -1, -1, -1]
+dir = [2, 4, -1, -1, -1]
+for x in [40, 70, 60]:
+    print("sim" if tem(valor, esq, dir, x) else "não")
+# Construir a árvore | Inserir cada valor
+A: Para inserir, desça comparando até achar um lugar vazio. Junte os dados e as funções em um objeto, e fica fácil de usar.
+class Arvore:
+    valor: list[int] = []
+    esq: list[int] = []
+    dir: list[int] = []
+    def cria(self, x: int) -> int:
+        self.valor.append(x)
+        self.esq.append(-1)
+        self.dir.append(-1)
+        return len(self.valor) - 1
+
+a = Arvore()
+print(a.cria(50))
+print(a.cria(30))
+P: Complete o tipo Arvore com o método insere, que põe o valor no lugar certo, e com o método mostra, que mostra em ordem a partir de uma posição; Insira 50, 30, 70, 20, 60 e 40; Mostre tudo em ordem
+D: O primeiro valor vira a raiz. Os outros descem até um lado vazio.
+M:
+class Arvore:
+    valor: list[int] = []
+    esq: list[int] = []
+    dir: list[int] = []
+    def cria(self, x: int) -> int:
+        self.valor.append(x)
+        self.esq.append(-1)
+        self.dir.append(-1)
+        return len(self.valor) - 1
+    def insere(self, x: int):
+        n = self.cria(x)
+        if n == 0:
+            return
+        p = 0
+        while p != n:
+            if x < self.valor[p]:
+                if self.esq[p] == -1:
+                    self.esq[p] = n
+                p = self.esq[p]
+            else:
+                if self.dir[p] == -1:
+                    self.dir[p] = n
+                p = self.dir[p]
+    def mostra(self, i: int):
+        if i == -1:
+            return
+        self.mostra(self.esq[i])
+        print(self.valor[i])
+        self.mostra(self.dir[i])
+
+a = Arvore()
+for x in [50, 30, 70, 20, 60, 40]:
+    a.insere(x)
+a.mostra(0)
+# Pastas do computador | Somar uma árvore com muitos filhos
+A: Uma pasta tem arquivos e outras pastas. É uma árvore em que cada item pode ter muitos filhos. Guarde em cada um quem é o pai.
+nome = ["casa", "fotos", "praia"]
+pai = [-1, 0, 1]
+p = 2
+while p != -1:
+    print(nome[p])
+    p = pai[p]
+P: As pastas são raiz, fotos, textos e praia; Os pais são -1, 0, 0 e 1; Os tamanhos são 0, 10, 4 e 25; Crie a função total, que soma o tamanho da pasta com o de todas dentro dela; Mostre o total de cada uma, assim: fotos 35
+D: Some o próprio tamanho e chame a função para cada filho.
+M:
+def total(pai: list[int], tam: list[int], i: int) -> int:
+    soma = tam[i]
+    for f in range(len(pai)):
+        if pai[f] == i:
+            soma += total(pai, tam, f)
+    return soma
+
+nome = ["raiz", "fotos", "textos", "praia"]
+pai = [-1, 0, 0, 1]
+tam = [0, 10, 4, 25]
+for i in range(len(nome)):
+    print(f"{nome[i]} {total(pai, tam, i)}")
+# Desafio: árvore da família | Achar o parente comum
+A: Subindo pelos pais, todo mundo chega à raiz. O primeiro encontro entre os caminhos de duas pessoas é o parente mais próximo que elas têm em comum.
+pai = [-1, 0, 0, 1]
+p = 3
+caminho: list[int] = []
+while p != -1:
+    caminho.append(p)
+    p = pai[p]
+print(junta(caminho, " "))
+P: A família é Rosa, João, Clara, Ana, Rui e Bia, com os pais -1, 0, 0, 1, 1 e 2; Crie a função comum, que recebe os pais e duas posições e devolve a do primeiro parente comum; Mostre o nome para Ana e Rui; Mostre o nome para Rui e Bia
+D: Guarde o caminho de uma pessoa e suba com a outra até achar alguém que esteja nele.
+M:
+def comum(pai: list[int], a: int, b: int) -> int:
+    caminho: list[int] = []
+    p = a
+    while p != -1:
+        caminho.append(p)
+        p = pai[p]
+    q = b
+    while q not in caminho:
+        q = pai[q]
+    return q
+
+nome = ["Rosa", "João", "Clara", "Ana", "Rui", "Bia"]
+pai = [-1, 0, 0, 1, 1, 2]
+print(nome[comum(pai, 3, 4)])
+print(nome[comum(pai, 4, 5)])
+=== Grafos e caminhos
+# Ligações | Guardar quem conhece quem
+A: Um grafo tem pontos e ligações, como cidades e estradas. Uma forma simples de guardar é uma lista de vizinhos para cada ponto.
+viz = [[1, 2], [0], [0]]
+print(len(viz[0]))
+for v in viz[0]:
+    print(v)
+P: As cidades são Ilhéus 0, Itabuna 1, Uruçuca 2 e Una 3; Ilhéus liga com as outras três, e Itabuna liga com Uruçuca; Monte a lista de vizinhos, nos dois sentidos; Mostre quantas ligações cada cidade tem, assim: Ilhéus 3
+D: Se A liga com B, então B também liga com A.
+M:
+nome = ["Ilhéus", "Itabuna", "Uruçuca", "Una"]
+viz = [[1, 2, 3], [0, 2], [0, 1], [0]]
+for i in range(len(nome)):
+    print(f"{nome[i]} {len(viz[i])}")
+# Montar a partir de pares | Transformar dados em grafo
+A: Os dados costumam vir em pares: este liga com aquele. Crie uma lista vazia para cada ponto e acrescente os dois lados de cada par.
+viz: list[list[int]] = []
+for i in range(3):
+    viz.append([])
+viz[0].append(2)
+viz[2].append(0)
+print(len(viz[2]))
+P: São 5 pessoas, e os pares de amigos são 0 e 1, 0 e 2, 1 e 2, e 3 e 4; Monte a lista de amigos; Mostre os amigos de cada um, assim: 0: 1 2; Mostre quem tem mais amigos na menor posição, assim: Mais amigos: 0
+D: Uma lista de pares, em que cada par é uma lista com dois números.
+M:
+viz: list[list[int]] = []
+for i in range(5):
+    viz.append([])
+pares = [[0, 1], [0, 2], [1, 2], [3, 4]]
+for par in pares:
+    viz[par[0]].append(par[1])
+    viz[par[1]].append(par[0])
+melhor = 0
+for i in range(5):
+    print(f"{i}: {junta(viz[i], ' ')}")
+    if len(viz[i]) > len(viz[melhor]):
+        melhor = i
+print(f"Mais amigos: {melhor}")
+# Caminhar em largura | Visitar por camadas
+A: Comece em um ponto, visite todos os vizinhos, depois os vizinhos deles. Uma fila guarda quem é o próximo, e uma marca evita visitar duas vezes.
+viz = [[1, 2], [0, 3], [0], [1]]
+visto = [False] * 4
+fila = [0]
+visto[0] = True
+while len(fila) > 0:
+    p = fila.pop(0)
+    print(p)
+    for v in viz[p]:
+        if not visto[v]:
+            visto[v] = True
+            fila.append(v)
+P: O mapa tem os vizinhos 1 e 2 para o 0, 0 e 3 para o 1, 0 e 4 para o 2, 1 para o 3 e 2 para o 4; Crie a função alcance, que recebe o mapa e o começo e devolve os pontos na ordem da visita; Mostre a ordem a partir do 0 e a partir do 3, separada por espaço
+D: Guarde a ordem em uma lista e devolva no fim.
+M:
+def alcance(viz: list[list[int]], ini: int) -> list[int]:
+    visto = [False] * len(viz)
+    ordem: list[int] = []
+    fila = [ini]
+    visto[ini] = True
+    while len(fila) > 0:
+        p = fila.pop(0)
+        ordem.append(p)
+        for v in viz[p]:
+            if not visto[v]:
+                visto[v] = True
+                fila.append(v)
+    return ordem
+
+mapa = [[1, 2], [0, 3], [0, 4], [1], [2]]
+print(junta(alcance(mapa, 0), " "))
+print(junta(alcance(mapa, 3), " "))
+# Distância | Contar os passos até cada ponto
+A: Na busca em largura, a distância do vizinho é a do atual mais um. Menos um significa que ninguém chegou lá ainda.
+dist = [-1] * 3
+dist[0] = 0
+dist[1] = dist[0] + 1
+print(junta(dist, " "))
+P: Crie a função distancias, que recebe o mapa e o começo e devolve a distância de cada ponto; O mapa é 1 para o 0, 0 e 2 para o 1, 1 e 3 para o 2, 2 para o 3, e nenhum para o 4; Mostre as distâncias a partir do 0, separadas por espaço
+D: A própria lista de distâncias serve de marca de visitado.
+M:
+def distancias(viz: list[list[int]], ini: int) -> list[int]:
+    dist = [-1] * len(viz)
+    dist[ini] = 0
+    fila = [ini]
+    while len(fila) > 0:
+        p = fila.pop(0)
+        for v in viz[p]:
+            if dist[v] == -1:
+                dist[v] = dist[p] + 1
+                fila.append(v)
+    return dist
+
+mapa = [[1], [0, 2], [1, 3], [2], []]
+print(junta(distancias(mapa, 0), " "))
+# Caminhar em profundidade | Ir até o fim de cada caminho
+A: Aqui você segue um caminho até não dar mais, volta e tenta o próximo. A recursão guarda o caminho de volta para você.
+def anda(viz: list[list[int]], visto: list[bool], p: int):
+    visto[p] = True
+    print(p)
+    for v in viz[p]:
+        if not visto[v]:
+            anda(viz, visto, v)
+
+visto = [False] * 4
+anda([[1, 2], [0, 3], [0], [1]], visto, 0)
+P: Crie a função tamanho, que devolve quantos pontos dá para alcançar a partir de um; O mapa é 1 e 2 para o 0, 0 para o 1, 0 para o 2, 4 para o 3 e 3 para o 4; Mostre o resultado a partir do 0; Mostre a partir do 3
+D: Conte 1 pelo ponto atual e some o que cada vizinho novo devolver.
+M:
+def tamanho(viz: list[list[int]], visto: list[bool], p: int) -> int:
+    visto[p] = True
+    n = 1
+    for v in viz[p]:
+        if not visto[v]:
+            n += tamanho(viz, visto, v)
+    return n
+
+mapa = [[1, 2], [0], [0], [4], [3]]
+visto = [False] * 5
+print(tamanho(mapa, visto, 0))
+print(tamanho(mapa, visto, 3))
+# Quantos grupos | Repetir a caminhada
+A: Se a caminhada não alcança todo mundo, há mais de um grupo. Comece uma caminhada nova em cada ponto que ainda não foi visto e conte.
+visto = [True, True, False]
+for i in range(3):
+    if not visto[i]:
+        print(f"Falta visitar o {i}")
+P: Crie a função marca, que visita tudo o que dá a partir de um ponto; Com o mapa 1 para o 0, 0 para o 1, nenhum para o 2, 4 para o 3 e 3 para o 4, conte os grupos; Mostre: 3 grupos, com o número certo
+D: Um laço por todos os pontos. Quem não foi visto começa um grupo.
+M:
+def marca(viz: list[list[int]], visto: list[bool], p: int):
+    visto[p] = True
+    for v in viz[p]:
+        if not visto[v]:
+            marca(viz, visto, v)
+
+mapa = [[1], [0], [], [4], [3]]
+visto = [False] * 5
+grupos = 0
+for i in range(5):
+    if not visto[i]:
+        grupos += 1
+        marca(mapa, visto, i)
+print(f"{grupos} grupos")
+# Labirinto | Andar em uma tabela
+A: Uma tabela também é um grafo: cada casa liga com as quatro em volta. Duas listas com os passos evitam escrever quatro vezes a mesma coisa.
+di = [1, -1, 0, 0]
+dj = [0, 0, 1, -1]
+for k in range(4):
+    print(f"{5 + di[k]} {5 + dj[k]}")
+P: No labirinto, # é parede e ponto é caminho: as linhas são ..#., .#.. e ....; Descubra a menor quantidade de passos da casa 0 0 até a 0 3; Mostre o número
+D: Busca em largura com três listas: as linhas, as colunas e as distâncias.
+M:
+lab = ["..#.", ".#..", "...."]
+dist: list[list[int]] = []
+for l in lab:
+    dist.append([-1] * len(l))
+di = [1, -1, 0, 0]
+dj = [0, 0, 1, -1]
+fi = [0]
+fj = [0]
+dist[0][0] = 0
+while len(fi) > 0:
+    i = fi.pop(0)
+    j = fj.pop(0)
+    for k in range(4):
+        a = i + di[k]
+        b = j + dj[k]
+        if a >= 0 and a < 3 and b >= 0 and b < 4:
+            if lab[a][b] == "." and dist[a][b] == -1:
+                dist[a][b] = dist[i][j] + 1
+                fi.append(a)
+                fj.append(b)
+print(dist[0][3])
+# Refazer o caminho | Guardar de onde veio
+A: Saber a distância é bom, mas você quer o caminho. Guarde, para cada ponto, de qual ele veio. Depois volte do fim até o começo.
+veio = [-1, 0, 1]
+p = 2
+caminho: list[int] = []
+while p != -1:
+    caminho.append(p)
+    p = veio[p]
+caminho.reverse()
+print(junta(caminho, " "))
+P: O mapa é 1 e 2 para o 0, 0 e 3 para o 1, 0 e 4 para o 2, 1 e 5 para o 3, 2 e 5 para o 4, e 3 e 4 para o 5; Ache o caminho do 0 ao 5 com busca em largura; Mostre os pontos, separados por espaço
+D: Marque o veio na hora em que o vizinho entra na fila.
+M:
+mapa = [[1, 2], [0, 3], [0, 4], [1, 5], [2, 5], [3, 4]]
+veio = [-1] * 6
+visto = [False] * 6
+visto[0] = True
+fila = [0]
+while len(fila) > 0:
+    p = fila.pop(0)
+    for v in mapa[p]:
+        if not visto[v]:
+            visto[v] = True
+            veio[v] = p
+            fila.append(v)
+caminho: list[int] = []
+atual = 5
+while atual != -1:
+    caminho.append(atual)
+    atual = veio[atual]
+caminho.reverse()
+print(junta(caminho, " "))
+# Caminho mais barato | Considerar o peso de cada estrada
+A: Quando as estradas têm custos diferentes, o menor número de passos nem sempre é o melhor. Escolha sempre o ponto mais barato ainda não fechado e melhore os vizinhos.
+custo = [0, 9, 4]
+novo = custo[2] + 3
+if novo < custo[1]:
+    custo[1] = novo
+print(custo[1])
+P: A tabela de custos entre 4 cidades é 0 4 1 0, 4 0 2 5, 1 2 0 8 e 0 5 8 0, e 0 significa sem estrada; Crie a função barato, que devolve o menor custo da cidade 0 até cada uma; Mostre os custos, separados por espaço
+D: Comece com um custo enorme, como 999, para todas, menos para a primeira.
+M:
+def barato(t: list[list[int]]) -> list[int]:
+    n = len(t)
+    custo = [999] * n
+    fechado = [False] * n
+    custo[0] = 0
+    for volta in range(n):
+        p = -1
+        for i in range(n):
+            if not fechado[i] and (p == -1 or custo[i] < custo[p]):
+                p = i
+        fechado[p] = True
+        for v in range(n):
+            if t[p][v] > 0 and custo[p] + t[p][v] < custo[v]:
+                custo[v] = custo[p] + t[p][v]
+    return custo
+
+mapa = [[0, 4, 1, 0], [4, 0, 2, 5], [1, 2, 0, 8], [0, 5, 8, 0]]
+print(junta(barato(mapa), " "))
+# Desafio: ordem das tarefas | Respeitar o que vem antes
+A: Algumas tarefas dependem de outras. Conte quantas faltam antes de cada uma. As que têm zero podem ser feitas. Ao terminar uma, diminua a conta das que esperavam por ela.
+falta = [0, 1, 2]
+for i in range(3):
+    if falta[i] == 0:
+        print(f"Pode fazer a {i}")
+P: As tarefas são massa 0, forno 1, assar 2 e servir 3; Os pares são 0 antes de 2, 1 antes de 2 e 2 antes de 3; Mostre uma ordem possível, um nome por linha, escolhendo sempre a de menor número
+D: Repita: ache a primeira com zero que ainda não foi feita, mostre e libere as outras.
+M:
+nome = ["massa", "forno", "assar", "servir"]
+antes = [[0, 2], [1, 2], [2, 3]]
+falta = [0] * 4
+for par in antes:
+    falta[par[1]] += 1
+feita = [False] * 4
+for volta in range(4):
+    p = -1
+    for i in range(4):
+        if p == -1 and falta[i] == 0 and not feita[i]:
+            p = i
+    print(nome[p])
+    feita[p] = True
+    for par in antes:
+        if par[0] == p:
+            falta[par[1]] -= 1

@@ -1,0 +1,150 @@
+<h1>Procurar e ordenar em Swift</h1>
+<h2 id="l1">Busca simples</h2>
+<p>Olhar um por um.</p>
+<p>A busca mais simples olha cada item, do começo ao fim. Se achar, devolve a posição. Se acabar a lista, devolve menos um, que não é uma posição.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">busca</span>(<span class="k-chave">_</span> l: [<span class="k-func">Int</span>], <span class="k-chave">_</span> v: <span class="k-func">Int</span>) -&gt; <span class="k-func">Int</span> {
+    <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;l.<span class="k-func">count</span> {
+        <span class="k-chave">if</span> l[i] == v {
+            <span class="k-chave">return</span> i
+        }
+    }
+    <span class="k-chave">return</span> -<span class="k-num">1</span>
+}
+
+<span class="k-func">print</span>(busca([<span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">2</span>], <span class="k-num">9</span>))
+<span class="k-func">print</span>(busca([<span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">2</span>], <span class="k-num">5</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>1
+-1</pre>
+<div class="note"><p>Lembrete: Guarde a posição devolvida antes de decidir o que mostrar.</p></div>
+<p><strong>Exercício:</strong> Crie a função busca para uma lista de nomes; Com Ana, Rui, Bia e Leo, procure Bia e mostre a posição; Procure Téo; Se o resultado for -1, mostre Não achei.</p>
+<h2 id="l2">Busca binária</h2>
+<p>Jogar metade fora.</p>
+<p>Com a lista em ordem, olhe o do meio. Se for menor que o procurado, descarte a metade de baixo. Se for maior, a de cima. Em poucos passos, sobra um.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">2</span>, <span class="k-num">5</span>, <span class="k-num">8</span>, <span class="k-num">12</span>, <span class="k-num">20</span>]
+<span class="k-chave">let</span> ini = <span class="k-num">0</span>
+<span class="k-chave">let</span> fim = l.<span class="k-func">count</span> - <span class="k-num">1</span>
+<span class="k-chave">let</span> meio = (ini + fim) / <span class="k-num">2</span>
+<span class="k-func">print</span>(l[meio])
+</pre></div>
+<p>Mostra:</p>
+<pre>8</pre>
+<div class="note"><p>Lembrete: Repita enquanto o início for menor ou igual ao fim.</p></div>
+<p><strong>Exercício:</strong> Crie a função busca, que recebe a lista em ordem e o valor e devolve a posição ou -1; Use 3, 7, 11, 15, 20, 31 e 40; Mostre a posição de 31; Mostre a de 3; Mostre a de 12.</p>
+<h2 id="l3">Contar os passos</h2>
+<p>Comparar dois jeitos.</p>
+<p>Com mil itens, a busca simples pode dar mil passos. A binária dá uns dez. Contar os passos mostra a diferença sem precisar de relógio.</p>
+<div class="lg"><pre><span class="k-chave">var</span> n = <span class="k-num">1000</span>
+<span class="k-chave">var</span> passos = <span class="k-num">0</span>
+<span class="k-chave">while</span> n &gt; <span class="k-num">1</span> {
+    n = n / <span class="k-num">2</span>
+    passos += <span class="k-num">1</span>
+}
+<span class="k-func">print</span>(passos)
+</pre></div>
+<p>Mostra:</p>
+<pre>9</pre>
+<div class="note"><p>Lembrete: É a divisão inteira por 2, repetida.</p></div>
+<p><strong>Exercício:</strong> Crie a função passos, que diz quantas vezes dá para cortar n ao meio até sobrar 1; Mostre para 16, 1000 e 1000000, assim: 16 itens: 4 passos.</p>
+<h2 id="l4">Ordenar trocando vizinhos</h2>
+<p>Fazer o maior subir.</p>
+<p>Compare cada par de vizinhos e troque se estiver fora de ordem. A cada passada, o maior vai para o fim. Repita até ninguém trocar.</p>
+<div class="lg"><pre><span class="k-chave">var</span> l = [<span class="k-num">3</span>, <span class="k-num">1</span>, <span class="k-num">2</span>]
+<span class="k-chave">for</span> j <span class="k-chave">in</span> <span class="k-num">0.</span>.&lt;l.<span class="k-func">count</span> - <span class="k-num">1</span> {
+    <span class="k-chave">if</span> l[j] &gt; l[j + <span class="k-num">1</span>] {
+        l.swapAt(j, j + <span class="k-num">1</span>)
+    }
+}
+<span class="k-func">print</span>(l.<span class="k-func">map</span> { <span class="k-func">String</span>($0) }.joined(separator: <span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>1 2 3</pre>
+<div class="note"><p>Lembrete: Um laço para as passadas e outro para os vizinhos.</p></div>
+<p><strong>Exercício:</strong> Crie a função bolha, que ordena a lista recebida; Use com 5, 1, 4, 2 e 8; Mostre a lista ordenada em uma linha, separada por espaço.</p>
+<h2 id="l5">Ordenar escolhendo o menor</h2>
+<p>Pôr um de cada vez no lugar.</p>
+<p>Ache o menor de todos e troque com o primeiro. Depois ache o menor do resto e troque com o segundo. Siga até o fim.</p>
+<div class="lg"><pre><span class="k-chave">var</span> l = [<span class="k-num">7</span>, <span class="k-num">3</span>, <span class="k-num">5</span>]
+<span class="k-chave">var</span> m = <span class="k-num">0</span>
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">1.</span>.&lt;l.<span class="k-func">count</span> {
+    <span class="k-chave">if</span> l[i] &lt; l[m] {
+        m = i
+    }
+}
+l.swapAt(<span class="k-num">0</span>, m)
+<span class="k-func">print</span>(l.<span class="k-func">map</span> { <span class="k-func">String</span>($0) }.joined(separator: <span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>3 7 5</pre>
+<div class="note"><p>Lembrete: Para cada posição, procure o menor dali para a frente.</p></div>
+<p><strong>Exercício:</strong> Crie a função selecao, que ordena a lista recebida desse jeito; Depois de cada troca, mostre a lista; Use com 64, 25, 12 e 22.</p>
+<h2 id="l6">Ordenar inserindo</h2>
+<p>Arrumar como cartas na mão.</p>
+<p>Pegue uma carta de cada vez e ande para a esquerda até achar o lugar dela. É muito bom quando a lista já está quase em ordem.</p>
+<div class="lg"><pre><span class="k-chave">var</span> l = [<span class="k-num">2</span>, <span class="k-num">6</span>, <span class="k-num">4</span>]
+<span class="k-chave">var</span> j = <span class="k-num">2</span>
+<span class="k-chave">while</span> j &gt; <span class="k-num">0</span> &amp;&amp; l[j - <span class="k-num">1</span>] &gt; l[j] {
+    l.swapAt(j - <span class="k-num">1</span>, j)
+    j -= <span class="k-num">1</span>
+}
+<span class="k-func">print</span>(l.<span class="k-func">map</span> { <span class="k-func">String</span>($0) }.joined(separator: <span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>2 4 6</pre>
+<div class="note"><p>Lembrete: Repita o passo da aula para cada posição, a partir da segunda.</p></div>
+<p><strong>Exercício:</strong> Crie a função insercao, que ordena a lista recebida; Use com 9, 5, 1, 4 e 3; Mostre a lista ordenada, separada por espaço.</p>
+<h2 id="l7">Juntar duas listas em ordem</h2>
+<p>Comparar as pontas.</p>
+<p>Com duas listas já ordenadas, compare só o começo de cada uma. O menor sai primeiro. Quando uma acabar, o resto da outra vai inteiro.</p>
+<div class="lg"><pre><span class="k-chave">let</span> a = [<span class="k-num">1</span>, <span class="k-num">5</span>]
+<span class="k-chave">let</span> b = [<span class="k-num">2</span>, <span class="k-num">9</span>]
+<span class="k-chave">if</span> a[<span class="k-num">0</span>] &lt;= b[<span class="k-num">0</span>] {
+    <span class="k-func">print</span>(a[<span class="k-num">0</span>])
+} <span class="k-chave">else</span> {
+    <span class="k-func">print</span>(b[<span class="k-num">0</span>])
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: Uma posição para cada lista. Avance só a de quem saiu.</p></div>
+<p><strong>Exercício:</strong> Crie a função juntaOrdenadas, que recebe duas listas em ordem e devolve uma só, em ordem; Use com 1, 4 e 9, e com 2, 3, 10 e 11; Mostre o resultado, separado por espaço.</p>
+<h2 id="l8">Dividir para ordenar</h2>
+<p>Usar recursão.</p>
+<p>Corte a lista ao meio, ordene cada metade e junte as duas em ordem. Uma lista de um item já está ordenada: é o caso final.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">8</span>, <span class="k-num">3</span>, <span class="k-num">5</span>, <span class="k-num">1</span>]
+<span class="k-chave">let</span> meio = l.<span class="k-func">count</span> / <span class="k-num">2</span>
+<span class="k-func">print</span>(<span class="k-func">Array</span>(l[<span class="k-num">0.</span>.&lt;meio]).<span class="k-func">map</span> { <span class="k-func">String</span>($0) }.joined(separator: <span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+<span class="k-func">print</span>(<span class="k-func">Array</span>(l[meio...]).<span class="k-func">map</span> { <span class="k-func">String</span>($0) }.joined(separator: <span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>8 3
+5 1</pre>
+<div class="note"><p>Lembrete: Aproveite a função da lição anterior para juntar.</p></div>
+<p><strong>Exercício:</strong> Escreva a função ordena, que usa essa ideia e devolve uma lista nova; Use com 38, 27, 43, 3, 9, 82 e 10; Mostre o resultado, separado por espaço.</p>
+<h2 id="l9">Usar o que já vem pronto</h2>
+<p>Ordenar com a linguagem.</p>
+<p>Saber como funciona é importante, mas no dia a dia use a ordenação da linguagem. Ela é rápida, testada e cabe em uma linha.</p>
+<div class="lg"><pre><span class="k-chave">var</span> l = [<span class="k-num">3</span>, <span class="k-num">1</span>, <span class="k-num">2</span>]
+l.<span class="k-func">sort</span>()
+<span class="k-func">print</span>(l.<span class="k-func">map</span> { <span class="k-func">String</span>($0) }.joined(separator: <span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+<span class="k-chave">var</span> nomes = [<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>]
+nomes.<span class="k-func">sort</span>()
+<span class="k-func">print</span>(nomes[<span class="k-num">0</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>1 2 3
+Ana</pre>
+<div class="note"><p>Lembrete: Depois de ordenar, o pódio são as três primeiras posições.</p></div>
+<p><strong>Exercício:</strong> Ordene os tempos 58, 49, 63 e 51; Mostre o pódio com os três menores, assim: 1. 49; Mostre a diferença entre o primeiro e o terceiro.</p>
+<h2 id="l10">Desafio: mediana</h2>
+<p>Achar o valor do meio.</p>
+<p>A mediana é o valor do meio de uma lista em ordem. Se a quantidade for par, é a média dos dois do meio. Um valor exagerado não atrapalha a mediana.</p>
+<div class="lg"><pre><span class="k-chave">var</span> l = [<span class="k-num">9</span>, <span class="k-num">1</span>, <span class="k-num">5</span>]
+l.<span class="k-func">sort</span>()
+<span class="k-func">print</span>(l[l.<span class="k-func">count</span> / <span class="k-num">2</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: Faça uma cópia ordenada dentro da função.</p></div>
+<p><strong>Exercício:</strong> Crie a função mediana, que recebe uma lista de inteiros e devolve um número com vírgula, sem mudar a lista original; Mostre com uma casa a de 7, 1 e 3; Mostre a de 10, 2, 8 e 4; Mostre a de 5, 5, 5 e 1000.</p>

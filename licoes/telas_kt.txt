@@ -1,0 +1,596 @@
+=== Telas com Compose
+# Primeira tela | Escrever uma função de tela
+A: Uma tela no Compose é uma função com a marca Composable. O nome dela começa com letra maiúscula. Aqui, o celular ao lado mostra o resultado de verdade.
+@Composable
+fun Tela() {
+    Text("Olá, Android!")
+}
+P: Na função Tela, mostre o texto Meu primeiro app
+D: Text recebe o texto entre aspas.
+M:
+@Composable
+fun Tela() {
+    Text("Meu primeiro app")
+}
+# Um embaixo do outro | Usar Column
+A: Sem um arranjo, as peças ficam uma em cima da outra. O Column põe em coluna, na ordem em que você escreve.
+@Composable
+fun Tela() {
+    Column {
+        Text("Pão")
+        Text("Café")
+        Text("Suco")
+    }
+}
+P: Em uma coluna, mostre Meus livros, Iracema e Vidas Secas
+D: Os três textos ficam dentro das chaves do Column.
+M:
+@Composable
+fun Tela() {
+    Column {
+        Text("Meus livros")
+        Text("Iracema")
+        Text("Vidas Secas")
+    }
+}
+# Lado a lado | Usar Row
+A: O Row põe as peças em linha. Você combina os dois: uma linha dentro de uma coluna, ou o contrário, até montar a tela que quiser.
+@Composable
+fun Tela() {
+    Column {
+        Text("Placar")
+        Row {
+            Text("Azul 2 ")
+            Text("Verde 1")
+        }
+    }
+}
+P: Em uma coluna, mostre Contato; Embaixo, uma linha com Ana e 1111; Embaixo, outra linha com Rui e 2222
+D: Um Column com um Text e dois Row.
+M:
+@Composable
+fun Tela() {
+    Column {
+        Text("Contato")
+        Row {
+            Text("Ana")
+            Text("1111")
+        }
+        Row {
+            Text("Rui")
+            Text("2222")
+        }
+    }
+}
+# Letras | Mudar tamanho, peso e cor
+A: O Text aceita tamanho em sp, peso e cor. O sp respeita o tamanho de letra que a pessoa escolheu no celular, e isso ajuda quem enxerga pouco.
+@Composable
+fun Tela() {
+    Text(
+        "Promoção",
+        fontSize = 32.sp,
+        fontWeight = FontWeight.Bold,
+        color = Color.Red
+    )
+}
+P: Em uma coluna, mostre Bom dia com 30.sp e negrito; Embaixo, mostre Hoje tem sol, na cor Color.Gray
+D: Os valores vão separados por vírgula.
+V: tam, peso, frente
+M:
+@Composable
+fun Tela() {
+    Column {
+        Text("Bom dia", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text("Hoje tem sol", color = Color.Gray)
+    }
+}
+# Modificadores | Dar espaço e fundo
+A: O Modifier muda a aparência de uma peça, em uma corrente de passos. A ordem importa: fundo e depois espaço pinta o espaço também. A medida é em dp.
+@Composable
+fun Tela() {
+    Text(
+        "Aviso",
+        modifier = Modifier
+            .background(Color.Yellow)
+            .padding(16.dp)
+    )
+}
+P: Mostre o texto Entrada, com fundo Color.Cyan e, por dentro, espaço de 20.dp
+D: O fundo vem antes do espaço na corrente.
+V: fundo, pad
+M:
+@Composable
+fun Tela() {
+    Text("Entrada", modifier = Modifier.background(Color.Cyan).padding(20.dp))
+}
+# Alinhar e distribuir | Arrumar dentro do Column
+A: O Column decide duas coisas: como alinhar na horizontal e como distribuir na vertical. O spacedBy põe o mesmo espaço entre todas as peças.
+@Composable
+fun Tela() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("Ana")
+        Text("Professora")
+    }
+}
+P: Faça um Column que ocupa toda a largura, com as peças alinhadas à direita, em End, e 20.dp entre elas; Ponha os textos Total e R$ 50
+D: Alignment.End e Arrangement.spacedBy.
+V: al, esp, maxL
+M:
+@Composable
+fun Tela() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Text("Total")
+        Text("R$ 50")
+    }
+}
+# Botão e estado | Fazer a tela mudar
+A: O estado é um valor que a tela observa. O remember guarda entre um desenho e outro. Quando o valor muda, a função é chamada de novo, e a tela se atualiza.
+@Composable
+fun Tela() {
+    var n by remember { mutableStateOf(0) }
+    Column {
+        Text("Cliques: $n")
+        Button(onClick = { n++ }) { Text("Somar") }
+    }
+}
+E: toca Somar;toca Somar
+P: Mostre: Vidas: 3; Um botão Perder tira uma vida
+D: O estado começa em 3.
+T: toca Perder;toca Perder
+U: remember
+M:
+@Composable
+fun Tela() {
+    var vidas by remember { mutableStateOf(3) }
+    Column {
+        Text("Vidas: $vidas")
+        Button(onClick = { vidas-- }) { Text("Perder") }
+    }
+}
+# Mostrar ou esconder | Usar if na tela
+A: Dentro da função, o if decide o que aparece. Você não manda esconder nada: descreve a tela para cada estado, e o Compose troca o que for preciso.
+@Composable
+fun Tela() {
+    var aberto by remember { mutableStateOf(false) }
+    Column {
+        Button(onClick = { aberto = !aberto }) { Text("Ver mais") }
+        if (aberto) Text("Entrega em 2 dias")
+    }
+}
+E: toca Ver mais
+P: O botão mostra Acender quando a luz está apagada, e Apagar quando está acesa; Embaixo, só com a luz acesa, mostre Que claridade!
+D: O texto do botão também usa um if.
+T: toca Acender;toca Apagar
+M:
+@Composable
+fun Tela() {
+    var acesa by remember { mutableStateOf(false) }
+    Column {
+        Button(onClick = { acesa = !acesa }) {
+            Text(if (acesa) "Apagar" else "Acender")
+        }
+        if (acesa) Text("Que claridade!")
+    }
+}
+# Caixa de texto | Ler o que a pessoa escreve
+A: O TextField mostra o valor do estado e avisa a cada letra. Você guarda o texto novo no estado, e a caixa se atualiza. O label é o nome do campo.
+@Composable
+fun Tela() {
+    var nome by remember { mutableStateOf("") }
+    Column {
+        TextField(
+            value = nome,
+            onValueChange = { nome = it },
+            label = { Text("Nome") }
+        )
+        Text("Oi, $nome!")
+    }
+}
+E: digita Nome|Bia
+P: Faça um TextField com o label Mensagem; Embaixo, mostre quantas letras há, assim: 5 letras
+D: O tamanho do texto é length.
+T: digita Mensagem|olá;digita Mensagem|olá, turma
+M:
+@Composable
+fun Tela() {
+    var texto by remember { mutableStateOf("") }
+    Column {
+        TextField(
+            value = texto,
+            onValueChange = { texto = it },
+            label = { Text("Mensagem") }
+        )
+        Text("${texto.length} letras")
+    }
+}
+# Desafio: contador completo | Juntar estado, linha e botões
+A: Uma tela pequena pode ter vários botões que mexem no mesmo estado. O enabled desliga um botão quando ele não faz sentido.
+@Composable
+fun Tela() {
+    var n by remember { mutableStateOf(0) }
+    Row {
+        Button(onClick = { n-- }, enabled = n > 0) { Text("-") }
+        Text("$n")
+    }
+}
+P: Em uma coluna, mostre o número com 40.sp; Embaixo, uma linha com os botões -, Zerar e +; O - só fica ligado acima de 0; A partir de 3, mostre embaixo Já chega!
+D: O enabled recebe a condição.
+V: tam, preso
+T: toca +;toca +;toca +;toca -;toca Zerar
+M:
+@Composable
+fun Tela() {
+    var n by remember { mutableStateOf(0) }
+    Column {
+        Text("$n", fontSize = 40.sp)
+        Row {
+            Button(onClick = { n-- }, enabled = n > 0) { Text("-") }
+            Button(onClick = { n = 0 }) { Text("Zerar") }
+            Button(onClick = { n++ }) { Text("+") }
+        }
+        if (n >= 3) Text("Já chega!")
+    }
+}
+=== Aplicativos com Compose
+# Dividir a tela em peças | Criar suas próprias funções
+A: Quando um pedaço se repete, faça uma função para ele. Ela recebe os dados como parâmetros, e a tela principal vira um resumo fácil de ler.
+@Composable
+fun Contato(nome: String, fone: String) {
+    Column(modifier = Modifier.padding(8.dp)) {
+        Text(nome, fontWeight = FontWeight.Bold)
+        Text(fone)
+    }
+}
+
+@Composable
+fun Tela() {
+    Column {
+        Contato("Ana", "1111")
+        Contato("Rui", "2222")
+    }
+}
+P: Crie Preco, que recebe nome e valor inteiro e mostra em uma linha o nome e R$ 5; Na Tela, em uma coluna, use para Pastel 7, Suco 5 e Bolo 6
+D: No texto com cifrão, escreva R$ $valor.
+M:
+@Composable
+fun Preco(nome: String, valor: Int) {
+    Row {
+        Text(nome)
+        Text("R$ $valor")
+    }
+}
+
+@Composable
+fun Tela() {
+    Column {
+        Preco("Pastel", 7)
+        Preco("Suco", 5)
+        Preco("Bolo", 6)
+    }
+}
+# Listas que rolam | Usar LazyColumn
+A: O LazyColumn desenha só o que cabe na tela, e por isso aguenta milhares de itens. Dentro dele, items recebe a lista e diz como é cada linha.
+@Composable
+fun Tela() {
+    val frutas = listOf("Caju", "Manga", "Umbu")
+    LazyColumn {
+        items(frutas) { f ->
+            Text(f, modifier = Modifier.padding(12.dp))
+        }
+    }
+}
+P: Com os alunos Ana, Rui, Bia e Leo, faça um LazyColumn; Cada linha mostra o nome, com 10.dp de espaço
+D: items(lista) { nome -> }
+V: pad
+M:
+@Composable
+fun Tela() {
+    val alunos = listOf("Ana", "Rui", "Bia", "Leo")
+    LazyColumn {
+        items(alunos) { nome ->
+            Text(nome, modifier = Modifier.padding(10.dp))
+        }
+    }
+}
+# Lista que muda | Acrescentar e tirar
+A: O mutableStateListOf é uma lista que a tela observa. Acrescentar ou tirar um item já redesenha. O clickable deixa qualquer peça responder ao toque.
+@Composable
+fun Tela() {
+    val l = remember { mutableStateListOf("Ler") }
+    Column {
+        Button(onClick = { l.add("Item ${l.size + 1}") }) { Text("Pôr") }
+        for (x in l) {
+            Text(x, modifier = Modifier.clickable { l.remove(x) })
+        }
+    }
+}
+E: toca Pôr;toca Ler
+P: Faça uma caixa com o label Tarefa e um botão Pôr; O botão acrescenta o texto na lista e limpa a caixa; Texto vazio não entra; Tocar em uma tarefa tira ela da lista
+D: Percorra uma cópia, com toList(), se for tirar durante o laço.
+T: digita Tarefa|Ler;toca Pôr;toca Pôr;digita Tarefa|Correr;toca Pôr;toca Ler
+U: mutableStateListOf
+M:
+@Composable
+fun Tela() {
+    val tarefas = remember { mutableStateListOf<String>() }
+    var texto by remember { mutableStateOf("") }
+    Column {
+        TextField(
+            value = texto,
+            onValueChange = { texto = it },
+            label = { Text("Tarefa") }
+        )
+        Button(onClick = {
+            if (texto.isNotBlank()) {
+                tarefas.add(texto)
+                texto = ""
+            }
+        }) { Text("Pôr") }
+        for (t in tarefas.toList()) {
+            Text(t, modifier = Modifier.clickable { tarefas.remove(t) })
+        }
+    }
+}
+# Cartões | Agrupar com Card
+A: O Card junta informações em um bloco com cantos arredondados. Ponha espaço por dentro, para o texto respirar, e por fora, para separar um do outro.
+@Composable
+fun Tela() {
+    Card(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text("Iracema", fontWeight = FontWeight.Bold)
+            Text("José de Alencar")
+        }
+    }
+}
+P: Crie a função Filme, com título e nota, que mostra um Card com 8.dp por fora e toda a largura; Dentro, um Column com 12.dp de espaço, o título em negrito e Nota 9; Use para Bacurau 9 e Central do Brasil 10, em uma coluna
+D: O primeiro padding fica no Card, e o segundo, no Column.
+V: pad, peso, maxL
+M:
+@Composable
+fun Filme(titulo: String, nota: Int) {
+    Card(modifier = Modifier.padding(8.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(titulo, fontWeight = FontWeight.Bold)
+            Text("Nota $nota")
+        }
+    }
+}
+
+@Composable
+fun Tela() {
+    Column {
+        Filme("Bacurau", 9)
+        Filme("Central do Brasil", 10)
+    }
+}
+# Chaves e marcas | Usar Switch e Checkbox
+A: O Switch liga e desliga algo na hora. O Checkbox marca itens de uma lista. Os dois recebem o valor atual e avisam quando a pessoa toca.
+@Composable
+fun Tela() {
+    var som by remember { mutableStateOf(true) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Som")
+        Switch(checked = som, onCheckedChange = { som = it })
+    }
+}
+E: liga chave
+P: Em uma coluna, faça uma linha com um Checkbox e o texto Li as regras; Embaixo, um botão Entrar que só fica ligado com a marca feita; Ao tocar em Entrar, mostre Bem-vindo
+D: São dois estados: aceitou e entrou.
+V: preso
+T: toca Entrar;liga marca;toca Entrar
+M:
+@Composable
+fun Tela() {
+    var aceitou by remember { mutableStateOf(false) }
+    var entrou by remember { mutableStateOf(false) }
+    Column {
+        Row {
+            Checkbox(checked = aceitou, onCheckedChange = { aceitou = it })
+            Text("Li as regras")
+        }
+        Button(onClick = { entrou = true }, enabled = aceitou) { Text("Entrar") }
+        if (entrou) Text("Bem-vindo")
+    }
+}
+# Estado no lugar certo | Subir o estado
+A: Se duas peças usam o mesmo valor, guarde o estado na função que contém as duas. Ela passa o valor para baixo e recebe os avisos por uma função.
+@Composable
+fun Contador(n: Int, aoSomar: () -> Unit) {
+    Button(onClick = aoSomar) { Text("Tocou $n") }
+}
+
+@Composable
+fun Tela() {
+    var n by remember { mutableStateOf(0) }
+    Column {
+        Contador(n) { n++ }
+        Text("Total: $n")
+    }
+}
+E: toca Tocou 0
+P: Crie Item, que recebe nome, quantidade e aoPor, e mostra em uma linha o nome, a quantidade e um botão + seguido do nome, como + Pão; Na Tela, guarde as quantidades de Pão e Suco; Embaixo, mostre: Itens: 3, com a soma
+D: O último parâmetro é uma função, e pode ficar fora dos parênteses.
+T: toca + Pão;toca + Suco;toca + Pão
+M:
+@Composable
+fun Item(nome: String, quantidade: Int, aoPor: () -> Unit) {
+    Row {
+        Text(nome)
+        Text("$quantidade")
+        Button(onClick = aoPor) { Text("+ $nome") }
+    }
+}
+
+@Composable
+fun Tela() {
+    var pao by remember { mutableStateOf(0) }
+    var suco by remember { mutableStateOf(0) }
+    Column {
+        Item("Pão", pao) { pao++ }
+        Item("Suco", suco) { suco++ }
+        Text("Itens: ${pao + suco}")
+    }
+}
+# A moldura do aplicativo | Usar Scaffold
+A: O Scaffold organiza o que todo aplicativo tem: a barra de cima, o conteúdo e o botão que flutua. O conteúdo recebe o espaço que precisa respeitar.
+@Composable
+fun Tela() {
+    var n by remember { mutableStateOf(0) }
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Notas") }) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { n++ }) { Text("+") }
+        }
+    ) { espaco ->
+        Text("$n notas", modifier = Modifier.padding(espaco))
+    }
+}
+E: toca +
+P: Faça um Scaffold com o título Compras; O botão que flutua mostra + e acrescenta Item 1, depois Item 2, e assim por diante; O conteúdo é um Column com o espaço recebido e os itens; Sem itens, mostre Nada por aqui
+D: Uma lista observada guarda os nomes.
+T: toca +;toca +
+U: Scaffold
+M:
+@Composable
+fun Tela() {
+    val itens = remember { mutableStateListOf<String>() }
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Compras") }) },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { itens.add("Item ${itens.size + 1}") }
+            ) { Text("+") }
+        }
+    ) { espaco ->
+        Column(modifier = Modifier.padding(espaco)) {
+            if (itens.isEmpty()) Text("Nada por aqui")
+            for (i in itens) Text(i)
+        }
+    }
+}
+# Trocar de tela | Navegar com abas
+A: A navegação mais simples guarda qual tela está aberta em um estado e usa o when para desenhar a certa. A barra de baixo troca esse valor.
+@Composable
+fun Tela() {
+    var aba by remember { mutableStateOf("Início") }
+    Scaffold(bottomBar = {
+        NavigationBar {
+            for (a in listOf("Início", "Perfil")) {
+                NavigationBarItem(
+                    selected = aba == a,
+                    onClick = { aba = a },
+                    icon = {},
+                    label = { Text(a) }
+                )
+            }
+        }
+    }) { espaco ->
+        Text("Tela: $aba", modifier = Modifier.padding(espaco))
+    }
+}
+E: toca Perfil
+P: Faça três abas: Músicas, Buscar e Conta; O conteúdo usa when: Suas músicas, O que você quer ouvir? e Olá, visitante; Comece em Músicas
+D: O when fica dentro do conteúdo do Scaffold.
+T: toca Buscar;toca Conta;toca Músicas
+V: on
+U: when, NavigationBar
+M:
+@Composable
+fun Tela() {
+    var aba by remember { mutableStateOf("Músicas") }
+    Scaffold(bottomBar = {
+        NavigationBar {
+            for (a in listOf("Músicas", "Buscar", "Conta")) {
+                NavigationBarItem(
+                    selected = aba == a,
+                    onClick = { aba = a },
+                    icon = {},
+                    label = { Text(a) }
+                )
+            }
+        }
+    }) { espaco ->
+        Column(modifier = Modifier.padding(espaco)) {
+            when (aba) {
+                "Músicas" -> Text("Suas músicas")
+                "Buscar" -> Text("O que você quer ouvir?")
+                else -> Text("Olá, visitante")
+            }
+        }
+    }
+}
+# Do treino para o celular | Levar o código ao Android Studio
+A: O código das telas é o mesmo no Android Studio. Muda só o fim: em vez de mostrar no simulador daqui, a tela vai dentro do setContent, na atividade principal.
+- Criar um projeto do tipo Empty Activity
+- Colar as funções de tela
+- Chamar a sua Tela dentro do setContent
+- Apertar executar e escolher o celular
+A: Aqui você tem as peças mais usadas. O Compose completo tem muito mais: animações, mapas, câmera e temas. O jeito de pensar é o mesmo.
+- Preview: vê a tela sem abrir o celular
+- ViewModel: guarda o estado fora da tela
+- Material Design: guia de cores e formas
+Q: Onde a tela é chamada em um aplicativo de verdade? | Dentro do setContent | No terminal | No arquivo de imagens | Ele fica na atividade principal.
+Q: Para que serve a marca Preview? | Ver a tela dentro do Android Studio | Publicar na loja | Apagar o estado | Ela mostra a função sem executar o aplicativo.
+Q: Se o estado muda, o que o Compose faz? | Chama de novo as funções que usam esse estado | Fecha o aplicativo | Nada | É a recomposição.
+# Projeto: lista de tarefas | Fazer um aplicativo inteiro
+A: Junte tudo: uma classe para os dados, uma função para cada linha e a tela com o estado. Trocar um item da lista por uma cópia faz a tela notar a mudança.
+data class Tarefa(val texto: String, val feita: Boolean = false)
+
+@Composable
+fun Tela() {
+    val l = remember { mutableStateListOf(Tarefa("Ler")) }
+    Row {
+        Checkbox(
+            checked = l[0].feita,
+            onCheckedChange = { l[0] = l[0].copy(feita = it) }
+        )
+        Text(l[0].texto)
+    }
+}
+E: liga marca
+P: Crie a classe Tarefa; No Scaffold, o título é Tarefas; O conteúdo tem uma caixa com o label Nova e um botão Pôr; Cada tarefa é uma linha com Checkbox e texto, e o texto feito fica riscado, com TextDecoration.LineThrough; Embaixo, mostre: 1 de 2 feitas
+D: textDecoration = if (t.feita) TextDecoration.LineThrough else null
+T: digita Nova|Ler;toca Pôr;digita Nova|Correr;toca Pôr;liga marca
+V: risca, on
+U: copy
+M:
+data class Tarefa(val texto: String, val feita: Boolean = false)
+
+@Composable
+fun Linha(t: Tarefa, aoMarcar: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = t.feita, onCheckedChange = aoMarcar)
+        Text(t.texto, textDecoration = if (t.feita) TextDecoration.LineThrough else null)
+    }
+}
+
+@Composable
+fun Tela() {
+    val l = remember { mutableStateListOf<Tarefa>() }
+    var nova by remember { mutableStateOf("") }
+    Scaffold(topBar = { TopAppBar(title = { Text("Tarefas") }) }) { espaco ->
+        Column(modifier = Modifier.padding(espaco)) {
+            TextField(
+                value = nova,
+                onValueChange = { nova = it },
+                label = { Text("Nova") }
+            )
+            Button(onClick = {
+                if (nova.isNotBlank()) l.add(Tarefa(nova))
+                nova = ""
+            }) { Text("Pôr") }
+            l.forEachIndexed { i, t ->
+                Linha(t) { l[i] = t.copy(feita = it) }
+            }
+            Text("${l.count { it.feita }} de ${l.size} feitas")
+        }
+    }
+}

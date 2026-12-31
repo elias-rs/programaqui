@@ -1,0 +1,153 @@
+<h1>Dicionários e conjuntos na prática em Kotlin</h1>
+<h2 id="l1">Agenda</h2>
+<p>Guardar e trocar pela chave.</p>
+<p>No dicionário, a chave leva direto ao valor. Usar uma chave nova acrescenta. Usar uma que já existe troca o valor antigo.</p>
+<div class="lg"><pre><span class="k-chave">val</span> idades = mutableMapOf(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span> to <span class="k-num">1</span><span class="k-num">2</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span> to <span class="k-num">1</span><span class="k-num">5</span>)
+idades[<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>] = <span class="k-num">1</span><span class="k-num">3</span>
+idades[<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>] = <span class="k-num">1</span><span class="k-num">1</span>
+println(idades[<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>]!!)
+println(idades.size)
+</pre></div>
+<p>Mostra:</p>
+<pre>13
+3</pre>
+<div class="note"><p>Lembrete: Leia o valor atual, some e guarde na mesma chave.</p></div>
+<p><strong>Exercício:</strong> Crie um estoque com pastel 5 e suco 8; Chegaram 10 pastéis: some no estoque; Acrescente bolo com 3; Mostre a quantidade de pastel; Mostre quantos produtos existem.</p>
+<h2 id="l2">A chave existe?</h2>
+<p>Evitar a busca no vazio.</p>
+<p>Pedir uma chave que não existe pode parar o programa. Pergunte antes, ou use um valor reserva para esse caso.</p>
+<div class="lg"><pre><span class="k-chave">val</span> precos = mapOf(<span class="k-txt">"</span><span class="k-txt">pão</span><span class="k-txt">"</span> to <span class="k-num">2</span>, <span class="k-txt">"</span><span class="k-txt">leite</span><span class="k-txt">"</span> to <span class="k-num">6</span>)
+<span class="k-chave">if</span> (<span class="k-txt">"</span><span class="k-txt">café</span><span class="k-txt">"</span> <span class="k-chave">in</span> precos) {
+    println(<span class="k-txt">"</span><span class="k-txt">Tem café</span><span class="k-txt">"</span>)
+} <span class="k-chave">else</span> {
+    println(<span class="k-txt">"</span><span class="k-txt">Não tem café</span><span class="k-txt">"</span>)
+}
+println(precos[<span class="k-txt">"</span><span class="k-txt">café</span><span class="k-txt">"</span>] ?: <span class="k-num">0</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Não tem café
+0</pre>
+<div class="note"><p>Lembrete: Um valor reserva resolve em uma linha.</p></div>
+<p><strong>Exercício:</strong> Crie as capitais com Bahia, Salvador, e Ceará, Fortaleza; Percorra Ceará, Bahia e Acre; Mostre a capital de cada um, ou Não sei quando não existir.</p>
+<h2 id="l3">Em ordem de chave</h2>
+<p>Percorrer um dicionário.</p>
+<p>Um dicionário não promete uma ordem. Para mostrar sempre igual, ordene as chaves e busque o valor de cada uma.</p>
+<div class="lg"><pre><span class="k-chave">val</span> gols = mapOf(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span> to <span class="k-num">2</span>, <span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span> to <span class="k-num">5</span>)
+<span class="k-chave">for</span> (nome <span class="k-chave">in</span> gols.keys.sorted()) {
+    println(<span class="k-txt">"</span><span class="k-txt">$</span>nome<span class="k-txt">: </span><span class="k-txt">${</span>gols[nome]!!<span class="k-txt">}</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana: 5
+Rui: 2</pre>
+<div class="note"><p>Lembrete: Some dentro do mesmo laço.</p></div>
+<p><strong>Exercício:</strong> Guarde as notas de Leo, 7, Bia, 9, e Ana, 8; Mostre em ordem alfabética, assim: Ana 8; No fim, mostre a soma das notas.</p>
+<h2 id="l4">Tirar do dicionário</h2>
+<p>Remover uma chave.</p>
+<p>Remover apaga a chave e o valor juntos. Depois disso, é como se ela nunca tivesse existido.</p>
+<div class="lg"><pre><span class="k-chave">val</span> sala = mutableMapOf(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span> to <span class="k-num">1</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span> to <span class="k-num">2</span>)
+sala.remove(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>)
+println(sala.size)
+<span class="k-chave">if</span> (<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span> <span class="k-chave">!in</span> sala) {
+    println(<span class="k-txt">"</span><span class="k-txt">Rui saiu</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1
+Rui saiu</pre>
+<div class="note"><p>Lembrete: Remova antes de começar o laço.</p></div>
+<p><strong>Exercício:</strong> Comece com as tarefas ler 30, correr 20 e estudar 60; Remova correr; Mostre as que ficaram, em ordem de nome, com os minutos; Mostre o total de minutos.</p>
+<h2 id="l5">Contar palavras</h2>
+<p>Criar um contador.</p>
+<p>Para contar, use a palavra como chave. Pegue o valor atual, ou zero se for a primeira vez, some um e guarde de volta.</p>
+<div class="lg"><pre><span class="k-chave">val</span> conta = mutableMapOf&lt;<span class="k-chave">String</span>, <span class="k-chave">Int</span>&gt;()
+<span class="k-chave">for</span> (p <span class="k-chave">in</span> <span class="k-txt">"</span><span class="k-txt">sim não sim</span><span class="k-txt">"</span>.split(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>)) {
+    conta[p] = (conta[p] ?: <span class="k-num">0</span>) + <span class="k-num">1</span>
+}
+println(conta[<span class="k-txt">"</span><span class="k-txt">sim</span><span class="k-txt">"</span>]!!)
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: Separe pelo espaço antes de contar.</p></div>
+<p><strong>Exercício:</strong> Conte as palavras de: o rio corre e o mar espera o rio; Mostre cada palavra e a quantidade, em ordem alfabética, assim: corre 1.</p>
+<h2 id="l6">A mais votada</h2>
+<p>Achar o maior valor.</p>
+<p>Para achar o campeão, percorra as chaves e compare os valores. Guarde a chave e o valor do melhor até agora.</p>
+<div class="lg"><pre><span class="k-chave">val</span> votos = mapOf(<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span> to <span class="k-num">3</span>, <span class="k-txt">"</span><span class="k-txt">verde</span><span class="k-txt">"</span> to <span class="k-num">7</span>)
+<span class="k-chave">var</span> melhor = <span class="k-txt">"</span><span class="k-txt">"</span>
+<span class="k-chave">var</span> maior = <span class="k-num">0</span>
+<span class="k-chave">for</span> (cor <span class="k-chave">in</span> votos.keys.sorted()) {
+    <span class="k-chave">if</span> (votos[cor]!! &gt; maior) {
+        maior = votos[cor]!!
+        melhor = cor
+    }
+}
+println(melhor)
+</pre></div>
+<p>Mostra:</p>
+<pre>verde</pre>
+<div class="note"><p>Lembrete: Primeiro conte tudo. Depois procure o maior.</p></div>
+<p><strong>Exercício:</strong> Os votos foram praia, parque, praia, museu, parque e praia; Conte os votos; Mostre a opção vencedora e o total dela, assim: praia venceu com 3.</p>
+<h2 id="l7">Conjuntos</h2>
+<p>Guardar sem repetir.</p>
+<p>Um conjunto guarda cada valor uma vez só. Acrescentar de novo não faz nada. Ele responde muito rápido se um valor está dentro.</p>
+<div class="lg"><pre><span class="k-chave">val</span> vistos = mutableSetOf&lt;<span class="k-chave">String</span>&gt;()
+vistos.add(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>)
+vistos.add(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>)
+vistos.add(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>)
+println(vistos.size)
+<span class="k-chave">if</span> (<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span> <span class="k-chave">in</span> vistos) {
+    println(<span class="k-txt">"</span><span class="k-txt">Rui já veio</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>2
+Rui já veio</pre>
+<div class="note"><p>Lembrete: Pergunte se está no conjunto antes de acrescentar.</p></div>
+<p><strong>Exercício:</strong> As placas ABC, XYZ, ABC, QWE e XYZ passaram no portão; Quando uma placa aparecer de novo, mostre: ABC repetiu; No fim, mostre quantas placas diferentes passaram.</p>
+<h2 id="l8">O que há nos dois</h2>
+<p>Comparar dois grupos.</p>
+<p>Para saber o que dois grupos têm em comum, ponha um deles em um conjunto e pergunte por cada item do outro.</p>
+<div class="lg"><pre><span class="k-chave">val</span> ana = listOf(<span class="k-txt">"</span><span class="k-txt">bola</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">livro</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">corda</span><span class="k-txt">"</span>)
+<span class="k-chave">val</span> tem = mutableSetOf&lt;<span class="k-chave">String</span>&gt;()
+<span class="k-chave">for</span> (x <span class="k-chave">in</span> ana) {
+    tem.add(x)
+}
+<span class="k-chave">for</span> (x <span class="k-chave">in</span> listOf(<span class="k-txt">"</span><span class="k-txt">livro</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">pipa</span><span class="k-txt">"</span>)) {
+    <span class="k-chave">if</span> (x <span class="k-chave">in</span> tem) {
+        println(<span class="k-txt">"</span><span class="k-txt">Os dois têm </span><span class="k-txt">$</span>x<span class="k-txt">"</span>)
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Os dois têm livro</pre>
+<div class="note"><p>Lembrete: Ponha o que há em casa no conjunto.</p></div>
+<p><strong>Exercício:</strong> A receita pede ovo, leite, farinha e sal; Em casa há sal, ovo e arroz; Mostre o que falta comprar, na ordem da receita; Mostre quantos itens faltam.</p>
+<h2 id="l9">Traduzir com dicionário</h2>
+<p>Trocar palavra por palavra.</p>
+<p>Um dicionário de verdade também é chave e valor. Percorra a frase e troque cada palavra pela tradução. Se não houver, deixe como está.</p>
+<div class="lg"><pre><span class="k-chave">val</span> d = mapOf(<span class="k-txt">"</span><span class="k-txt">sol</span><span class="k-txt">"</span> to <span class="k-txt">"</span><span class="k-txt">sun</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">mar</span><span class="k-txt">"</span> to <span class="k-txt">"</span><span class="k-txt">sea</span><span class="k-txt">"</span>)
+<span class="k-chave">for</span> (p <span class="k-chave">in</span> <span class="k-txt">"</span><span class="k-txt">sol e mar</span><span class="k-txt">"</span>.split(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>)) {
+    println(d[p] ?: p)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>sun
+e
+sea</pre>
+<div class="note"><p>Lembrete: Guarde cada palavra traduzida em uma lista e junte no fim.</p></div>
+<p><strong>Exercício:</strong> Traduza a frase: eu gosto de gato; O dicionário tem eu, I, gosto, like, e gato, cat; As palavras sem tradução continuam iguais; Mostre a frase traduzida em uma linha.</p>
+<h2 id="l10">Desafio: caixa da cantina</h2>
+<p>Juntar dicionário, lista e função.</p>
+<p>Um pedido é uma lista de nomes, e o cardápio é um dicionário com os preços. Juntando os dois, sai a conta.</p>
+<div class="lg"><pre><span class="k-chave">val</span> cardapio = mapOf(<span class="k-txt">"</span><span class="k-txt">pastel</span><span class="k-txt">"</span> to <span class="k-num">7</span>, <span class="k-txt">"</span><span class="k-txt">suco</span><span class="k-txt">"</span> to <span class="k-num">5</span>)
+<span class="k-chave">var</span> total = <span class="k-num">0</span>
+<span class="k-chave">for</span> (item <span class="k-chave">in</span> listOf(<span class="k-txt">"</span><span class="k-txt">suco</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">suco</span><span class="k-txt">"</span>)) {
+    total += cardapio[item]!!
+}
+println(total)
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: Pergunte se o item está no cardápio antes de somar.</p></div>
+<p><strong>Exercício:</strong> O cardápio tem pastel 7, suco 5 e bolo 6; O pedido é pastel, suco, pizza, bolo e suco; Para o que não existe, mostre: pizza não tem; No fim, mostre o total, assim: Total: R$ 23.</p>

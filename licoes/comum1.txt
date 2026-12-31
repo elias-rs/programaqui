@@ -1,0 +1,861 @@
+=== Trabalhar com textos
+# Tamanho e posições | Pegar uma letra pelo número
+A: Um texto é uma fila de letras. A primeira fica na posição zero, e a última fica no tamanho menos um. Pedir uma posição que não existe causa erro.
+nome = "Bahia"
+print(len(nome))
+print(nome[0])
+print(nome[len(nome) - 1])
+P: Guarde a palavra girassol; Mostre quantas letras ela tem; Mostre a primeira letra; Mostre a última letra
+D: A última posição é o tamanho menos um.
+M:
+palavra = "girassol"
+print(len(palavra))
+print(palavra[0])
+print(palavra[len(palavra) - 1])
+# Letra por letra | Percorrer um texto
+A: O laço também passa por textos. A cada volta, a variável recebe uma letra. Dá para mostrar, comparar ou contar.
+for letra in "sol":
+    print(letra)
+P: Percorra a palavra mar; Mostre cada letra com um traço antes, assim: - m
+D: Junte o traço, um espaço e a letra.
+M:
+for letra in "mar":
+    print(f"- {letra}")
+# Contar uma letra | Usar um contador dentro do laço
+A: Para contar, comece com zero antes do laço. Quando a letra for a procurada, some um. O resultado sai depois do laço.
+vezes = 0
+for letra in "arara":
+    if letra == "r":
+        vezes += 1
+print(vezes)
+P: Conte quantas letras a existem em banana; Mostre: A letra a aparece 3 vezes, com o número contado
+D: O contador nasce antes do laço e aparece depois dele.
+M:
+vezes = 0
+for letra in "banana":
+    if letra == "a":
+        vezes += 1
+print(f"A letra a aparece {vezes} vezes")
+# Vogais | Ver se uma letra está em um grupo
+A: Em vez de comparar com cinco letras, pergunte se a letra está dentro de um texto com as cinco. A função devolve o total.
+def vogais(texto: str) -> int:
+    n = 0
+    for c in texto:
+        if c in "aeiou":
+            n += 1
+    return n
+
+print(vogais("escola"))
+P: Crie a função consoantes, que recebe um texto e devolve quantas letras não são vogais; Mostre o resultado de caderno; Mostre o resultado de lousa
+D: É a mesma ideia da aula, com a condição ao contrário.
+M:
+def consoantes(texto: str) -> int:
+    n = 0
+    for c in texto:
+        if c not in "aeiou":
+            n += 1
+    return n
+
+print(consoantes("caderno"))
+print(consoantes("lousa"))
+# Maiúsculas e minúsculas | Comparar sem ligar para o tamanho
+A: Para o computador, Sim e sim são textos diferentes. Passe os dois para minúsculas antes de comparar, e a pessoa pode escrever como quiser.
+resposta = "SIM"
+print(resposta.lower())
+if resposta.lower() == "sim":
+    print("Combinado")
+P: Guarde a cidade ilhéus e a sigla ba; Mostre a cidade em maiúsculas; Mostre a sigla em maiúsculas; Se a sigla em maiúsculas for BA, mostre Bahia
+D: A mudança devolve um texto novo. O antigo continua igual.
+M:
+cidade = "ilhéus"
+sigla = "ba"
+print(cidade.upper())
+print(sigla.upper())
+if sigla.upper() == "BA":
+    print("Bahia")
+# Procurar um pedaço | Saber se um texto contém outro
+A: Você pode perguntar se um pedaço existe dentro do texto, se ele começa de um jeito ou se termina de outro. A resposta é verdadeiro ou falso.
+arquivo = "foto.png"
+if arquivo.endswith(".png"):
+    print("É uma imagem")
+if "foto" in arquivo:
+    print("Tem foto no nome")
+P: Percorra a lista nota.txt, praia.png, conta.txt e mapa.png; Mostre só os nomes que terminam com .txt; No fim, mostre a quantidade: 2 textos
+D: Conte dentro da mesma condição que mostra o nome.
+M:
+textos = 0
+for nome in ["nota.txt", "praia.png", "conta.txt", "mapa.png"]:
+    if nome.endswith(".txt"):
+        print(nome)
+        textos += 1
+print(f"{textos} textos")
+# Trocar um pedaço | Criar um texto corrigido
+A: A troca procura um pedaço e põe outro no lugar, em todas as vezes que ele aparece. O texto original não muda: guarde o resultado.
+frase = "eu gosto de xá"
+certa = frase.replace("xá", "chá")
+print(certa)
+P: Guarde 12/05/2027; Troque as barras por traços e mostre; Guarde ana maria; Tire o espaço, trocando por nada, e mostre
+D: Nada é um texto vazio: duas aspas juntas.
+M:
+data = "12/05/2027"
+print(data.replace("/", "-"))
+nome = "ana maria"
+print(nome.replace(" ", ""))
+# Separar em palavras | Transformar um texto em lista
+A: Separar corta o texto em pedaços sempre que encontra um sinal, como o espaço ou a vírgula. O resultado é uma lista, e você escolhe o pedaço pela posição.
+frase = "o mar estava calmo"
+palavras = frase.split(" ")
+print(len(palavras))
+print(palavras[1])
+P: Guarde Ana;9;Salvador; Separe pelo ponto e vírgula; Mostre: Ana mora em Salvador, usando os pedaços; Mostre quantos pedaços são
+D: O nome está na posição 0 e a cidade está na posição 2.
+M:
+linha = "Ana;9;Salvador"
+partes = linha.split(";")
+print(f"{partes[0]} mora em {partes[2]}")
+print(len(partes))
+# Juntar uma lista | Transformar uma lista em texto
+A: Juntar é o contrário de separar. Você escolhe o que vai entre um item e outro. Fica bem melhor do que somar os textos em um laço.
+frutas = ["caju", "manga", "uva"]
+print(", ".join(frutas))
+print(" e ".join(frutas))
+P: Guarde a lista casa, mar e sol; Mostre os itens separados por um traço com espaços, assim: casa - mar - sol; Mostre tudo grudado
+D: Para grudar, o separador é um texto vazio.
+M:
+itens = ["casa", "mar", "sol"]
+print(" - ".join(itens))
+print("".join(itens))
+# Desafio: palíndromo | Ler de trás para a frente
+A: Um palíndromo é igual nos dois sentidos, como ovo e arara. Uma forma de descobrir é inverter o texto e comparar com o original.
+palavra = "roma"
+virada = palavra[::-1]
+print(virada)
+P: Crie a função palindromo, que recebe um texto e responde verdadeiro se ele for igual ao contrário; Para radar, casa e osso, mostre o texto seguido de sim ou não, assim: radar sim; Letras maiúsculas não importam: teste também com Ana
+D: Passe para minúsculas antes de inverter.
+M:
+def palindromo(texto: str) -> bool:
+    t = texto.lower()
+    return t == t[::-1]
+
+for p in ["radar", "casa", "osso", "Ana"]:
+    r = "sim" if palindromo(p) else "não"
+    print(f"{p} {r}")
+=== Brincar com números
+# Somar os pares | Escolher com o resto
+A: O resto da divisão por dois diz se um número é par. Dentro do laço, some só os que passarem no teste.
+soma = 0
+for n in range(1, 6):
+    if n % 2 == 0:
+        soma += n
+print(soma)
+P: Some todos os números ímpares de 1 a 15; Mostre o total
+D: Um número é ímpar quando o resto da divisão por 2 é diferente de zero.
+M:
+soma = 0
+for n in range(1, 16):
+    if n % 2 != 0:
+        soma += n
+print(soma)
+# Divisores | Descobrir quem divide sem sobra
+A: Um número divide outro quando o resto é zero. Teste todos, de um até o próprio número, e mostre os que servem.
+n = 10
+for d in range(1, n + 1):
+    if n % d == 0:
+        print(d)
+P: Crie a função divisores, que recebe um número e devolve quantos divisores ele tem; Mostre o resultado para 12; Mostre o resultado para 7
+D: Conte dentro da função e devolva o contador no fim.
+M:
+def divisores(n: int) -> int:
+    total = 0
+    for d in range(1, n + 1):
+        if n % d == 0:
+            total += 1
+    return total
+
+print(divisores(12))
+print(divisores(7))
+# Números primos | Parar assim que souber
+A: Um número primo só é dividido por um e por ele mesmo. Procure um divisor a partir do dois. Se achar, já pode responder que não é primo.
+def primo(n: int) -> bool:
+    for d in range(2, n):
+        if n % d == 0:
+            return False
+    return True
+
+print("primo" if primo(7) else "não é primo")
+P: Escreva a função primo, que também responde falso para números menores que 2; Mostre todos os primos de 1 a 20, um por linha
+D: Confira se é menor que 2 logo no começo da função.
+M:
+def primo(n: int) -> bool:
+    if n < 2:
+        return False
+    for d in range(2, n):
+        if n % d == 0:
+            return False
+    return True
+
+for i in range(1, 21):
+    if primo(i):
+        print(i)
+# Os dígitos de um número | Separar com divisão e resto
+A: O resto da divisão por dez dá o último dígito. A divisão inteira por dez joga esse dígito fora. Repita até o número acabar.
+n = 348
+while n > 0:
+    print(n % 10)
+    n = n // 10
+P: Crie a função soma_digitos, que recebe um número e devolve a soma dos seus dígitos; Mostre o resultado de 348; Mostre o resultado de 9001
+D: Dentro do while, some o resto por 10 e depois divida por 10.
+M:
+def soma_digitos(n: int) -> int:
+    soma = 0
+    resta = n
+    while resta > 0:
+        soma += resta % 10
+        resta = resta // 10
+    return soma
+
+print(soma_digitos(348))
+print(soma_digitos(9001))
+# Fatorial | Multiplicar em sequência
+A: O fatorial de cinco é cinco vezes quatro vezes três vezes dois vezes um. É um acumulador, mas de multiplicação: por isso começa em um, e não em zero.
+f = 1
+for i in range(2, 6):
+    f *= i
+print(f)
+P: Crie a função fatorial, que recebe um número e devolve o fatorial; Mostre o fatorial de 1 até 6, uma linha para cada, assim: 3! = 6
+D: Se o acumulador começar em 0, tudo vira 0.
+M:
+def fatorial(n: int) -> int:
+    f = 1
+    for i in range(1, n + 1):
+        f *= i
+    return f
+
+for n in range(1, 7):
+    print(f"{n}! = {fatorial(n)}")
+# Fibonacci | Guardar os dois últimos
+A: Nesta sequência, cada número é a soma dos dois anteriores. Guarde sempre os dois últimos e ande um passo a cada volta.
+a = 0
+b = 1
+for i in range(4):
+    print(b)
+    soma = a + b
+    a = b
+    b = soma
+P: Mostre os 10 primeiros números da sequência, começando por 1 e 1; Depois, mostre a soma dos 10
+D: Some o número na mesma volta em que ele aparece.
+M:
+a = 0
+b = 1
+total = 0
+for i in range(10):
+    print(b)
+    total += b
+    soma = a + b
+    a = b
+    b = soma
+print(total)
+# Maior divisor comum | Usar o jeito de Euclides
+A: Para achar o maior número que divide dois outros, troque o maior pelo resto da divisão, até o resto ser zero. É um dos algoritmos mais antigos que existem.
+a = 12
+b = 8
+while b > 0:
+    resto = a % b
+    a = b
+    b = resto
+print(a)
+P: Crie a função mdc, que recebe dois números e devolve o maior divisor comum; Mostre o de 48 e 36; Mostre o de 17 e 5
+D: Copie os dois valores para variáveis suas antes de mudar.
+M:
+def mdc(x: int, y: int) -> int:
+    a = x
+    b = y
+    while b > 0:
+        resto = a % b
+        a = b
+        b = resto
+    return a
+
+print(mdc(48, 36))
+print(mdc(17, 5))
+# Potências | Repetir a multiplicação
+A: Dois elevado a três é dois vezes dois vezes dois. Com um laço, você multiplica a mesma base quantas vezes quiser.
+def potencia(base: int, vezes: int) -> int:
+    r = 1
+    for i in range(vezes):
+        r *= base
+    return r
+
+print(potencia(2, 3))
+P: Escreva a função potencia; Mostre 2 elevado a 10; Mostre 5 elevado a 3; Mostre 7 elevado a 0
+D: Com zero voltas, a função devolve o valor inicial, que é 1.
+M:
+def potencia(base: int, vezes: int) -> int:
+    r = 1
+    for i in range(vezes):
+        r *= base
+    return r
+
+print(potencia(2, 10))
+print(potencia(5, 3))
+print(potencia(7, 0))
+# Porcentagem | Calcular desconto e aumento
+A: Dez por cento de um valor é o valor vezes dez, dividido por cem. Para dar desconto, tire essa parte. Para aumentar, some.
+preco = 50.0
+desconto = preco * 10.0 / 100.0
+print(f"Desconto: {desconto:.2f}")
+print(f"Total: {preco - desconto:.2f}")
+P: Crie a função com_desconto, que recebe o preço e a porcentagem e devolve o preço final; Mostre 80 com 25% de desconto, com duas casas; Mostre 19.90 com 10%, com duas casas
+D: Preço menos preço vezes a porcentagem dividido por 100.
+M:
+def com_desconto(preco: float, porcento: float) -> float:
+    return preco - preco * porcento / 100.0
+
+print(f"{com_desconto(80.0, 25.0):.2f}")
+print(f"{com_desconto(19.9, 10.0):.2f}")
+# Desafio: número perfeito | Juntar divisores e soma
+A: Um número é perfeito quando a soma dos divisores menores que ele dá ele mesmo. O seis é perfeito: um mais dois mais três.
+soma = 0
+for d in range(1, 6):
+    if 6 % d == 0:
+        soma += d
+print(soma)
+P: Crie a função perfeito, que responde se um número é perfeito; Procure de 2 a 500 e mostre os perfeitos, um por linha; No fim, mostre: 3 encontrados, com a quantidade certa
+D: Um laço para a procura e, dentro da função, outro para os divisores.
+M:
+def perfeito(n: int) -> bool:
+    soma = 0
+    for d in range(1, n):
+        if n % d == 0:
+            soma += d
+    return soma == n
+
+achados = 0
+for n in range(2, 501):
+    if perfeito(n):
+        print(n)
+        achados += 1
+print(f"{achados} encontrados")
+=== Laços na prática
+# Contagem regressiva | Andar para trás
+A: O laço também pode diminuir. Comece no número maior e tire um a cada volta. Cuide do ponto em que ele para.
+for n in range(3, 0, -1):
+    print(n)
+print("Já!")
+P: Conte de 10 até 1; Depois mostre Feliz 2027!
+D: O laço para antes do 0.
+M:
+for n in range(10, 0, -1):
+    print(n)
+print("Feliz 2027!")
+# De três em três | Mudar o passo
+A: Em vez de somar um, o laço pode somar qualquer passo. É útil para tabuadas, idades de vacina e preços em escala.
+for n in range(0, 10, 3):
+    print(n)
+P: Mostre os números de 5 até 50, de 5 em 5; No fim, mostre quantos foram
+D: Conte as voltas em uma variável.
+M:
+voltas = 0
+for n in range(5, 51, 5):
+    print(n)
+    voltas += 1
+print(voltas)
+# FizzBuzz | Escolher na ordem certa
+A: Quando um número serve para duas regras, teste primeiro o caso das duas juntas. Se testar depois, ele nunca será alcançado.
+for n in range(9, 13):
+    if n % 3 == 0 and n % 2 == 0:
+        print("os dois")
+    elif n % 3 == 0:
+        print("três")
+    else:
+        print(n)
+P: De 1 a 15, mostre um por linha; Múltiplo de 3 vira Fizz; Múltiplo de 5 vira Buzz; Múltiplo dos dois vira FizzBuzz; Os outros aparecem como número
+D: Comece pelo caso de 3 e 5 ao mesmo tempo.
+M:
+for n in range(1, 16):
+    if n % 3 == 0 and n % 5 == 0:
+        print("FizzBuzz")
+    elif n % 3 == 0:
+        print("Fizz")
+    elif n % 5 == 0:
+        print("Buzz")
+    else:
+        print(n)
+# Escada de sinais | Repetir um texto
+A: Repetir um texto por um número cria uma linha inteira de uma vez. Com o laço, cada linha cresce um pouco.
+for n in range(1, 4):
+    print("#" * n)
+P: Desenhe uma escada de asteriscos com 5 linhas, de 1 até 5; Embaixo, desça: de 4 até 1
+D: São dois laços, um depois do outro.
+M:
+for n in range(1, 6):
+    print("*" * n)
+for n in range(4, 0, -1):
+    print("*" * n)
+# Moldura | Tratar as pontas de outro jeito
+A: A primeira e a última linha de uma moldura são cheias. As do meio têm só as laterais. Decida pelo número da linha.
+largura = 5
+print("#" * largura)
+print("#" + " " * (largura - 2) + "#")
+print("#" * largura)
+P: Crie a função moldura, que recebe a largura e a altura e desenha com #; Chame com largura 6 e altura 4
+D: Na linha 0 e na última, repita o sinal. Nas outras, sinal, espaços e sinal.
+M:
+def moldura(largura: int, altura: int):
+    for linha in range(altura):
+        if linha == 0 or linha == altura - 1:
+            print("#" * largura)
+        else:
+            print("#" + " " * (largura - 2) + "#")
+
+moldura(6, 4)
+# Somar até passar | Parar por um limite
+A: Às vezes você não sabe quantas voltas serão. O while continua enquanto a soma não chegar ao limite.
+soma = 0
+n = 0
+while soma < 10:
+    n += 1
+    soma += n
+print(n)
+print(soma)
+P: Você guarda 15 reais por mês; Descubra em quantos meses junta 200 ou mais; Mostre os meses; Mostre quanto ficou guardado
+D: Dentro do while, some 15 e conte um mês.
+M:
+guardado = 0
+meses = 0
+while guardado < 200:
+    guardado += 15
+    meses += 1
+print(meses)
+print(guardado)
+# Dobrar e dobrar | Ver um crescimento rápido
+A: Dobrar parece pouco no começo, e logo vira muito. Uma conta assim aparece em juros, vírus e boatos.
+pessoas = 1
+dia = 0
+while pessoas < 50:
+    pessoas *= 2
+    dia += 1
+print(f"Dia {dia}: {pessoas}")
+P: Um boato começa com 1 pessoa, e o número dobra a cada hora; Mostre em que hora ele passa de 1000 pessoas, assim: Hora 10: 1024 pessoas
+D: Continue enquanto for menor ou igual a 1000.
+M:
+pessoas = 1
+hora = 0
+while pessoas <= 1000:
+    pessoas *= 2
+    hora += 1
+print(f"Hora {hora}: {pessoas} pessoas")
+# A sequência do três mais um | Seguir uma regra até o fim
+A: Escolha um número. Se for par, divida por dois. Se for ímpar, multiplique por três e some um. Até hoje ninguém achou um número que não chegasse ao um.
+n = 6
+while n != 1:
+    if n % 2 == 0:
+        n = n // 2
+    else:
+        n = n * 3 + 1
+    print(n)
+P: Crie a função passos, que recebe um número e devolve quantos passos ele leva para chegar a 1; Mostre o resultado de 6; Mostre o resultado de 27
+D: Copie o número recebido para uma variável e mude só a cópia.
+M:
+def passos(inicio: int) -> int:
+    n = inicio
+    total = 0
+    while n != 1:
+        if n % 2 == 0:
+            n = n // 2
+        else:
+            n = n * 3 + 1
+        total += 1
+    return total
+
+print(passos(6))
+print(passos(27))
+# Pares de números | Combinar dois laços
+A: Um laço dentro de outro testa todas as combinações. Comece o de dentro depois do de fora, e nenhum par aparece duas vezes.
+for a in range(1, 4):
+    for b in range(a + 1, 5):
+        if a + b == 5:
+            print(f"{a} e {b}")
+P: Encontre todos os pares de 1 a 9 que somam 10, sem repetir; Mostre cada par assim: 1 + 9; No fim, mostre quantos são
+D: O segundo laço começa em a + 1.
+M:
+pares = 0
+for a in range(1, 10):
+    for b in range(a + 1, 10):
+        if a + b == 10:
+            print(f"{a} + {b}")
+            pares += 1
+print(pares)
+# Desafio: tabela de preços | Alinhar colunas
+A: Uma tabela fica fácil de ler quando as colunas começam no mesmo lugar. Complete com espaços o que falta para a largura da coluna.
+nome = "suco"
+falta = 8 - len(nome)
+print(nome + " " * falta + "|")
+P: Mostre o preço de 1 a 5 pastéis, a 7 reais cada; A quantidade ocupa 4 espaços e o total vem depois, com R$ antes; Acima de 3, há desconto de 2 reais no total; Uma linha fica assim: 1   R$ 7
+D: Transforme o número em texto para medir o tamanho.
+M:
+for n in range(1, 6):
+    total = n * 7
+    if n > 3:
+        total -= 2
+    q = str(n)
+    print(q + " " * (4 - len(q)) + f"R$ {total}")
+=== Funções na prática
+# Perguntas de sim ou não | Devolver verdadeiro ou falso
+A: Uma função pode responder uma pergunta. O nome dela já parece uma pergunta, e o se fica fácil de ler.
+def maior_de_idade(idade: int) -> bool:
+    return idade >= 18
+
+if maior_de_idade(20):
+    print("Pode votar")
+P: Crie a função aprovado, que recebe a nota inteira e a frequência e responde se a nota é 6 ou mais e a frequência é 75 ou mais; Para 7 e 80, 9 e 60, e 5 e 90, mostre aprovado ou reprovado
+D: A própria comparação já é a resposta: devolva direto.
+M:
+def aprovado(nota: int, frequencia: int) -> bool:
+    return nota >= 6 and frequencia >= 75
+
+print("aprovado" if aprovado(7, 80) else "reprovado")
+print("aprovado" if aprovado(9, 60) else "reprovado")
+print("aprovado" if aprovado(5, 90) else "reprovado")
+# Fazer ou devolver | Escolher o papel da função
+A: Uma função pode mostrar algo na tela ou devolver um valor. A que devolve serve em mais lugares, porque quem chama decide o que fazer com o resultado.
+def dobro(n: int) -> int:
+    return n * 2
+
+def mostra(n: int):
+    print(f"Valor: {n}")
+
+mostra(dobro(4))
+P: Crie a função area, que devolve largura vezes altura; Crie a função etiqueta, que recebe um nome e uma área e mostra Sala: 20 m2; Use as duas para Sala, 4 por 5, e Quarto, 3 por 3
+D: Passe o resultado de area direto para etiqueta.
+M:
+def area(largura: int, altura: int) -> int:
+    return largura * altura
+
+def etiqueta(nome: str, m: int):
+    print(f"{nome}: {m} m2")
+
+etiqueta("Sala", area(4, 5))
+etiqueta("Quarto", area(3, 3))
+# Sair mais cedo | Evitar muitos recuos
+A: Trate primeiro os casos simples e saia da função na hora. O caminho principal fica sem recuo, e a leitura melhora.
+def frete(total: int) -> int:
+    if total >= 100:
+        return 0
+    if total >= 50:
+        return 10
+    return 20
+
+print(frete(70))
+P: Crie a função faixa, que recebe a idade e devolve criança até 11, adolescente até 17, adulto até 59 e idoso acima disso; Mostre o resultado para 8, 15, 30 e 70
+D: Cada se devolve um texto. O último caso não precisa de condição.
+M:
+def faixa(idade: int) -> str:
+    if idade <= 11:
+        return "criança"
+    if idade <= 17:
+        return "adolescente"
+    if idade <= 59:
+        return "adulto"
+    return "idoso"
+
+for i in [8, 15, 30, 70]:
+    print(faixa(i))
+# Uma função usa a outra | Dividir o problema
+A: Quando a conta tem etapas, faça uma função para cada uma. Assim você testa as partes separadas, e o programa principal vira um resumo.
+def soma(a: int, b: int) -> int:
+    return a + b
+
+def soma_tres(a: int, b: int, c: int) -> int:
+    return soma(soma(a, b), c)
+
+print(soma_tres(1, 2, 3))
+P: Crie maior, que recebe dois inteiros e devolve o maior; Crie maior_de_tres, que usa a função maior; Mostre o maior de 4, 9 e 7; Mostre o maior de 5, 5 e 2
+D: O maior de três é o maior entre o terceiro e o maior dos dois primeiros.
+M:
+def maior(a: int, b: int) -> int:
+    if a > b:
+        return a
+    return b
+
+def maior_de_tres(a: int, b: int, c: int) -> int:
+    return maior(maior(a, b), c)
+
+print(maior_de_tres(4, 9, 7))
+print(maior_de_tres(5, 5, 2))
+# Receber uma lista | Trabalhar com qualquer quantidade
+A: Quando a função recebe uma lista, ela serve para três valores ou para três mil. Lá dentro, use um laço, como sempre.
+def total(precos: list[int]) -> int:
+    soma = 0
+    for p in precos:
+        soma += p
+    return soma
+
+print(total([5, 8, 2]))
+P: Crie a função acima, que recebe uma lista de notas e um limite e devolve quantas notas passam do limite; Mostre quantas passam de 7 em 8, 6, 10, 7 e 9; Mostre quantas passam de 9 na mesma lista
+D: Guarde a lista em uma variável para usar duas vezes.
+M:
+def acima(notas: list[int], limite: int) -> int:
+    n = 0
+    for x in notas:
+        if x > limite:
+            n += 1
+    return n
+
+notas = [8, 6, 10, 7, 9]
+print(acima(notas, 7))
+print(acima(notas, 9))
+# Montar um texto | Devolver a frase pronta
+A: Uma função pode montar um texto e devolver. Quem chama pode mostrar, gravar em um arquivo ou mandar pela internet.
+def saudacao(nome: str, hora: int) -> str:
+    if hora < 12:
+        return f"Bom dia, {nome}"
+    return f"Boa tarde, {nome}"
+
+print(saudacao("Lia", 9))
+P: Crie a função relogio, que recebe horas e minutos e devolve no formato 08:05; Mostre 8 e 5; Mostre 14 e 30; Mostre 0 e 0
+D: Se o número for menor que 10, ponha um 0 na frente.
+M:
+def dois(n: int) -> str:
+    if n < 10:
+        return f"0{n}"
+    return str(n)
+
+def relogio(h: int, m: int) -> str:
+    return dois(h) + ":" + dois(m)
+
+print(relogio(8, 5))
+print(relogio(14, 30))
+print(relogio(0, 0))
+# Conferir o que chega | Proteger a função
+A: Uma função robusta confere os valores antes de usar. Se algo estiver errado, ela devolve um resultado combinado, em vez de quebrar.
+def divide(a: int, b: int) -> int:
+    if b == 0:
+        return 0
+    return a // b
+
+print(divide(9, 2))
+print(divide(9, 0))
+P: Crie a função nota_valida, que devolve 0 se a nota for negativa, 10 se passar de 10 e a própria nota nos outros casos; Mostre o resultado para -3, 14 e 7
+D: Limitar um valor entre dois extremos é muito comum em jogos.
+M:
+def nota_valida(n: int) -> int:
+    if n < 0:
+        return 0
+    if n > 10:
+        return 10
+    return n
+
+print(nota_valida(-3))
+print(nota_valida(14))
+print(nota_valida(7))
+# Converter medidas | Usar números com vírgula
+A: Funções de conversão são pequenas e muito úteis. O nome diz de onde e para onde vai o valor.
+def metros_em_pes(m: float) -> float:
+    return m * 3.28
+
+print(f"{metros_em_pes(2.0):.1f}")
+P: Crie celsius_em_fahrenheit: multiplique por 1.8 e some 32; Mostre 0, 25 e 100 graus, assim: 25.0 C = 77.0 F, com uma casa
+D: Percorra uma lista de números com vírgula.
+M:
+def celsius_em_fahrenheit(c: float) -> float:
+    return c * 1.8 + 32.0
+
+for c in [0.0, 25.0, 100.0]:
+    print(f"{c:.1f} C = {celsius_em_fahrenheit(c):.1f} F")
+# Mudar a lista recebida | Entender o que é compartilhado
+A: Uma lista entregue a uma função é a mesma lista, e não uma cópia. Se a função mexe nela, quem chamou também vê a mudança.
+def zera_primeiro(l: list[int]):
+    l[0] = 0
+
+notas = [9, 8]
+zera_primeiro(notas)
+print(notas[0])
+P: Crie a função dobra_todos, que recebe uma lista de inteiros e dobra cada item dentro dela mesma; Chame com 3, 5 e 8; Mostre os itens depois da chamada, um por linha
+D: Percorra pelas posições, porque é preciso trocar o valor guardado.
+M:
+def dobra_todos(l: list[int]):
+    for i in range(len(l)):
+        l[i] = l[i] * 2
+
+numeros = [3, 5, 8]
+dobra_todos(numeros)
+for n in numeros:
+    print(n)
+# Desafio: caixa de ferramentas | Criar um conjunto de funções
+A: Bibliotecas nascem assim: funções pequenas, bem nomeadas, que trabalham juntas. Antes de escrever, diga em uma frase o que cada uma faz.
+def quadrado(n: int) -> int:
+    return n * n
+
+print(quadrado(3) + quadrado(4))
+P: Crie menor_valor e maior_valor, que recebem uma lista de inteiros; Crie amplitude, que usa as duas e devolve a diferença; Com as temperaturas 22, 31, 19 e 27, mostre o menor, o maior e a amplitude, um por linha
+D: Comece com o primeiro item da lista e compare com os outros.
+M:
+def menor_valor(l: list[int]) -> int:
+    m = l[0]
+    for x in l:
+        if x < m:
+            m = x
+    return m
+
+def maior_valor(l: list[int]) -> int:
+    m = l[0]
+    for x in l:
+        if x > m:
+            m = x
+    return m
+
+def amplitude(l: list[int]) -> int:
+    return maior_valor(l) - menor_valor(l)
+
+t = [22, 31, 19, 27]
+print(menor_valor(t))
+print(maior_valor(t))
+print(amplitude(t))
+=== Listas na prática
+# O último e o penúltimo | Contar a partir do fim
+A: O último item fica na posição do tamanho menos um, e o penúltimo, no tamanho menos dois. Vale para qualquer lista que não esteja vazia.
+filas = ["azul", "verde", "roxa"]
+print(filas[len(filas) - 1])
+print(filas[len(filas) - 2])
+P: Guarde os números 4, 8, 15, 16 e 23; Mostre a soma do primeiro com o último; Mostre o item do meio
+D: O meio é o tamanho dividido por 2, na divisão inteira.
+M:
+n = [4, 8, 15, 16, 23]
+print(n[0] + n[len(n) - 1])
+print(n[len(n) // 2])
+# Trocar dois lugares | Fazer uma troca segura
+A: Para trocar dois itens, um deles precisa ficar guardado por um instante. Se você copiar direto, perde um dos valores.
+l = [1, 2, 3]
+l[0], l[2] = l[2], l[0]
+print(l[0])
+print(l[2])
+P: Guarde a fila Ana, Rui e Bia; Rui e Bia trocam de lugar; Mostre a fila em uma linha, separada por vírgula e espaço
+D: As posições são 1 e 2.
+M:
+fila = ["Ana", "Rui", "Bia"]
+fila[1], fila[2] = fila[2], fila[1]
+print(", ".join(fila))
+# Furar a fila | Inserir em uma posição
+A: Acrescentar põe no fim. Inserir põe onde você disser, e os outros andam uma casa para a frente.
+fila = ["Ana", "Rui"]
+fila.insert(0, "Bia")
+print(fila[0])
+print(len(fila))
+P: Comece com pão e café; Insira leite entre os dois; Insira lista no começo; Mostre todos, um por linha
+D: Entre os dois é a posição 1.
+M:
+itens = ["pão", "café"]
+itens.insert(1, "leite")
+itens.insert(0, "lista")
+for i in itens:
+    print(i)
+# Tirar do fim e do começo | Usar o item retirado
+A: Tirar devolve o item que saiu, e você pode guardar. Tirar do fim é mais rápido do que tirar do começo, porque ninguém precisa andar.
+l = [10, 20, 30]
+ultimo = l.pop()
+print(ultimo)
+print(len(l))
+P: Guarde as cartas 7, 3, 9 e 5; Tire a do fim e guarde; Tire a do começo e guarde; Mostre a soma das duas; Mostre quantas sobraram
+D: A posição do começo é 0.
+M:
+cartas = [7, 3, 9, 5]
+fim = cartas.pop()
+comeco = cartas.pop(0)
+print(fim + comeco)
+print(len(cartas))
+# Um pedaço da lista | Copiar uma faixa
+A: Um pedaço vai de uma posição até antes de outra. Ele é uma lista nova: mexer nele não muda a original.
+l = [5, 6, 7, 8, 9]
+meio = l[1:4]
+print(len(meio))
+print(meio[0])
+P: Guarde os pontos 50, 90, 70, 80 e 60; Pegue os três primeiros em outra lista; Mostre a soma deles; Mostre quantos ficaram de fora
+D: A conta de quem ficou de fora usa os dois tamanhos.
+M:
+pontos = [50, 90, 70, 80, 60]
+tres = pontos[0:3]
+print(sum(tres))
+print(len(pontos) - len(tres))
+# Onde está o maior | Guardar a posição
+A: Às vezes o valor não basta: você quer saber onde ele está. Guarde a posição do melhor até agora e compare pelos valores.
+l = [3, 9, 4]
+p = 0
+for i in range(1, len(l)):
+    if l[i] > l[p]:
+        p = i
+print(p)
+P: Há duas listas: nomes Ana, Rui, Bia e Leo, e pontos 40, 75, 90 e 60; Ache a posição do maior número de pontos; Mostre: Bia venceu com 90
+D: A mesma posição serve para as duas listas.
+M:
+nomes = ["Ana", "Rui", "Bia", "Leo"]
+pontos = [40, 75, 90, 60]
+p = 0
+for i in range(1, len(pontos)):
+    if pontos[i] > pontos[p]:
+        p = i
+print(f"{nomes[p]} venceu com {pontos[p]}")
+# Está na lista? | Conferir antes de usar
+A: Perguntar se um item está na lista evita repetição e erro. A resposta é verdadeiro ou falso, pronta para o se.
+convidados = ["Ana", "Rui"]
+if "Bia" not in convidados:
+    convidados.append("Bia")
+print(len(convidados))
+P: Comece com uma lista vazia de cores; Percorra azul, verde, azul, roxo e verde; Guarde só as que ainda não estão na lista; Mostre em uma linha, separadas por espaço
+D: Pergunte se a cor não está na lista antes de acrescentar.
+M:
+unicas: list[str] = []
+for cor in ["azul", "verde", "azul", "roxo", "verde"]:
+    if cor not in unicas:
+        unicas.append(cor)
+print(" ".join(unicas))
+# Separar em dois grupos | Criar listas a partir de outra
+A: Comece com listas vazias e mande cada item para o grupo certo. No fim, todos os itens estão em algum lugar.
+pares: list[int] = []
+impares: list[int] = []
+for n in [4, 7, 10, 3]:
+    if n % 2 == 0:
+        pares.append(n)
+    else:
+        impares.append(n)
+print(len(pares))
+print(len(impares))
+P: Separe as notas 8, 4, 6, 3 e 9 em aprovadas, de 6 para cima, e reprovadas; Mostre as aprovadas em uma linha, separadas por espaço; Faça o mesmo com as reprovadas
+D: Veja na jornada como juntar números em um texto, ou monte o texto no laço.
+M:
+sim: list[int] = []
+nao: list[int] = []
+for n in [8, 4, 6, 3, 9]:
+    if n >= 6:
+        sim.append(n)
+    else:
+        nao.append(n)
+print(junta(sim, " "))
+print(junta(nao, " "))
+# Ao contrário | Inverter a ordem
+A: Você pode inverter a própria lista, ou só andar de trás para a frente, sem mudar nada. Escolha conforme a necessidade.
+l = [1, 2, 3]
+for i in range(len(l) - 1, -1, -1):
+    print(l[i])
+l.reverse()
+print(l[0])
+P: Guarde as páginas inicio, loja e carrinho; Mostre da última para a primeira, sem mudar a lista; Mostre o primeiro item, para provar que ela não mudou
+D: O laço começa no tamanho menos um e vai até o zero.
+M:
+paginas = ["inicio", "loja", "carrinho"]
+for i in range(len(paginas) - 1, -1, -1):
+    print(paginas[i])
+print(paginas[0])
+# Desafio: média sem extremos | Limpar os dados
+A: Em alguns concursos, a maior e a menor nota são descartadas, para nenhum jurado decidir sozinho. A soma de todas, menos as duas, resolve.
+n = [7, 10, 8]
+print(sum(n) - max(n) - min(n))
+P: Crie a função nota_final, que recebe uma lista de notas inteiras, tira a maior e a menor e devolve a média das outras; Mostre com duas casas a de 7, 9, 10, 8 e 6; Mostre a de 5, 5, 10 e 0
+D: Divida pelo tamanho menos dois, com os dois valores transformados em número com vírgula.
+M:
+def nota_final(n: list[int]) -> float:
+    soma = sum(n) - max(n) - min(n)
+    return float(soma) / float(len(n) - 2)
+
+print(f"{nota_final([7, 9, 10, 8, 6]):.2f}")
+print(f"{nota_final([5, 5, 10, 0]):.2f}")

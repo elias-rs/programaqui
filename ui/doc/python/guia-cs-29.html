@@ -1,0 +1,136 @@
+<h1>LINQ e coleções em C#</h1>
+<h2 id="l1">Filtrar e transformar</h2>
+<p>Encadear Where e Select.</p>
+<p>O LINQ trabalha com qualquer coleção. Where escolhe, e Select transforma. Nada é calculado até você pedir o resultado, com ToList ou em um laço.</p>
+<div class="lg"><pre><span class="k-chave">var</span> n = <span class="k-chave">new</span> List&lt;<span class="k-chave">int</span>&gt; { <span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span> };
+<span class="k-chave">var</span> r = n.Where(x =&gt; x % <span class="k-num">2</span> == <span class="k-num">0</span>)
+    .Select(x =&gt; x * <span class="k-num">10</span>)
+    .ToList();
+Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">" "</span>, r));
+</pre></div>
+<p>Mostra:</p>
+<pre>20 40</pre>
+<div class="note"><p>Lembrete: string.Join junta o resultado.</p></div>
+<p><strong>Exercício:</strong> Com os nomes Ana, Roberto, Bia e Carolina, fique com os de mais de 3 letras; Passe para maiúsculas; Mostre em uma linha, separados por vírgula e espaço.</p>
+<h2 id="l2">Ordenar com desempate</h2>
+<p>Usar ThenBy.</p>
+<p>O OrderBy ordena por um critério. O ThenBy resolve o empate. Os dois têm a versão Descending, do maior para o menor.</p>
+<div class="lg"><pre><span class="k-chave">string</span>[] p = [<span class="k-txt">"mar"</span>, <span class="k-txt">"casa"</span>, <span class="k-txt">"sol"</span>];
+<span class="k-chave">var</span> r = p.OrderBy(x =&gt; x.Length).ThenBy(x =&gt; x);
+Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">" "</span>, r));
+</pre></div>
+<p>Mostra:</p>
+<pre>mar sol casa</pre>
+<div class="note"><p>Lembrete: OrderByDescending primeiro, ThenBy depois.</p></div>
+<p><strong>Exercício:</strong> Crie o record Atleta, com nome e medalhas; Use Rui 2, Ana 5, Bia 2 e Leo 5; Ordene por medalhas, da maior para a menor, e depois por nome; Mostre cada um: Ana 5.</p>
+<h2 id="l3">Perguntar ao grupo</h2>
+<p>Usar Any, All e Count.</p>
+<p>Any responde se existe algum. All responde se todos passam. Count conta os que passam. First pega o primeiro, e FirstOrDefault aceita não achar.</p>
+<div class="lg"><pre><span class="k-chave">int</span>[] n = [<span class="k-num">4</span>, <span class="k-num">7</span>, <span class="k-num">10</span>];
+Console.WriteLine(n.Any(x =&gt; x &gt; <span class="k-num">9</span>));
+Console.WriteLine(n.All(x =&gt; x &gt; <span class="k-num">5</span>));
+Console.WriteLine(n.Count(x =&gt; x &gt; <span class="k-num">5</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>True
+False
+2</pre>
+<div class="note"><p>Lembrete: First também aceita um teste.</p></div>
+<p><strong>Exercício:</strong> Com as temperaturas 22, 35, 28 e 31, mostre se algum dia passou de 34; Mostre se todos passaram de 20; Mostre quantos passaram de 30; Mostre o primeiro acima de 25.</p>
+<h2 id="l4">Agrupar</h2>
+<p>Usar GroupBy.</p>
+<p>O GroupBy junta os itens que têm a mesma chave. Cada grupo tem a chave, em Key, e os itens dentro.</p>
+<div class="lg"><pre><span class="k-chave">string</span>[] p = [<span class="k-txt">"sol"</span>, <span class="k-txt">"mar"</span>, <span class="k-txt">"casa"</span>];
+<span class="k-chave">foreach</span> (<span class="k-chave">var</span> g <span class="k-chave">in</span> p.GroupBy(x =&gt; x.Length))
+{
+    Console.WriteLine(<span class="k-txt">$"{g.Key}: {string.Join("</span> <span class="k-txt">", g)}"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>3: sol mar
+4: casa</pre>
+<div class="note"><p>Lembrete: O grupo também tem Sum.</p></div>
+<p><strong>Exercício:</strong> Crie o record Venda, com loja e valor; Use centro 50, praia 30, centro 20 e praia 45; Agrupe por loja; Mostre: centro: 70, em ordem de nome, com a soma.</p>
+<h2 id="l5">Médias e extremos</h2>
+<p>Resumir uma lista.</p>
+<p>Sum, Average, Min e Max aceitam uma função que diz qual dado usar. O MaxBy devolve o objeto inteiro, e não só o valor.</p>
+<div class="lg"><pre><span class="k-chave">string</span>[] p = [<span class="k-txt">"mar"</span>, <span class="k-txt">"abacaxi"</span>, <span class="k-txt">"sol"</span>];
+Console.WriteLine(p.Max(x =&gt; x.Length));
+Console.WriteLine(p.MaxBy(x =&gt; x.Length));
+</pre></div>
+<p>Mostra:</p>
+<pre>7
+abacaxi</pre>
+<div class="note"><p>Lembrete: MinBy funciona como MaxBy.</p></div>
+<p><strong>Exercício:</strong> Crie o record Jogo, com nome e nota; Use Xadrez 9, Dama 7 e Ludo 8; Mostre a média das notas; Mostre o nome do melhor; Mostre o nome do pior.</p>
+<h2 id="l6">Juntar duas listas</h2>
+<p>Usar Zip e Join.</p>
+<p>O Zip anda nas duas listas ao mesmo tempo. O Join liga itens que têm a mesma chave, como a cidade de uma pessoa com o nome da cidade.</p>
+<div class="lg"><pre><span class="k-chave">string</span>[] n = [<span class="k-txt">"Ana"</span>, <span class="k-txt">"Rui"</span>];
+<span class="k-chave">int</span>[] p = [<span class="k-num">9</span>, <span class="k-num">7</span>];
+<span class="k-chave">foreach</span> (<span class="k-chave">var</span> (nome, nota) <span class="k-chave">in</span> n.Zip(p))
+{
+    Console.WriteLine(<span class="k-txt">$"{nome}: {nota}"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana: 9
+Rui: 7</pre>
+<div class="note"><p>Lembrete: Join(outra, chave daqui, chave de lá, resultado)</p></div>
+<p><strong>Exercício:</strong> Crie os records Aluno, com nome e turma, e Turma, com código e sala; Use Ana 1, Rui 2 e Bia 1; Use as turmas 1, sala azul, e 2, sala verde; Ligue com Join e mostre: Ana na sala azul.</p>
+<h2 id="l7">Conjuntos e repetidos</h2>
+<p>Usar Distinct, Except e Union.</p>
+<p>Distinct tira os repetidos. Union junta dois grupos sem repetir. Intersect fica com o que há nos dois, e Except, com o que só há no primeiro.</p>
+<div class="lg"><pre><span class="k-chave">int</span>[] a = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">2</span>, <span class="k-num">3</span>];
+<span class="k-chave">int</span>[] b = [<span class="k-num">3</span>, <span class="k-num">4</span>];
+Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">" "</span>, a.Distinct()));
+Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">" "</span>, a.Except(b)));
+</pre></div>
+<p>Mostra:</p>
+<pre>1 2 3
+1 2</pre>
+<div class="note"><p>Lembrete: São três operações diferentes.</p></div>
+<p><strong>Exercício:</strong> Ana gosta de rock, samba e forró, e Rui gosta de samba, funk e forró; Mostre do que os dois gostam; Mostre todos os estilos sem repetir; Mostre só os de Ana; Separe por espaço.</p>
+<h2 id="l8">Pilha e fila prontas</h2>
+<p>Usar Stack e Queue.</p>
+<p>O C# já traz a pilha, com Push e Pop, e a fila, com Enqueue e Dequeue. A PriorityQueue tira sempre o de menor número primeiro.</p>
+<div class="lg"><pre><span class="k-chave">var</span> f = <span class="k-chave">new</span> Queue&lt;<span class="k-chave">string</span>&gt;();
+f.Enqueue(<span class="k-txt">"Ana"</span>);
+f.Enqueue(<span class="k-txt">"Rui"</span>);
+Console.WriteLine(f.Dequeue());
+Console.WriteLine(f.Count);
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana
+1</pre>
+<div class="note"><p>Lembrete: Enqueue recebe o item e a prioridade.</p></div>
+<p><strong>Exercício:</strong> Em uma PriorityQueue de texto e inteiro, ponha prova 1, jogo 3 e lição 2; Tire todos e mostre um por linha; Depois, empilhe a, b e c em uma Stack e mostre o que sai primeiro.</p>
+<h2 id="l9">Gerar valores aos poucos</h2>
+<p>Usar yield.</p>
+<p>Com yield return, a função entrega um valor de cada vez e continua de onde parou. Dá para descrever uma sequência sem fim e pegar só o começo.</p>
+<div class="lg"><pre>IEnumerable&lt;<span class="k-chave">int</span>&gt; Pares()
+{
+    <span class="k-chave">int</span> n = <span class="k-num">0</span>;
+    <span class="k-chave">while</span> (<span class="k-chave">true</span>)
+    {
+        <span class="k-chave">yield</span> <span class="k-chave">return</span> n;
+        n += <span class="k-num">2</span>;
+    }
+}
+
+Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">" "</span>, Pares().Take(<span class="k-num">4</span>)));
+</pre></div>
+<p>Mostra:</p>
+<pre>0 2 4 6</pre>
+<div class="note"><p>Lembrete: Guarde os dois últimos números.</p></div>
+<p><strong>Exercício:</strong> Crie Fibonacci, que gera a sequência 1, 1, 2, 3, 5 sem parar; Mostre os 8 primeiros, separados por espaço; Mostre a soma dos menores que 100, com TakeWhile.</p>
+<h2 id="l10">Desafio: painel da livraria</h2>
+<p>Fazer tudo com LINQ.</p>
+<p>Um painel é uma lista de perguntas. Escreva cada pergunta em português e depois traduza para uma sequência do LINQ.</p>
+<div class="lg"><pre><span class="k-chave">int</span>[] v = [<span class="k-num">5</span>, <span class="k-num">8</span>, <span class="k-num">3</span>];
+Console.WriteLine(v.OrderDescending().Take(<span class="k-num">2</span>).Sum());
+</pre></div>
+<p>Mostra:</p>
+<pre>13</pre>
+<div class="note"><p>Lembrete: Dinheiro é preço vezes vendidos.</p></div>
+<p><strong>Exercício:</strong> Crie o record Livro, com título, gênero, preço e vendidos; Use Lua, ficção, 30, 4; Mar, poesia, 20, 10; Sol, ficção, 50, 2; e Rio, poesia, 25, 1; Mostre o total em dinheiro; Mostre o mais vendido; Mostre o gênero e o total de cada um, do maior para o menor; Mostre os títulos com preço até 25.</p>

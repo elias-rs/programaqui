@@ -1,0 +1,193 @@
+=== Tempo, medidas e sorte
+# Horas e minutos | Converter unidades
+A: Para separar minutos em horas, use a divisão inteira. O que sobra, que é o resto, são os minutos. A mesma ideia serve para dias, dúzias e caixas.
+total = 135
+print(f"{total // 60} h {total % 60} min")
+P: Um filme tem 142 minutos; Mostre em horas e minutos, assim: 2 h 22 min; Uma viagem dura 50 horas; Mostre em dias e horas, assim: 2 dias e 2 horas
+D: Um dia tem 24 horas.
+M:
+filme = 142
+print(f"{filme // 60} h {filme % 60} min")
+viagem = 50
+print(f"{viagem // 24} dias e {viagem % 24} horas")
+# Somar horários | Dar a volta no relógio
+A: O relógio volta ao zero depois de vinte e quatro horas. Transforme tudo em minutos, some e use o resto da divisão pelo total de um dia.
+minutos = 23 * 60 + 40
+minutos = (minutos + 30) % 1440
+print(f"{minutos // 60}:{minutos % 60}")
+P: Crie a função soma_hora, que recebe hora, minuto e quantos minutos passaram e devolve no formato 07:05; Mostre 6:50 mais 15 minutos; Mostre 22:30 mais 180 minutos
+D: Complete com zero quando for menor que 10.
+M:
+def dois(n: int) -> str:
+    return f"0{n}" if n < 10 else str(n)
+
+def soma_hora(h: int, m: int, passou: int) -> str:
+    t = (h * 60 + m + passou) % 1440
+    return dois(t // 60) + ":" + dois(t % 60)
+
+print(soma_hora(6, 50, 15))
+print(soma_hora(22, 30, 180))
+# Quantos dias tem o mês | Juntar lista e regra
+A: Uma lista guarda os dias de cada mês, e a posição é o número do mês menos um. Fevereiro muda nos anos bissextos, e uma regra cuida disso.
+dias = [31, 28, 31]
+mes = 2
+print(dias[mes - 1])
+P: Crie a função dias_no_mes, que recebe mês e ano; Use uma lista com os 12 meses; Se for fevereiro de ano bissexto, devolva 29; Mostre fevereiro de 2028, fevereiro de 2027 e novembro de 2027
+D: Bissexto divide por 4, menos os que dividem por 100, a não ser que dividam por 400.
+M:
+def dias_no_mes(mes: int, ano: int) -> int:
+    dias = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    if mes == 2 and (ano % 4 == 0 and ano % 100 != 0 or ano % 400 == 0):
+        return 29
+    return dias[mes - 1]
+
+print(dias_no_mes(2, 2028))
+print(dias_no_mes(2, 2027))
+print(dias_no_mes(11, 2027))
+# Dia do ano | Somar os meses anteriores
+A: Para saber que dia do ano é uma data, some os dias de todos os meses que já acabaram e depois acrescente o dia do mês.
+dias = [31, 28, 31, 30]
+total = 0
+for i in range(2):
+    total += dias[i]
+print(total + 10)
+P: Crie a função dia_do_ano, que recebe dia e mês, em um ano comum; Mostre 1 de janeiro; Mostre 24 de junho; Mostre 31 de dezembro
+D: O laço passa pelos meses antes do seu.
+M:
+def dia_do_ano(dia: int, mes: int) -> int:
+    dias = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    total = 0
+    for i in range(mes - 1):
+        total += dias[i]
+    return total + dia
+
+print(dia_do_ano(1, 1))
+print(dia_do_ano(24, 6))
+print(dia_do_ano(31, 12))
+# Distância entre pontos | Trabalhar com coordenadas
+A: Em uma cidade de quarteirões, a distância é a soma das diferenças, na horizontal e na vertical. O valor sem sinal resolve quando o destino está para trás.
+x1 = 2
+x2 = 7
+y1 = 5
+y2 = 1
+print(abs(x2 - x1) + abs(y2 - y1))
+P: Crie a função distancia, com os quatro números; A pizzaria fica em 3 3; As casas são 0 0, 5 4 e 9 3, com nomes Ana, Rui e Bia; Mostre a distância de cada uma, assim: Ana 6; Mostre o nome da mais perto
+D: Guarde a menor distância e o nome juntos.
+M:
+def distancia(x1: int, y1: int, x2: int, y2: int) -> int:
+    return abs(x2 - x1) + abs(y2 - y1)
+
+nomes = ["Ana", "Rui", "Bia"]
+casas = [[0, 0], [5, 4], [9, 3]]
+perto = ""
+menor = 999
+for i in range(3):
+    d = distancia(3, 3, casas[i][0], casas[i][1])
+    print(f"{nomes[i]} {d}")
+    if d < menor:
+        menor = d
+        perto = nomes[i]
+print(perto)
+# Juros mês a mês | Repetir uma conta que cresce
+A: Nos juros compostos, cada mês rende sobre o total, e não só sobre o começo. Um laço mostra como o valor cresce.
+v = 100.0
+for mes in range(1, 4):
+    v += v * 2.0 / 100.0
+    print(f"{mes}: {v:.2f}")
+P: Você guarda 1000 e rende 1% ao mês; Mostre o valor no mês 6 e no mês 12, com duas casas; Descubra em quantos meses passa de 1200 e mostre
+D: O último é um while que conta os meses.
+M:
+v = 1000.0
+for mes in range(1, 13):
+    v += v / 100.0
+    if mes % 6 == 0:
+        print(f"{v:.2f}")
+t = 1000.0
+meses = 0
+while t <= 1200.0:
+    t += t / 100.0
+    meses += 1
+print(meses)
+# Sortear sem repetir | Tirar bolas de uma urna
+A: Para um sorteio sem repetição, tire o item da lista depois de escolher. A conta com resto escolhe uma posição que muda a cada volta.
+urna = [1, 2, 3]
+s = 7
+p = s % len(urna)
+print(urna[p])
+del urna[p]
+print(len(urna))
+P: A urna tem os números de 1 a 10; A semente começa em 11, e cada sorteio faz semente vezes 17 mais 5, com resto por 103; A posição é o resto da semente pelo tamanho da urna; Sorteie 4 números sem repetir; Mostre em uma linha, separados por espaço; Mostre quantos ficaram
+D: Tire da urna logo depois de guardar.
+M:
+urna: list[int] = []
+for i in range(1, 11):
+    urna.append(i)
+sorteados: list[int] = []
+s = 11
+for i in range(4):
+    s = (s * 17 + 5) % 103
+    p = s % len(urna)
+    sorteados.append(urna[p])
+    del urna[p]
+print(junta(sorteados, " "))
+print(len(urna))
+# Contar possibilidades | Jogar dois dados
+A: Dois dados têm trinta e seis combinações. Conte em quantas a soma é a que você quer. Dividindo pelo total, sai a chance.
+vezes = 0
+for a in range(1, 7):
+    for b in range(1, 7):
+        if a + b == 12:
+            vezes += 1
+print(vezes)
+P: Crie a função jeitos, que recebe uma soma e devolve em quantas combinações de dois dados ela aparece; Mostre de 2 a 12, assim: 7: 6; Mostre a soma mais provável
+D: Guarde a melhor soma enquanto mostra.
+M:
+def jeitos(soma: int) -> int:
+    n = 0
+    for a in range(1, 7):
+        for b in range(1, 7):
+            if a + b == soma:
+                n += 1
+    return n
+
+melhor = 2
+for s in range(2, 13):
+    n = jeitos(s)
+    print(f"{s}: {n}")
+    if n > jeitos(melhor):
+        melhor = s
+print(melhor)
+# Arredondar para cima | Calcular embalagens
+A: Se cabem doze ovos em cada caixa e há trinta, são três caixas, e não duas e meia. Some o tamanho menos um antes de dividir, e a conta arredonda para cima.
+ovos = 30
+print((ovos + 11) // 12)
+P: Crie a função caixas, que recebe a quantidade e quantos cabem em cada uma; Um ônibus leva 44 pessoas, e a escola tem 230 alunos: mostre quantos ônibus; Uma lata pinta 25 metros, e o muro tem 100: mostre quantas latas; Mostre para 0 itens em caixas de 6
+D: Com 100 e 25, a resposta é 4 exatas.
+M:
+def caixas(n: int, cabe: int) -> int:
+    return (n + cabe - 1) // cabe
+
+print(caixas(230, 44))
+print(caixas(100, 25))
+print(caixas(0, 6))
+# Desafio: planejar a viagem | Juntar tempo, distância e dinheiro
+A: Uma viagem mistura várias contas. Faça uma função para cada pergunta, e o resumo final fica curto e fácil de conferir.
+def litros(km: int, por_litro: int) -> int:
+    return (km + por_litro - 1) // por_litro
+
+print(litros(200, 12))
+P: São 450 km, a 80 por hora, com um carro que faz 12 km por litro, e o litro custa 6 reais; A cada 2 horas completas de estrada, há uma parada de 15 minutos; Mostre os litros, arredondados para cima; Mostre o custo; Mostre o tempo total, com as paradas, assim: 6 h 7 min
+D: Minutos de estrada: 450 vezes 60, dividido por 80. Uma parada a cada 120 minutos.
+M:
+def para_cima(a: int, b: int) -> int:
+    return (a + b - 1) // b
+
+def tempo(km: int, vel: int) -> int:
+    estrada = km * 60 // vel
+    return estrada + estrada // 120 * 15
+
+l = para_cima(450, 12)
+print(l)
+print(l * 6)
+t = tempo(450, 80)
+print(f"{t // 60} h {t % 60} min")

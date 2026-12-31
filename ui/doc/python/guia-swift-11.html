@@ -1,0 +1,141 @@
+<h1>Listas na prática em Swift</h1>
+<h2 id="l1">O último e o penúltimo</h2>
+<p>Contar a partir do fim.</p>
+<p>O último item fica na posição do tamanho menos um, e o penúltimo, no tamanho menos dois. Vale para qualquer lista que não esteja vazia.</p>
+<div class="lg"><pre><span class="k-chave">let</span> filas = [<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">verde</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">roxa</span><span class="k-txt">"</span>]
+<span class="k-func">print</span>(filas[filas.<span class="k-func">count</span> - <span class="k-num">1</span>])
+<span class="k-func">print</span>(filas[filas.<span class="k-func">count</span> - <span class="k-num">2</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>roxa
+verde</pre>
+<div class="note"><p>Lembrete: O meio é o tamanho dividido por 2, na divisão inteira.</p></div>
+<p><strong>Exercício:</strong> Guarde os números 4, 8, 15, 16 e 23; Mostre a soma do primeiro com o último; Mostre o item do meio.</p>
+<h2 id="l2">Trocar dois lugares</h2>
+<p>Fazer uma troca segura.</p>
+<p>Para trocar dois itens, um deles precisa ficar guardado por um instante. Se você copiar direto, perde um dos valores.</p>
+<div class="lg"><pre><span class="k-chave">var</span> l = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>]
+l.swapAt(<span class="k-num">0</span>, <span class="k-num">2</span>)
+<span class="k-func">print</span>(l[<span class="k-num">0</span>])
+<span class="k-func">print</span>(l[<span class="k-num">2</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+1</pre>
+<div class="note"><p>Lembrete: As posições são 1 e 2.</p></div>
+<p><strong>Exercício:</strong> Guarde a fila Ana, Rui e Bia; Rui e Bia trocam de lugar; Mostre a fila em uma linha, separada por vírgula e espaço.</p>
+<h2 id="l3">Furar a fila</h2>
+<p>Inserir em uma posição.</p>
+<p>Acrescentar põe no fim. Inserir põe onde você disser, e os outros andam uma casa para a frente.</p>
+<div class="lg"><pre><span class="k-chave">var</span> fila = [<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>]
+fila.<span class="k-func">insert</span>(<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>, at: <span class="k-num">0</span>)
+<span class="k-func">print</span>(fila[<span class="k-num">0</span>])
+<span class="k-func">print</span>(fila.<span class="k-func">count</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Bia
+3</pre>
+<div class="note"><p>Lembrete: Entre os dois é a posição 1.</p></div>
+<p><strong>Exercício:</strong> Comece com pão e café; Insira leite entre os dois; Insira lista no começo; Mostre todos, um por linha.</p>
+<h2 id="l4">Tirar do fim e do começo</h2>
+<p>Usar o item retirado.</p>
+<p>Tirar devolve o item que saiu, e você pode guardar. Tirar do fim é mais rápido do que tirar do começo, porque ninguém precisa andar.</p>
+<div class="lg"><pre><span class="k-chave">var</span> l = [<span class="k-num">10</span>, <span class="k-num">20</span>, <span class="k-num">30</span>]
+<span class="k-chave">let</span> ultimo = l.<span class="k-func">removeLast</span>()
+<span class="k-func">print</span>(ultimo)
+<span class="k-func">print</span>(l.<span class="k-func">count</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>30
+2</pre>
+<div class="note"><p>Lembrete: A posição do começo é 0.</p></div>
+<p><strong>Exercício:</strong> Guarde as cartas 7, 3, 9 e 5; Tire a do fim e guarde; Tire a do começo e guarde; Mostre a soma das duas; Mostre quantas sobraram.</p>
+<h2 id="l5">Um pedaço da lista</h2>
+<p>Copiar uma faixa.</p>
+<p>Um pedaço vai de uma posição até antes de outra. Ele é uma lista nova: mexer nele não muda a original.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">5</span>, <span class="k-num">6</span>, <span class="k-num">7</span>, <span class="k-num">8</span>, <span class="k-num">9</span>]
+<span class="k-chave">let</span> meio = <span class="k-func">Array</span>(l[<span class="k-num">1.</span>.&lt;<span class="k-num">4</span>])
+<span class="k-func">print</span>(meio.<span class="k-func">count</span>)
+<span class="k-func">print</span>(meio[<span class="k-num">0</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+6</pre>
+<div class="note"><p>Lembrete: A conta de quem ficou de fora usa os dois tamanhos.</p></div>
+<p><strong>Exercício:</strong> Guarde os pontos 50, 90, 70, 80 e 60; Pegue os três primeiros em outra lista; Mostre a soma deles; Mostre quantos ficaram de fora.</p>
+<h2 id="l6">Onde está o maior</h2>
+<p>Guardar a posição.</p>
+<p>Às vezes o valor não basta: você quer saber onde ele está. Guarde a posição do melhor até agora e compare pelos valores.</p>
+<div class="lg"><pre><span class="k-chave">let</span> l = [<span class="k-num">3</span>, <span class="k-num">9</span>, <span class="k-num">4</span>]
+<span class="k-chave">var</span> p = <span class="k-num">0</span>
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">1.</span>.&lt;l.<span class="k-func">count</span> {
+    <span class="k-chave">if</span> l[i] &gt; l[p] {
+        p = i
+    }
+}
+<span class="k-func">print</span>(p)
+</pre></div>
+<p>Mostra:</p>
+<pre>1</pre>
+<div class="note"><p>Lembrete: A mesma posição serve para as duas listas.</p></div>
+<p><strong>Exercício:</strong> Há duas listas: nomes Ana, Rui, Bia e Leo, e pontos 40, 75, 90 e 60; Ache a posição do maior número de pontos; Mostre: Bia venceu com 90.</p>
+<h2 id="l7">Está na lista?</h2>
+<p>Conferir antes de usar.</p>
+<p>Perguntar se um item está na lista evita repetição e erro. A resposta é verdadeiro ou falso, pronta para o se.</p>
+<div class="lg"><pre><span class="k-chave">var</span> convidados = [<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>]
+<span class="k-chave">if</span> !convidados.<span class="k-func">contains</span>(<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>) {
+    convidados.append(<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>)
+}
+<span class="k-func">print</span>(convidados.<span class="k-func">count</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>3</pre>
+<div class="note"><p>Lembrete: Pergunte se a cor não está na lista antes de acrescentar.</p></div>
+<p><strong>Exercício:</strong> Comece com uma lista vazia de cores; Percorra azul, verde, azul, roxo e verde; Guarde só as que ainda não estão na lista; Mostre em uma linha, separadas por espaço.</p>
+<h2 id="l8">Separar em dois grupos</h2>
+<p>Criar listas a partir de outra.</p>
+<p>Comece com listas vazias e mande cada item para o grupo certo. No fim, todos os itens estão em algum lugar.</p>
+<div class="lg"><pre><span class="k-chave">var</span> pares: [<span class="k-func">Int</span>] = []
+<span class="k-chave">var</span> impares: [<span class="k-func">Int</span>] = []
+<span class="k-chave">for</span> n <span class="k-chave">in</span> [<span class="k-num">4</span>, <span class="k-num">7</span>, <span class="k-num">10</span>, <span class="k-num">3</span>] {
+    <span class="k-chave">if</span> n % <span class="k-num">2</span> == <span class="k-num">0</span> {
+        pares.append(n)
+    } <span class="k-chave">else</span> {
+        impares.append(n)
+    }
+}
+<span class="k-func">print</span>(pares.<span class="k-func">count</span>)
+<span class="k-func">print</span>(impares.<span class="k-func">count</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>2
+2</pre>
+<div class="note"><p>Lembrete: Veja na jornada como juntar números em um texto, ou monte o texto no laço.</p></div>
+<p><strong>Exercício:</strong> Separe as notas 8, 4, 6, 3 e 9 em aprovadas, de 6 para cima, e reprovadas; Mostre as aprovadas em uma linha, separadas por espaço; Faça o mesmo com as reprovadas.</p>
+<h2 id="l9">Ao contrário</h2>
+<p>Inverter a ordem.</p>
+<p>Você pode inverter a própria lista, ou só andar de trás para a frente, sem mudar nada. Escolha conforme a necessidade.</p>
+<div class="lg"><pre><span class="k-chave">var</span> l = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>]
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">stride</span>(from: l.<span class="k-func">count</span> - <span class="k-num">1</span>, to: -<span class="k-num">1</span>, by: -<span class="k-num">1</span>) {
+    <span class="k-func">print</span>(l[i])
+}
+l.<span class="k-func">reverse</span>()
+<span class="k-func">print</span>(l[<span class="k-num">0</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+2
+1
+3</pre>
+<div class="note"><p>Lembrete: O laço começa no tamanho menos um e vai até o zero.</p></div>
+<p><strong>Exercício:</strong> Guarde as páginas inicio, loja e carrinho; Mostre da última para a primeira, sem mudar a lista; Mostre o primeiro item, para provar que ela não mudou.</p>
+<h2 id="l10">Desafio: média sem extremos</h2>
+<p>Limpar os dados.</p>
+<p>Em alguns concursos, a maior e a menor nota são descartadas, para nenhum jurado decidir sozinho. A soma de todas, menos as duas, resolve.</p>
+<div class="lg"><pre><span class="k-chave">let</span> n = [<span class="k-num">7</span>, <span class="k-num">10</span>, <span class="k-num">8</span>]
+<span class="k-func">print</span>(n.<span class="k-func">reduce</span>(<span class="k-num">0</span>, +) - n.<span class="k-func">max</span>()! - n.<span class="k-func">min</span>()!)
+</pre></div>
+<p>Mostra:</p>
+<pre>8</pre>
+<div class="note"><p>Lembrete: Divida pelo tamanho menos dois, com os dois valores transformados em número com vírgula.</p></div>
+<p><strong>Exercício:</strong> Crie a função notaFinal, que recebe uma lista de notas inteiras, tira a maior e a menor e devolve a média das outras; Mostre com duas casas a de 7, 9, 10, 8 e 6; Mostre a de 5, 5, 10 e 0.</p>

@@ -20,6 +20,7 @@
 - **Python** roda em WebAssembly, sem acesso aos arquivos nem à internet.
 - **HTML, CSS e JavaScript** rodam em uma moldura isolada, com origem própria, sem rede e sem falar com o núcleo do programa.
 - **Java, Kotlin, C#, Swift, Rust e Node.js** usam os compiladores instalados no computador. O programa só chama os executáveis de uma lista fixa, sempre com os mesmos argumentos, na pasta `oficina`. **O código que a pessoa escreve não é isolado:** ele pode tudo o que a conta do sistema pode. Há limite de tempo na compilação e na conferência, e o botão Parar encerra o programa aberto.
+- O celular simulado só desenha o que o programa da pessoa descreve em texto. Essa descrição nunca vira HTML nem código da interface.
 - O programa não instala linguagens. Ele mostra os comandos e abre só páginas oficiais, com endereços fixos.
 
 ## O que isso não protege

@@ -18,6 +18,11 @@ export const despeja = () => {
 export function abre(p, dados) {
   perfil = { id: p.id || '', nome: p.apelido || '' };
   D = Object.assign(novo(), dados || {});
+  // Na 0.3 as linguagens usavam os números 501 a 1050. Agora cada uma tem o seu milhar
+  for (const k of ['prog', 'cod'])
+    for (const n of Object.keys(D[k]))
+      if (n > 500 && n < 1100) (D[k][Math.floor((n - 1) / 100) * 1000 - 3000 + ((n - 1) % 100) + 1] ??= D[k][n]), delete D[k][n];
+  if (D.onde > 500 && D.onde < 1100) D.onde = Math.floor((D.onde - 1) / 100) * 1000 - 3000 + ((D.onde - 1) % 100) + 1;
   aplica();
 }
 export async function fecha() {

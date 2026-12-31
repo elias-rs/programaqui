@@ -1,0 +1,1029 @@
+=== Java no dia a dia
+# Deixar o tipo para o compilador | Usar var
+A: Com var, o compilador descobre o tipo pelo valor. O tipo continua existindo e não muda depois. Use quando o lado direito já deixa claro o que é.
+var nome = "Ana";
+var idades = List.of(12, 15);
+System.out.println(nome.length());
+System.out.println(idades.get(1));
+P: Com var, crie cidade com Ilhéus, ano com 2027 e notas com uma lista de 7 e 9; Mostre a cidade em maiúsculas; Mostre o ano mais 1; Mostre a primeira nota
+D: Escreva var no lugar do tipo.
+U: var
+M:
+var cidade = "Ilhéus";
+var ano = 2027;
+var notas = List.of(7, 9);
+System.out.println(cidade.toUpperCase());
+System.out.println(ano + 1);
+System.out.println(notas.get(0));
+# Vetores | Guardar uma quantidade fixa
+A: O vetor é a forma mais simples de guardar vários valores. O tamanho é escolhido na criação e não muda. O length, sem parênteses, diz quantos cabem.
+int[] n = {4, 8, 15};
+System.out.println(n.length);
+int[] zeros = new int[3];
+zeros[0] = 7;
+System.out.println(zeros[0] + zeros[1]);
+P: Crie um vetor de inteiros com 5 lugares; Preencha cada lugar com o quadrado da posição; Mostre todos, um por linha; Mostre o tamanho
+D: new int[5] cria cinco zeros.
+U: new int
+M:
+int[] q = new int[5];
+for (int i = 0; i < q.length; i++) {
+    q[i] = i * i;
+}
+for (int x : q) {
+    System.out.println(x);
+}
+System.out.println(q.length);
+# Texto em várias linhas | Usar três aspas
+A: Três aspas abrem um texto de várias linhas. O recuo que sobra é retirado, e você não precisa escrever a barra com n.
+String carta = """
+    Oi, Bia!
+    Até sábado.
+    """;
+System.out.print(carta);
+System.out.println(carta.lines().count());
+P: Crie um texto de três linhas com Receita, 2 ovos e 1 banana; Mostre o texto; Mostre quantas linhas ele tem
+D: As aspas que fecham ficam em uma linha só delas.
+U: """
+M:
+String receita = """
+    Receita
+    2 ovos
+    1 banana
+    """;
+System.out.print(receita);
+System.out.println(receita.lines().count());
+# Montar textos grandes | Usar StringBuilder
+A: Somar textos dentro de um laço cria um texto novo a cada volta. O StringBuilder guarda tudo em um lugar e só vira texto no final.
+StringBuilder sb = new StringBuilder();
+for (int i = 1; i <= 3; i++) {
+    sb.append(i).append(" ");
+}
+System.out.println(sb.toString().trim());
+P: Com StringBuilder, monte o texto 1-2-3-4-5; O traço não aparece no fim; Mostre o texto; Mostre o texto invertido
+D: Só ponha o traço se já houver algo dentro. O tamanho é length().
+U: StringBuilder
+M:
+StringBuilder sb = new StringBuilder();
+for (int i = 1; i <= 5; i++) {
+    if (sb.length() > 0) {
+        sb.append("-");
+    }
+    sb.append(i);
+}
+System.out.println(sb);
+System.out.println(sb.reverse());
+# Switch que devolve valor | Escolher em uma expressão
+A: Com a seta, o switch devolve um valor e não precisa de break. Vários casos podem ficar juntos, separados por vírgula.
+String dia = "sáb";
+int aulas = switch (dia) {
+    case "sáb", "dom" -> 0;
+    default -> 5;
+};
+System.out.println(aulas);
+P: Crie a função dias, que recebe o número do mês e devolve quantos dias ele tem, com switch; Fevereiro tem 28; Mostre os meses 1, 2, 4 e 12
+D: Agrupe 4, 6, 9 e 11 no mesmo caso.
+U: switch, ->
+M:
+static int dias(int mes) {
+    return switch (mes) {
+        case 2 -> 28;
+        case 4, 6, 9, 11 -> 30;
+        default -> 31;
+    };
+}
+---
+for (int m : new int[] {1, 2, 4, 12}) {
+    System.out.println(dias(m));
+}
+# Quantidade livre de valores | Usar três pontos
+A: Três pontos depois do tipo aceitam qualquer quantidade de valores. Dentro do método, eles chegam como um vetor.
+static int soma(int... n) {
+    int s = 0;
+    for (int x : n) {
+        s += x;
+    }
+    return s;
+}
+---
+System.out.println(soma(1, 2));
+System.out.println(soma(5, 5, 5, 5));
+P: Crie maior, que recebe quantos inteiros quiser e devolve o maior; Mostre maior de 3 e 9; Mostre maior de 4, 1, 7 e 2
+D: Comece com o primeiro do vetor.
+U: ...
+M:
+static int maior(int... n) {
+    int m = n[0];
+    for (int x : n) {
+        if (x > m) {
+            m = x;
+        }
+    }
+    return m;
+}
+---
+System.out.println(maior(3, 9));
+System.out.println(maior(4, 1, 7, 2));
+# Mesmo nome, outros tipos | Criar versões de um método
+A: Dois métodos podem ter o mesmo nome se receberem valores diferentes. O compilador escolhe pelo que você passou.
+static String mostra(int n) {
+    return "número " + n;
+}
+
+static String mostra(String t) {
+    return "texto " + t;
+}
+---
+System.out.println(mostra(5));
+System.out.println(mostra("oi"));
+P: Crie dois métodos area: um recebe o lado de um quadrado, o outro recebe largura e altura; Mostre area de 4; Mostre area de 3 e 5
+D: A diferença está na quantidade de valores.
+M:
+static int area(int lado) {
+    return lado * lado;
+}
+
+static int area(int largura, int altura) {
+    return largura * altura;
+}
+---
+System.out.println(area(4));
+System.out.println(area(3, 5));
+# Dado de toda a classe | Usar static
+A: Um campo com static pertence à classe, e não a cada objeto. Todos enxergam o mesmo valor. Serve para contadores e constantes.
+class Bilhete {
+    static int proximo = 1;
+    int numero;
+
+    Bilhete() {
+        numero = proximo;
+        proximo++;
+    }
+}
+---
+System.out.println(new Bilhete().numero);
+System.out.println(new Bilhete().numero);
+P: Crie Aluno, com nome e matrícula; A matrícula começa em 100 e sobe sozinha a cada aluno; Crie Ana e Rui; Mostre: Ana 100; Mostre o mesmo do Rui; Mostre a próxima matrícula, pela classe
+D: Aluno.proxima usa o nome da classe.
+U: static
+M:
+class Aluno {
+    static int proxima = 100;
+    String nome;
+    int matricula;
+
+    Aluno(String nome) {
+        this.nome = nome;
+        matricula = proxima;
+        proxima++;
+    }
+}
+---
+Aluno a = new Aluno("Ana");
+Aluno b = new Aluno("Rui");
+System.out.println(a.nome + " " + a.matricula);
+System.out.println(b.nome + " " + b.matricula);
+System.out.println(Aluno.proxima);
+# Proteger os dados | Usar private e métodos de acesso
+A: Com private, só a própria classe mexe no campo. Quem está fora usa os métodos, e eles conferem o que pode entrar.
+class Termometro {
+    private int graus = 20;
+
+    int getGraus() {
+        return graus;
+    }
+
+    void setGraus(int g) {
+        if (g > -90 && g < 60) {
+            graus = g;
+        }
+    }
+}
+---
+Termometro t = new Termometro();
+t.setGraus(500);
+System.out.println(t.getGraus());
+P: Crie Volume, com um nível privado que começa em 5; setNivel só aceita de 0 a 10; getNivel devolve o nível; Tente 8 e mostre; Tente 50 e mostre
+D: O campo começa com private.
+U: private
+M:
+class Volume {
+    private int nivel = 5;
+
+    int getNivel() {
+        return nivel;
+    }
+
+    void setNivel(int n) {
+        if (n >= 0 && n <= 10) {
+            nivel = n;
+        }
+    }
+}
+---
+Volume v = new Volume();
+v.setNivel(8);
+System.out.println(v.getNivel());
+v.setNivel(50);
+System.out.println(v.getNivel());
+# Desafio: relógio | Juntar as ferramentas
+A: Um objeto pode dizer como quer aparecer na tela. O método toString é chamado sozinho quando você mostra o objeto.
+class Ponto {
+    int x = 2;
+
+    @Override
+    public String toString() {
+        return "x=" + x;
+    }
+}
+---
+System.out.println(new Ponto());
+P: Crie Relogio, com horas e minutos privados; O método passa recebe minutos e avança, voltando a 0 depois de 23:59; O toString devolve 08:05; Comece em 23:50 e mostre; Passe 15 minutos e mostre; Passe 120 e mostre
+D: String.format("%02d", n) escreve com dois dígitos.
+U: private, toString
+M:
+class Relogio {
+    private int total;
+
+    Relogio(int h, int m) {
+        total = h * 60 + m;
+    }
+
+    void passa(int m) {
+        total = (total + m) % 1440;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%02d:%02d", total / 60, total % 60);
+    }
+}
+---
+Relogio r = new Relogio(23, 50);
+System.out.println(r);
+r.passa(15);
+System.out.println(r);
+r.passa(120);
+System.out.println(r);
+=== Coleções e streams
+# Listas que não mudam | Escolher entre List.of e ArrayList
+A: List.of cria uma lista fixa: tentar mudar causa erro na hora. Para uma lista que cresce, crie um ArrayList, que pode começar com uma cópia da fixa.
+List<String> fixa = List.of("a", "b");
+List<String> viva = new ArrayList<>(fixa);
+viva.add("c");
+System.out.println(viva.size());
+System.out.println(fixa.size());
+P: Crie uma lista fixa com seg, ter e qua; Tente acrescentar qui dentro de um try; Se der UnsupportedOperationException, mostre Lista fixa; Crie uma cópia que muda, acrescente qui e mostre a cópia
+D: Mostrar uma lista direto já usa colchetes e vírgulas.
+U: List.of, ArrayList
+M:
+List<String> fixa = List.of("seg", "ter", "qua");
+try {
+    fixa.add("qui");
+} catch (UnsupportedOperationException e) {
+    System.out.println("Lista fixa");
+}
+List<String> dias = new ArrayList<>(fixa);
+dias.add("qui");
+System.out.println(dias);
+# Três tipos de mapa | Escolher pela ordem
+A: O HashMap não garante ordem. O TreeMap mantém as chaves ordenadas. O LinkedHashMap lembra a ordem em que você acrescentou.
+Map<String, Integer> m = new TreeMap<>();
+m.put("uva", 3);
+m.put("caju", 5);
+System.out.println(m);
+P: Ponha manga 4, abacaxi 2 e caju 7 em um TreeMap e mostre; Faça o mesmo em um LinkedHashMap e mostre
+D: Os dois são criados do mesmo jeito.
+U: TreeMap, LinkedHashMap
+M:
+Map<String, Integer> t = new TreeMap<>();
+t.put("manga", 4);
+t.put("abacaxi", 2);
+t.put("caju", 7);
+System.out.println(t);
+Map<String, Integer> l = new LinkedHashMap<>();
+l.put("manga", 4);
+l.put("abacaxi", 2);
+l.put("caju", 7);
+System.out.println(l);
+# Percorrer chave e valor | Usar entrySet
+A: O entrySet entrega cada par inteiro. Com getKey e getValue, você não precisa buscar o valor de novo.
+Map<String, Integer> m = new TreeMap<>(Map.of("a", 1, "b", 2));
+for (Map.Entry<String, Integer> e : m.entrySet()) {
+    System.out.println(e.getKey() + "=" + e.getValue());
+}
+P: Use um TreeMap com Ana 9, Rui 6 e Bia 8; Mostre só quem tirou mais de 7, assim: Ana tirou 9; Mostre a soma de todas as notas
+D: Some dentro do laço, fora do se.
+U: entrySet
+M:
+Map<String, Integer> notas = new TreeMap<>(Map.of("Ana", 9, "Rui", 6, "Bia", 8));
+int soma = 0;
+for (Map.Entry<String, Integer> e : notas.entrySet()) {
+    if (e.getValue() > 7) {
+        System.out.println(e.getKey() + " tirou " + e.getValue());
+    }
+    soma += e.getValue();
+}
+System.out.println(soma);
+# Contar com merge | Atualizar em uma linha
+A: O merge junta o valor novo com o que já existe. Se a chave não existe, ele guarda o novo. Com Integer dois pontos sum, vira um contador.
+Map<String, Integer> c = new TreeMap<>();
+for (String p : "sol mar sol".split(" ")) {
+    c.merge(p, 1, Integer::sum);
+}
+System.out.println(c);
+P: Conte as letras de banana com merge, em um TreeMap; A chave é um texto de uma letra; Mostre o mapa
+D: split("") separa letra por letra.
+U: merge
+M:
+Map<String, Integer> c = new TreeMap<>();
+for (String l : "banana".split("")) {
+    c.merge(l, 1, Integer::sum);
+}
+System.out.println(c);
+# Transformar com map | Encadear operações
+A: O map do stream troca cada item por outro. O toList guarda o resultado. Dois pontos duplos apontam para um método que já existe.
+List<String> nomes = List.of("ana", "rui");
+List<String> maior = nomes.stream()
+    .map(String::toUpperCase)
+    .toList();
+System.out.println(maior);
+P: Com os nomes caju, uva e melancia, crie uma lista com o tamanho de cada um; Mostre a lista; Crie outra com cada nome seguido de um ponto de exclamação; Mostre
+D: String::length devolve o tamanho.
+U: stream, map
+M:
+List<String> f = List.of("caju", "uva", "melancia");
+List<Integer> t = f.stream().map(String::length).toList();
+System.out.println(t);
+List<String> g = f.stream().map(x -> x + "!").toList();
+System.out.println(g);
+# Perguntar ao grupo | Usar anyMatch e allMatch
+A: Para saber se algum item passa em um teste, use anyMatch. Para saber se todos passam, allMatch. Eles param assim que têm a resposta.
+List<Integer> n = List.of(4, 7, 10);
+System.out.println(n.stream().anyMatch(x -> x > 9));
+System.out.println(n.stream().allMatch(x -> x > 5));
+P: Com as idades 12, 17, 15 e 20, mostre se há algum maior de idade; Mostre se todos têm mais de 10 anos; Mostre quantos têm menos de 18, com count
+D: O count vem depois de um filter.
+U: anyMatch, allMatch, count
+M:
+List<Integer> i = List.of(12, 17, 15, 20);
+System.out.println(i.stream().anyMatch(x -> x >= 18));
+System.out.println(i.stream().allMatch(x -> x > 10));
+System.out.println(i.stream().filter(x -> x < 18).count());
+# Agrupar | Usar groupingBy
+A: O groupingBy separa os itens em grupos. Você diz qual é a chave, e ele devolve um mapa com uma lista para cada uma.
+List<String> p = List.of("sol", "mar", "casa");
+Map<Integer, List<String>> g = p.stream()
+    .collect(Collectors.groupingBy(String::length));
+System.out.println(g);
+P: Crie o record Aluno, com nome e turma; Com Ana na A, Rui na B e Bia na A, conte quantos há em cada turma, com groupingBy e Collectors.counting; Use um TreeMap para manter a ordem; Mostre o mapa
+D: groupingBy aceita três partes: a chave, TreeMap::new e o que fazer com o grupo.
+U: groupingBy
+M:
+record Aluno(String nome, String turma) {}
+---
+List<Aluno> l = List.of(
+    new Aluno("Ana", "A"), new Aluno("Rui", "B"), new Aluno("Bia", "A"));
+Map<String, Long> g = l.stream()
+    .collect(Collectors.groupingBy(Aluno::turma, TreeMap::new, Collectors.counting()));
+System.out.println(g);
+# Resumo de números | Usar IntStream
+A: O mapToInt cria um stream de números, que já sabe somar, achar o maior e calcular a média. O summaryStatistics traz tudo de uma vez.
+var r = List.of(3, 8, 4).stream()
+    .mapToInt(x -> x)
+    .summaryStatistics();
+System.out.println(r.getMax());
+System.out.println(r.getAverage());
+P: Some os números de 1 a 100 com IntStream.rangeClosed; Mostre a soma; Com as notas 7, 9 e 5, mostre a menor e a média, com summaryStatistics
+D: rangeClosed inclui o último número.
+U: rangeClosed, summaryStatistics
+M:
+System.out.println(IntStream.rangeClosed(1, 100).sum());
+var r = List.of(7, 9, 5).stream().mapToInt(x -> x).summaryStatistics();
+System.out.println(r.getMin());
+System.out.println(r.getAverage());
+# Ordenar com Comparator | Combinar critérios
+A: O Comparator diz como comparar. Com thenComparing, você cria o desempate. O reversed vira a ordem.
+record Time(String nome, int pontos) {}
+---
+List<Time> t = new ArrayList<>(List.of(
+    new Time("Verde", 7), new Time("Azul", 7)));
+t.sort(Comparator.comparing(Time::pontos)
+    .thenComparing(Time::nome));
+System.out.println(t.get(0).nome());
+P: Crie o record Filme, com nome e nota; Ordene Lua 8, Sol 9 e Mar 8 pela nota, da maior para a menor, e desempate pelo nome; Mostre os nomes, um por linha
+D: O reversed vem antes do thenComparing.
+U: Comparator, thenComparing
+M:
+record Filme(String nome, int nota) {}
+---
+List<Filme> l = new ArrayList<>(List.of(
+    new Filme("Lua", 8), new Filme("Sol", 9), new Filme("Mar", 8)));
+l.sort(Comparator.comparing(Filme::nota).reversed()
+    .thenComparing(Filme::nome));
+for (Filme f : l) {
+    System.out.println(f.nome());
+}
+# Desafio: relatório da escola | Fazer tudo com streams
+A: Vários passos em sequência contam uma história: pegue os alunos, fique com os aprovados, ordene e junte os nomes em um texto.
+String s = List.of("rui", "ana").stream()
+    .sorted()
+    .collect(Collectors.joining(" e "));
+System.out.println(s);
+P: Crie o record Prova, com aluno, matéria e nota; Os dados são Ana, arte, 9, Rui, arte, 5, Ana, física, 7 e Rui, física, 8; Mostre a média de cada aluno em um TreeMap, com averagingInt; Mostre os aprovados em arte, com 6 ou mais; Mostre a melhor nota de todas
+D: groupingBy com TreeMap::new e averagingInt.
+U: stream
+M:
+record Prova(String aluno, String materia, int nota) {}
+---
+List<Prova> p = List.of(new Prova("Ana", "arte", 9), new Prova("Rui", "arte", 5),
+    new Prova("Ana", "física", 7), new Prova("Rui", "física", 8));
+Map<String, Double> medias = p.stream().collect(
+    Collectors.groupingBy(Prova::aluno, TreeMap::new,
+        Collectors.averagingInt(Prova::nota)));
+System.out.println(medias);
+System.out.println(p.stream()
+    .filter(x -> x.materia().equals("arte") && x.nota() >= 6)
+    .map(Prova::aluno)
+    .collect(Collectors.joining(", ")));
+System.out.println(p.stream().mapToInt(Prova::nota).max().getAsInt());
+=== Tipos e contratos
+# Classe abstrata | Deixar uma parte para os filhos
+A: A classe abstrata não vira objeto. Ela reúne o que é comum e deixa métodos sem corpo, que cada filha é obrigada a escrever.
+abstract class Forma {
+    abstract double area();
+
+    String texto() {
+        return String.format("Área: %.1f", area());
+    }
+}
+
+class Quadrado extends Forma {
+    double area() {
+        return 9;
+    }
+}
+---
+System.out.println(new Quadrado().texto());
+P: Crie a classe abstrata Transporte, com o método abstrato velocidade e o método tempo, que recebe os quilômetros e devolve quilômetros divididos pela velocidade; Crie Carro, com 80, e Bicicleta, com 20; Mostre o tempo de cada um para 160 km
+D: O tempo usa velocidade(), sem saber qual filha é.
+U: abstract, extends
+M:
+abstract class Transporte {
+    abstract int velocidade();
+
+    int tempo(int km) {
+        return km / velocidade();
+    }
+}
+
+class Carro extends Transporte {
+    int velocidade() {
+        return 80;
+    }
+}
+
+class Bicicleta extends Transporte {
+    int velocidade() {
+        return 20;
+    }
+}
+---
+System.out.println(new Carro().tempo(160));
+System.out.println(new Bicicleta().tempo(160));
+# Interface com método pronto | Usar default
+A: Uma interface pode trazer um método já escrito, com default. Quem assina o contrato ganha esse método, e pode trocar se quiser.
+interface Fala {
+    String nome();
+
+    default String oi() {
+        return "Oi, sou " + nome();
+    }
+}
+
+record Robo(String nome) implements Fala {}
+---
+System.out.println(new Robo("R1").oi());
+P: Crie a interface Preco, com valor e o método pronto etiqueta, que devolve R$ 5; Crie os records Pastel e Suco, que assinam Preco, com valor inteiro; Em Suco, troque a etiqueta por: Suco: R$ 7; Mostre as etiquetas de Pastel 5 e Suco 7
+D: No record, o campo valor já cumpre o contrato.
+U: interface, default
+M:
+interface Preco {
+    int valor();
+
+    default String etiqueta() {
+        return "R$ " + valor();
+    }
+}
+
+record Pastel(int valor) implements Preco {}
+
+record Suco(int valor) implements Preco {
+    public String etiqueta() {
+        return "Suco: R$ " + valor();
+    }
+}
+---
+System.out.println(new Pastel(5).etiqueta());
+System.out.println(new Suco(7).etiqueta());
+# Enum com dados | Guardar valores em cada opção
+A: Cada opção do enum pode ter dados e métodos. O construtor recebe os valores, e o ponto e vírgula separa as opções do resto.
+enum Planeta {
+    TERRA(1), MARTE(2);
+
+    final int luas;
+
+    Planeta(int luas) {
+        this.luas = luas;
+    }
+}
+---
+System.out.println(Planeta.MARTE.luas);
+P: Crie o enum Tamanho, com P 20, M 25 e G 32, em que o número é o preço; Crie o método comBorda, que devolve o preço mais 5; Percorra todas as opções e mostre: P 25
+D: Tamanho.values() devolve todas.
+U: enum, values
+M:
+enum Tamanho {
+    P(20), M(25), G(32);
+
+    final int preco;
+
+    Tamanho(int preco) {
+        this.preco = preco;
+    }
+
+    int comBorda() {
+        return preco + 5;
+    }
+}
+---
+for (Tamanho t : Tamanho.values()) {
+    System.out.println(t + " " + t.comBorda());
+}
+# Tipos fechados | Usar sealed e switch
+A: Com sealed, você diz quais são os únicos tipos possíveis. O switch reconhece cada um e abre os dados, e o compilador avisa se faltar algum.
+sealed interface Forma permits Circulo, Quadrado {}
+record Circulo(int raio) implements Forma {}
+record Quadrado(int lado) implements Forma {}
+---
+Forma f = new Quadrado(4);
+int area = switch (f) {
+    case Circulo c -> 3 * c.raio() * c.raio();
+    case Quadrado q -> q.lado() * q.lado();
+};
+System.out.println(area);
+P: Crie a interface fechada Pagamento, com os records Dinheiro, com valor, e Cartao, com valor e parcelas; Crie o método descreve, com switch: Dinheiro: 30 e Cartão: 3 x 20; Mostre Dinheiro 30 e Cartao de 60 em 3
+D: Divida o valor pelas parcelas.
+U: sealed, switch
+M:
+sealed interface Pagamento permits Dinheiro, Cartao {}
+record Dinheiro(int valor) implements Pagamento {}
+record Cartao(int valor, int parcelas) implements Pagamento {}
+
+static String descreve(Pagamento p) {
+    return switch (p) {
+        case Dinheiro d -> "Dinheiro: " + d.valor();
+        case Cartao c -> "Cartão: " + c.parcelas() + " x " + c.valor() / c.parcelas();
+    };
+}
+---
+System.out.println(descreve(new Dinheiro(30)));
+System.out.println(descreve(new Cartao(60, 3)));
+# Tipos genéricos | Servir para qualquer valor
+A: Um tipo entre os sinais de menor e maior é um lugar vazio, preenchido na hora de usar. A mesma classe guarda textos, números ou objetos.
+class Caixa<T> {
+    T conteudo;
+
+    Caixa(T c) {
+        conteudo = c;
+    }
+}
+---
+Caixa<String> a = new Caixa<>("oi");
+Caixa<Integer> b = new Caixa<>(7);
+System.out.println(a.conteudo.length() + b.conteudo);
+P: Crie Par, com dois tipos genéricos, A e B; O método inverte devolve um Par com os lados trocados; O toString devolve (Ana, 9); Mostre o par Ana e 9; Mostre o par invertido
+D: O invertido é um Par<B, A>.
+U: <A, B>
+M:
+class Par<A, B> {
+    A a;
+    B b;
+
+    Par(A a, B b) {
+        this.a = a;
+        this.b = b;
+    }
+
+    Par<B, A> inverte() {
+        return new Par<>(b, a);
+    }
+
+    @Override
+    public String toString() {
+        return "(" + a + ", " + b + ")";
+    }
+}
+---
+Par<String, Integer> p = new Par<>("Ana", 9);
+System.out.println(p);
+System.out.println(p.inverte());
+# Criar a sua exceção | Dar nome ao problema
+A: Uma exceção sua explica melhor o que aconteceu. Ela herda de RuntimeException e recebe a mensagem. O throw interrompe e avisa.
+class SemSaldo extends RuntimeException {
+    SemSaldo(String m) {
+        super(m);
+    }
+}
+---
+try {
+    throw new SemSaldo("Faltam 5 reais");
+} catch (SemSaldo e) {
+    System.out.println(e.getMessage());
+}
+P: Crie IdadeInvalida; Crie o método confere, que recebe a idade e lança a exceção com a mensagem Idade não pode ser -3, com o número recebido, se for negativa; Confira 10 e mostre Tudo certo; Confira -3 e mostre a mensagem
+D: Ponha as duas chamadas no mesmo try.
+U: throw, catch
+M:
+class IdadeInvalida extends RuntimeException {
+    IdadeInvalida(String m) {
+        super(m);
+    }
+}
+
+static void confere(int idade) {
+    if (idade < 0) {
+        throw new IdadeInvalida("Idade não pode ser " + idade);
+    }
+}
+---
+try {
+    confere(10);
+    System.out.println("Tudo certo");
+    confere(-3);
+} catch (IdadeInvalida e) {
+    System.out.println(e.getMessage());
+}
+# Vários erros e o finally | Limpar no fim
+A: Um try pode ter vários catch, do mais específico ao mais geral. O finally roda sempre, com erro ou sem erro.
+try {
+    int[] v = new int[2];
+    v[5] = 1;
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("Posição errada");
+} finally {
+    System.out.println("Fim");
+}
+P: Crie o método conta, que recebe dois textos, transforma em inteiros e mostra a divisão; Texto inválido mostra Não é número; Divisão por zero mostra Não divido por zero; Sempre mostre um traço no fim; Chame com 8 e 2, com 8 e 0 e com x e 2
+D: As exceções são NumberFormatException e ArithmeticException.
+U: finally
+M:
+static void conta(String a, String b) {
+    try {
+        System.out.println(Integer.parseInt(a) / Integer.parseInt(b));
+    } catch (NumberFormatException e) {
+        System.out.println("Não é número");
+    } catch (ArithmeticException e) {
+        System.out.println("Não divido por zero");
+    } finally {
+        System.out.println("-");
+    }
+}
+---
+conta("8", "2");
+conta("8", "0");
+conta("x", "2");
+# Guardar uma função | Usar lambdas
+A: Uma lambda é uma função sem nome, guardada em uma variável. Function recebe um valor e devolve outro. O apply executa.
+java.util.function.Function<Integer, Integer> dobro = x -> x * 2;
+System.out.println(dobro.apply(4));
+System.out.println(dobro.andThen(x -> x + 1).apply(4));
+P: Crie o método aplica, que recebe uma lista de inteiros e uma Function de inteiro para inteiro, e mostra cada resultado; Use com 1, 2 e 3 para triplicar; Use com a mesma lista para somar 100
+D: O tipo é java.util.function.Function<Integer, Integer>.
+U: Function, ->
+M:
+static void aplica(List<Integer> l, java.util.function.Function<Integer, Integer> f) {
+    for (int x : l) {
+        System.out.println(f.apply(x));
+    }
+}
+---
+List<Integer> n = List.of(1, 2, 3);
+aplica(n, x -> x * 3);
+aplica(n, x -> x + 100);
+# Objetos iguais | Escrever equals e hashCode
+A: Dois objetos com os mesmos dados são diferentes para o Java, até você dizer o contrário com equals. Quem escreve equals também escreve hashCode, que os conjuntos usam.
+class Moeda {
+    int valor;
+
+    Moeda(int v) {
+        valor = v;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Moeda m && m.valor == valor;
+    }
+
+    @Override
+    public int hashCode() {
+        return valor;
+    }
+}
+---
+System.out.println(new Moeda(5).equals(new Moeda(5)));
+P: Crie Carta, com número e naipe, equals e hashCode com Objects.hash; Mostre se 7 de copas é igual a 7 de copas; Ponha 7 de copas, 7 de paus e 7 de copas em um HashSet e mostre o tamanho
+D: Compare o número com == e o naipe com equals.
+U: equals, hashCode
+M:
+class Carta {
+    int numero;
+    String naipe;
+
+    Carta(int n, String p) {
+        numero = n;
+        naipe = p;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Carta c && c.numero == numero && c.naipe.equals(naipe);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(numero, naipe);
+    }
+}
+---
+System.out.println(new Carta(7, "copas").equals(new Carta(7, "copas")));
+Set<Carta> s = new HashSet<>();
+s.add(new Carta(7, "copas"));
+s.add(new Carta(7, "paus"));
+s.add(new Carta(7, "copas"));
+System.out.println(s.size());
+# Desafio: folha de pagamento | Juntar contrato, tipos e streams
+A: Cada tipo de funcionário calcula o próprio salário. O programa principal só conhece o contrato e soma tudo com um stream.
+interface Pago {
+    int salario();
+}
+---
+Pago p = () -> 2000;
+System.out.println(p.salario());
+P: Crie a interface Funcionario, com nome e salario; Crie os records Fixo, com nome e valor, e Horista, com nome, horas e preço da hora; Com Ana fixo 3000, Rui 100 horas a 20 e Bia fixo 2500, mostre cada um: Ana 3000; Mostre o total; Mostre quem ganha mais
+D: Os records assinam a interface e escrevem o método salario.
+U: interface, implements
+M:
+interface Funcionario {
+    String nome();
+
+    int salario();
+}
+
+record Fixo(String nome, int valor) implements Funcionario {
+    public int salario() {
+        return valor;
+    }
+}
+
+record Horista(String nome, int horas, int preco) implements Funcionario {
+    public int salario() {
+        return horas * preco;
+    }
+}
+---
+List<Funcionario> l = List.of(new Fixo("Ana", 3000), new Horista("Rui", 100, 20),
+    new Fixo("Bia", 2500));
+for (Funcionario f : l) {
+    System.out.println(f.nome() + " " + f.salario());
+}
+System.out.println(l.stream().mapToInt(Funcionario::salario).sum());
+Funcionario maior = l.stream().max(Comparator.comparing(Funcionario::salario)).get();
+System.out.println(maior.nome());
+=== Java de verdade
+# Datas | Usar java.time
+A: As datas do Java não mudam: cada conta devolve uma data nova. O mês é contado a partir de um, e o ano bissexto já está resolvido.
+var d = java.time.LocalDate.of(2027, 1, 30);
+System.out.println(d.plusDays(3));
+System.out.println(d.getDayOfWeek());
+P: Crie a data 28 de fevereiro de 2028; Mostre o dia seguinte; Mostre quantos dias faltam dela até 25 de dezembro de 2028, com ChronoUnit.DAYS.between; Mostre se o ano é bissexto
+D: O nome completo é java.time.temporal.ChronoUnit.
+U: LocalDate
+M:
+var d = java.time.LocalDate.of(2028, 2, 28);
+System.out.println(d.plusDays(1));
+var natal = java.time.LocalDate.of(2028, 12, 25);
+System.out.println(java.time.temporal.ChronoUnit.DAYS.between(d, natal));
+System.out.println(d.isLeapYear());
+# Dinheiro com exatidão | Usar BigDecimal
+A: O double erra nas casas finais: um décimo mais dois décimos não dá exatamente três décimos. Para dinheiro, use BigDecimal, criado a partir de um texto.
+System.out.println(0.1 + 0.2);
+var a = new java.math.BigDecimal("0.1");
+var b = new java.math.BigDecimal("0.2");
+System.out.println(a.add(b));
+P: Um lanche custa 7.35; Compre 3, com multiply; Mostre o total; Pague com 30.00 e mostre o troco, com subtract
+D: O multiply também recebe um BigDecimal.
+U: BigDecimal
+M:
+var preco = new java.math.BigDecimal("7.35");
+var total = preco.multiply(new java.math.BigDecimal("3"));
+System.out.println(total);
+System.out.println(new java.math.BigDecimal("30.00").subtract(total));
+# Fechar sozinho | Usar try com recursos
+A: O que é aberto precisa ser fechado. Com o try que recebe um recurso, o Java fecha no fim, mesmo se der erro. Vale para tudo que é AutoCloseable.
+class Porta implements AutoCloseable {
+    Porta() {
+        System.out.println("abriu");
+    }
+
+    public void close() {
+        System.out.println("fechou");
+    }
+}
+---
+try (Porta p = new Porta()) {
+    System.out.println("usando");
+}
+P: Com Files.newBufferedWriter, grave as linhas um e dois em notas.txt, dentro de um try com recurso; Depois, com Files.newBufferedReader em outro try, leia e mostre a primeira linha
+D: O escritor tem write e newLine. O leitor tem readLine.
+U: try (
+M:
+try (var w = Files.newBufferedWriter(Path.of("notas.txt"))) {
+    w.write("um");
+    w.newLine();
+    w.write("dois");
+}
+try (var r = Files.newBufferedReader(Path.of("notas.txt"))) {
+    System.out.println(r.readLine());
+}
+# Fazer ao mesmo tempo | Usar threads
+A: Uma thread é uma linha de execução. Com várias, o programa faz mais de uma coisa ao mesmo tempo. O join espera a outra terminar.
+Thread t = new Thread(() -> System.out.println("outra"));
+t.start();
+t.join();
+System.out.println("principal");
+P: Crie um vetor de inteiros com 3 lugares; Crie 3 threads, em que cada uma guarda no seu lugar a soma de 1 até 1000 vezes o número dela mais 1; Comece todas; Espere todas; Mostre a soma dos três lugares
+D: Copie o i do laço para uma variável que não muda, para usar na lambda.
+U: Thread, join
+M:
+int[] r = new int[3];
+List<Thread> l = new ArrayList<>();
+for (int i = 0; i < 3; i++) {
+    int n = i;
+    Thread t = new Thread(() -> r[n] = IntStream.rangeClosed(1, 1000 * (n + 1)).sum());
+    t.start();
+    l.add(t);
+}
+for (Thread t : l) {
+    t.join();
+}
+System.out.println(r[0] + r[1] + r[2]);
+# Contar sem se perder | Usar AtomicInteger
+A: Se duas threads somam na mesma variável, uma pode apagar a conta da outra. O AtomicInteger soma sem deixar ninguém entrar no meio.
+var c = new java.util.concurrent.atomic.AtomicInteger();
+Thread a = new Thread(() -> c.addAndGet(5));
+Thread b = new Thread(() -> c.addAndGet(7));
+a.start();
+b.start();
+a.join();
+b.join();
+System.out.println(c.get());
+P: Crie 4 threads, e cada uma soma 1 dez mil vezes no mesmo AtomicInteger; Espere todas; Mostre o total, que precisa ser 40000
+D: incrementAndGet soma um.
+U: AtomicInteger
+M:
+var c = new java.util.concurrent.atomic.AtomicInteger();
+List<Thread> l = new ArrayList<>();
+for (int i = 0; i < 4; i++) {
+    Thread t = new Thread(() -> {
+        for (int k = 0; k < 10000; k++) {
+            c.incrementAndGet();
+        }
+    });
+    t.start();
+    l.add(t);
+}
+for (Thread t : l) {
+    t.join();
+}
+System.out.println(c.get());
+# Resultado que chega depois | Usar CompletableFuture
+A: Um trabalho demorado pode ir para outra thread e devolver uma promessa de resultado. Você continua, combina promessas e, no fim, espera com join.
+var f = java.util.concurrent.CompletableFuture
+    .supplyAsync(() -> 20)
+    .thenApply(x -> x + 1);
+System.out.println(f.join());
+P: Crie duas promessas: uma devolve 30, a outra devolve 12; Combine as duas com thenCombine, somando; Mostre: Total: 42
+D: a.thenCombine(b, (x, y) -> x + y)
+U: CompletableFuture, thenCombine
+M:
+var a = java.util.concurrent.CompletableFuture.supplyAsync(() -> 30);
+var b = java.util.concurrent.CompletableFuture.supplyAsync(() -> 12);
+var t = a.thenCombine(b, (x, y) -> x + y);
+System.out.println("Total: " + t.join());
+# Organizar um projeto | Entender pacotes e Maven
+A: Um projeto grande separa as classes em pacotes, que são pastas. O nome costuma começar pelo site da equipe, ao contrário.
+- src/main/java: o código do programa
+- src/test/java: os testes
+- pom.xml: nome, versão e bibliotecas
+A: O Maven e o Gradle compilam, baixam bibliotecas e rodam os testes com um comando. A maioria das empresas usa um dos dois.
+- mvn compile: compila
+- mvn test: roda os testes
+- mvn package: cria o arquivo jar
+Q: Para que serve um pacote? | Organizar as classes e evitar nomes repetidos | Deixar o código mais rápido | Instalar o Java | O pacote é uma pasta com nome próprio.
+Q: Onde o Maven guarda a lista de bibliotecas? | No pom.xml | No Main.java | No terminal | Ele lê o arquivo e baixa o que falta.
+O: Coloque em ordem. | Criar o projeto | Escrever o código | Rodar os testes | Criar o jar | Entregar
+# Testar com JUnit | Conhecer os testes automáticos
+A: O JUnit é a biblioteca de testes mais usada em Java. Cada teste é um método com a marca Test, e o assertEquals compara o esperado com o resultado.
+- @Test: marca um teste
+- assertEquals(8, dobro(4)): precisa ser igual
+- assertThrows: precisa dar erro
+A: Um bom teste tem três partes: preparar, executar e conferir. Quando um teste falha, o nome dele já deveria dizer o que quebrou.
+- Preparar: criar os dados
+- Executar: chamar o método
+- Conferir: comparar o resultado
+Q: O que o assertEquals compara? | O esperado e o resultado | Dois arquivos | A velocidade | O primeiro valor é o que você espera.
+Q: Qual é um bom nome de teste? | saqueMaiorQueSaldoDaErro | teste1 | abc | O nome conta a regra que está sendo conferida.
+O: Coloque as partes do teste em ordem. | Preparar | Executar | Conferir
+# Guardar em arquivo e ler de volta | Fazer um pequeno banco
+A: Para guardar uma lista de records, escreva uma linha por item. Para ler, separe cada linha e crie os objetos de novo.
+record Nota(String t, int n) {}
+---
+Files.write(Path.of("n.csv"), List.of("ana;9", "rui;7"));
+var l = Files.readAllLines(Path.of("n.csv")).stream()
+    .map(x -> x.split(";"))
+    .map(p -> new Nota(p[0], Integer.parseInt(p[1])))
+    .toList();
+System.out.println(l.get(1).t());
+P: Crie o record Produto, com nome e preço; Grave pão 2, café 15 e bolo 9 em produtos.csv, a partir de uma lista de produtos; Leia de volta; Mostre a quantidade; Mostre a soma dos preços
+D: Use um stream para criar as linhas e outro para criar os objetos.
+U: Files
+M:
+record Produto(String nome, int preco) {}
+---
+List<Produto> p = List.of(
+    new Produto("pão", 2), new Produto("café", 15), new Produto("bolo", 9));
+Path arq = Path.of("produtos.csv");
+Files.write(arq, p.stream().map(x -> x.nome() + ";" + x.preco()).toList());
+List<Produto> lidos = Files.readAllLines(arq).stream()
+    .map(l -> l.split(";"))
+    .map(c -> new Produto(c[0], Integer.parseInt(c[1])))
+    .toList();
+System.out.println(lidos.size());
+System.out.println(lidos.stream().mapToInt(Produto::preco).sum());
+# Projeto: biblioteca em Java | Fazer um programa inteiro
+A: O projeto junta records, mapas, exceções e um menu. O catálogo lança uma exceção quando algo não pode, e o menu mostra a mensagem.
+Map<String, String> com = new TreeMap<>();
+com.put("Iracema", "Ana");
+System.out.println(com.containsKey("Iracema"));
+System.out.println(com);
+P: Leia comandos até vir sair; novo Iracema cadastra; empresta Iracema Ana registra quem levou; devolve Iracema libera; lista mostra em ordem: Iracema: Ana, ou Iracema: livre; Emprestar o que já saiu mostra Já emprestado; Livro que não existe mostra Não encontrado
+D: Um TreeMap com o título e quem está com ele. Texto vazio quer dizer livre.
+E: novo Iracema;novo Ateneu;empresta Iracema Ana;empresta Iracema Rui;lista;sair => Já emprestado | Ateneu: livre | Iracema: Ana
+E: empresta Lua Ana;novo Lua;empresta Lua Ana;devolve Lua;lista;sair => Não encontrado | Lua: livre
+U: TreeMap
+M:
+class Catalogo {
+    private final Map<String, String> com = new TreeMap<>();
+
+    void novo(String t) {
+        com.put(t, "");
+    }
+
+    void empresta(String t, String p) {
+        if (!com.containsKey(t)) {
+            throw new IllegalStateException("Não encontrado");
+        }
+        if (!com.get(t).isEmpty()) {
+            throw new IllegalStateException("Já emprestado");
+        }
+        com.put(t, p);
+    }
+
+    void lista() {
+        for (var e : com.entrySet()) {
+            String quem = e.getValue().isEmpty() ? "livre" : e.getValue();
+            System.out.println(e.getKey() + ": " + quem);
+        }
+    }
+}
+---
+Scanner teclado = new Scanner(System.in);
+Catalogo c = new Catalogo();
+while (true) {
+    System.out.print("Comando? ");
+    String[] p = teclado.nextLine().split(" ");
+    if (p[0].equals("sair")) {
+        break;
+    }
+    try {
+        switch (p[0]) {
+            case "novo", "devolve" -> c.novo(p[1]);
+            case "empresta" -> c.empresta(p[1], p[2]);
+            case "lista" -> c.lista();
+            default -> System.out.println("Não conheço");
+        }
+    } catch (IllegalStateException e) {
+        System.out.println(e.getMessage());
+    }
+}

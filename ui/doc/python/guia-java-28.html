@@ -1,0 +1,173 @@
+<h1>Java no dia a dia</h1>
+<h2 id="l1">Deixar o tipo para o compilador</h2>
+<p>Usar var.</p>
+<p>Com var, o compilador descobre o tipo pelo valor. O tipo continua existindo e não muda depois. Use quando o lado direito já deixa claro o que é.</p>
+<div class="lg"><pre><span class="k-chave">var</span> nome = <span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>;
+<span class="k-chave">var</span> idades = List.of(<span class="k-num">12</span>, <span class="k-num">15</span>);
+System.out.println(nome.length());
+System.out.println(idades.get(<span class="k-num">1</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+15</pre>
+<div class="note"><p>Lembrete: Escreva var no lugar do tipo.</p></div>
+<p><strong>Exercício:</strong> Com var, crie cidade com Ilhéus, ano com 2027 e notas com uma lista de 7 e 9; Mostre a cidade em maiúsculas; Mostre o ano mais 1; Mostre a primeira nota.</p>
+<h2 id="l2">Vetores</h2>
+<p>Guardar uma quantidade fixa.</p>
+<p>O vetor é a forma mais simples de guardar vários valores. O tamanho é escolhido na criação e não muda. O length, sem parênteses, diz quantos cabem.</p>
+<div class="lg"><pre><span class="k-chave">int</span>[] n = {<span class="k-num">4</span>, <span class="k-num">8</span>, <span class="k-num">15</span>};
+System.out.println(n.length);
+<span class="k-chave">int</span>[] zeros = <span class="k-chave">new</span> <span class="k-chave">int</span>[<span class="k-num">3</span>];
+zeros[<span class="k-num">0</span>] = <span class="k-num">7</span>;
+System.out.println(zeros[<span class="k-num">0</span>] + zeros[<span class="k-num">1</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+7</pre>
+<div class="note"><p>Lembrete: new int[5] cria cinco zeros.</p></div>
+<p><strong>Exercício:</strong> Crie um vetor de inteiros com 5 lugares; Preencha cada lugar com o quadrado da posição; Mostre todos, um por linha; Mostre o tamanho.</p>
+<h2 id="l3">Texto em várias linhas</h2>
+<p>Usar três aspas.</p>
+<p>Três aspas abrem um texto de várias linhas. O recuo que sobra é retirado, e você não precisa escrever a barra com n.</p>
+<div class="lg"><pre>String carta = <span class="k-txt">"""
+</span><span class="k-txt">    Oi, Bia!
+    Até sábado.
+    </span><span class="k-txt">"""</span>;
+System.out.print(carta);
+System.out.println(carta.lines().count());
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Bia!
+Até sábado.
+2</pre>
+<div class="note"><p>Lembrete: As aspas que fecham ficam em uma linha só delas.</p></div>
+<p><strong>Exercício:</strong> Crie um texto de três linhas com Receita, 2 ovos e 1 banana; Mostre o texto; Mostre quantas linhas ele tem.</p>
+<h2 id="l4">Montar textos grandes</h2>
+<p>Usar StringBuilder.</p>
+<p>Somar textos dentro de um laço cria um texto novo a cada volta. O StringBuilder guarda tudo em um lugar e só vira texto no final.</p>
+<div class="lg"><pre>StringBuilder sb = <span class="k-chave">new</span> StringBuilder();
+<span class="k-chave">for</span> (<span class="k-chave">int</span> i = <span class="k-num">1</span>; i &lt;= <span class="k-num">3</span>; i++) {
+    sb.append(i).append(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>);
+}
+System.out.println(sb.toString().trim());
+</pre></div>
+<p>Mostra:</p>
+<pre>1 2 3</pre>
+<div class="note"><p>Lembrete: Só ponha o traço se já houver algo dentro. O tamanho é length().</p></div>
+<p><strong>Exercício:</strong> Com StringBuilder, monte o texto 1-2-3-4-5; O traço não aparece no fim; Mostre o texto; Mostre o texto invertido.</p>
+<h2 id="l5">Switch que devolve valor</h2>
+<p>Escolher em uma expressão.</p>
+<p>Com a seta, o switch devolve um valor e não precisa de break. Vários casos podem ficar juntos, separados por vírgula.</p>
+<div class="lg"><pre>String dia = <span class="k-txt">"</span><span class="k-txt">sáb</span><span class="k-txt">"</span>;
+<span class="k-chave">int</span> aulas = <span class="k-chave">switch</span> (dia) {
+    <span class="k-chave">case</span> <span class="k-txt">"</span><span class="k-txt">sáb</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">dom</span><span class="k-txt">"</span> -&gt; <span class="k-num">0</span>;
+    <span class="k-chave">default</span> -&gt; <span class="k-num">5</span>;
+};
+System.out.println(aulas);
+</pre></div>
+<p>Mostra:</p>
+<pre>0</pre>
+<div class="note"><p>Lembrete: Agrupe 4, 6, 9 e 11 no mesmo caso.</p></div>
+<p><strong>Exercício:</strong> Crie a função dias, que recebe o número do mês e devolve quantos dias ele tem, com switch; Fevereiro tem 28; Mostre os meses 1, 2, 4 e 12.</p>
+<h2 id="l6">Quantidade livre de valores</h2>
+<p>Usar três pontos.</p>
+<p>Três pontos depois do tipo aceitam qualquer quantidade de valores. Dentro do método, eles chegam como um vetor.</p>
+<div class="lg"><pre><span class="k-chave">static</span> <span class="k-chave">int</span> <span class="k-func">soma</span>(<span class="k-chave">int</span>... n) {
+    <span class="k-chave">int</span> s = <span class="k-num">0</span>;
+    <span class="k-chave">for</span> (<span class="k-chave">int</span> x : n) {
+        s += x;
+    }
+    <span class="k-chave">return</span> s;
+}
+
+System.out.println(soma(<span class="k-num">1</span>, <span class="k-num">2</span>));
+System.out.println(soma(<span class="k-num">5</span>, <span class="k-num">5</span>, <span class="k-num">5</span>, <span class="k-num">5</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+20</pre>
+<div class="note"><p>Lembrete: Comece com o primeiro do vetor.</p></div>
+<p><strong>Exercício:</strong> Crie maior, que recebe quantos inteiros quiser e devolve o maior; Mostre maior de 3 e 9; Mostre maior de 4, 1, 7 e 2.</p>
+<h2 id="l7">Mesmo nome, outros tipos</h2>
+<p>Criar versões de um método.</p>
+<p>Dois métodos podem ter o mesmo nome se receberem valores diferentes. O compilador escolhe pelo que você passou.</p>
+<div class="lg"><pre><span class="k-chave">static</span> String <span class="k-func">mostra</span>(<span class="k-chave">int</span> n) {
+    <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">número </span><span class="k-txt">"</span> + n;
+}
+
+<span class="k-chave">static</span> String <span class="k-func">mostra</span>(String t) {
+    <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">texto </span><span class="k-txt">"</span> + t;
+}
+
+System.out.println(mostra(<span class="k-num">5</span>));
+System.out.println(mostra(<span class="k-txt">"</span><span class="k-txt">oi</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>número 5
+texto oi</pre>
+<div class="note"><p>Lembrete: A diferença está na quantidade de valores.</p></div>
+<p><strong>Exercício:</strong> Crie dois métodos area: um recebe o lado de um quadrado, o outro recebe largura e altura; Mostre area de 4; Mostre area de 3 e 5.</p>
+<h2 id="l8">Dado de toda a classe</h2>
+<p>Usar static.</p>
+<p>Um campo com static pertence à classe, e não a cada objeto. Todos enxergam o mesmo valor. Serve para contadores e constantes.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Bilhete</span> {
+    <span class="k-chave">static</span> <span class="k-chave">int</span> proximo = <span class="k-num">1</span>;
+    <span class="k-chave">int</span> numero;
+
+    Bilhete() {
+        numero = proximo;
+        proximo++;
+    }
+}
+
+System.out.println(<span class="k-chave">new</span> Bilhete().numero);
+System.out.println(<span class="k-chave">new</span> Bilhete().numero);
+</pre></div>
+<p>Mostra:</p>
+<pre>1
+2</pre>
+<div class="note"><p>Lembrete: Aluno.proxima usa o nome da classe.</p></div>
+<p><strong>Exercício:</strong> Crie Aluno, com nome e matrícula; A matrícula começa em 100 e sobe sozinha a cada aluno; Crie Ana e Rui; Mostre: Ana 100; Mostre o mesmo do Rui; Mostre a próxima matrícula, pela classe.</p>
+<h2 id="l9">Proteger os dados</h2>
+<p>Usar private e métodos de acesso.</p>
+<p>Com private, só a própria classe mexe no campo. Quem está fora usa os métodos, e eles conferem o que pode entrar.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Termometro</span> {
+    <span class="k-chave">private</span> <span class="k-chave">int</span> graus = <span class="k-num">20</span>;
+
+    <span class="k-chave">int</span> <span class="k-func">getGraus</span>() {
+        <span class="k-chave">return</span> graus;
+    }
+
+    <span class="k-chave">void</span> <span class="k-func">setGraus</span>(<span class="k-chave">int</span> g) {
+        <span class="k-chave">if</span> (g &gt; -<span class="k-num">90</span> &amp;&amp; g &lt; <span class="k-num">60</span>) {
+            graus = g;
+        }
+    }
+}
+
+Termometro t = <span class="k-chave">new</span> Termometro();
+t.setGraus(<span class="k-num">500</span>);
+System.out.println(t.getGraus());
+</pre></div>
+<p>Mostra:</p>
+<pre>20</pre>
+<div class="note"><p>Lembrete: O campo começa com private.</p></div>
+<p><strong>Exercício:</strong> Crie Volume, com um nível privado que começa em 5; setNivel só aceita de 0 a 10; getNivel devolve o nível; Tente 8 e mostre; Tente 50 e mostre.</p>
+<h2 id="l10">Desafio: relógio</h2>
+<p>Juntar as ferramentas.</p>
+<p>Um objeto pode dizer como quer aparecer na tela. O método toString é chamado sozinho quando você mostra o objeto.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Ponto</span> {
+    <span class="k-chave">int</span> x = <span class="k-num">2</span>;
+
+    @Override
+    <span class="k-chave">public</span> String <span class="k-func">toString</span>() {
+        <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">x=</span><span class="k-txt">"</span> + x;
+    }
+}
+
+System.out.println(<span class="k-chave">new</span> Ponto());
+</pre></div>
+<p>Mostra:</p>
+<pre>x=2</pre>
+<div class="note"><p>Lembrete: String.format("%02d", n) escreve com dois dígitos.</p></div>
+<p><strong>Exercício:</strong> Crie Relogio, com horas e minutos privados; O método passa recebe minutos e avança, voltando a 0 depois de 23:59; O toString devolve 08:05; Comece em 23:50 e mostre; Passe 15 minutos e mostre; Passe 120 e mostre.</p>

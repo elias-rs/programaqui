@@ -4,12 +4,14 @@ import { h, troca } from './h.js';
 import { api } from './ponte.js';
 import { explica, enxuga, quebrou, falta, nomeL } from './linguas.js';
 import { caixa } from './caixa.js';
+import { separa } from './tela.js';
 let vezes = 0;
 let ouvinte = null;
 window.__programa = ([n, t, fim]) => ouvinte && ouvinte(n, t, fim);
 const MANDA = { java: 'javac Main.java', kt: 'kotlinc Main.kt', cs: 'dotnet build', swift: 'swiftc main.swift', rs: 'rustc main.rs', node: 'node programa.mjs' };
 export const junta = r => [r.erro, r.saida].filter(Boolean).join('\n').trim();
-export function nativo({ l, aoFim, arquivos = () => ({}), aoFaltar }) {
+// aoTela recebe cada tela desenhada por um programa em SwiftUI ou Compose
+export function nativo({ l, aoFim, arquivos = () => ({}), aoFaltar, aoTela }) {
   const el = h('div.terminal', { role: 'log', 'aria-live': 'polite', tabindex: 0, 'aria-label': 'Terminal' });
   let vez = 0,
     ocupado = false,
@@ -22,7 +24,7 @@ export function nativo({ l, aoFim, arquivos = () => ({}), aoFaltar }) {
       cab = h('div.fraco', {}, '$ ' + (MANDA[l] || 'node ' + nome));
     ocupado = true;
     diz(cab, h('div.fraco', {}, l === 'node' ? 'Abrindo...' : 'Compilando...'));
-    const lento = setTimeout(() => v === vez && ocupado && diz(cab, h('div.fraco', {}, 'Ainda compilando. A primeira vez demora mais.')), 6000);
+    const lento = setTimeout(() => v === vez && ocupado && diz(cab, h('div.fraco', {}, aoTela ? 'Ainda compilando. Na primeira vez, o celular simulado também é preparado, e isso pode levar mais de um minuto.' : 'Ainda compilando. A primeira vez demora mais.')), 6000);
     let r;
     try {
       r = await api('compila', { ling: l, cod, extras: Object.entries(arquivos()) });
@@ -50,8 +52,22 @@ export function nativo({ l, aoFim, arquivos = () => ({}), aoFaltar }) {
     const sai = h('span.sai'),
       c = h('input.entrada', { 'aria-label': 'Resposta para o programa', autocomplete: 'off', spellcheck: 'false', hidden: true }),
       n = ++vezes;
-    let txt = '';
+    let txt = '',
+      resto = '',
+      desenhou = false;
     const poe = t => {
+      if (aoTela) {
+        // Só linhas inteiras: uma tela pode chegar partida
+        const i = (resto + t).lastIndexOf('\n') + 1,
+          s = separa((resto + t).slice(0, i));
+        resto = (resto + t).slice(i);
+        t = s.texto;
+        if (s.telas.length) {
+          aoTela(s.telas[s.telas.length - 1]);
+          if (!desenhou) (desenhou = true), aoFim({ espera: true, tela: true });
+        }
+        if (!t) return;
+      }
       txt += t;
       sai.append(t);
       el.scrollTop = el.scrollHeight;
@@ -64,9 +80,9 @@ export function nativo({ l, aoFim, arquivos = () => ({}), aoFaltar }) {
       sai.append(h('b', {}, t + '\n'));
       api('responde', { texto: t }).catch(() => {});
     });
-    diz(cab, l !== 'node' && h('div.fraco', {}, 'Compilado. Executando:'), sai, c);
+    diz(cab, l !== 'node' && h('div.fraco', {}, aoTela ? 'Compilado. A sua tela está no celular ao lado.' : 'Compilado. Executando:'), sai, c);
     const mostraCaixa = setTimeout(() => {
-      if (v !== vez || !ocupado) return;
+      if (v !== vez || !ocupado || aoTela) return;
       c.hidden = false;
       c.focus();
       aoFim({ espera: true });

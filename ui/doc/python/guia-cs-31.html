@@ -1,0 +1,130 @@
+<h1>C# de verdade</h1>
+<h2 id="l1">Datas</h2>
+<p>Usar DateOnly e TimeSpan.</p>
+<p>DateOnly guarda só o dia. As contas devolvem uma data nova. Subtrair os números de dia mostra a distância entre duas datas.</p>
+<div class="lg"><pre><span class="k-chave">var</span> d = <span class="k-chave">new</span> DateOnly(<span class="k-num">2027</span>, <span class="k-num">1</span>, <span class="k-num">30</span>);
+Console.WriteLine(d.AddDays(<span class="k-num">3</span>).ToString(<span class="k-txt">"dd/MM/yyyy"</span>));
+Console.WriteLine(d.DayOfWeek);
+</pre></div>
+<p>Mostra:</p>
+<pre>02/02/2027
+Saturday</pre>
+<div class="note"><p>Lembrete: Natal.DayNumber menos o DayNumber da outra data.</p></div>
+<p><strong>Exercício:</strong> Crie 28 de fevereiro de 2028; Mostre o dia seguinte no formato dd/MM/yyyy; Mostre quantos dias faltam até 25 de dezembro de 2028, com DayNumber; Mostre se o ano é bissexto, com DateTime.IsLeapYear.</p>
+<h2 id="l2">Dinheiro com exatidão</h2>
+<p>Usar decimal.</p>
+<p>O double erra nas casas finais. O decimal foi feito para dinheiro: a conta sai exata. O número leva a letra m no fim.</p>
+<div class="lg"><pre>Console.WriteLine(<span class="k-num">0.1</span> + <span class="k-num">0.2</span> == <span class="k-num">0.3</span>);
+Console.WriteLine(<span class="k-num">0.1m</span> + <span class="k-num">0.2m</span> == <span class="k-num">0.3m</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>False
+True</pre>
+<div class="note"><p>Lembrete: Escreva 7.35m.</p></div>
+<p><strong>Exercício:</strong> Um lanche custa 7.35; Compre 3 e mostre o total com duas casas; Pague com 30 e mostre o troco com duas casas; Divida o total por 2 pessoas e mostre com duas casas, arredondando com Math.Round.</p>
+<h2 id="l3">Fechar sozinho</h2>
+<p>Usar using.</p>
+<p>O que é aberto precisa ser fechado. Com using, o objeto é liberado no fim do bloco, mesmo se der erro. Vale para tudo que é IDisposable.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Porta</span> : IDisposable
+{
+    <span class="k-chave">public</span> <span class="k-func">Porta</span>() =&gt; Console.WriteLine(<span class="k-txt">"abriu"</span>);
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Dispose</span>() =&gt; Console.WriteLine(<span class="k-txt">"fechou"</span>);
+}
+
+<span class="k-chave">using</span> (<span class="k-chave">var</span> p = <span class="k-chave">new</span> Porta())
+{
+    Console.WriteLine(<span class="k-txt">"usando"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>abriu
+usando
+fechou</pre>
+<div class="note"><p>Lembrete: O escritor tem WriteLine, e o leitor tem ReadLine.</p></div>
+<p><strong>Exercício:</strong> Com File.CreateText e using, grave um e dois em notas.txt, uma por linha; Depois, com File.OpenText e using, leia e mostre a primeira linha.</p>
+<h2 id="l4">Guardar em JSON</h2>
+<p>Trocar dados com outros programas.</p>
+<p>O JSON é o formato mais usado para trocar dados. O JsonSerializer transforma um objeto em texto e o texto em objeto.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Ponto</span>(<span class="k-chave">int</span> X, <span class="k-chave">int</span> Y);
+
+<span class="k-chave">string</span> t = System.Text.Json.JsonSerializer.Serialize(<span class="k-chave">new</span> Ponto(<span class="k-num">3</span>, <span class="k-num">7</span>));
+Console.WriteLine(t);
+</pre></div>
+<p>Mostra:</p>
+<pre>{"X":3,"Y":7}</pre>
+<div class="note"><p>Lembrete: Deserialize recebe o tipo entre os sinais de menor e maior.</p></div>
+<p><strong>Exercício:</strong> Crie o record Aluno, com Nome e Nota; Transforme uma lista com Lia 9 e Davi 7 em JSON e mostre; Leia o texto de volta com Deserialize para List&lt;Aluno&gt;; Mostre a soma das notas.</p>
+<h2 id="l5">Esperar sem travar</h2>
+<p>Usar async e await.</p>
+<p>Uma tarefa demorada, como baixar um arquivo, não deve travar o programa. Um método com async pode usar await, que espera e deixa o resto continuar.</p>
+<div class="lg"><pre><span class="k-chave">async</span> Task&lt;<span class="k-chave">int</span>&gt; Busca()
+{
+    <span class="k-chave">await</span> Task.Delay(<span class="k-num">50</span>);
+    <span class="k-chave">return</span> <span class="k-num">42</span>;
+}
+
+Console.WriteLine(<span class="k-txt">"pedindo"</span>);
+<span class="k-chave">int</span> n = <span class="k-chave">await</span> Busca();
+Console.WriteLine(n);
+</pre></div>
+<p>Mostra:</p>
+<pre>pedindo
+42</pre>
+<div class="note"><p>Lembrete: WhenAll devolve um vetor com os resultados, na ordem dos pedidos.</p></div>
+<p><strong>Exercício:</strong> Crie Prepara, que recebe um nome e os milissegundos, espera e devolve: pão pronto; Peça pão com 80 e café com 40; Espere os dois com Task.WhenAll; Mostre os resultados, um por linha, na ordem em que foram pedidos.</p>
+<h2 id="l6">Trabalho em paralelo</h2>
+<p>Contar sem se perder.</p>
+<p>Se várias tarefas somam na mesma variável, uma pode apagar a conta da outra. O Interlocked soma sem deixar ninguém entrar no meio.</p>
+<div class="lg"><pre><span class="k-chave">int</span> total = <span class="k-num">0</span>;
+Parallel.For(<span class="k-num">0</span>, <span class="k-num">1000</span>, i =&gt; Interlocked.Increment(<span class="k-chave">ref</span> total));
+Console.WriteLine(total);
+</pre></div>
+<p>Mostra:</p>
+<pre>1000</pre>
+<div class="note"><p>Lembrete: O fim do Parallel.For não entra na conta.</p></div>
+<p><strong>Exercício:</strong> Some os números de 1 a 10000 com Parallel.For e Interlocked.Add; Mostre a soma; Faça a mesma conta com Enumerable.Range e Sum; Mostre se as duas são iguais.</p>
+<h2 id="l7">Organizar um projeto</h2>
+<p>Entender o dotnet e o NuGet.</p>
+<p>Um projeto tem um arquivo com o final csproj, que guarda a versão e as bibliotecas. Vários projetos juntos formam uma solução.</p>
+<ul><li>dotnet new console: cria um projeto</li><li>dotnet run: compila e executa</li><li>dotnet add package Nome: baixa uma biblioteca</li></ul>
+<p>O NuGet é o lugar das bibliotecas do .NET. Antes de usar uma, veja se ela é mantida, quem fez e qual é a licença.</p>
+<ul><li>Muita gente usa?</li><li>Recebeu correções este ano?</li><li>A licença permite o seu uso?</li></ul>
+<p><strong>Qual comando cria um projeto de terminal?</strong> dotnet new console. Ele cria a pasta com o csproj e o Program.cs.</p>
+<p><strong>Onde fica a lista de bibliotecas do projeto?</strong> No arquivo csproj. Ao compilar, o que falta é baixado.</p>
+<h2 id="l8">Testar com xUnit</h2>
+<p>Conhecer os testes automáticos.</p>
+<p>O xUnit é uma biblioteca de testes. Cada teste é um método marcado com Fact. O Assert Equal compara o esperado com o resultado.</p>
+<ul><li>[Fact]: marca um teste</li><li>Assert.Equal(8, Dobro(4)): precisa ser igual</li><li>Assert.Throws: precisa dar erro</li></ul>
+<p>Um bom teste prepara, executa e confere uma regra só. O nome dele diz a regra, e assim a falha já explica o que quebrou.</p>
+<ul><li>Preparar: criar os dados</li><li>Executar: chamar o método</li><li>Conferir: comparar</li></ul>
+<p><strong>O que é o Fact?</strong> A marca de um método de teste. O dotnet test procura os métodos com essa marca.</p>
+<p><strong>Quantas regras um teste deve conferir?</strong> Uma. Assim, quando falha, você sabe qual regra quebrou.</p>
+<h2 id="l9">Eventos com dados</h2>
+<p>Avisar quem quiser ouvir.</p>
+<p>Um objeto pode avisar que algo aconteceu, sem saber quem está ouvindo. O evento é uma lista de funções, e a interrogação evita erro quando ninguém ouve.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Sino</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">event</span> Action&lt;<span class="k-chave">string</span>&gt; Tocou;
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Toca</span>(<span class="k-chave">string</span> m) =&gt; Tocou?.Invoke(m);
+}
+
+<span class="k-chave">var</span> s = <span class="k-chave">new</span> Sino();
+s.Tocou += m =&gt; Console.WriteLine(<span class="k-txt">$"Ouvi: {m}"</span>);
+s.Toca(<span class="k-txt">"recreio"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Ouvi: recreio</pre>
+<div class="note"><p>Lembrete: Avise Mudou primeiro e Cheio depois.</p></div>
+<p><strong>Exercício:</strong> Crie Tanque, com nível 0 e capacidade 100; O método Enche soma e avisa Cheio quando chegar a 100 ou mais, sem passar de 100, e Mudou com o nível novo; Ligue os dois eventos a mensagens: Nível: 60 e Transbordou; Encha 60 e depois 70.</p>
+<h2 id="l10">Projeto: controle de gastos</h2>
+<p>Fazer um programa inteiro.</p>
+<p>O projeto junta records, LINQ, arquivo JSON e um menu. Os dados ficam em uma lista, e cada comando é um caso do switch.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Gasto</span>(<span class="k-chave">string</span> Tipo, <span class="k-chave">decimal</span> Valor);
+
+List&lt;Gasto&gt; l = [<span class="k-chave">new</span>(<span class="k-txt">"feira"</span>, <span class="k-num">50m</span>), <span class="k-chave">new</span>(<span class="k-txt">"luz"</span>, <span class="k-num">80m</span>)];
+Console.WriteLine(<span class="k-txt">$"{l.Sum(g =&gt; g.Valor):F2}"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>130.00</pre>
+<div class="note"><p>Lembrete: decimal.TryParse confere o valor.</p></div>
+<p><strong>Exercício:</strong> Leia comandos até vir sair; gasta feira 50 guarda um gasto; total mostra a soma com duas casas; tipos mostra cada tipo e a soma, em ordem de nome: feira 70.00; maior mostra o tipo do maior gasto; Valor que não é número mostra Valor inválido.</p>

@@ -1,0 +1,1175 @@
+<section id="module-itertools">
+<span id="itertools-functions-creating-iterators-for-efficient-looping"></span><h1><code class="docutils">itertools</code> — Funções que criam iteradores para laços eficientes</h1>
+<hr class="docutils">
+<p>Esse módulo implementa diversos blocos de instruções com <a href="#glossary#term-iterator">iteradores</a>, inspirados por construções de APL, Haskell, e SML. Cada uma foi adequadamente reformulada para Python.</p>
+<p>Esse módulo padroniza um conjunto central de ferramentas rápidas e de uso eficiente da memória, que podem ser utilizadas sozinhas ou combinadas. Juntas, eles formam uma “álgebra de iteradores” tornando possível construir ferramentas sucintas e eficientes em Python puro.</p>
+<p>Por exemplo, SML fornece uma ferramenta para tabulação: <code class="docutils">tabulate(f)</code> que produz uma sequência <code class="docutils">f(0), f(1), ...</code>.  O mesmo efeito pode ser obtido em Python combinando <a href="#builtins/functions#map"><code class="docutils">map()</code></a> e <a href="#library/itertools#itertools.count"><code class="docutils">count()</code></a> para formar <code class="docutils">map(f, count())</code>.</p>
+<p><strong>General iterators:</strong></p>
+<table class="docutils">
+<thead>
+<tr><th><p>Iterador</p></th>
+<th><p>Argumentos</p></th>
+<th><p>Resultado</p></th>
+<th><p>Exemplo</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><a href="#library/itertools#itertools.accumulate"><code class="docutils">accumulate()</code></a></p></td>
+<td><p>p [,func]</p></td>
+<td><p>p0, p0+p1, p0+p1+p2, …</p></td>
+<td><p><code class="docutils">accumulate([1,2,3,4,5]) → 1 3 6 10 15</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.batched"><code class="docutils">batched()</code></a></p></td>
+<td><p>p, n</p></td>
+<td><p>(p0, p1, …, p_n-1), …</p></td>
+<td><p><code class="docutils">batched('ABCDEFG', n=3) → ABC DEF G</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.chain"><code class="docutils">chain()</code></a></p></td>
+<td><p>p, q, …</p></td>
+<td><p>p0, p1, … último elemento de p, q0, q1, …</p></td>
+<td><p><code class="docutils">chain('ABC', 'DEF') → A B C D E F</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.chain.from_iterable"><code class="docutils">chain.from_iterable()</code></a></p></td>
+<td><p>iterável</p></td>
+<td><p>p0, p1, … último elemento de p, q0, q1, …</p></td>
+<td><p><code class="docutils">chain.from_iterable(['ABC', 'DEF']) → A B C D E F</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.compress"><code class="docutils">compress()</code></a></p></td>
+<td><p>data, selectors</p></td>
+<td><p>(d[0] if s[0]), (d[1] if s[1]), …</p></td>
+<td><p><code class="docutils">compress('ABCDEF', [1,0,1,0,1,1]) → A C E F</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.count"><code class="docutils">count()</code></a></p></td>
+<td><p>[start[, step]]</p></td>
+<td><p>start, start+step, start+2*step, …</p></td>
+<td><p><code class="docutils">count(10) → 10 11 12 13 14 ...</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.cycle"><code class="docutils">cycle()</code></a></p></td>
+<td><p>p</p></td>
+<td><p>p0, p1, … ultimo elemento de p, p0, p1, …</p></td>
+<td><p><code class="docutils">cycle('ABCD') → A B C D A B C D ...</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.dropwhile"><code class="docutils">dropwhile()</code></a></p></td>
+<td><p>predicate, seq</p></td>
+<td><p>seq[n], seq[n+1], começando quando o predicate falha</p></td>
+<td><p><code class="docutils">dropwhile(lambda x: x&lt;5, [1,4,6,3,8]) → 6 3 8</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.filterfalse"><code class="docutils">filterfalse()</code></a></p></td>
+<td><p>predicate, seq</p></td>
+<td><p>elementos de seq onde predicate(elem) falha</p></td>
+<td><p><code class="docutils">filterfalse(lambda x: x&lt;5, [1,4,6,3,8]) → 6 8</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.groupby"><code class="docutils">groupby()</code></a></p></td>
+<td><p>iterable[, key]</p></td>
+<td><p>sub-iteradores agrupados pelo valor de key(v)</p></td>
+<td><p><code class="docutils">groupby(['A','B','DEF'], len) → (1, A B) (3, DEF)</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.islice"><code class="docutils">islice()</code></a></p></td>
+<td><p>seq, [start,] stop [, step]</p></td>
+<td><p>elementos de seq[start:stop:step]</p></td>
+<td><p><code class="docutils">islice('ABCDEFG', 2, None) → C D E F G</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.pairwise"><code class="docutils">pairwise()</code></a></p></td>
+<td><p>iterável</p></td>
+<td><p>(p[0], p[1]), (p[1], p[2])</p></td>
+<td><p><code class="docutils">pairwise('ABCDEFG') → AB BC CD DE EF FG</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.repeat"><code class="docutils">repeat()</code></a></p></td>
+<td><p>elem [,n]</p></td>
+<td><p>elem, elem, elem, … repete infinitamente ou até n vezes</p></td>
+<td><p><code class="docutils">repeat(10, 3) → 10 10 10</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.starmap"><code class="docutils">starmap()</code></a></p></td>
+<td><p>func, seq</p></td>
+<td><p>func(*seq[0]), func(*seq[1]), …</p></td>
+<td><p><code class="docutils">starmap(pow, [(2,5), (3,2), (10,3)]) → 32 9 1000</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.takewhile"><code class="docutils">takewhile()</code></a></p></td>
+<td><p>predicate, seq</p></td>
+<td><p>seq[0], seq[1], até predicate falhar</p></td>
+<td><p><code class="docutils">takewhile(lambda x: x&lt;5, [1,4,6,3,8]) → 1 4</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.tee"><code class="docutils">tee()</code></a></p></td>
+<td><p>it, n</p></td>
+<td><p>n iteradores it independentes</p></td>
+<td><p><code class="docutils">tee('ABC', 2) → A B C, A B C</code></p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.zip_longest"><code class="docutils">zip_longest()</code></a></p></td>
+<td><p>p, q, …</p></td>
+<td><p>(p[0], q[0]), (p[1], q[1]), …</p></td>
+<td><p><code class="docutils">zip_longest('ABCD', 'xy', fillvalue='-') → Ax By C- D-</code></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Iteradores combinatórios:</strong></p>
+<table class="docutils">
+<thead>
+<tr><th><p>Iterador</p></th>
+<th><p>Argumentos</p></th>
+<th><p>Resultado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><a href="#library/itertools#itertools.product"><code class="docutils">product()</code></a></p></td>
+<td><p>p, q, … [repeat=1]</p></td>
+<td><p>produto cartesiano, equivalente a laços <code class="docutils">for</code> aninhados</p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.permutations"><code class="docutils">permutations()</code></a></p></td>
+<td><p>p[, r]</p></td>
+<td><p>tuplas de tamanho r, com todas ordenações possíveis, sem elementos repetidos</p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.combinations"><code class="docutils">combinations()</code></a></p></td>
+<td><p>p, r</p></td>
+<td><p>tuplas de tamanho r, ordenadas, sem elementos repetidos</p></td>
+</tr>
+<tr><td><p><a href="#library/itertools#itertools.combinations_with_replacement"><code class="docutils">combinations_with_replacement()</code></a></p></td>
+<td><p>p, r</p></td>
+<td><p>tuplas de tamanho r, ordenadas, com elementos repetidos</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils">
+<thead>
+<tr><th><p>Exemplos</p></th>
+<th><p>Resultado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">product('ABCD', repeat=2)</code></p></td>
+<td><p><code class="docutils">AA AB AC AD BA BB BC BD CA CB CC CD DA DB DC DD</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">permutations('ABCD', 2)</code></p></td>
+<td><p><code class="docutils">AB AC AD BA BC BD CA CB CD DA DB DC</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">combinations('ABCD', 2)</code></p></td>
+<td><p><code class="docutils">AB AC AD BC BD CD</code></p></td>
+</tr>
+<tr><td><p><code class="docutils">combinations_with_replacement('ABCD', 2)</code></p></td>
+<td><p><code class="docutils">AA AB AC AD BB BC BD CC CD DD</code></p></td>
+</tr>
+</tbody>
+</table>
+<section id="itertool-functions">
+<span id="itertools-functions"></span><h2>Funções do intertools</h2>
+<p>Todas as funções a seguir constroem e retornam iteradores. Algumas fornecem fluxos de comprimento infinito, então elas devem ser acessadas somente por funções ou laços que truncam o fluxo.</p>
+<dl>
+<dt class="sig" id="itertools.accumulate">
+itertools.accumulate(<em>iterable</em>[, <em>function</em>, <em>*</em>, <em>initial=None</em>])</dt>
+<dd><p>Constrói um iterador que retorna somas acumuladas, ou resultados acumulados de outras funções binárias.</p>
+<p>A função <em>function</em> assume como padrão a adição. <em>function</em> deve aceitar dois argumentos, um total acumulado e um valor de <em>iterable</em>.</p>
+<p>Se um valor inicial <em>initial</em> for fornecido, o acúmulo começará com esse valor e a saída terá um elemento a mais que o iterável de entrada.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">accumulate</span>(iterable, function=operator.add, *, initial=<span class="k-chave">None</span>):
+    <span class="k-txt">'Retorna totais atuais'</span>
+    <span class="k-coment"># accumulate([1,2,3,4,5]) → 1 3 6 10 15</span>
+    <span class="k-coment"># accumulate([1,2,3,4,5], initial=100) → 100 101 103 106 110 115</span>
+    <span class="k-coment"># accumulate([1,2,3,4,5], operator.mul) → 1 2 6 24 120</span>
+
+    iterator = <span class="k-func">iter</span>(iterable)
+    total = initial
+    <span class="k-chave">if</span> initial <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        <span class="k-chave">try</span>:
+            total = <span class="k-func">next</span>(iterator)
+        <span class="k-chave">except</span> <span class="k-func">StopIteration</span>:
+            <span class="k-chave">return</span>
+
+    <span class="k-chave">yield</span> total
+    <span class="k-chave">for</span> element <span class="k-chave">in</span> iterator:
+        total = function(total, element)
+        <span class="k-chave">yield</span> total
+</pre></div>
+</div>
+<p>Para calcular um mínimo atual, defina <em>function</em> como <a href="#builtins/functions#min"><code class="docutils">min()</code></a>. Para um máximo atual, defina <em>function</em> como <a href="#builtins/functions#max"><code class="docutils">max()</code></a>. Ou para um produto atual, defina <em>function</em> como <code class="docutils">operator.mul()</code>. Para construir uma tabela de amortização, acumular os juros e aplicar os pagamentos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">6</span>, <span class="k-num">2</span>, <span class="k-num">1</span>, <span class="k-num">9</span>, <span class="k-num">0</span>, <span class="k-num">7</span>, <span class="k-num">5</span>, <span class="k-num">8</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(accumulate(data, <span class="k-func">max</span>))              <span class="k-coment"># máximo atual</span>
+[3, 4, 6, 6, 6, 9, 9, 9, 9, 9]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(accumulate(data, operator.mul))     <span class="k-coment"># produto atual</span>
+[3, 12, 72, 144, 144, 1296, 0, 0, 0, 0]
+
+# Amortiza um empréstimo de 5% de 1000 com 10 pagamentos anuais de 90
+<span class="k-pr">&gt;&gt;&gt; </span>update = <span class="k-chave">lambda</span> balance, payment: <span class="k-func">round</span>(balance * <span class="k-num">1.05</span>) - payment
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(accumulate(repeat(<span class="k-num">90</span>, <span class="k-num">10</span>), update, initial=<span class="k-num">1_000</span>))
+[1000, 960, 918, 874, 828, 779, 728, 674, 618, 559, 497]
+</pre></div>
+</div>
+<p>Veja <code class="docutils">functools.reduce()</code> para uma função similar que devolve apenas o valor acumulado final.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Adicionado o parâmetro opcional <em>function</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Adicionado o parâmetro opcional <em>initial</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.batched">
+itertools.batched(<em>iterable</em>, <em>n</em>, <em><abbr>*</abbr></em>, <em>strict=False</em>)</dt>
+<dd><p>Dados de lote do <em>iterable</em> em tuplas de comprimento <em>n</em>. O último lote pode ser menor que <em>n</em>.</p>
+<p>Se <em>strict</em> for verdadeiro, será levantada uma <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se o lote final for menor que <em>n</em>.</p>
+<p>Loops over the input iterable and accumulates data into tuples up to
+size <em>n</em>.  The input is consumed lazily, just enough to fill a batch.
+The result is yielded as soon as the batch is full or when the input
+iterable is <a href="#glossary#term-exhausted">exhausted</a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>flattened_data = [<span class="k-txt">'roses'</span>, <span class="k-txt">'red'</span>, <span class="k-txt">'violets'</span>, <span class="k-txt">'blue'</span>, <span class="k-txt">'sugar'</span>, <span class="k-txt">'sweet'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>unflattened = <span class="k-func">list</span>(batched(flattened_data, <span class="k-num">2</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>unflattened
+[('roses', 'red'), ('violets', 'blue'), ('sugar', 'sweet')]
+</pre></div>
+</div>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">batched</span>(iterable, n, *, strict=<span class="k-chave">False</span>):
+    <span class="k-coment"># batched('ABCDEFG', 3) → ABC DEF G</span>
+    <span class="k-chave">if</span> n &lt; <span class="k-num">1</span>:
+        <span class="k-chave">raise</span> <span class="k-func">ValueError</span>(<span class="k-txt">'n must be at least one'</span>)
+    iterator = <span class="k-func">iter</span>(iterable)
+    <span class="k-chave">while</span> batch := <span class="k-func">tuple</span>(islice(iterator, n)):
+        <span class="k-chave">if</span> strict <span class="k-chave">and</span> <span class="k-func">len</span>(batch) != n:
+            <span class="k-chave">raise</span> <span class="k-func">ValueError</span>(<span class="k-txt">'batched(): incomplete batch'</span>)
+        <span class="k-chave">yield</span> batch
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Adicionada a opção <em>strict</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.chain">
+itertools.chain(<em>*iterables</em>)</dt>
+<dd><p>Make an iterator that returns elements from the first iterable until
+it is <a href="#glossary#term-exhausted">exhausted</a>, then proceeds to the next iterable, until all of the
+iterables are exhausted.  This combines multiple data sources into a
+single iterator.  Roughly equivalent to:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">chain</span>(*iterables):
+    <span class="k-coment"># chain('ABC', 'DEF') → A B C D E F</span>
+    <span class="k-chave">for</span> iterable <span class="k-chave">in</span> iterables:
+        <span class="k-chave">yield from</span> iterable
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.chain.from_iterable">
+<span class="k-chave">classmethod</span> chain.from_iterable(<em>iterable</em>)</dt>
+<dd><p>Construtor alternativo para <a href="#library/itertools#itertools.chain"><code class="docutils">chain()</code></a>. Obtém entradas encadeadas a partir de um único argumento iterável que avaliado preguiçosamente. Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">from_iterable</span>(iterables):
+    <span class="k-coment"># chain.from_iterable(['ABC', 'DEF']) → A B C D E F</span>
+    <span class="k-chave">for</span> iterable <span class="k-chave">in</span> iterables:
+        <span class="k-chave">yield from</span> iterable
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.combinations">
+itertools.combinations(<em>iterable</em>, <em>r</em>)</dt>
+<dd><p>Devolve subsequências de elementos com comprimento <em>r</em> a partir da entrada <em>iterável</em></p>
+<p>A saída é uma subsequência de <a href="#library/itertools#itertools.product"><code class="docutils">product()</code></a> mantendo apenas entradas que são subsequências do <em>iterable</em>. O comprimento da saída é dado por <a href="#library/math#math.comb"><code class="docutils">math.comb()</code></a> que calcula <code class="docutils">n! / r! / (n - r)!</code> quando <code class="docutils">0 ≤ r ≤ n</code> ou zero quando <code class="docutils">r &gt; n</code>.</p>
+<p>As tuplas das combinações são emitidas em ordem lexicográfica de acordo com a ordem do iterável de entrada. Se o iterável estiver ordenado, as tuplas de combinação serão produzidas em sequência ordenada.</p>
+<p>Os elementos são tratados como únicos baseado em suas posições, não em seus valores. Se os elementos de entrada são únicos, não haverá repetição de valores nas sucessivas combinações.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">combinations</span>(iterable, r):
+    <span class="k-coment"># combinations('ABCD', 2) → AB AC AD BC BD CD</span>
+    <span class="k-coment"># combinations(range(4), 3) → 012 013 023 123</span>
+
+    pool = <span class="k-func">tuple</span>(iterable)
+    n = <span class="k-func">len</span>(pool)
+    <span class="k-chave">if</span> r &gt; n:
+        <span class="k-chave">return</span>
+    indices = <span class="k-func">list</span>(<span class="k-func">range</span>(r))
+
+    <span class="k-chave">yield</span> <span class="k-func">tuple</span>(pool[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> indices)
+    <span class="k-chave">while</span> <span class="k-chave">True</span>:
+        <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">reversed</span>(<span class="k-func">range</span>(r)):
+            <span class="k-chave">if</span> indices[i] != i + n - r:
+                <span class="k-chave">break</span>
+        <span class="k-chave">else</span>:
+            <span class="k-chave">return</span>
+        indices[i] += <span class="k-num">1</span>
+        <span class="k-chave">for</span> j <span class="k-chave">in</span> <span class="k-func">range</span>(i+<span class="k-num">1</span>, r):
+            indices[j] = indices[j-<span class="k-num">1</span>] + <span class="k-num">1</span>
+        <span class="k-chave">yield</span> <span class="k-func">tuple</span>(pool[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> indices)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.combinations_with_replacement">
+itertools.combinations_with_replacement(<em>iterable</em>, <em>r</em>)</dt>
+<dd><p>Devolve subsequências de comprimento <em>r</em> de elementos do <em>iterável</em> de entrada permitindo que elementos individuais sejam repetidos mais de uma vez.</p>
+<p>A saída é uma subsequência de <a href="#library/itertools#itertools.product"><code class="docutils">product()</code></a> que mantém apenas entradas que são subsequências (com possíveis elementos repetidos) do <em>iterable</em>. O número de subsequências retornadas é <code class="docutils">(n + r - 1)! / r! / (n - 1)!</code> quando <code class="docutils">n &gt; 0</code>.</p>
+<p>As tuplas das combinações são emitidas em ordem lexicográfica de acordo com a ordem do iterável de entrada. Se o iterável estiver ordenado, as tuplas de combinação serão produzidas em sequência ordenada.</p>
+<p>Os elementos são tratados como únicos baseado em suas posições, não em seus valores. Se os elementos de entrada forem únicos, não haverá repetição de valores nas combinações geradas.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">combinations_with_replacement</span>(iterable, r):
+    <span class="k-coment"># combinations_with_replacement('ABC', 2) → AA AB AC BB BC CC</span>
+
+    pool = <span class="k-func">tuple</span>(iterable)
+    n = <span class="k-func">len</span>(pool)
+    <span class="k-chave">if</span> <span class="k-chave">not</span> n <span class="k-chave">and</span> r:
+        <span class="k-chave">return</span>
+    indices = [<span class="k-num">0</span>] * r
+
+    <span class="k-chave">yield</span> <span class="k-func">tuple</span>(pool[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> indices)
+    <span class="k-chave">while</span> <span class="k-chave">True</span>:
+        <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">reversed</span>(<span class="k-func">range</span>(r)):
+            <span class="k-chave">if</span> indices[i] != n - <span class="k-num">1</span>:
+                <span class="k-chave">break</span>
+        <span class="k-chave">else</span>:
+            <span class="k-chave">return</span>
+        indices[i:] = [indices[i] + <span class="k-num">1</span>] * (r - i)
+        <span class="k-chave">yield</span> <span class="k-func">tuple</span>(pool[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> indices)
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.compress">
+itertools.compress(<em>data</em>, <em>selectors</em>)</dt>
+<dd><p>Make an iterator that returns elements from <em>data</em> where the
+corresponding element in <em>selectors</em> is true.  Stops when either the
+<em>data</em> or <em>selectors</em> iterables have been <a href="#glossary#term-exhausted">exhausted</a>.  Roughly
+equivalent to:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">compress</span>(data, selectors):
+    <span class="k-coment"># compress('ABCDEF', [1,0,1,0,1,1]) → A C E F</span>
+    <span class="k-chave">return</span> (datum <span class="k-chave">for</span> datum, selector <span class="k-chave">in</span> <span class="k-func">zip</span>(data, selectors) <span class="k-chave">if</span> selector)
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.count">
+itertools.count(<em>start=0</em>, <em>step=1</em>)</dt>
+<dd><p>Cria um iterador que retorne valores uniformemente espaçados começando com <em>start</em>. Pode ser usado com <a href="#builtins/functions#map"><code class="docutils">map()</code></a> para gerar pontos de dados consecutivos ou com <a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> para adicionar números de sequência. Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">count</span>(start=<span class="k-num">0</span>, step=<span class="k-num">1</span>):
+    <span class="k-coment"># count(10) → 10 11 12 13 14 ...</span>
+    <span class="k-coment"># count(2.5, 0.5) → 2.5 3.0 3.5 ...</span>
+    n = start
+    <span class="k-chave">while</span> <span class="k-chave">True</span>:
+        <span class="k-chave">yield</span> n
+        n += step
+</pre></div>
+</div>
+<p>Quando é feita uma contagem usando números de ponto flutuante, é possível ter melhor precisão substituindo código multiplicativo como  <code class="docutils">(start + step * i for i in count())</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Adicionou argumento <em>step</em> e permitiu argumentos não-inteiros.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.cycle">
+itertools.cycle(<em>iterable</em>)</dt>
+<dd><p>Make an iterator returning elements from the <em>iterable</em> and saving a
+copy of each.  When the iterable is <a href="#glossary#term-exhausted">exhausted</a>, return elements from
+the saved copy.  Repeats indefinitely.  Roughly equivalent to:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">cycle</span>(iterable):
+    <span class="k-coment"># cycle('ABCD') → A B C D A B C D A B C D ...</span>
+
+    saved = []
+    <span class="k-chave">for</span> element <span class="k-chave">in</span> iterable:
+        <span class="k-chave">yield</span> element
+        saved.append(element)
+
+    <span class="k-chave">while</span> saved:
+        <span class="k-chave">for</span> element <span class="k-chave">in</span> saved:
+            <span class="k-chave">yield</span> element
+</pre></div>
+</div>
+<p>Esta itertool pode exigir armazenamento auxiliar significativo (dependendo do comprimento do iterável).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.dropwhile">
+itertools.dropwhile(<em>predicate</em>, <em>iterable</em>)</dt>
+<dd><p>Cria um iterador que remove elementos do <em>iterable</em> enquanto o <em>predicate</em> for verdadeiro e, em seguida, retorna todos os elementos. Equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">dropwhile</span>(predicate, iterable):
+    <span class="k-coment"># dropwhile(lambda x: x&lt;5, [1,4,6,3,8]) → 6 3 8</span>
+
+    iterator = <span class="k-func">iter</span>(iterable)
+    <span class="k-chave">for</span> x <span class="k-chave">in</span> iterator:
+        <span class="k-chave">if</span> <span class="k-chave">not</span> predicate(x):
+            <span class="k-chave">yield</span> x
+            <span class="k-chave">break</span>
+
+    <span class="k-chave">for</span> x <span class="k-chave">in</span> iterator:
+        <span class="k-chave">yield</span> x
+</pre></div>
+</div>
+<p>Observe que isso não produz <em>nenhuma</em> saída até que o predicado se torne falso, portanto, esta itertool pode ter um longo tempo de inicialização.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.filterfalse">
+itertools.filterfalse(<em>predicate</em>, <em>iterable</em>)</dt>
+<dd><p>Cria um iterador que filtre elementos do <em>iterable</em>, retornando apenas aqueles para os quais o <em>predicate</em> retorna um valor falso. Se o <em>predicate</em> for <code class="docutils">None</code>, retorna os itens que são falsos. Equivalente aproximadamente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">filterfalse</span>(predicate, iterable):
+    <span class="k-coment"># filterfalse(lambda x: x&lt;5, [1,4,6,3,8]) → 6 8</span>
+
+    <span class="k-chave">if</span> predicate <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        predicate = <span class="k-func">bool</span>
+
+    <span class="k-chave">for</span> x <span class="k-chave">in</span> iterable:
+        <span class="k-chave">if</span> <span class="k-chave">not</span> predicate(x):
+            <span class="k-chave">yield</span> x
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.groupby">
+itertools.groupby(<em>iterable</em>, <em>key=None</em>)</dt>
+<dd><p>Cria um iterador que retorna chaves e grupos consecutivos do <em>iterable</em>. A <em>key</em> é uma função que calcula um valor-chave para cada elemento. Se não for especificado ou for <code class="docutils">None</code>, <em>key</em> assume como padrão uma função de identidade e retorna o elemento inalterado. Geralmente, o iterável precisa já estar ordenado na mesma função chave.</p>
+<p>O funcionamento de <a href="#library/itertools#itertools.groupby"><code class="docutils">groupby()</code></a> é semelhante ao filtro <code class="docutils">uniq</code> no Unix. Ele gera uma quebra ou um novo grupo sempre que o valor da função da tecla muda (razão pela qual geralmente é necessário ordenar os dados usando a mesma função da tecla). Esse comportamento difere do GROUP BY do SQL, que agrega elementos comuns independentemente da ordem de entrada.</p>
+<p>O grupo retornado é, ele próprio, um iterador que compartilha o iterável subjacente com <a href="#library/itertools#itertools.groupby"><code class="docutils">groupby()</code></a>. Como a origem é compartilhada, quando o objeto <code class="docutils">groupby()</code> avança, o grupo anterior não fica mais visível. Portanto, se esses dados forem necessários posteriormente, eles devem ser armazenados como uma lista:</p>
+<div class="py"><div><pre>groups = []
+uniquekeys = []
+data = <span class="k-func">sorted</span>(data, key=keyfunc)
+<span class="k-chave">for</span> k, g <span class="k-chave">in</span> groupby(data, keyfunc):
+    groups.append(<span class="k-func">list</span>(g))      <span class="k-coment"># armazena um iterador de grupo como uma lista</span>
+    uniquekeys.append(k)
+</pre></div>
+</div>
+<p><a href="#library/itertools#itertools.groupby"><code class="docutils">groupby()</code></a> é aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">groupby</span>(iterable, key=<span class="k-chave">None</span>):
+    <span class="k-coment"># [k for k, g in groupby('AAAABBBCCDAABBB')] → A B C D A B</span>
+    <span class="k-coment"># [list(g) for k, g in groupby('AAAABBBCCD')] → AAAA BBB CC D</span>
+
+    keyfunc = (<span class="k-chave">lambda</span> x: x) <span class="k-chave">if</span> key <span class="k-chave">is</span> <span class="k-chave">None</span> <span class="k-chave">else</span> key
+    iterator = <span class="k-func">iter</span>(iterable)
+    exhausted = <span class="k-chave">False</span>
+
+    <span class="k-chave">def</span> <span class="k-func">_grouper</span>(target_key):
+        <span class="k-chave">nonlocal</span> curr_value, curr_key, exhausted
+        <span class="k-chave">yield</span> curr_value
+        <span class="k-chave">for</span> curr_value <span class="k-chave">in</span> iterator:
+            curr_key = keyfunc(curr_value)
+            <span class="k-chave">if</span> curr_key != target_key:
+                <span class="k-chave">return</span>
+            <span class="k-chave">yield</span> curr_value
+        exhausted = <span class="k-chave">True</span>
+
+    <span class="k-chave">try</span>:
+        curr_value = <span class="k-func">next</span>(iterator)
+    <span class="k-chave">except</span> <span class="k-func">StopIteration</span>:
+        <span class="k-chave">return</span>
+    curr_key = keyfunc(curr_value)
+
+    <span class="k-chave">while</span> <span class="k-chave">not</span> exhausted:
+        target_key = curr_key
+        curr_group = _grouper(target_key)
+        <span class="k-chave">yield</span> curr_key, curr_group
+        <span class="k-chave">if</span> curr_key == target_key:
+            <span class="k-chave">for</span> _ <span class="k-chave">in</span> curr_group:
+                <span class="k-chave">pass</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.islice">
+itertools.islice(<em>iterable</em>, <em>stop</em>)</dt>
+<dt class="sig">
+itertools.islice(<em>iterable</em>, <em>start</em>, <em>stop</em>[, <em>step</em>])</dt>
+<dd><p>Cria um iterador que retorna os elementos selecionados do iterável. Funciona como o fatiamento de sequência, mas não oferece suporte a valores negativos para <em>start</em>, <em>stop</em> ou <em>step</em>.</p>
+<p>Se <em>start</em> for zero ou <code class="docutils">None</code>, a iteração começa em zero. Caso contrário, os elementos do iterável são pulados até que <em>start</em> seja alcançado.</p>
+<p>If <em>stop</em> is <code class="docutils">None</code>, iteration continues until the input is
+<a href="#glossary#term-exhausted">exhausted</a>, if at all.  Otherwise, it stops at the specified position.</p>
+<p>Se <em>step</em> for <code class="docutils">None</code>, o padrão do passo é 1. Os elementos são retornados consecutivamente, a menos que <em>step</em> seja definido como maior que um, o que resulta na omissão de itens.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">islice</span>(iterable, *args):
+    <span class="k-coment"># islice('ABCDEFG', 2) → A B</span>
+    <span class="k-coment"># islice('ABCDEFG', 2, 4) → C D</span>
+    <span class="k-coment"># islice('ABCDEFG', 2, None) → C D E F G</span>
+    <span class="k-coment"># islice('ABCDEFG', 0, None, 2) → A C E G</span>
+
+    s = <span class="k-func">slice</span>(*args)
+    start = <span class="k-num">0</span> <span class="k-chave">if</span> s.start <span class="k-chave">is</span> <span class="k-chave">None</span> <span class="k-chave">else</span> s.start
+    stop = s.stop
+    step = <span class="k-num">1</span> <span class="k-chave">if</span> s.step <span class="k-chave">is</span> <span class="k-chave">None</span> <span class="k-chave">else</span> s.step
+    <span class="k-chave">if</span> start &lt; <span class="k-num">0</span> <span class="k-chave">or</span> (stop <span class="k-chave">is</span> <span class="k-chave">not</span> <span class="k-chave">None</span> <span class="k-chave">and</span> stop &lt; <span class="k-num">0</span>) <span class="k-chave">or</span> step &lt;= <span class="k-num">0</span>:
+        <span class="k-chave">raise</span> <span class="k-func">ValueError</span>
+
+    indices = count() <span class="k-chave">if</span> stop <span class="k-chave">is</span> <span class="k-chave">None</span> <span class="k-chave">else</span> <span class="k-func">range</span>(<span class="k-func">max</span>(start, stop))
+    next_i = start
+    <span class="k-chave">for</span> i, element <span class="k-chave">in</span> <span class="k-func">zip</span>(indices, iterable):
+        <span class="k-chave">if</span> i == next_i:
+            <span class="k-chave">yield</span> element
+            next_i += step
+</pre></div>
+</div>
+<p>Se a entrada for um iterador, o consumo total do <em>islice</em> avança o iterador de entrada em <code class="docutils">max(start, stop)</code> passos, independentemente do valor do <em>step</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.pairwise">
+itertools.pairwise(<em>iterable</em>)</dt>
+<dd><p>Return successive overlapping pairs taken from the input <em>iterable</em>.</p>
+<p>The number of 2-tuples in the output iterator will be one fewer than the
+number of inputs.  It will be empty if the input iterable has fewer than
+two values.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">pairwise</span>(iterable):
+    <span class="k-coment"># pairwise('ABCDEFG') → AB BC CD DE EF FG</span>
+
+    iterator = <span class="k-func">iter</span>(iterable)
+    a = <span class="k-func">next</span>(iterator, <span class="k-chave">None</span>)
+
+    <span class="k-chave">for</span> b <span class="k-chave">in</span> iterator:
+        <span class="k-chave">yield</span> a, b
+        a = b
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.permutations">
+itertools.permutations(<em>iterable</em>, <em>r=None</em>)</dt>
+<dd><p>Return successive <em>r</em> length permutations of elements from the <em>iterable</em>.</p>
+<p>If <em>r</em> is not specified or is <code class="docutils">None</code>, then <em>r</em> defaults to the length
+of the <em>iterable</em> and all possible full-length permutations
+are generated.</p>
+<p>The output is a subsequence of <a href="#library/itertools#itertools.product"><code class="docutils">product()</code></a> where entries with
+repeated elements have been filtered out.  The length of the output is
+given by <a href="#library/math#math.perm"><code class="docutils">math.perm()</code></a> which computes <code class="docutils">n! / (n - r)!</code> when
+<code class="docutils">0 ≤ r ≤ n</code> or zero when <code class="docutils">r &gt; n</code>.</p>
+<p>The permutation tuples are emitted in lexicographic order according to
+the order of the input <em>iterable</em>.  If the input <em>iterable</em> is sorted,
+the output tuples will be produced in sorted order.</p>
+<p>Elements are treated as unique based on their position, not on their
+value.  If the input elements are unique, there will be no repeated
+values within a permutation.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">permutations</span>(iterable, r=<span class="k-chave">None</span>):
+    <span class="k-coment"># permutations('ABCD', 2) → AB AC AD BA BC BD CA CB CD DA DB DC</span>
+    <span class="k-coment"># permutations(range(3)) → 012 021 102 120 201 210</span>
+
+    pool = <span class="k-func">tuple</span>(iterable)
+    n = <span class="k-func">len</span>(pool)
+    r = n <span class="k-chave">if</span> r <span class="k-chave">is</span> <span class="k-chave">None</span> <span class="k-chave">else</span> r
+    <span class="k-chave">if</span> r &gt; n:
+        <span class="k-chave">return</span>
+
+    indices = <span class="k-func">list</span>(<span class="k-func">range</span>(n))
+    cycles = <span class="k-func">list</span>(<span class="k-func">range</span>(n, n-r, -<span class="k-num">1</span>))
+    <span class="k-chave">yield</span> <span class="k-func">tuple</span>(pool[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> indices[:r])
+
+    <span class="k-chave">while</span> n:
+        <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">reversed</span>(<span class="k-func">range</span>(r)):
+            cycles[i] -= <span class="k-num">1</span>
+            <span class="k-chave">if</span> cycles[i] == <span class="k-num">0</span>:
+                indices[i:] = indices[i+<span class="k-num">1</span>:] + indices[i:i+<span class="k-num">1</span>]
+                cycles[i] = n - i
+            <span class="k-chave">else</span>:
+                j = cycles[i]
+                indices[i], indices[-j] = indices[-j], indices[i]
+                <span class="k-chave">yield</span> <span class="k-func">tuple</span>(pool[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> indices[:r])
+                <span class="k-chave">break</span>
+        <span class="k-chave">else</span>:
+            <span class="k-chave">return</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.product">
+itertools.product(<em>*iterables</em>, <em>repeat=1</em>)</dt>
+<dd><p>Cartesian product
+of the input iterables.</p>
+<p>Aproximadamente equivalente a laços for aninhados em uma expressão geradora. Por exemplo, <code class="docutils">product(A, B)</code> devolve o mesmo que <code class="docutils">((x,y) for x in A for y in B)</code>.</p>
+<p>Os laços aninhados circulam como um hodômetro com o elemento mais à direita avançando a cada iteração. Este padrão cria uma ordenação lexicográfica de maneira que se os iteráveis de entrada estiverem ordenados, as tuplas produzidas são emitidas de maneira ordenada.</p>
+<p>To compute the product of an iterable with itself, specify the number of
+repetitions with the optional <em>repeat</em> keyword argument.  For example,
+<code class="docutils">product(A, repeat=4)</code> means the same as <code class="docutils">product(A, A, A, A)</code>.</p>
+<p>This function is roughly equivalent to the following code, except that the
+actual implementation does not build up intermediate results in memory:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">product</span>(*iterables, repeat=<span class="k-num">1</span>):
+    <span class="k-coment"># product('ABCD', 'xy') → Ax Ay Bx By Cx Cy Dx Dy</span>
+    <span class="k-coment"># product(range(2), repeat=3) → 000 001 010 011 100 101 110 111</span>
+
+    <span class="k-chave">if</span> repeat &lt; <span class="k-num">0</span>:
+        <span class="k-chave">raise</span> <span class="k-func">ValueError</span>(<span class="k-txt">'repeat argument cannot be negative'</span>)
+    pools = [<span class="k-func">tuple</span>(pool) <span class="k-chave">for</span> pool <span class="k-chave">in</span> iterables] * repeat
+
+    result = [[]]
+    <span class="k-chave">for</span> pool <span class="k-chave">in</span> pools:
+        result = [x+[y] <span class="k-chave">for</span> x <span class="k-chave">in</span> result <span class="k-chave">for</span> y <span class="k-chave">in</span> pool]
+
+    <span class="k-chave">for</span> prod <span class="k-chave">in</span> result:
+        <span class="k-chave">yield</span> <span class="k-func">tuple</span>(prod)
+</pre></div>
+</div>
+<p>Before <code class="docutils">product()</code> runs, it completely consumes the input iterables,
+keeping pools of values in memory to generate the products.  Accordingly,
+it is only useful with finite inputs.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.repeat">
+itertools.repeat(<em>object</em>[, <em>times</em>])</dt>
+<dd><p>Make an iterator that returns <em>object</em> over and over again. Runs indefinitely
+unless the <em>times</em> argument is specified.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">repeat</span>(<span class="k-func">object</span>, times=<span class="k-chave">None</span>):
+    <span class="k-coment"># repeat(10, 3) → 10 10 10</span>
+    <span class="k-chave">if</span> times <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        <span class="k-chave">while</span> <span class="k-chave">True</span>:
+            <span class="k-chave">yield</span> <span class="k-func">object</span>
+    <span class="k-chave">else</span>:
+        <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(times):
+            <span class="k-chave">yield</span> <span class="k-func">object</span>
+</pre></div>
+</div>
+<p>Um uso comum de <em>repeat</em> é para fornecer um fluxo de valores constantes para <em>map</em> ou <em>zip</em>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">map</span>(<span class="k-func">pow</span>, <span class="k-func">range</span>(<span class="k-num">10</span>), repeat(<span class="k-num">2</span>)))
+[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.starmap">
+itertools.starmap(<em>function</em>, <em>iterable</em>)</dt>
+<dd><p>Make an iterator that computes the <em>function</em> using arguments obtained
+from the <em>iterable</em>.  Used instead of <a href="#builtins/functions#map"><code class="docutils">map()</code></a> when argument
+parameters have already been “pre-zipped” into tuples.</p>
+<p>The difference between <a href="#builtins/functions#map"><code class="docutils">map()</code></a> and <code class="docutils">starmap()</code> parallels the
+distinction between <code class="docutils">function(a,b)</code> and <code class="docutils">function(*c)</code>. Roughly
+equivalent to:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">starmap</span>(function, iterable):
+    <span class="k-coment"># starmap(pow, [(2,5), (3,2), (10,3)]) → 32 9 1000</span>
+    <span class="k-chave">for</span> args <span class="k-chave">in</span> iterable:
+        <span class="k-chave">yield</span> function(*args)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.takewhile">
+itertools.takewhile(<em>predicate</em>, <em>iterable</em>)</dt>
+<dd><p>Make an iterator that returns elements from the <em>iterable</em> as long as
+the <em>predicate</em> is true.  Roughly equivalent to:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">takewhile</span>(predicate, iterable):
+    <span class="k-coment"># takewhile(lambda x: x&lt;5, [1,4,6,3,8]) → 1 4</span>
+    <span class="k-chave">for</span> x <span class="k-chave">in</span> iterable:
+        <span class="k-chave">if</span> <span class="k-chave">not</span> predicate(x):
+            <span class="k-chave">break</span>
+        <span class="k-chave">yield</span> x
+</pre></div>
+</div>
+<p>Note, the element that first fails the predicate condition is
+consumed from the input iterator and there is no way to access it.
+This could be an issue if an application wants to further consume the
+input iterator after <em>takewhile</em> has been run to <a href="#glossary#term-exhausted">exhaustion</a>.
+To work around this problem, consider using more-itertools before_and_after()
+instead.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.tee">
+itertools.tee(<em>iterable</em>, <em>n=2</em>)</dt>
+<dd><p>Return <em>n</em> independent iterators from a single iterable.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">tee</span>(iterable, n=<span class="k-num">2</span>):
+    <span class="k-chave">if</span> n &lt; <span class="k-num">0</span>:
+        <span class="k-chave">raise</span> <span class="k-func">ValueError</span>
+    <span class="k-chave">if</span> n == <span class="k-num">0</span>:
+        <span class="k-chave">return</span> ()
+    iterator = _tee(iterable)
+    result = [iterator]
+    <span class="k-chave">for</span> _ <span class="k-chave">in</span> <span class="k-func">range</span>(n - <span class="k-num">1</span>):
+        result.append(_tee(iterator))
+    <span class="k-chave">return</span> <span class="k-func">tuple</span>(result)
+
+<span class="k-chave">class</span> _tee:
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, iterable):
+        it = <span class="k-func">iter</span>(iterable)
+        <span class="k-chave">if</span> <span class="k-func">isinstance</span>(it, _tee):
+            <span class="k-func">self</span>.iterator = it.iterator
+            <span class="k-func">self</span>.link = it.link
+        <span class="k-chave">else</span>:
+            <span class="k-func">self</span>.iterator = it
+            <span class="k-func">self</span>.link = [<span class="k-chave">None</span>, <span class="k-chave">None</span>]
+
+    <span class="k-chave">def</span> <span class="k-func">__iter__</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-func">self</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__next__</span>(<span class="k-func">self</span>):
+        link = <span class="k-func">self</span>.link
+        <span class="k-chave">if</span> link[<span class="k-num">1</span>] <span class="k-chave">is</span> <span class="k-chave">None</span>:
+            link[<span class="k-num">0</span>] = <span class="k-func">next</span>(<span class="k-func">self</span>.iterator)
+            link[<span class="k-num">1</span>] = [<span class="k-chave">None</span>, <span class="k-chave">None</span>]
+        value, <span class="k-func">self</span>.link = link
+        <span class="k-chave">return</span> value
+</pre></div>
+</div>
+<p>When the input <em>iterable</em> is already a tee iterator object, all
+members of the return tuple are constructed as if they had been
+produced by the upstream <code class="docutils">tee()</code> call.  This “flattening step”
+allows nested <code class="docutils">tee()</code> calls to share the same underlying data
+chain and to have a single update step rather than a chain of calls.</p>
+<p>The flattening property makes tee iterators efficiently peekable:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">lookahead</span>(tee_iterator):
+     <span class="k-txt">"Return the next value without moving the input forward"</span>
+     [forked_iterator] = tee(tee_iterator, <span class="k-num">1</span>)
+     <span class="k-chave">return</span> <span class="k-func">next</span>(forked_iterator)
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>iterator = <span class="k-func">iter</span>(<span class="k-txt">'abcdef'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>[iterator] = tee(iterator, <span class="k-num">1</span>)   <span class="k-coment"># Make the input peekable</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">next</span>(iterator)                  <span class="k-coment"># Move the iterator forward</span>
+'a'
+<span class="k-pr">&gt;&gt;&gt; </span>lookahead(iterator)             <span class="k-coment"># Check next value</span>
+'b'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">next</span>(iterator)                  <span class="k-coment"># Continue moving forward</span>
+'b'
+</pre></div>
+</div>
+<p><code class="docutils">tee</code> iterators are not threadsafe. A <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> may be
+raised when simultaneously using iterators returned by the same <code class="docutils">tee()</code>
+call, even if the original <em>iterable</em> is threadsafe.</p>
+<p>This itertool may require significant auxiliary storage (depending on how
+much temporary data needs to be stored). In general, if one iterator uses
+most or all of the data before another iterator starts, it is faster to use
+<a href="#builtins/stdtypes#list"><code class="docutils">list()</code></a> instead of <code class="docutils">tee()</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="itertools.zip_longest">
+itertools.zip_longest(<em>*iterables</em>, <em>fillvalue=None</em>)</dt>
+<dd><p>Make an iterator that aggregates elements from each of the
+<em>iterables</em>.</p>
+<p>If the iterables are of uneven length, missing values are filled-in
+with <em>fillvalue</em>.  If not specified, <em>fillvalue</em> defaults to <code class="docutils">None</code>.</p>
+<p>Iteration continues until the longest iterable is <a href="#glossary#term-exhausted">exhausted</a>.</p>
+<p>Aproximadamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">zip_longest</span>(*iterables, fillvalue=<span class="k-chave">None</span>):
+    <span class="k-coment"># zip_longest('ABCD', 'xy', fillvalue='-') → Ax By C- D-</span>
+
+    iterators = <span class="k-func">list</span>(<span class="k-func">map</span>(<span class="k-func">iter</span>, iterables))
+    num_active = <span class="k-func">len</span>(iterators)
+    <span class="k-chave">if</span> <span class="k-chave">not</span> num_active:
+        <span class="k-chave">return</span>
+
+    <span class="k-chave">while</span> <span class="k-chave">True</span>:
+        values = []
+        <span class="k-chave">for</span> i, iterator <span class="k-chave">in</span> <span class="k-func">enumerate</span>(iterators):
+            <span class="k-chave">try</span>:
+                value = <span class="k-func">next</span>(iterator)
+            <span class="k-chave">except</span> <span class="k-func">StopIteration</span>:
+                num_active -= <span class="k-num">1</span>
+                <span class="k-chave">if</span> <span class="k-chave">not</span> num_active:
+                    <span class="k-chave">return</span>
+                iterators[i] = repeat(fillvalue)
+                value = fillvalue
+            values.append(value)
+        <span class="k-chave">yield</span> <span class="k-func">tuple</span>(values)
+</pre></div>
+</div>
+<p>If one of the iterables is potentially infinite, then the <code class="docutils">zip_longest()</code>
+function should be wrapped with something that limits the number of calls
+(for example <a href="#library/itertools#itertools.islice"><code class="docutils">islice()</code></a> or <a href="#library/itertools#itertools.takewhile"><code class="docutils">takewhile()</code></a>).</p>
+</dd></dl>
+
+</section>
+<section id="itertools-recipes">
+<span id="id1"></span><h2>Receitas com itertools</h2>
+<p>Esta seção mostra receitas para criação de um ferramental ampliado usando as ferramentas existentes de itertools como elementos construtivos.</p>
+<p>The primary purpose of the itertools recipes is educational.  The recipes show
+various ways of thinking about individual tools — for example, that
+<code class="docutils">chain.from_iterable</code> is related to the concept of flattening.  The recipes
+also give ideas about ways that the tools can be combined — for example, how
+<code class="docutils">starmap()</code> and <code class="docutils">repeat()</code> can work together.  The recipes also show patterns
+for using itertools with the <code class="docutils">operator</code> and <a href="#library/collections#module-collections"><code class="docutils">collections</code></a> modules as
+well as with the built-in itertools such as <code class="docutils">map()</code>, <code class="docutils">filter()</code>,
+<code class="docutils">reversed()</code>, and <code class="docutils">enumerate()</code>.</p>
+<p>A secondary purpose of the recipes is to serve as an incubator.  The
+<code class="docutils">accumulate()</code>, <code class="docutils">compress()</code>, and <code class="docutils">pairwise()</code> itertools started out as
+recipes.  Currently, the <code class="docutils">sliding_window()</code>, <code class="docutils">derangements()</code>, and <code class="docutils">sieve()</code>
+recipes are being tested to see whether they prove their worth.</p>
+<p>Substantially all of these recipes and many, many others can be installed from
+the more-itertools project found
+on the Python Package Index:</p>
+<div class="py"><div><pre>python -m pip install more-itertools
+</pre></div>
+</div>
+<p>Many of the recipes offer the same high performance as the underlying toolset.
+Superior memory performance is kept by processing elements one at a time rather
+than bringing the whole iterable into memory all at once. Code volume is kept
+small by linking the tools together in a functional style.  High speed
+is retained by preferring “vectorized” building blocks over the use of for-loops
+and <a href="#glossary#term-generator">generators</a> which incur interpreter overhead.</p>
+<div class="py"><div><pre><span class="k-chave">from</span> itertools <span class="k-chave">import</span> (accumulate, batched, chain, combinations, compress,
+     count, cycle, filterfalse, groupby, islice, permutations, product,
+     repeat, starmap, tee, zip_longest)
+<span class="k-chave">from</span> collections <span class="k-chave">import</span> Counter, deque
+<span class="k-chave">from</span> contextlib <span class="k-chave">import</span> suppress
+<span class="k-chave">from</span> functools <span class="k-chave">import</span> reduce
+<span class="k-chave">from</span> heapq <span class="k-chave">import</span> heappush, heappushpop, heappush_max, heappushpop_max
+<span class="k-chave">from</span> math <span class="k-chave">import</span> comb, isqrt, prod, sumprod
+<span class="k-chave">from</span> operator <span class="k-chave">import</span> getitem, is_not, itemgetter, mul, neg, truediv
+
+<span class="k-coment"># ==== Basic one liners ====</span>
+
+<span class="k-chave">def</span> <span class="k-func">take</span>(n, iterable):
+    <span class="k-txt">"Return first n items of the iterable as a list."</span>
+    <span class="k-chave">return</span> <span class="k-func">list</span>(islice(iterable, n))
+
+<span class="k-chave">def</span> <span class="k-func">prepend</span>(value, iterable):
+    <span class="k-txt">"Prepend a single value in front of an iterable."</span>
+    <span class="k-coment"># prepend(1, [2, 3, 4]) → 1 2 3 4</span>
+    <span class="k-chave">return</span> chain([value], iterable)
+
+<span class="k-chave">def</span> <span class="k-func">repeatfunc</span>(function, times=<span class="k-chave">None</span>, *args):
+    <span class="k-txt">"Repeat calls to a function with specified arguments."</span>
+    <span class="k-chave">if</span> times <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        <span class="k-chave">return</span> starmap(function, repeat(args))
+    <span class="k-chave">return</span> starmap(function, repeat(args, times))
+
+<span class="k-chave">def</span> <span class="k-func">flatten</span>(list_of_lists):
+    <span class="k-txt">"Flatten one level of nesting."</span>
+    <span class="k-chave">return</span> chain.from_iterable(list_of_lists)
+
+<span class="k-chave">def</span> <span class="k-func">ncycles</span>(iterable, n):
+    <span class="k-txt">"Returns the sequence elements n times."</span>
+    <span class="k-chave">return</span> chain.from_iterable(repeat(<span class="k-func">tuple</span>(iterable), n))
+
+<span class="k-chave">def</span> <span class="k-func">loops</span>(n):
+    <span class="k-txt">"Loop n times. Like range(n) but without creating integers."</span>
+    <span class="k-coment"># for _ in loops(100): ...</span>
+    <span class="k-chave">return</span> repeat(<span class="k-chave">None</span>, n)
+
+<span class="k-chave">def</span> <span class="k-func">tail</span>(n, iterable):
+    <span class="k-txt">"Return an iterator over the last n items."</span>
+    <span class="k-coment"># tail(3, 'ABCDEFG') → E F G</span>
+    <span class="k-chave">return</span> <span class="k-func">iter</span>(deque(iterable, maxlen=n))
+
+<span class="k-chave">def</span> <span class="k-func">consume</span>(iterator, n=<span class="k-chave">None</span>):
+    <span class="k-txt">"Advance the iterator n-steps ahead. If n is None, consume entirely."</span>
+    <span class="k-coment"># Use functions that consume iterators at C speed.</span>
+    <span class="k-chave">if</span> n <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        deque(iterator, maxlen=<span class="k-num">0</span>)
+    <span class="k-chave">else</span>:
+        <span class="k-func">next</span>(islice(iterator, n, n), <span class="k-chave">None</span>)
+
+<span class="k-chave">def</span> <span class="k-func">nth</span>(iterable, n, default=<span class="k-chave">None</span>):
+    <span class="k-txt">"Returns the nth item or a default value."</span>
+    <span class="k-chave">return</span> <span class="k-func">next</span>(islice(iterable, n, <span class="k-chave">None</span>), default)
+
+<span class="k-chave">def</span> <span class="k-func">quantify</span>(iterable, predicate=<span class="k-func">bool</span>):
+    <span class="k-txt">"Given a predicate that returns True or False, count the True results."</span>
+    <span class="k-chave">return</span> <span class="k-func">sum</span>(<span class="k-func">map</span>(predicate, iterable))
+
+<span class="k-chave">def</span> <span class="k-func">first_true</span>(iterable, default=<span class="k-chave">False</span>, predicate=<span class="k-chave">None</span>):
+    <span class="k-txt">"Returns the first true value or the *default* if there is no true value."</span>
+    <span class="k-coment"># first_true([a, b, c], x) → a or b or c or x</span>
+    <span class="k-coment"># first_true([a, b], x, f) → a if f(a) else b if f(b) else x</span>
+    <span class="k-chave">return</span> <span class="k-func">next</span>(<span class="k-func">filter</span>(predicate, iterable), default)
+
+<span class="k-chave">def</span> <span class="k-func">all_equal</span>(iterable, key=<span class="k-chave">None</span>):
+    <span class="k-txt">"Returns True if all the elements are equal to each other."</span>
+    <span class="k-coment"># all_equal('4٤௪౪໔', key=int) → True</span>
+    <span class="k-chave">return</span> <span class="k-func">len</span>(take(<span class="k-num">2</span>, groupby(iterable, key))) &lt;= <span class="k-num">1</span>
+
+<span class="k-coment"># ==== Data pipelines ====</span>
+
+<span class="k-chave">def</span> <span class="k-func">unique_justseen</span>(iterable, key=<span class="k-chave">None</span>):
+    <span class="k-txt">"Yield unique elements, preserving order. Remember only the element just seen."</span>
+    <span class="k-coment"># unique_justseen('AAAABBBCCDAABBB') → A B C D A B</span>
+    <span class="k-coment"># unique_justseen('ABBcCAD', str.casefold) → A B c A D</span>
+    <span class="k-chave">if</span> key <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        <span class="k-chave">return</span> <span class="k-func">map</span>(itemgetter(<span class="k-num">0</span>), groupby(iterable))
+    <span class="k-chave">return</span> <span class="k-func">map</span>(<span class="k-func">next</span>, <span class="k-func">map</span>(itemgetter(<span class="k-num">1</span>), groupby(iterable, key)))
+
+<span class="k-chave">def</span> <span class="k-func">unique_everseen</span>(iterable, key=<span class="k-chave">None</span>):
+    <span class="k-txt">"Yield unique elements, preserving order. Remember all elements ever seen."</span>
+    <span class="k-coment"># unique_everseen('AAAABBBCCDAABBB') → A B C D</span>
+    <span class="k-coment"># unique_everseen('ABBcCAD', str.casefold) → A B c D</span>
+    seen = <span class="k-func">set</span>()
+    <span class="k-chave">if</span> key <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        <span class="k-chave">for</span> element <span class="k-chave">in</span> filterfalse(seen.<span class="k-func">__contains__</span>, iterable):
+            seen.add(element)
+            <span class="k-chave">yield</span> element
+    <span class="k-chave">else</span>:
+        <span class="k-chave">for</span> element <span class="k-chave">in</span> iterable:
+            k = key(element)
+            <span class="k-chave">if</span> k <span class="k-chave">not</span> <span class="k-chave">in</span> seen:
+                seen.add(k)
+                <span class="k-chave">yield</span> element
+
+<span class="k-chave">def</span> <span class="k-func">unique</span>(iterable, key=<span class="k-chave">None</span>, reverse=<span class="k-chave">False</span>):
+    <span class="k-txt">"Yield unique elements in sorted order. Supports unhashable inputs."</span>
+    <span class="k-coment"># unique([[1, 2], [3, 4], [1, 2]]) → [1, 2] [3, 4]</span>
+    sequenced = <span class="k-func">sorted</span>(iterable, key=key, reverse=reverse)
+    <span class="k-chave">return</span> unique_justseen(sequenced, key=key)
+
+<span class="k-chave">def</span> <span class="k-func">sliding_window</span>(iterable, n):
+    <span class="k-txt">"Collect data into overlapping fixed-length chunks or blocks."</span>
+    <span class="k-coment"># sliding_window('ABCDEFG', 3) → ABC BCD CDE DEF EFG</span>
+    iterator = <span class="k-func">iter</span>(iterable)
+    window = deque(islice(iterator, n - <span class="k-num">1</span>), maxlen=n)
+    <span class="k-chave">for</span> x <span class="k-chave">in</span> iterator:
+        window.append(x)
+        <span class="k-chave">yield</span> <span class="k-func">tuple</span>(window)
+
+<span class="k-chave">def</span> <span class="k-func">grouper</span>(iterable, n, *, incomplete=<span class="k-txt">'fill'</span>, fillvalue=<span class="k-chave">None</span>):
+    <span class="k-txt">"Collect data into non-overlapping fixed-length chunks or blocks."</span>
+    <span class="k-coment"># grouper('ABCDEFG', 3, fillvalue='x')       → ABC DEF Gxx</span>
+    <span class="k-coment"># grouper('ABCDEFG', 3, incomplete='strict') → ABC DEF ValueError</span>
+    <span class="k-coment"># grouper('ABCDEFG', 3, incomplete='ignore') → ABC DEF</span>
+    iterators = [<span class="k-func">iter</span>(iterable)] * n
+    <span class="k-chave">match</span> incomplete:
+        <span class="k-chave">case</span> <span class="k-txt">'fill'</span>:
+            <span class="k-chave">return</span> zip_longest(*iterators, fillvalue=fillvalue)
+        <span class="k-chave">case</span> <span class="k-txt">'strict'</span>:
+            <span class="k-chave">return</span> <span class="k-func">zip</span>(*iterators, strict=<span class="k-chave">True</span>)
+        <span class="k-chave">case</span> <span class="k-txt">'ignore'</span>:
+            <span class="k-chave">return</span> <span class="k-func">zip</span>(*iterators)
+        <span class="k-chave">case</span> <span class="k-chave">_</span>:
+            <span class="k-chave">raise</span> <span class="k-func">ValueError</span>(<span class="k-txt">'Expected fill, strict, or ignore'</span>)
+
+<span class="k-chave">def</span> <span class="k-func">roundrobin</span>(*iterables):
+    <span class="k-txt">"Visit input iterables in a cycle until each is exhausted."</span>
+    <span class="k-coment"># roundrobin('ABC', 'D', 'EF') → A D E B F C</span>
+    <span class="k-coment"># Algorithm credited to George Sakkis</span>
+    iterators = <span class="k-func">map</span>(<span class="k-func">iter</span>, iterables)
+    <span class="k-chave">for</span> num_active <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-func">len</span>(iterables), <span class="k-num">0</span>, -<span class="k-num">1</span>):
+        iterators = cycle(islice(iterators, num_active))
+        <span class="k-chave">yield from</span> <span class="k-func">map</span>(<span class="k-func">next</span>, iterators)
+
+<span class="k-chave">def</span> <span class="k-func">subslices</span>(seq):
+    <span class="k-txt">"Return all contiguous non-empty subslices of a sequence."</span>
+    <span class="k-coment"># subslices('ABCD') → A AB ABC ABCD B BC BCD C CD D</span>
+    slices = starmap(<span class="k-func">slice</span>, combinations(<span class="k-func">range</span>(<span class="k-func">len</span>(seq) + <span class="k-num">1</span>), <span class="k-num">2</span>))
+    <span class="k-chave">return</span> <span class="k-func">map</span>(getitem, repeat(seq), slices)
+
+<span class="k-chave">def</span> <span class="k-func">derangements</span>(iterable, r=<span class="k-chave">None</span>):
+    <span class="k-txt">"Produce r length permutations without fixed points."</span>
+    <span class="k-coment"># derangements('ABCD') → BADC BCDA BDAC CADB CDAB CDBA DABC DCAB DCBA</span>
+    <span class="k-coment"># Algorithm credited to Stefan Pochmann</span>
+    seq = <span class="k-func">tuple</span>(iterable)
+    pos = <span class="k-func">tuple</span>(<span class="k-func">range</span>(<span class="k-func">len</span>(seq)))
+    have_moved = <span class="k-func">map</span>(<span class="k-func">map</span>, repeat(is_not), repeat(pos), permutations(pos, r=r))
+    valid_derangements = <span class="k-func">map</span>(<span class="k-func">all</span>, have_moved)
+    <span class="k-chave">return</span> compress(permutations(seq, r=r), valid_derangements)
+
+<span class="k-chave">def</span> <span class="k-func">iter_index</span>(iterable, value, start=<span class="k-num">0</span>, stop=<span class="k-chave">None</span>):
+    <span class="k-txt">"Return indices where a value occurs in a sequence or iterable."</span>
+    <span class="k-coment"># iter_index('AABCADEAF', 'A') → 0 1 4 7</span>
+    seq_index = <span class="k-func">getattr</span>(iterable, <span class="k-txt">'index'</span>, <span class="k-chave">None</span>)
+    <span class="k-chave">if</span> seq_index <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        iterator = islice(iterable, start, stop)
+        <span class="k-chave">for</span> i, element <span class="k-chave">in</span> <span class="k-func">enumerate</span>(iterator, start):
+            <span class="k-chave">if</span> element <span class="k-chave">is</span> value <span class="k-chave">or</span> element == value:
+                <span class="k-chave">yield</span> i
+    <span class="k-chave">else</span>:
+        stop = <span class="k-func">len</span>(iterable) <span class="k-chave">if</span> stop <span class="k-chave">is</span> <span class="k-chave">None</span> <span class="k-chave">else</span> stop
+        i = start
+        <span class="k-chave">with</span> suppress(<span class="k-func">ValueError</span>):
+            <span class="k-chave">while</span> <span class="k-chave">True</span>:
+                <span class="k-chave">yield</span> (i := seq_index(value, i, stop))
+                i += <span class="k-num">1</span>
+
+<span class="k-chave">def</span> <span class="k-func">iter_except</span>(function, exception, first=<span class="k-chave">None</span>):
+    <span class="k-txt">"Convert a call-until-exception interface to an iterator interface."</span>
+    <span class="k-coment"># iter_except(d.popitem, KeyError) → non-blocking dictionary iterator</span>
+    <span class="k-chave">with</span> suppress(exception):
+        <span class="k-chave">if</span> first <span class="k-chave">is</span> <span class="k-chave">not</span> <span class="k-chave">None</span>:
+            <span class="k-chave">yield</span> first()
+        <span class="k-chave">while</span> <span class="k-chave">True</span>:
+            <span class="k-chave">yield</span> function()
+
+<span class="k-coment"># ==== Mathematical operations ====</span>
+
+<span class="k-chave">def</span> <span class="k-func">multinomial</span>(*counts):
+    <span class="k-txt">"Number of distinct arrangements of a multiset."</span>
+    <span class="k-coment"># Counter('abracadabra').values() → 5 2 2 1 1</span>
+    <span class="k-coment"># multinomial(5, 2, 2, 1, 1) → 83160</span>
+    <span class="k-chave">return</span> prod(<span class="k-func">map</span>(comb, accumulate(counts), counts))
+
+<span class="k-chave">def</span> <span class="k-func">powerset</span>(iterable):
+    <span class="k-txt">"Subsequences of the iterable from shortest to longest."</span>
+    <span class="k-coment"># powerset([1,2,3]) → () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)</span>
+    s = <span class="k-func">list</span>(iterable)
+    <span class="k-chave">return</span> chain.from_iterable(combinations(s, r) <span class="k-chave">for</span> r <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-func">len</span>(s)+<span class="k-num">1</span>))
+
+<span class="k-chave">def</span> <span class="k-func">sum_of_squares</span>(iterable):
+    <span class="k-txt">"Add up the squares of the input values."</span>
+    <span class="k-coment"># sum_of_squares([10, 20, 30]) → 1400</span>
+    <span class="k-chave">return</span> sumprod(*tee(iterable))
+
+<span class="k-coment"># ==== Matrix operations ====</span>
+
+<span class="k-chave">def</span> <span class="k-func">reshape</span>(matrix, columns):
+    <span class="k-txt">"Reshape a 2-D matrix to have a given number of columns."</span>
+    <span class="k-coment"># reshape([(0, 1), (2, 3), (4, 5)], 3) →  (0, 1, 2) (3, 4, 5)</span>
+    <span class="k-chave">return</span> batched(chain.from_iterable(matrix), columns, strict=<span class="k-chave">True</span>)
+
+<span class="k-chave">def</span> <span class="k-func">transpose</span>(matrix):
+    <span class="k-txt">"Swap the rows and columns of a 2-D matrix."</span>
+    <span class="k-coment"># transpose([(1, 2, 3), (11, 22, 33)]) → (1, 11) (2, 22) (3, 33)</span>
+    <span class="k-chave">return</span> <span class="k-func">zip</span>(*matrix, strict=<span class="k-chave">True</span>)
+
+<span class="k-chave">def</span> <span class="k-func">matmul</span>(m1, m2):
+    <span class="k-txt">"Multiply two matrices."</span>
+    <span class="k-coment"># matmul([(7, 5), (3, 5)], [(2, 5), (7, 9)]) → (49, 80) (41, 60)</span>
+    n = <span class="k-func">len</span>(m2[<span class="k-num">0</span>])
+    <span class="k-chave">return</span> batched(starmap(sumprod, product(m1, transpose(m2))), n)
+
+<span class="k-coment"># ==== Polynomial arithmetic ====</span>
+
+<span class="k-chave">def</span> <span class="k-func">convolve</span>(signal, kernel):
+    <span class="k-txt">"""Discrete linear convolution of two iterables.</span>
+<span class="k-txt">    Equivalent to polynomial multiplication.</span>
+
+<span class="k-txt">    Convolutions are mathematically commutative; however, the inputs are</span>
+<span class="k-txt">    evaluated differently.  The signal is consumed lazily and can be</span>
+<span class="k-txt">    infinite. The kernel is fully consumed before the calculations begin.</span>
+
+<span class="k-txt">    Article:  https://betterexplained.com/articles/intuitive-convolution/</span>
+<span class="k-txt">    Video:    https://www.youtube.com/watch?v=KuXjwB4LzSA</span>
+<span class="k-txt">    """</span>
+    <span class="k-coment"># convolve([1, -1, -20], [1, -3]) → 1 -4 -17 60</span>
+    <span class="k-coment"># convolve(data, [0.25, 0.25, 0.25, 0.25]) → Moving average (blur)</span>
+    <span class="k-coment"># convolve(data, [1/2, 0, -1/2]) → 1st derivative estimate</span>
+    <span class="k-coment"># convolve(data, [1, -2, 1]) → 2nd derivative estimate</span>
+    kernel = <span class="k-func">tuple</span>(kernel)[::-<span class="k-num">1</span>]
+    n = <span class="k-func">len</span>(kernel)
+    padded_signal = chain(repeat(<span class="k-num">0</span>, n-<span class="k-num">1</span>), signal, repeat(<span class="k-num">0</span>, n-<span class="k-num">1</span>))
+    windowed_signal = sliding_window(padded_signal, n)
+    <span class="k-chave">return</span> <span class="k-func">map</span>(sumprod, repeat(kernel), windowed_signal)
+
+<span class="k-chave">def</span> <span class="k-func">polynomial_from_roots</span>(roots):
+    <span class="k-txt">"""Compute a polynomial's coefficients from its roots.</span>
+
+<span class="k-txt">       (x - 5) (x + 4) (x - 3)  expands to:   x³ -4x² -17x + 60</span>
+<span class="k-txt">    """</span>
+    <span class="k-coment"># polynomial_from_roots([5, -4, 3]) → [1, -4, -17, 60]</span>
+    factors = <span class="k-func">zip</span>(repeat(<span class="k-num">1</span>), <span class="k-func">map</span>(neg, roots))
+    <span class="k-chave">return</span> <span class="k-func">list</span>(reduce(convolve, factors, [<span class="k-num">1</span>]))
+
+<span class="k-chave">def</span> <span class="k-func">polynomial_eval</span>(coefficients, x):
+    <span class="k-txt">"""Evaluate a polynomial at a specific value.</span>
+
+<span class="k-txt">    Computes with better numeric stability than Horner's method.</span>
+<span class="k-txt">    """</span>
+    <span class="k-coment"># Evaluate x³ -4x² -17x + 60 at x = 5</span>
+    <span class="k-coment"># polynomial_eval([1, -4, -17, 60], x=5) → 0</span>
+    n = <span class="k-func">len</span>(coefficients)
+    <span class="k-chave">if</span> <span class="k-chave">not</span> n:
+        <span class="k-chave">return</span> <span class="k-func">type</span>(x)(<span class="k-num">0</span>)
+    powers = <span class="k-func">map</span>(<span class="k-func">pow</span>, repeat(x), <span class="k-func">reversed</span>(<span class="k-func">range</span>(n)))
+    <span class="k-chave">return</span> sumprod(coefficients, powers)
+
+<span class="k-chave">def</span> <span class="k-func">polynomial_derivative</span>(coefficients):
+    <span class="k-txt">"""Compute the first derivative of a polynomial.</span>
+
+<span class="k-txt">       f(x)  =  x³ -4x² -17x + 60</span>
+<span class="k-txt">       f'(x) = 3x² -8x  -17</span>
+<span class="k-txt">    """</span>
+    <span class="k-coment"># polynomial_derivative([1, -4, -17, 60]) → [3, -8, -17]</span>
+    n = <span class="k-func">len</span>(coefficients)
+    powers = <span class="k-func">reversed</span>(<span class="k-func">range</span>(<span class="k-num">1</span>, n))
+    <span class="k-chave">return</span> <span class="k-func">list</span>(<span class="k-func">map</span>(mul, coefficients, powers))
+
+<span class="k-coment"># ==== Number theory ====</span>
+
+<span class="k-chave">def</span> <span class="k-func">sieve</span>(n):
+    <span class="k-txt">"Primes less than n."</span>
+    <span class="k-coment"># sieve(30) → 2 3 5 7 11 13 17 19 23 29</span>
+    <span class="k-chave">if</span> n &gt; <span class="k-num">2</span>:
+        <span class="k-chave">yield</span> <span class="k-num">2</span>
+    data = <span class="k-func">bytearray</span>((<span class="k-num">0</span>, <span class="k-num">1</span>)) * (n // <span class="k-num">2</span>)
+    <span class="k-chave">for</span> p <span class="k-chave">in</span> iter_index(data, <span class="k-num">1</span>, start=<span class="k-num">3</span>, stop=isqrt(n) + <span class="k-num">1</span>):
+        data[p*p : n : p+p] = <span class="k-func">bytes</span>(<span class="k-func">len</span>(<span class="k-func">range</span>(p*p, n, p+p)))
+    <span class="k-chave">yield from</span> iter_index(data, <span class="k-num">1</span>, start=<span class="k-num">3</span>)
+
+<span class="k-chave">def</span> <span class="k-func">factor</span>(n):
+    <span class="k-txt">"Prime factors of n."</span>
+    <span class="k-coment"># factor(99) → 3 3 11</span>
+    <span class="k-coment"># factor(1_000_000_000_000_007) → 47 59 360620266859</span>
+    <span class="k-coment"># factor(1_000_000_000_000_403) → 1000000000000403</span>
+    <span class="k-chave">for</span> prime <span class="k-chave">in</span> sieve(isqrt(n) + <span class="k-num">1</span>):
+        <span class="k-chave">while</span> <span class="k-chave">not</span> n % prime:
+            <span class="k-chave">yield</span> prime
+            n //= prime
+            <span class="k-chave">if</span> n == <span class="k-num">1</span>:
+                <span class="k-chave">return</span>
+    <span class="k-chave">if</span> n &gt; <span class="k-num">1</span>:
+        <span class="k-chave">yield</span> n
+
+<span class="k-chave">def</span> <span class="k-func">is_prime</span>(n):
+    <span class="k-txt">"Return True if n is prime."</span>
+    <span class="k-coment"># is_prime(1_000_000_000_000_403) → True</span>
+    <span class="k-chave">return</span> n &gt; <span class="k-num">1</span> <span class="k-chave">and</span> <span class="k-func">next</span>(factor(n)) == n
+
+<span class="k-chave">def</span> <span class="k-func">totient</span>(n):
+    <span class="k-txt">"Count of natural numbers up to n that are coprime to n."</span>
+    <span class="k-coment"># https://mathworld.wolfram.com/TotientFunction.html</span>
+    <span class="k-coment"># totient(12) → 4 because len([1, 5, 7, 11]) == 4</span>
+    <span class="k-chave">for</span> prime <span class="k-chave">in</span> <span class="k-func">set</span>(factor(n)):
+        n -= n // prime
+    <span class="k-chave">return</span> n
+
+<span class="k-coment"># ==== Running statistics ====</span>
+
+<span class="k-chave">def</span> <span class="k-func">running_mean</span>(iterable):
+    <span class="k-txt">"Average of values seen so far."</span>
+    <span class="k-coment"># running_mean([37, 33, 38, 28]) → 37 35 36 34</span>
+    <span class="k-chave">return</span> <span class="k-func">map</span>(truediv, accumulate(iterable), count(<span class="k-num">1</span>))
+
+<span class="k-chave">def</span> <span class="k-func">running_min</span>(iterable):
+    <span class="k-txt">"Smallest of values seen so far."</span>
+    <span class="k-coment"># running_min([37, 33, 38, 28]) → 37 33 33 28</span>
+    <span class="k-chave">return</span> accumulate(iterable, func=<span class="k-func">min</span>)
+
+<span class="k-chave">def</span> <span class="k-func">running_max</span>(iterable):
+    <span class="k-txt">"Largest of values seen so far."</span>
+    <span class="k-coment"># running_max([37, 33, 38, 28]) → 37 37 38 38</span>
+    <span class="k-chave">return</span> accumulate(iterable, func=<span class="k-func">max</span>)
+
+<span class="k-chave">def</span> <span class="k-func">running_median</span>(iterable):
+    <span class="k-txt">"Median of values seen so far."</span>
+    <span class="k-coment"># running_median([37, 33, 38, 28]) → 37 35 37 35</span>
+    read = <span class="k-func">iter</span>(iterable).<span class="k-func">__next__</span>
+    lo = []  <span class="k-coment"># max-heap</span>
+    hi = []  <span class="k-coment"># min-heap the same size as or one smaller than lo</span>
+    <span class="k-chave">with</span> suppress(<span class="k-func">StopIteration</span>):
+        <span class="k-chave">while</span> <span class="k-chave">True</span>:
+            heappush_max(lo, heappushpop(hi, read()))
+            <span class="k-chave">yield</span> lo[<span class="k-num">0</span>]
+            heappush(hi, heappushpop_max(lo, read()))
+            <span class="k-chave">yield</span> (lo[<span class="k-num">0</span>] + hi[<span class="k-num">0</span>]) / <span class="k-num">2</span>
+
+<span class="k-chave">def</span> <span class="k-func">running_statistics</span>(iterable):
+    <span class="k-txt">"Aggregate statistics for values seen so far."</span>
+    <span class="k-coment"># Generate tuples:  (size, minimum, median, maximum, mean)</span>
+    t0, t1, t2, t3 = tee(iterable, <span class="k-num">4</span>)
+    <span class="k-chave">return</span> <span class="k-func">zip</span>(
+        count(<span class="k-num">1</span>),
+        running_min(t0),
+        running_median(t1),
+        running_max(t2),
+        running_mean(t3),
+    )
+</pre></div>
+</div>
+</section>
+</section>
+
+            <div></div>

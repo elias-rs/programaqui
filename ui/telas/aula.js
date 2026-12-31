@@ -6,6 +6,7 @@ import { ap } from '../nucleo/loja.js';
 export function aula(n, partes, aoFim, rotFim) {
   const palco = h('div.palco'),
     leg = h('p.legenda', { 'aria-live': 'polite' }),
+    mudo = h('p.sem-voz', { hidden: true }, 'A voz não tocou neste computador. A legenda continua valendo.'),
     pts = h('div.pontos', { role: 'group', 'aria-label': 'Partes da aula' }),
     pausa = h('button.bt.redondo'),
     ant = h('button.bt.redondo', { 'aria-label': 'Parte anterior', onclick: () => abre(i - 1) }, ic('volta', 18, 2.2)),
@@ -54,6 +55,7 @@ export function aula(n, partes, aoFim, rotFim) {
     if (v !== vez) return;
     audio = await fala(id);
     if (v !== vez) return;
+    mudo.hidden = !!audio || !ap().som;
     // Os passos da cena se dividem pelo tempo da fala. Cenas longas continuam depois dela
     const gasto = Math.max(700, Math.min(2600, (d * 0.92) / c.n));
     const passo = () => {
@@ -69,5 +71,5 @@ export function aula(n, partes, aoFim, rotFim) {
     t = setTimeout(passo, gasto);
   }
   partes.forEach((_, q) => pts.append(h('button', { 'aria-label': `Parte ${q + 1} de ${partes.length}`, onclick: () => abre(q) })));
-  return { el: h('section.aula', { 'aria-label': 'Aula' }, h('div.quadro', {}, palco, leg), h('div.controles', {}, ant, pausa, pts, prox)), abre, para, prox: () => prox.click() };
+  return { el: h('section.aula', { 'aria-label': 'Aula' }, h('div.quadro', {}, palco, leg, mudo), h('div.controles', {}, ant, pausa, pts, prox)), abre, para, prox: () => prox.click() };
 }

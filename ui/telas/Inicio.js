@@ -32,7 +32,8 @@ export default function Inicio() {
       {},
       h('section', {}, h('h2.rot', {}, f ? 'Continuar' : 'Começar'), h('button.cont', { onclick: () => abreLicao(p.n) }, h('b', {}, p.t), h('span', {}, `Python, lição ${p.n} de ${TOTAL}`), h('span.barra', {}, h('i', { estilo: `width:${(f / TOTAL) * 100}%` })))),
       h('section', {}, h('h2.rot', {}, 'Para crianças'), h('p', {}, 'Um robô, uma bandeira e as primeiras ordens. Sem precisar ler código.'), bt('Abrir o Infantil', () => vai('Infantil'), '', 'crianca')),
-      h('section', {}, h('h2.rot', {}, 'Atalhos'), h('dl.atalhos', {}, [['F5', 'Executar o código'], ['Ctrl P', 'Ver as lições'], ['Ctrl K', 'Trocar o tema'], ['Ctrl +', 'Aumentar a interface'], ['F8', 'Ligar ou desligar o som']].map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])))
+      h('section', {}, h('h2.rot', {}, 'Documentação'), h('p', {}, 'O tutorial oficial do Python em português, sem internet.'), bt('Abrir a documentação', () => vai('Documentacao'), '', 'doc')),
+      h('section', {}, h('h2.rot', {}, 'Atalhos'), h('dl.atalhos', {}, [['F5', 'Executar o código'], ['F1', 'Abrir a documentação'], ['Ctrl P', 'Ver as lições'], ['Ctrl K', 'Trocar o tema'], ['Ctrl +', 'Aumentar a interface'], ['F8', 'Ligar ou desligar o som']].map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])))
     )
   );
   const s = seguidos();

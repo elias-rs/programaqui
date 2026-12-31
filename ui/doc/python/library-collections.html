@@ -1,0 +1,1097 @@
+<section id="module-collections">
+<span id="collections-container-datatypes"></span><h1><code class="docutils">collections</code> — Tipos de dados de contêineres</h1>
+<p><strong>Código-fonte:</strong> Lib/collections/__init__.py</p>
+<hr class="docutils">
+<p>Este módulo implementa tipos de dados de contêineres especializados que fornecem alternativas aos contêineres embutidos do Python, <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>, <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>, <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a> e <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple</code></a>.</p>
+<table class="docutils">
+<tbody>
+<tr><td><p><a href="#library/collections#collections.namedtuple"><code class="docutils">namedtuple()</code></a></p></td>
+<td><p>função fábrica (<em>factory function</em>) para criar subclasses de tuplas com campos nomeados</p></td>
+</tr>
+<tr><td><p><a href="#library/collections#collections.deque"><code class="docutils">deque</code></a></p></td>
+<td><p>contêiner lista ou similar com acréscimos e retiradas rápidas nas duas extremidades</p></td>
+</tr>
+<tr><td><p><a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a></p></td>
+<td><p>classe dict ou similar para criar uma visão única de vários mapeamentos</p></td>
+</tr>
+<tr><td><p><a href="#library/collections#collections.Counter"><code class="docutils">Counter</code></a></p></td>
+<td><p>subclasse de dict para contar objetos <a href="#glossary#term-hashable">hasheáveis</a></p></td>
+</tr>
+<tr><td><p><a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a></p></td>
+<td><p>subclasse de dict que lembra a ordem que as entradas foram adicionadas</p></td>
+</tr>
+<tr><td><p><a href="#library/collections#collections.defaultdict"><code class="docutils">defaultdict</code></a></p></td>
+<td><p>subclasse de dict que chama uma função fábrica para fornecer valores não encontrados</p></td>
+</tr>
+<tr><td><p><a href="#library/collections#collections.UserDict"><code class="docutils">UserDict</code></a></p></td>
+<td><p>invólucro em torno de objetos dicionário para facilitar fazer subclasse de dict</p></td>
+</tr>
+<tr><td><p><a href="#library/collections#collections.UserList"><code class="docutils">UserList</code></a></p></td>
+<td><p>invólucro em torno de objetos lista para facilitar criação de subclasse de lista</p></td>
+</tr>
+<tr><td><p><a href="#library/collections#collections.UserString"><code class="docutils">UserString</code></a></p></td>
+<td><p>invólucro em torno de objetos string para uma facilitar criação de subclasse de string</p></td>
+</tr>
+</tbody>
+</table>
+<section id="chainmap-objects">
+<h2>Objetos <code class="docutils">ChainMap</code></h2>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+<p>Uma classe <a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a> é fornecida para ligar rapidamente uma série de mapeamentos de forma que possam ser tratados como um só. O que é frequentemente mais rápido do que criar um novo dicionário e executar múltiplas chamadas de <a href="#builtins/stdtypes#dict.update"><code class="docutils">update()</code></a>.</p>
+<p>A classe pode ser usada para simular escopos aninhados e é útil em modelos.</p>
+<dl>
+<dt class="sig" id="collections.ChainMap">
+<span class="k-chave">class</span> collections.ChainMap(<em>*maps</em>)</dt>
+<dd><p><a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a> agrupa múltiplos dicts ou outros mapeamentos para criar uma única vista atualizável. Se nenhum <em>maps</em> for especificado, um dicionário vazio será fornecido para que uma nova cadeia tenha sempre pelo menos um mapeamento.</p>
+<p>Os mapeamentos subjacentes são armazenados em uma lista. Essa lista é pública e pode ser acessada ou atualizada usando o atributo <em>maps</em>. Não existe outro estado.</p>
+<p>Faz uma busca nos mapeamentos subjacentes sucessivamente até que uma chave seja encontrada. Em contraste, escrita, atualizações e remoções operam apenas no primeiro mapeamento.</p>
+<p>Uma <a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a> incorpora os mapeamentos subjacentes por referência. Então, se um dos mapeamentos subjacentes for atualizado, essas alterações serão refletidas na <code class="docutils">ChainMap</code>.</p>
+<p>Todos os métodos usuais do dicionário são suportados. Além disso, existe um atributo <em>maps</em>, um método para criar novos subcontextos e uma propriedade para acessar todos, exceto o primeiro mapeamento:</p>
+<dl>
+<dt class="sig" id="collections.ChainMap.maps">
+maps</dt>
+<dd><p>Uma lista de mapeamentos atualizáveis pelo usuário. A lista é ordenada do primeiro ao último pesquisado. É o único estado armazenado e pode ser modificado para alterar quais mapeamentos são pesquisados. A lista deve sempre conter pelo menos um mapeamento.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.ChainMap.new_child">
+new_child(<em>m=None</em>, <em>**kwargs</em>)</dt>
+<dd><p>Retorna uma nova <a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a> contendo um novo mapa seguido de todos os mapas na instância atual. Se <code class="docutils">m</code> for especificado, torna-se o novo mapa na frente da lista de mapeamentos; Se não especificado, é usado um dicionário vazio, de modo que chamar <code class="docutils">d.new_child()</code> é equivalente a: <code class="docutils">ChainMap({}, *d.maps)</code>. Se algum argumento nomeado for especificado, ele atualizará o mapa passado ou o novo dicionário vazio. Esse método é usado para criar subcontextos que podem ser atualizados sem alterar valores em nenhum dos mapeamentos pai.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: O parâmetro opcional <code class="docutils">m</code> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Suporte a argumentos nomeados foi adicionado.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.ChainMap.parents">
+parents</dt>
+<dd><p>Propriedade que retorna um novo <a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a> contendo todos os mapas da instância atual, exceto o primeiro. Isso é útil para pular o primeiro mapa da pesquisa. Os casos de uso são semelhantes aos do argumento nomeado <code class="docutils">nonlocal</code> usada em <a href="#glossary#term-nested-scope">escopos aninhados</a>. Os casos de uso também são paralelos aos da função embutida <a href="#builtins/functions#super"><code class="docutils">super()</code></a>. Uma referência a <code class="docutils">d.parents</code> é equivalente a: <code class="docutils">ChainMap(*d.maps[1:])</code>.</p>
+</dd></dl>
+
+<p>Observe, a ordem de iteração de um <a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a> é determinada pela varredura dos mapeamentos do último ao primeiro:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>baseline = {<span class="k-txt">'music'</span>: <span class="k-txt">'bach'</span>, <span class="k-txt">'art'</span>: <span class="k-txt">'rembrandt'</span>}
+<span class="k-pr">&gt;&gt;&gt; </span>adjustments = {<span class="k-txt">'art'</span>: <span class="k-txt">'van gogh'</span>, <span class="k-txt">'opera'</span>: <span class="k-txt">'carmen'</span>}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(ChainMap(adjustments, baseline))
+['music', 'art', 'opera']
+</pre></div>
+</div>
+<p>Isso dá a mesma ordem de uma série de chamadas de <a href="#builtins/stdtypes#dict.update"><code class="docutils">dict.update()</code></a> começando com o último mapeamento:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>combined = baseline.copy()
+<span class="k-pr">&gt;&gt;&gt; </span>combined.update(adjustments)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(combined)
+['music', 'art', 'opera']
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Adicionado suporte para os operadores <code class="docutils">|</code> e <code class="docutils">|=</code>, especificados na <span id="index-8"></span><strong>PEP 584</strong>.</p>
+</div>
+</dd></dl>
+
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<ul>
+<li><p>A classe MultiContext no pacote CodeTools de Enthought tem opções para oferecer suporte à escrita em qualquer mapeamento na cadeia.</p></li>
+<li><p>A classe Context do Django para modelos é uma cadeia de mapeamentos somente leitura. Ela também oferece o recurso de push e pop (inserir e retirar) contextos semelhantes ao método <a href="#library/collections#collections.ChainMap.new_child"><code class="docutils">new_child()</code></a> e a propriedade <a href="#library/collections#collections.ChainMap.parents"><code class="docutils">parents</code></a>.</p></li>
+<li><p>A receita de Contextos Aninhados possui opções para controlar se escritas e outras mutações se aplicam a apenas o primeiro mapeamento ou para qualquer mapeamento na cadeia.</p></li>
+<li><p>Uma versão muito simplificada somente leitura do Chainmap.</p></li>
+</ul>
+</div>
+<section id="chainmap-examples-and-recipes">
+<h3>Exemplos e Receitas de <code class="docutils">ChainMap</code></h3>
+<p>Esta seção mostra várias abordagens para trabalhar com mapas encadeados.</p>
+<p>Exemplo de simulação da cadeia de busca interna do Python:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> builtins
+pylookup = ChainMap(<span class="k-func">locals</span>(), <span class="k-func">globals</span>(), <span class="k-func">vars</span>(builtins))
+</pre></div>
+</div>
+<p>Exemplo de como permitir que os argumentos de linha de comando especificados pelo usuário tenham precedência sobre as variáveis de ambiente que, por sua vez, têm precedência sobre os valores padrão:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> os, argparse
+
+defaults = {<span class="k-txt">'color'</span>: <span class="k-txt">'red'</span>, <span class="k-txt">'user'</span>: <span class="k-txt">'guest'</span>}
+
+parser = argparse.ArgumentParser()
+parser.add_argument(<span class="k-txt">'-u'</span>, <span class="k-txt">'--user'</span>)
+parser.add_argument(<span class="k-txt">'-c'</span>, <span class="k-txt">'--color'</span>)
+namespace = parser.parse_args()
+command_line_args = {k: v <span class="k-chave">for</span> k, v <span class="k-chave">in</span> <span class="k-func">vars</span>(namespace).items() <span class="k-chave">if</span> v <span class="k-chave">is</span> <span class="k-chave">not</span> <span class="k-chave">None</span>}
+
+combined = ChainMap(command_line_args, os.environ, defaults)
+<span class="k-func">print</span>(combined[<span class="k-txt">'color'</span>])
+<span class="k-func">print</span>(combined[<span class="k-txt">'user'</span>])
+</pre></div>
+</div>
+<p>Padrões de exemplo para utilização da classe <a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a> para simular contextos aninhados:</p>
+<div class="py"><div><pre>c = ChainMap()        <span class="k-coment"># Cria o contexto raiz</span>
+d = c.new_child()     <span class="k-coment"># Cria um contexto filho aninhado</span>
+e = c.new_child()     <span class="k-coment"># Filho de c, independente de d</span>
+e.maps[<span class="k-num">0</span>]             <span class="k-coment"># Dicionário do contexto atual -- como locals() do Python</span>
+e.maps[-<span class="k-num">1</span>]            <span class="k-coment"># Contexto raiz -- como globals() do Python</span>
+e.parents             <span class="k-coment"># Envolvendo cadeia de contexto -- como os nonlocals do Python</span>
+
+d[<span class="k-txt">'x'</span>] = <span class="k-num">1</span>            <span class="k-coment"># Define valor no contexto atual</span>
+d[<span class="k-txt">'x'</span>]                <span class="k-coment"># Obtém a primeira chave na cadeia de contextos</span>
+<span class="k-chave">del</span> d[<span class="k-txt">'x'</span>]            <span class="k-coment"># Exclui do contexto atual</span>
+<span class="k-func">list</span>(d)               <span class="k-coment"># Todos os valores aninhados</span>
+k <span class="k-chave">in</span> d                <span class="k-coment"># Verifica todos os valores aninhados</span>
+<span class="k-func">len</span>(d)                <span class="k-coment"># Número de valores aninhados</span>
+d.items()             <span class="k-coment"># Todos os itens aninhados</span>
+<span class="k-func">dict</span>(d)               <span class="k-coment"># Achata em um dicionário comum</span>
+</pre></div>
+</div>
+<p>A classe <a href="#library/collections#collections.ChainMap"><code class="docutils">ChainMap</code></a> só faz atualizações (escritas e remoções) no primeiro mapeamento na cadeia, enquanto as pesquisas irão buscar em toda a cadeia. Contudo, se há o desejo de escritas e remoções profundas, é fácil fazer uma  subclasse que atualiza chaves encontradas mais a fundo na cadeia:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> DeepChainMap(ChainMap):
+    <span class="k-txt">'Variant of ChainMap that allows direct updates to inner scopes'</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__setitem__</span>(<span class="k-func">self</span>, key, value):
+        <span class="k-chave">for</span> mapping <span class="k-chave">in</span> <span class="k-func">self</span>.maps:
+            <span class="k-chave">if</span> key <span class="k-chave">in</span> mapping:
+                mapping[key] = value
+                <span class="k-chave">return</span>
+        <span class="k-func">self</span>.maps[<span class="k-num">0</span>][key] = value
+
+    <span class="k-chave">def</span> <span class="k-func">__delitem__</span>(<span class="k-func">self</span>, key):
+        <span class="k-chave">for</span> mapping <span class="k-chave">in</span> <span class="k-func">self</span>.maps:
+            <span class="k-chave">if</span> key <span class="k-chave">in</span> mapping:
+                <span class="k-chave">del</span> mapping[key]
+                <span class="k-chave">return</span>
+        <span class="k-chave">raise</span> <span class="k-func">KeyError</span>(key)
+
+&gt;&gt;&gt; d = DeepChainMap({<span class="k-txt">'zebra'</span>: <span class="k-txt">'black'</span>}, {<span class="k-txt">'elephant'</span>: <span class="k-txt">'blue'</span>}, {<span class="k-txt">'lion'</span>: <span class="k-txt">'yellow'</span>})
+&gt;&gt;&gt; d[<span class="k-txt">'lion'</span>] = <span class="k-txt">'orange'</span>         <span class="k-coment"># atualiza uma chave existente dois níveis abaixo</span>
+&gt;&gt;&gt; d[<span class="k-txt">'snake'</span>] = <span class="k-txt">'red'</span>           <span class="k-coment"># novas chaves são adicionadas ao dict mais acima</span>
+&gt;&gt;&gt; <span class="k-chave">del</span> d[<span class="k-txt">'elephant'</span>]            <span class="k-coment"># remove uma chave existente um nível abaixo</span>
+&gt;&gt;&gt; d                            <span class="k-coment"># exibe o resultado</span>
+DeepChainMap({<span class="k-txt">'zebra'</span>: <span class="k-txt">'black'</span>, <span class="k-txt">'snake'</span>: <span class="k-txt">'red'</span>}, {}, {<span class="k-txt">'lion'</span>: <span class="k-txt">'orange'</span>})
+</pre></div>
+</div>
+</section>
+</section>
+<section id="counter-objects">
+<h2>Objetos <code class="docutils">Counter</code></h2>
+<p>Uma ferramenta de contagem é fornecida para apoiar contas rápidas e convenientes. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Conta ocorrências de palavras em uma lista</span>
+<span class="k-pr">&gt;&gt;&gt; </span>cnt = Counter()
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> word <span class="k-chave">in</span> [<span class="k-txt">'red'</span>, <span class="k-txt">'blue'</span>, <span class="k-txt">'red'</span>, <span class="k-txt">'green'</span>, <span class="k-txt">'blue'</span>, <span class="k-txt">'blue'</span>]:
+<span class="k-pr">... </span>    cnt[word] += <span class="k-num">1</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>cnt
+Counter({'blue': 3, 'red': 2, 'green': 1})
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Encontra as dez palavras mais comuns em Hamlet</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> re
+<span class="k-pr">&gt;&gt;&gt; </span>words = re.findall(<span class="k-txt">r</span><span class="k-txt">'\w+'</span>, <span class="k-func">open</span>(<span class="k-txt">'hamlet.txt'</span>).read().lower())
+<span class="k-pr">&gt;&gt;&gt; </span>Counter(words).most_common(<span class="k-num">10</span>)
+[('the', 1143), ('and', 966), ('to', 762), ('of', 669), ('i', 631),
+ ('you', 554),  ('a', 546), ('my', 514), ('hamlet', 471), ('in', 451)]
+</pre></div>
+</div>
+<dl>
+<dt class="sig" id="collections.Counter">
+<span class="k-chave">class</span> collections.Counter(<em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> collections.Counter(<em>iterable</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> collections.Counter(<em>mapping</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dd><p>Um <a href="#library/collections#collections.Counter"><code class="docutils">Counter</code></a> é uma subclasse de <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> subclass para contagem de objetos <a href="#glossary#term-hashable">hasheáveis</a>. É uma coleção na qual elementos são armazenados como chaves de dicionário e suas contagens são armazenadas como valores de dicionário.  Contagens podem ser qualquer valor inteiro incluindo zero e contagens negativas.  A classe <code class="docutils">Counter</code> é similar a sacos ou multiconjuntos em outras linguagens.</p>
+<p>Os elementos são contados a partir de um iterável <em>iterable</em> ou inicializado a partir de um outro mapeamento <em>mapping</em> (ou contador):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = Counter()                           <span class="k-coment"># a new, empty counter</span>
+<span class="k-pr">&gt;&gt;&gt; </span>c = Counter(<span class="k-txt">'gallahad'</span>)                 <span class="k-coment"># a new counter from an iterable</span>
+<span class="k-pr">&gt;&gt;&gt; </span>c = Counter({<span class="k-txt">'red'</span>: <span class="k-num">4</span>, <span class="k-txt">'blue'</span>: <span class="k-num">2</span>})      <span class="k-coment"># a new counter from a mapping</span>
+<span class="k-pr">&gt;&gt;&gt; </span>c = Counter(cats=<span class="k-num">4</span>, dogs=<span class="k-num">8</span>)             <span class="k-coment"># a new counter from keyword args</span>
+</pre></div>
+</div>
+<p>Objetos Counter tem uma interface de dicionário, com a diferença que devolvem uma contagem zero para itens que não estão presentes em vez de levantar a exceção <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = Counter([<span class="k-txt">'eggs'</span>, <span class="k-txt">'ham'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>c[<span class="k-txt">'bacon'</span>]                              <span class="k-coment"># count of a missing element is zero</span>
+0
+</pre></div>
+</div>
+<p>Definir uma contagem como zero não remove um elemento do contador. Use <code class="docutils">del</code> para o remover completamente.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c[<span class="k-txt">'sausage'</span>] = <span class="k-num">0</span>                        <span class="k-coment"># counter entry with a zero count</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">del</span> c[<span class="k-txt">'sausage'</span>]                        <span class="k-coment"># del actually removes the entry</span>
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Como uma subclasse de <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>, <a href="#library/collections#collections.Counter"><code class="docutils">Counter</code></a> herda a capacidade de lembrar a ordem de inserção. Operações matemáticas em objetos <em>Counter</em> também preservam ordem. Os resultados são ordenados de acordo com o momento que um elemento é encontrado pela primeira vez no operando da esquerda e, em seguida, pela ordem encontrada no operando da direita.</p>
+</div>
+<p>Objetos Counter têm suporte a métodos adicionais além daqueles que já estão disponíveis para todos os dicionários:</p>
+<dl>
+<dt class="sig" id="collections.Counter.elements">
+elements()</dt>
+<dd><p>Retorna um iterador sobre os elementos, repetindo cada um tantas vezes quanto sua contagem. Os elementos são retornados na ordem em que foram encontrados pela primeira vez. Se a contagem de um elemento é menor que um, ele será ignorado por <a href="#library/collections#collections.Counter.elements"><code class="docutils">elements()</code></a> .</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = Counter(a=<span class="k-num">4</span>, b=<span class="k-num">2</span>, c=<span class="k-num">0</span>, d=-<span class="k-num">2</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(c.elements())
+['a', 'a', 'a', 'a', 'b', 'b']
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.Counter.most_common">
+most_common(<em>n=None</em>)</dt>
+<dd><p>Retorna uma lista dos <em>n</em> elementos mais comuns e suas contagens, do mais comum para o menos comum.  Se <em>n</em> for omitido ou igual a <code class="docutils">None</code>, <a href="#library/collections#collections.Counter.most_common"><code class="docutils">most_common()</code></a> retorna <em>todos</em> os elementos no contador. Elementos com contagens iguais são ordenados na ordem em que foram encontrados pela primeira vez:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Counter(<span class="k-txt">'abracadabra'</span>).most_common(<span class="k-num">3</span>)
+[('a', 5), ('b', 2), ('r', 2)]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.Counter.subtract">
+subtract(<em>**kwargs</em>)</dt>
+<dt class="sig">
+subtract(<em>iterable</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dt class="sig">
+subtract(<em>mapping</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dd><p>Os elementos são subtraídos de um iterável <em>iterable</em> ou de outro mapeamento <em>mapping</em> (ou contador).  Funciona como <a href="#builtins/stdtypes#dict.update"><code class="docutils">dict.update()</code></a>, mas subtraindo contagens ao invés de substituí-las.  Tanto as entradas quanto as saídas podem ser zero ou negativas.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = Counter(a=<span class="k-num">4</span>, b=<span class="k-num">2</span>, c=<span class="k-num">0</span>, d=-<span class="k-num">2</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>d = Counter(a=<span class="k-num">1</span>, b=<span class="k-num">2</span>, c=<span class="k-num">3</span>, d=<span class="k-num">4</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>c.subtract(d)
+<span class="k-pr">&gt;&gt;&gt; </span>c
+Counter({'a': 3, 'b': 0, 'c': -3, 'd': -6})
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.Counter.total">
+total()</dt>
+<dd><p>Calcula a soma das contagens.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = Counter(a=<span class="k-num">10</span>, b=<span class="k-num">5</span>, c=<span class="k-num">0</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>c.total()
+15
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<p>Os métodos usuais de dicionário estão disponíveis para objetos <a href="#library/collections#collections.Counter"><code class="docutils">Counter</code></a>, exceto por dois que funcionam de forma diferente para contadores.</p>
+<dl>
+<dt class="sig" id="collections.Counter.fromkeys">
+fromkeys(<em>iterable</em>)</dt>
+<dd><p>Este método de classe não está implementado para objetos <a href="#library/collections#collections.Counter"><code class="docutils">Counter</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.Counter.update">
+update(<em>**kwargs</em>)</dt>
+<dt class="sig">
+update(<em>iterable</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dt class="sig">
+update(<em>mapping</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dd><p>Elementos são contados a partir de um iterável <em>iterable</em> ou adicionados de outro mapeamento <em>mapping</em> (ou contador). Funciona como <a href="#builtins/stdtypes#dict.update"><code class="docutils">dict.update()</code></a>, mas adiciona contagens em vez de substituí-las. Além disso, é esperado que o <em>iterable</em> seja uma sequência de elementos, e não uma sequência de pares <code class="docutils">(key, value)</code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<p>Os contadores oferecem suporte a operadores de comparação rica para relacionamentos de igualdade, subconjunto e superconjunto: <code class="docutils">==</code>, <code class="docutils">!=</code>, <code class="docutils">&lt;</code>, <code class="docutils">&lt;=</code>, <code class="docutils">&gt;</code>, <code class="docutils">&gt;=</code>. Todos esses testes tratam os elementos ausentes como tendo contagens zero para que <code class="docutils">Counter(a=1) == Counter(a=1, b=0)</code> retorne verdadeiro.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Foram adicionadas operações de rica comparação.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Em testes de igualdade, os elementos ausentes são tratados como tendo contagens zero. Anteriormente, <code class="docutils">Counter(a=3)</code> e <code class="docutils">Counter(a=3, b=0)</code> eram considerados distintos.</p>
+</div>
+<p>Padrões comuns para trabalhar com objetos <a href="#library/collections#collections.Counter"><code class="docutils">Counter</code></a>:</p>
+<div class="py"><div><pre>c.total()                       <span class="k-coment"># total de todas as contagens</span>
+c.clear()                       <span class="k-coment"># redefine todas as contagens</span>
+<span class="k-func">list</span>(c)                         <span class="k-coment"># lista elementos únicos</span>
+<span class="k-func">set</span>(c)                          <span class="k-coment"># converte para um conjunto</span>
+<span class="k-func">dict</span>(c)                         <span class="k-coment"># converte para um dicionário comum</span>
+c.items()                       <span class="k-coment"># acessa os pares (elem, cnt)</span>
+Counter(<span class="k-func">dict</span>(list_of_pairs))    <span class="k-coment"># converte de uma lista de pares (elem, cnt)</span>
+c.most_common()[:-n-<span class="k-num">1</span>:-<span class="k-num">1</span>]       <span class="k-coment"># n últimos elementos comuns</span>
++c                              <span class="k-coment"># remove zero e contagens negativas</span>
+</pre></div>
+</div>
+<p>Diversas operações matemáticas são fornecidas combinando objetos do tipo <a href="#library/collections#collections.Counter"><code class="docutils">Counter</code></a> afim de se produzir multiconjuntos (Counters que possuem contagens maiores que 0). Adição e subtração combinam contadores adicionando ou subtraindo o contagem do elemento correspondente. Intersecção ou união retorna o mínimo e máximo da contagem correspondente. Igualdade e inclusão compara as contagens correspondentes. Cada operação aceita entradas com contagens assinadas, mas a saída vai excluir resultados com contagens de zero ou menos.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = Counter(a=<span class="k-num">3</span>, b=<span class="k-num">1</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>d = Counter(a=<span class="k-num">1</span>, b=<span class="k-num">2</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>c + d                       <span class="k-coment"># adiciona dois contadores juntos:  c[x] + d[x]</span>
+Counter({'a': 4, 'b': 3})
+<span class="k-pr">&gt;&gt;&gt; </span>c - d                       <span class="k-coment"># subtrai (mantendo apenas contagens positivas)</span>
+Counter({'a': 2})
+<span class="k-pr">&gt;&gt;&gt; </span>c &amp; d                       <span class="k-coment"># interseção:  min(c[x], d[x])</span>
+Counter({'a': 1, 'b': 1})
+<span class="k-pr">&gt;&gt;&gt; </span>c | d                       <span class="k-coment"># união:  max(c[x], d[x])</span>
+Counter({'a': 3, 'b': 2})
+<span class="k-pr">&gt;&gt;&gt; </span>c == d                      <span class="k-coment"># igualdade:  c[x] == d[x]</span>
+False
+<span class="k-pr">&gt;&gt;&gt; </span>c &lt;= d                      <span class="k-coment"># inclusão:  c[x] &lt;= d[x]</span>
+False
+</pre></div>
+</div>
+<p>A adição e subtração unárias são atalhos para adicionar um contador vazio ou subtrair de um contador vazio.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = Counter(a=<span class="k-num">2</span>, b=-<span class="k-num">4</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>+c
+Counter({'a': 2})
+<span class="k-pr">&gt;&gt;&gt; </span>-c
+Counter({'b': 4})
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3: Adicionado suporte para operador unário mais, unário menos e operações <em>in-place</em> em multiconjuntos.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Os contadores foram projetados principalmente para funcionar com números inteiros positivos para representar contagens contínuas; no entanto, foi tomado cuidado para não impedir desnecessariamente os casos de uso que precisassem de outros tipos ou valores negativos.  Para ajudar nesses casos de uso, esta seção documenta o intervalo mínimo e as restrições de tipo.</p>
+<ul>
+<li><p>A própria classe <a href="#library/collections#collections.Counter"><code class="docutils">Counter</code></a> é uma subclasse de dicionário sem restrições em suas chaves e valores. Os valores pretendem ser números que representam contagens, mas você <em>pode</em> armazenar qualquer coisa no campo de valor.</p></li>
+<li><p>O método <a href="#library/collections#collections.Counter.most_common"><code class="docutils">most_common()</code></a> requer apenas que os valores sejam ordenáveis.</p></li>
+<li><p>Para operações in-place, como <code class="docutils">c[key] += 1</code>, o tipo de valor precisa oferecer suporte a apenas adição e subtração. Portanto, frações, números de ponto flutuante e decimais funcionariam e os valores negativos são suportados. O mesmo também é verdadeiro para <a href="#library/collections#collections.Counter.update"><code class="docutils">update()</code></a> e <a href="#library/collections#collections.Counter.subtract"><code class="docutils">subtract()</code></a> que permitem valores negativos e zero para entradas e saídas.</p></li>
+<li><p>Os métodos de multiconjuntos são projetados apenas para casos de uso com valores positivos. As entradas podem ser negativas ou zero, mas apenas saídas com valores positivos são criadas. Não há restrições de tipo, mas o tipo de valor precisa suportar adição, subtração e comparação.</p></li>
+<li><p>O método <a href="#library/collections#collections.Counter.elements"><code class="docutils">elements()</code></a> requer contagens de inteiros. Ele ignora contagens zero e negativas.</p></li>
+</ul>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<ul>
+<li><p>Classe Bag do Smalltalk.</p></li>
+<li><p>Entrada da Wikipédia para Multiconjuntos.</p></li>
+<li><p>Tutorial com exemplos de multiconjuntos no C++.</p></li>
+<li><p>Para operações matemáticas em multiconjuntos e seus casos de uso, consulte <em>Knuth, Donald. The Art of Computer Programming Volume II, Seção 4.6.3, Exercício 19</em>.</p></li>
+<li><p>Para enumerar todos os multiconjuntos distintos de um determinado tamanho em um determinado conjunto de elementos, consulte <a href="#library/itertools#itertools.combinations_with_replacement"><code class="docutils">itertools.combinations_with_replacement()</code></a>:</p>
+<div class="py"><div><pre><span class="k-func">map</span>(Counter, combinations_with_replacement(<span class="k-txt">'ABC'</span>, <span class="k-num">2</span>)) <span class="k-coment"># --&gt; AA AB AC BB BC CC</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</div>
+</section>
+<section id="deque-objects">
+<h2>Objetos <code class="docutils">deque</code></h2>
+<dl>
+<dt class="sig" id="collections.deque">
+<span class="k-chave">class</span> collections.deque([<em>iterable</em>[, <em>maxlen</em>]])</dt>
+<dd><p>Retorna um novo objeto deque inicializado da esquerda para a direita (usando <a href="#library/collections#collections.deque.append"><code class="docutils">append()</code></a>) com dados do iterável <em>iterable</em>. Se <em>iterable</em> não for especificado, o novo deque estará vazio.</p>
+<p>Deques são uma generalização de pilhas e filas (o nome é pronunciado “deck” e é abreviação de “double-ended queue”, conhecida em português como “fila duplamente terminada”). Deques oferecem suporte para inclusões e remoções seguras para thread e eficientes em uso de memória de ambos os lados do deque com aproximadamente o mesmo desempenho <em>O</em>(1) em qualquer direção.</p>
+<p>Embora os objetos <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> ofereçam suporte a operações semelhantes, eles são otimizados para operações rápidas de comprimento fixo e sujeitam a custos de movimentação de memória <em>O</em>(<em>n</em>) para as operações <code class="docutils">pop(0)</code> e <code class="docutils">insert(0, v)</code> que alteram o tamanho e a posição da representação de dados subjacente.</p>
+<p>Se <em>maxlen</em> não for especificado ou for <code class="docutils">None</code>, deques podem crescer para um comprimento arbitrário. Caso contrário, o deque é limitado ao comprimento máximo especificado. Quando um deque de comprimento limitado está cheio, quando novos itens são adicionados, um número correspondente de itens é descartado da extremidade oposta. Deques de comprimento limitado fornecem funcionalidade semelhante ao filtro <code class="docutils">tail</code> no Unix. Eles também são úteis para rastrear transações e outras pools de dados onde apenas a atividade mais recente é de interesse.</p>
+<p>Deques are generic over the type of their contents.</p>
+<p>Os objetos deque oferecem suporte aos seguintes métodos:</p>
+<dl>
+<dt class="sig" id="collections.deque.append">
+append(<em>item</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Adiciona <em>item</em> ao lado direito do deque.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.appendleft">
+appendleft(<em>item</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Adiciona <em>item</em> ao lado esquerdo do deque</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.clear">
+clear()</dt>
+<dd><p>Remove todos os elementos do deque deixando-o com comprimento 0.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.copy">
+copy()</dt>
+<dd><p>Cria uma cópia rasa do deque.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.count">
+count(<em>value</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Conta o número de elementos em deque igual a <em>value</em>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.extend">
+extend(<em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Estende o lado direito do deque anexando elementos do argumento iterável.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.extendleft">
+extendleft(<em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Estende o lado esquerdo do deque anexando elementos de <em>iterable</em>. Observe que a série de acréscimos à esquerda resulta na reversão da ordem dos elementos no argumento iterável.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.index">
+index(<em>value</em>[, <em>start</em>[, <em>stop</em>]])</dt>
+<dd><p>Retorna a posição de <em>value</em> no deque (no ou após o índice <em>start</em> e antes do índice <em>stop</em>). Retorna a primeira correspondência ou levanta <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se não for encontrado.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.insert">
+insert(<em>index</em>, <em>value</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Insere <em>value</em> no deque na posição <em>index</em>.</p>
+<p>Se a inserção fizer com que um deque limitado cresça além de <em>maxlen</em>, uma <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a> é levantada.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.pop">
+pop()</dt>
+<dd><p>Remove e devolve um elemento do lado direito do deque. Se nenhum elemento estiver presente, levanta um <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.popleft">
+popleft()</dt>
+<dd><p>Remove e devolve um elemento do lado esquerdo do deque. Se nenhum elemento estiver presente, levanta um <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.remove">
+remove(<em>value</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Remove a primeira ocorrência de <em>value</em>. Se não for encontrado, levanta um <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.reverse">
+reverse()</dt>
+<dd><p>Inverte os elementos do deque no local e, em seguida, retorna <code class="docutils">None</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.deque.rotate">
+rotate(<em>n=1</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Gira o deque <em>n</em> passos para a direita. Se <em>n</em> for negativo, gire para a esquerda.</p>
+<p>Quando o deque não está vazio, girar um passo para a direita é equivalente a <code class="docutils">d.appendleft(d.pop())</code> e girar um passo para a esquerda é equivalente a <code class="docutils">d.append(d.popleft())</code>.</p>
+</dd></dl>
+
+<p>Os objetos Deque também fornecem um atributo somente leitura:</p>
+<dl>
+<dt class="sig" id="collections.deque.maxlen">
+maxlen</dt>
+<dd><p>Tamanho máximo de um deque ou <code class="docutils">None</code> se ilimitado.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<p>Além do acima, deques oferecem suporte à iteração, à serialização com pickle, <code class="docutils">len(d)</code>, <code class="docutils">reversed(d)</code>, <code class="docutils">copy.copy(d)</code>, <code class="docutils">copy.deepcopy(d)</code> e ao teste de associação com o operador <code class="docutils">in</code> e a referências subscritas, como <code class="docutils">d[0]</code> para acessar o primeiro elemento. O acesso indexado é <em>O</em>(1) em ambas as extremidades, mas diminui para <em>O</em>(<em>n</em>) no meio. Para acesso rápido e aleatório, use listas.</p>
+<p>A partir da versão 3.5, deques oferecem suporte a <code class="docutils">__add__()</code>,``__mul__()`` e <code class="docutils">__imul__()</code>.</p>
+<p>Exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> collections <span class="k-chave">import</span> deque
+<span class="k-pr">&gt;&gt;&gt; </span>d = deque(<span class="k-txt">'ghi'</span>)                 <span class="k-coment"># torna um novo deque com três itens</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> elem <span class="k-chave">in</span> d:                   <span class="k-coment"># itera os elementos do deque</span>
+<span class="k-pr">... </span>    <span class="k-func">print</span>(elem.upper())
+G
+H
+I
+
+<span class="k-pr">&gt;&gt;&gt; </span>d.append(<span class="k-txt">'j'</span>)                    <span class="k-coment"># adiciona uma nova entrada ao lado direito</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d.appendleft(<span class="k-txt">'f'</span>)                <span class="k-coment"># adiciona uma nova entrada ao lado esquerdo</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d                                <span class="k-coment"># mostra a representação do deque</span>
+deque(['f', 'g', 'h', 'i', 'j'])
+
+<span class="k-pr">&gt;&gt;&gt; </span>d.pop()                          <span class="k-coment"># retorna e remove o item mais à direita</span>
+'j'
+<span class="k-pr">&gt;&gt;&gt; </span>d.popleft()                      <span class="k-coment"># retorna e remove o item mais à esquerda</span>
+'f'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(d)                          <span class="k-coment"># lista o conteúdo do deque</span>
+['g', 'h', 'i']
+<span class="k-pr">&gt;&gt;&gt; </span>d[<span class="k-num">0</span>]                             <span class="k-coment"># exibe o item mais à esquerda</span>
+'g'
+<span class="k-pr">&gt;&gt;&gt; </span>d[-<span class="k-num">1</span>]                            <span class="k-coment"># exibe o item mais à direita</span>
+'i'
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">reversed</span>(d))                <span class="k-coment"># lista o conteúdo de um deque ao inverso</span>
+['i', 'h', 'g']
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'h'</span> <span class="k-chave">in</span> d                         <span class="k-coment"># pesquisa no deque</span>
+True
+<span class="k-pr">&gt;&gt;&gt; </span>d.extend(<span class="k-txt">'jkl'</span>)                  <span class="k-coment"># adiciona vários elementos de uma só vez</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d
+deque(['g', 'h', 'i', 'j', 'k', 'l'])
+<span class="k-pr">&gt;&gt;&gt; </span>d.rotate(<span class="k-num">1</span>)                      <span class="k-coment"># rotação para direita</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d
+deque(['l', 'g', 'h', 'i', 'j', 'k'])
+<span class="k-pr">&gt;&gt;&gt; </span>d.rotate(-<span class="k-num">1</span>)                     <span class="k-coment"># rotação para esquerda</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d
+deque(['g', 'h', 'i', 'j', 'k', 'l'])
+
+<span class="k-pr">&gt;&gt;&gt; </span>deque(<span class="k-func">reversed</span>(d))               <span class="k-coment"># cria um novo deque na ordem inversa</span>
+deque(['l', 'k', 'j', 'i', 'h', 'g'])
+<span class="k-pr">&gt;&gt;&gt; </span>d.clear()                        <span class="k-coment"># esvazia o deque</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d.pop()                          <span class="k-coment"># não é possível retirar um item de um deque vazio</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+    File <span class="k-txt">"&lt;pyshell#6&gt;"</span>, line <span class="k-num">1</span>, <span class="k-chave">in</span> -toplevel-
+        d.pop()
+<span class="k-erro">IndexError</span>: pop from an empty deque
+
+<span class="k-pr">&gt;&gt;&gt; </span>d.extendleft(<span class="k-txt">'abc'</span>)              <span class="k-coment"># extendleft() inverte a ordem da entrada</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d
+deque(['c', 'b', 'a'])
+</pre></div>
+</div>
+<section id="deque-recipes">
+<h3>Receitas de <code class="docutils">deque</code></h3>
+<p>Esta seção mostra várias abordagens para trabalhar com deques.</p>
+<p>Deques de comprimento limitado fornecem funcionalidade semelhante ao filtro <code class="docutils">tail</code> em Unix:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">tail</span>(filename, n=<span class="k-num">10</span>):
+    <span class="k-txt">'Return the last n lines of a file'</span>
+    <span class="k-chave">with</span> <span class="k-func">open</span>(filename) <span class="k-chave">as</span> f:
+        <span class="k-chave">return</span> deque(f, n)
+</pre></div>
+</div>
+<p>Outra abordagem para usar deques é manter uma sequência de elementos adicionados recentemente, acrescentando à direita e clicando à esquerda:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">moving_average</span>(iterable, n=<span class="k-num">3</span>):
+    <span class="k-coment"># moving_average([40, 30, 50, 46, 39, 44]) --&gt; 40.0 42.0 45.0 43.0</span>
+    <span class="k-coment"># https://en.wikipedia.org/wiki/Moving_average</span>
+    it = <span class="k-func">iter</span>(iterable)
+    d = deque(itertools.islice(it, n-<span class="k-num">1</span>))
+    d.appendleft(<span class="k-num">0</span>)
+    s = <span class="k-func">sum</span>(d)
+    <span class="k-chave">for</span> elem <span class="k-chave">in</span> it:
+        s += elem - d.popleft()
+        d.append(elem)
+        <span class="k-chave">yield</span> s / n
+</pre></div>
+</div>
+<p>A round-robin scheduler can be implemented with
+input iterators stored in a <a href="#library/collections#collections.deque"><code class="docutils">deque</code></a>.  Values are yielded from the active
+iterator in position zero.  If that iterator is <a href="#glossary#term-exhausted">exhausted</a>, it can be removed
+with <a href="#library/collections#collections.deque.popleft"><code class="docutils">popleft()</code></a>; otherwise, it can be cycled back to the end with
+the <a href="#library/collections#collections.deque.rotate"><code class="docutils">rotate()</code></a> method:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">roundrobin</span>(*iterables):
+    <span class="k-txt">"roundrobin('ABC', 'D', 'EF') --&gt; A D E B F C"</span>
+    iterators = deque(<span class="k-func">map</span>(<span class="k-func">iter</span>, iterables))
+    <span class="k-chave">while</span> iterators:
+        <span class="k-chave">try</span>:
+            <span class="k-chave">while</span> <span class="k-chave">True</span>:
+                <span class="k-chave">yield</span> <span class="k-func">next</span>(iterators[<span class="k-num">0</span>])
+                iterators.rotate(-<span class="k-num">1</span>)
+        <span class="k-chave">except</span> <span class="k-func">StopIteration</span>:
+            <span class="k-coment"># Remove um iterador esgotado.</span>
+            iterators.popleft()
+</pre></div>
+</div>
+<p>O método <a href="#library/collections#collections.deque.rotate"><code class="docutils">rotate()</code></a> fornece uma maneira de implementar o fatiamento e exclusão <a href="#library/collections#collections.deque"><code class="docutils">deque</code></a>. Por exemplo, uma implementação Python pura de <code class="docutils">del d[n]</code> depende do método <code class="docutils">rotate()</code> para posicionar os elementos a serem retirados:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">delete_nth</span>(d, n):
+    d.rotate(-n)
+    d.popleft()
+    d.rotate(n)
+</pre></div>
+</div>
+<p>Para implementar o fatiamento de <a href="#library/collections#collections.deque"><code class="docutils">deque</code></a>, use uma abordagem semelhante aplicando <a href="#library/collections#collections.deque.rotate"><code class="docutils">rotate()</code></a> para trazer um elemento alvo para o lado esquerdo do deque. Remova as entradas antigas com <a href="#library/collections#collections.deque.popleft"><code class="docutils">popleft()</code></a>, adicione novas entradas com <a href="#library/collections#collections.deque.extend"><code class="docutils">extend()</code></a>, e, então, inverta a rotação. Com pequenas variações dessa abordagem, é fácil implementar manipulações de pilha de estilo Forth, como <code class="docutils">dup</code>, <code class="docutils">drop</code>, <code class="docutils">swap</code>, <code class="docutils">over</code>, <code class="docutils">pick</code>, <code class="docutils">rot</code> e <code class="docutils">roll</code>.</p>
+</section>
+</section>
+<section id="defaultdict-objects">
+<h2>Objetos <code class="docutils">defaultdict</code></h2>
+<dl>
+<dt class="sig" id="collections.defaultdict">
+<span class="k-chave">class</span> collections.defaultdict(<em>default_factory=None</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> collections.defaultdict(<em>default_factory</em>, <em>mapping</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> collections.defaultdict(<em>default_factory</em>, <em>iterable</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dd><p>Retorna um novo objeto dicionário ou similar. <a href="#library/collections#collections.defaultdict"><code class="docutils">defaultdict</code></a> é uma subclasse da classe embutida <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>. Ele substitui um método e adiciona uma variável de instância gravável. A funcionalidade restante é a mesma da classe <code class="docutils">dict</code> e não está documentada aqui.</p>
+<p>O primeiro argumento fornece o valor inicial para o atributo <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a>; o padrão é <code class="docutils">None</code>. Todos os argumentos restantes são tratados da mesma forma como se fossem passados para o construtor <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>, incluindo argumentos nomeados.</p>
+<p><code class="docutils">defaultdict</code>s are generic over two types,
+signifying (respectively) the types of the dictionary’s keys and values.</p>
+<p>Os objetos <a href="#library/collections#collections.defaultdict"><code class="docutils">defaultdict</code></a> oferecem suporta ao seguinte método além das operações padrão <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>:</p>
+<dl>
+<dt class="sig" id="collections.defaultdict.__missing__">
+__missing__(<em>key</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Se o atributo <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a> for <code class="docutils">None</code>, isso levanta uma exceção <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a> com <em>key</em> como argumento.</p>
+<p>Se <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a> não for <code class="docutils">None</code>, ele é chamado sem argumentos para fornecer um valor padrão para a chave <em>key</em> fornecida, este valor é inserido no dicionário para <em>key</em> e retornado.</p>
+<p>Se chamar <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a> levanta uma exceção, esta exceção é propagada inalterada.</p>
+<p>Este método é chamado pelo método <code class="docutils">__getitem__()</code> da classe <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> quando a chave solicitada não é encontrada; tudo o que ele retorna ou levanta é então retornado ou levantado por <code class="docutils">__getitem__()</code>.</p>
+<p>Observe que <a href="#library/collections#collections.defaultdict.__missing__"><code class="docutils">__missing__()</code></a> <em>não</em> é chamado para nenhuma operação além de <code class="docutils">__getitem__()</code>. Isso significa que <a href="#builtins/stdtypes#dict.get"><code class="docutils">get()</code></a> irá, como dicionários normais, retornar <code class="docutils">None</code> como padrão ao invés de usar <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a>.</p>
+</dd></dl>
+
+<p>Objetos <a href="#library/collections#collections.defaultdict"><code class="docutils">defaultdict</code></a> permitem a seguinte variável de instância:</p>
+<dl>
+<dt class="sig" id="collections.defaultdict.default_factory">
+default_factory</dt>
+<dd><p>Este atributo é usado pelo método <a href="#library/collections#collections.defaultdict.__missing__"><code class="docutils">__missing__()</code></a>; ele é inicializado a partir do primeiro argumento para o construtor, se presente, ou para <code class="docutils">None</code>, se ausente.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Adicionado operadores de mesclagem (<code class="docutils">|</code>) e de atualização (<code class="docutils">|=</code>), especificados na <span id="index-9"></span><strong>PEP 584</strong>.</p>
+</div>
+</dd></dl>
+
+<section id="defaultdict-examples">
+<h3>Exemplos de <code class="docutils">defaultdict</code></h3>
+<p>Usando <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> como <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a>, se for fácil agrupar a sequencia dos pares chave-valores num dicionário de listas</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = [(<span class="k-txt">'yellow'</span>, <span class="k-num">1</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">2</span>), (<span class="k-txt">'yellow'</span>, <span class="k-num">3</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">4</span>), (<span class="k-txt">'red'</span>, <span class="k-num">1</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span>d = defaultdict(<span class="k-func">list</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> k, v <span class="k-chave">in</span> s:
+<span class="k-pr">... </span>    d[k].append(v)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(d.items())
+[('blue', [2, 4]), ('red', [1]), ('yellow', [1, 3])]
+</pre></div>
+</div>
+<p>Quando cada chave é encontrada pela primeira vez, ela ainda não está no mapeamento; então uma entrada é criada automaticamente usando a função <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a> que retorna uma <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> vazia. A operação <a href="#builtins/stdtypes#list.append"><code class="docutils">list.append()</code></a> então anexa o valor à nova lista. Quando as chaves são encontradas novamente, a pesquisa prossegue normalmente (retornando a lista daquela chave) e a operação <code class="docutils">list.append()</code> adiciona outro valor à lista. Esta técnica é mais simples e rápida que uma técnica equivalente usando <a href="#builtins/stdtypes#dict.setdefault"><code class="docutils">dict.setdefault()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>d = {}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> k, v <span class="k-chave">in</span> s:
+<span class="k-pr">... </span>    d.setdefault(k, []).append(v)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(d.items())
+[('blue', [2, 4]), ('red', [1]), ('yellow', [1, 3])]
+</pre></div>
+</div>
+<p>Definir <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a> como <a href="#builtins/functions#int"><code class="docutils">int</code></a> torna <a href="#library/collections#collections.defaultdict"><code class="docutils">defaultdict</code></a> útil para contagem (como um multiconjunto em outras linguagens):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">'mississippi'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d = defaultdict(<span class="k-func">int</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> k <span class="k-chave">in</span> s:
+<span class="k-pr">... </span>    d[k] += <span class="k-num">1</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(d.items())
+[('i', 4), ('m', 1), ('p', 2), ('s', 4)]
+</pre></div>
+</div>
+<p>Quando uma letra é encontrada pela primeira vez, ela está ausente no mapeamento, então a função <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a> chama <a href="#builtins/functions#int"><code class="docutils">int()</code></a> para fornecer uma contagem padrão de zero. A operação de incremento então cria a contagem para cada letra.</p>
+<p>A função <a href="#builtins/functions#int"><code class="docutils">int()</code></a> que sempre retorna zero é apenas um caso especial de funções constantes. Uma maneira mais rápida e flexível de criar funções constantes é usar uma função lambda que pode fornecer qualquer valor constante (não apenas zero):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">constant_factory</span>(value):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> <span class="k-chave">lambda</span>: value
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d = defaultdict(constant_factory(<span class="k-txt">'&lt;missing&gt;'</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>d.update(name=<span class="k-txt">'John'</span>, action=<span class="k-txt">'ran'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">%(name)s</span><span class="k-txt"> </span><span class="k-txt">%(action)s</span><span class="k-txt"> to </span><span class="k-txt">%(object)s</span><span class="k-txt">'</span> % d
+'John ran to &lt;missing&gt;'
+</pre></div>
+</div>
+<p>Definir <a href="#library/collections#collections.defaultdict.default_factory"><code class="docutils">default_factory</code></a> como <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a> torna <a href="#library/collections#collections.defaultdict"><code class="docutils">defaultdict</code></a> útil para construir um dicionário de conjuntos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = [(<span class="k-txt">'red'</span>, <span class="k-num">1</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">2</span>), (<span class="k-txt">'red'</span>, <span class="k-num">3</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">4</span>), (<span class="k-txt">'red'</span>, <span class="k-num">1</span>), (<span class="k-txt">'blue'</span>, <span class="k-num">4</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span>d = defaultdict(<span class="k-func">set</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> k, v <span class="k-chave">in</span> s:
+<span class="k-pr">... </span>    d[k].add(v)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(d.items())
+[('blue', {2, 4}), ('red', {1, 3})]
+</pre></div>
+</div>
+</section>
+</section>
+<section id="namedtuple-factory-function-for-tuples-with-named-fields">
+<h2>Função de fábrica para tuplas com campos nomeados <code class="docutils">namedtuple()</code></h2>
+<p>Tuplas nomeadas determinam o significado de cada posição numa tupla e permitem um código mais legível e autodocumentado. Podem ser usadas sempre que tuplas regulares forem utilizadas, e adicionam a possibilidade de acessar campos pelo nome ao invés da posição do índice.</p>
+<dl>
+<dt class="sig" id="collections.namedtuple">
+collections.namedtuple(<em>typename</em>, <em>field_names</em>, <em><abbr>*</abbr></em>, <em>rename=False</em>, <em>defaults=None</em>, <em>module=None</em>)</dt>
+<dd><p>Retorna uma nova subclasse de tupla chamada <em>typename</em>. A nova subclasse é usada para criar objetos tupla ou similares que possuem campos acessíveis por pesquisa de atributos, além de serem indexáveis e iteráveis. As instâncias da subclasse também possuem uma docstring útil (com <em>typename</em> e <em>field_names</em>) e um método útil <code class="docutils">__repr__()</code> que lista o conteúdo da tupla em um formato <code class="docutils">nome=valor</code>.</p>
+<p><em>field_names</em> são uma sequência de strings como <code class="docutils">['x', 'y']</code>. Alternativamente, <em>field_names</em> pode ser uma única string com cada nome de campo separado por espaços em branco e/ou vírgulas como, por exemplo, <code class="docutils">'x y'</code> ou <code class="docutils">'x, y'</code>.</p>
+<p>Qualquer identificador Python válido pode ser usado para um nome de campo, exceto para nomes que começam com um sublinhado. Identificadores válidos consistem em letras, dígitos e sublinhados, mas não começam com um dígito ou sublinhado e não podem ser uma <code class="docutils">keyword</code> como <em>class</em>, <em>for</em>, <em>return</em>, <em>global</em>, <em>pass</em> ou <em>raise</em>.</p>
+<p>Se <em>rename</em> for verdadeiro, nomes de campos inválidos serão automaticamente substituídos por nomes posicionais. Por exemplo, <code class="docutils">['abc', 'def', 'ghi', 'abc']</code> é convertido para <code class="docutils">['abc', '_1', 'ghi', '_3']</code>, eliminando a palavra reservada <code class="docutils">def</code> e o nome de campo duplicado <code class="docutils">abc</code>.</p>
+<p><em>defaults</em> pode ser <code class="docutils">None</code> ou um <a href="#glossary#term-iterable">iterável</a> de valores padrão. Como os campos com valor padrão devem vir depois de qualquer campo sem padrão, os <em>padrões</em> são aplicados aos parâmetros mais à direita. Por exemplo, se os nomes dos campos forem <code class="docutils">['x', 'y', 'z']</code> e os padrões forem <code class="docutils">(1, 2)</code>, então <code class="docutils">x</code> será um argumento obrigatório, <code class="docutils">y</code> será o padrão <code class="docutils">1</code>, e <code class="docutils">z</code> será o padrão <code class="docutils">2</code>.</p>
+<p>Se <em>module</em> for definido, o atributo <code class="docutils">__module__</code> da tupla nomeada será definido com esse valor.</p>
+<p>As instâncias de tuplas nomeadas não possuem dicionários por instância, portanto são leves e não requerem mais memória do que as tuplas normais.</p>
+<p>Para prover suporte para a serialização com pickle, a classe de tupla nomeada deve ser atribuída a uma variável que corresponda a <em>typename</em>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Adicionado suporte a <em>rename</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Os parâmetros <em>verbose</em> e <em>rename</em> tornaram-se <a href="#glossary#keyword-only-parameter">argumentos somente-nomeados</a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Adicionado o parâmetro <em>module</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Removido o parâmetro <em>verbose</em> e o atributo <code class="docutils">_source</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Adicionado o parâmetro <em>defaults</em> e o atributo <a href="#library/collections#collections.somenamedtuple._field_defaults"><code class="docutils">_field_defaults</code></a>.</p>
+</div>
+</dd></dl>
+
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Exemplo básico</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Point = namedtuple(<span class="k-txt">'Point'</span>, [<span class="k-txt">'x'</span>, <span class="k-txt">'y'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>p = Point(<span class="k-num">11</span>, y=<span class="k-num">22</span>)     <span class="k-coment"># instancia com argumentos nomeados ou posicionais</span>
+<span class="k-pr">&gt;&gt;&gt; </span>p[<span class="k-num">0</span>] + p[<span class="k-num">1</span>]             <span class="k-coment"># indexável como a tupla plana (11, 22)</span>
+33
+<span class="k-pr">&gt;&gt;&gt; </span>x, y = p                <span class="k-coment"># desempacota como uma tupla normal</span>
+<span class="k-pr">&gt;&gt;&gt; </span>x, y
+(11, 22)
+<span class="k-pr">&gt;&gt;&gt; </span>p.x + p.y               <span class="k-coment"># campos também acessíveis pelo nome</span>
+33
+<span class="k-pr">&gt;&gt;&gt; </span>p                       <span class="k-coment"># __repr__ legível com o estilo nome=valor</span>
+Point(x=11, y=22)
+</pre></div>
+</div>
+<p>Tuplas nomeadas são especialmente úteis para atribuir nomes de campos a tuplas de resultados retornadas pelos módulos <a href="#library/csv#module-csv"><code class="docutils">csv</code></a> ou <code class="docutils">sqlite3</code>:</p>
+<div class="py"><div><pre>EmployeeRecord = namedtuple(<span class="k-txt">'EmployeeRecord'</span>, <span class="k-txt">'name, age, title, department, paygrade'</span>)
+
+<span class="k-chave">import</span> csv
+<span class="k-chave">with</span> <span class="k-func">open</span>(<span class="k-txt">"employees.csv"</span>, newline=<span class="k-txt">""</span>) <span class="k-chave">as</span> f:
+    <span class="k-chave">for</span> emp <span class="k-chave">in</span> <span class="k-func">map</span>(EmployeeRecord._make, csv.reader(f)):
+        <span class="k-func">print</span>(emp.name, emp.title)
+
+<span class="k-chave">import</span> sqlite3
+conn = sqlite3.connect(<span class="k-txt">'/companydata'</span>)
+cursor = conn.cursor()
+cursor.execute(<span class="k-txt">'SELECT name, age, title, department, paygrade FROM employees'</span>)
+<span class="k-chave">for</span> emp <span class="k-chave">in</span> <span class="k-func">map</span>(EmployeeRecord._make, cursor.fetchall()):
+    <span class="k-func">print</span>(emp.name, emp.title)
+conn.close()
+</pre></div>
+</div>
+<p>Além dos métodos herdados das tuplas, as tuplas nomeadas oferecem suporte a três métodos adicionais e dois atributos. Para evitar conflitos com nomes de campos, os nomes de métodos e atributos começam com um sublinhado.</p>
+<dl>
+<dt class="sig" id="collections.somenamedtuple._make">
+<span class="k-chave">classmethod</span> somenamedtuple._make(<em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Método de classe que cria uma nova instância a partir de uma sequência existente ou iterável.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>t = [<span class="k-num">11</span>, <span class="k-num">22</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>Point._make(t)
+Point(x=11, y=22)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.somenamedtuple._asdict">
+somenamedtuple._asdict()</dt>
+<dd><p>Retorna um novo <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> que mapeia nomes de campo para seus respectivos valores:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p = Point(x=<span class="k-num">11</span>, y=<span class="k-num">22</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>p._asdict()
+{'x': 11, 'y': 22}
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Retorna um <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> em vez de um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> normal.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Retorna um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> regular em vez de um <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a>. A partir do Python 3.7, é garantido que os dicionários regulares sejam ordenados. Se os recursos extras de <code class="docutils">OrderedDict</code> forem necessários, a correção sugerida é converter o resultado para o tipo desejado: <code class="docutils">OrderedDict(nt._asdict())</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.somenamedtuple._replace">
+somenamedtuple._replace(<em>**kwargs</em>)</dt>
+<dd><p>Retorna uma nova instância da tupla nomeada substituindo os campos especificados por novos valores:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p = Point(x=<span class="k-num">11</span>, y=<span class="k-num">22</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>p._replace(x=<span class="k-num">33</span>)
+Point(x=33, y=22)
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> partnum, record <span class="k-chave">in</span> inventory.items():
+<span class="k-pr">... </span>    inventory[partnum] = record._replace(price=newprices[partnum], timestamp=time.now())
+</pre></div>
+</div>
+<p>Tuplas nomeadas também são suportados pela função genérica <code class="docutils">copy.replace()</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Levanta <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> em vez de <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> para argumentos nomeados inválidos.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.somenamedtuple._fields">
+somenamedtuple._fields</dt>
+<dd><p>Tupla de strings listando os nomes dos campos. Útil para introspecção e para criar novos tipos de tuplas nomeadas a partir de tuplas nomeadas existentes.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>p._fields            <span class="k-coment"># exibe os nomes de campos</span>
+('x', 'y')
+
+<span class="k-pr">&gt;&gt;&gt; </span>Color = namedtuple(<span class="k-txt">'Color'</span>, <span class="k-txt">'red green blue'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>Pixel = namedtuple(<span class="k-txt">'Pixel'</span>, Point._fields + Color._fields)
+<span class="k-pr">&gt;&gt;&gt; </span>Pixel(<span class="k-num">11</span>, <span class="k-num">22</span>, <span class="k-num">128</span>, <span class="k-num">255</span>, <span class="k-num">0</span>)
+Pixel(x=11, y=22, red=128, green=255, blue=0)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.somenamedtuple._field_defaults">
+somenamedtuple._field_defaults</dt>
+<dd><p>Dicionário mapeando nomes de campos para valores padrão.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Account = namedtuple(<span class="k-txt">'Account'</span>, [<span class="k-txt">'type'</span>, <span class="k-txt">'balance'</span>], defaults=[<span class="k-num">0</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>Account._field_defaults
+{'balance': 0}
+<span class="k-pr">&gt;&gt;&gt; </span>Account(<span class="k-txt">'premium'</span>)
+Account(type='premium', balance=0)
+</pre></div>
+</div>
+</dd></dl>
+
+<p>Para recuperar um campo cujo nome está armazenado em uma string, use a função <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">getattr</span>(p, <span class="k-txt">'x'</span>)
+11
+</pre></div>
+</div>
+<p>Para converter um dicionário em uma tupla nomeada, use o operador estrela dupla (conforme descrito em <a href="#tutorial/controlflow#tut-unpacking-arguments">Desempacotando listas de argumentos</a>):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>d = {<span class="k-txt">'x'</span>: <span class="k-num">11</span>, <span class="k-txt">'y'</span>: <span class="k-num">22</span>}
+<span class="k-pr">&gt;&gt;&gt; </span>Point(**d)
+Point(x=11, y=22)
+</pre></div>
+</div>
+<p>Como uma tupla nomeada é uma classe regular do Python, é fácil adicionar ou alterar funcionalidades com uma subclasse. Veja como adicionar um campo calculado e um formato de impressão de largura fixa:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> Point(namedtuple(<span class="k-txt">'Point'</span>, [<span class="k-txt">'x'</span>, <span class="k-txt">'y'</span>])):
+<span class="k-pr">... </span>    __slots__ = ()
+<span class="k-pr">... </span>    <span class="k-func">@property</span>
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">hypot</span>(<span class="k-func">self</span>):
+<span class="k-pr">... </span>        <span class="k-chave">return</span> (<span class="k-func">self</span>.x ** <span class="k-num">2</span> + <span class="k-func">self</span>.y ** <span class="k-num">2</span>) ** <span class="k-num">0.5</span>
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__str__</span>(<span class="k-func">self</span>):
+<span class="k-pr">... </span>        <span class="k-chave">return</span> <span class="k-txt">'Point: x=</span><span class="k-txt">%6.3f</span><span class="k-txt">  y=</span><span class="k-txt">%6.3f</span><span class="k-txt">  hypot=</span><span class="k-txt">%6.3f</span><span class="k-txt">'</span> % (<span class="k-func">self</span>.x, <span class="k-func">self</span>.y, <span class="k-func">self</span>.hypot)
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> p <span class="k-chave">in</span> Point(<span class="k-num">3</span>, <span class="k-num">4</span>), Point(<span class="k-num">14</span>, <span class="k-num">5</span>/<span class="k-num">7</span>):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(p)
+Point: x= 3.000  y= 4.000  hypot= 5.000
+Point: x=14.000  y= 0.714  hypot=14.018
+</pre></div>
+</div>
+<p>A subclasse mostrada acima define <code class="docutils">__slots__</code> como uma tupla vazia. Isso ajuda a manter baixos os requisitos de memória, evitando a criação de dicionários de instância.</p>
+<p>A criação de subclasse não é útil para adicionar novos campos armazenados. Em vez disso, simplesmente crie um novo tipo de tupla nomeado a partir do atributo <a href="#library/collections#collections.somenamedtuple._fields"><code class="docutils">_fields</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Point3D = namedtuple(<span class="k-txt">'Point3D'</span>, Point._fields + (<span class="k-txt">'z'</span>,))
+</pre></div>
+</div>
+<p>Docstrings podem ser personalizados fazendo atribuições diretas aos campos <code class="docutils">__doc__</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Book = namedtuple(<span class="k-txt">'Book'</span>, [<span class="k-txt">'id'</span>, <span class="k-txt">'title'</span>, <span class="k-txt">'authors'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>Book.__doc__ += <span class="k-txt">': Hardcover book in active collection'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Book.id.__doc__ = <span class="k-txt">'13-digit ISBN'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Book.title.__doc__ = <span class="k-txt">'Title of first printing'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Book.authors.__doc__ = <span class="k-txt">'List of authors sorted by last name'</span>
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Os docstrings de propriedade tornaram-se graváveis.</p>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<ul>
+<li><p>Veja <code class="docutils">typing.NamedTuple</code> para uma maneira de adicionar dicas de tipo para tuplas nomeadas. Ele também fornece uma notação elegante usando a palavra reservada <code class="docutils">class</code>:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Component(NamedTuple):
+    part_number: <span class="k-func">int</span>
+    weight: <span class="k-func">float</span>
+    description: Optional[<span class="k-func">str</span>] = <span class="k-chave">None</span>
+</pre></div>
+</div>
+</li>
+<li><p>Veja <code class="docutils">types.SimpleNamespace()</code> para um espaço de nomes mutável baseado em um dicionário subjacente em vez de uma tupla.</p></li>
+<li><p>O módulo <code class="docutils">dataclasses</code> fornece um decorador e funções para adicionar automaticamente métodos especiais gerados a classes definidas pelo usuário.</p></li>
+</ul>
+</div>
+</section>
+<section id="ordereddict-objects">
+<h2>Objetos <code class="docutils">OrderedDict</code></h2>
+<p>Os dicionários ordenados são como os dicionários normais, mas possuem alguns recursos extras relacionados às operações de pedido. Eles se tornaram menos importantes agora que a classe embutida <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> ganhou a capacidade de lembrar a ordem de inserção (esse novo comportamento foi garantido no Python 3.7).</p>
+<p>Algumas diferenças de <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> ainda permanecem:</p>
+<ul>
+<li><p>O <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> regular foi projetado para ser muito bom em operações de mapeamento. O rastreamento do pedido de inserção era secundário.</p></li>
+<li><p>O <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> foi projetado para ser bom em operações de reordenação. A eficiência de espaço, a velocidade de iteração e o desempenho das operações de atualização eram secundários.</p></li>
+<li><p>O algoritmo <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> pode lidar com operações de reordenação frequentes melhor do que <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>. Conforme mostrado nas receitas abaixo, isso o torna adequado para implementar vários tipos de caches LRU.</p></li>
+<li><p>A operação de igualdade para <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> verifica a ordem correspondente.</p>
+<p>Um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> regular pode emular o teste de igualdade sensível à ordem com <code class="docutils">p == q and all(k1 == k2 for k1, k2 in zip(p, q))</code>.</p>
+</li>
+<li><p>O método <a href="#library/collections#collections.OrderedDict.popitem"><code class="docutils">popitem()</code></a> de <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> tem uma assinatura diferente. Ele aceita um argumento opcional para especificar qual item será exibido.</p>
+<p>Um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> normal pode emular o <code class="docutils">od.popitem(last=True)</code> do OrderedDict com <code class="docutils">d.popitem()</code> que é garantido para exibir o (último) item mais à direita.</p>
+<p>Um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> normal pode emular o <code class="docutils">od.popitem(last=False)</code> do OrderedDict com <code class="docutils">(k := next(iter(d)), d.pop(k))</code> que retornará e remova o item mais à esquerda (primeiro), se existir.</p>
+</li>
+<li><p><a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> possui um método <a href="#library/collections#collections.OrderedDict.move_to_end"><code class="docutils">move_to_end()</code></a> para reposicionar eficientemente um elemento em um endpoint.</p>
+<p>Um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> normal pode emular o <code class="docutils">od.move_to_end(k, last=True)</code> do OrderedDict com <code class="docutils">d[k] = d.pop(k)</code> que moverá a chave e seu valor associado para a posição mais à direita (última).</p>
+<p>Um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> regular não tem um equivalente eficiente para o <code class="docutils">od.move_to_end(k, last=False)</code> do OrderedDict, que move a chave e seu valor associado para a posição mais à esquerda (primeira).</p>
+</li>
+<li><p>Até o Python 3.8, <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> não tinha um método <code class="docutils">__reversed__()</code>.</p></li>
+</ul>
+<dl>
+<dt class="sig" id="collections.OrderedDict">
+<span class="k-chave">class</span> collections.OrderedDict(<em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> collections.OrderedDict(<em>mapping</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> collections.OrderedDict(<em>iterable</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dd><p>Retorna uma instância de uma subclasse <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> que possui métodos especializados para reorganizar a ordem do dicionário.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.1.</p>
+</div>
+<dl>
+<dt class="sig" id="collections.OrderedDict.popitem">
+popitem(<em>last=True</em>)</dt>
+<dd><p>O método <a href="#library/collections#collections.OrderedDict.popitem"><code class="docutils">popitem()</code></a> para dicionários ordenados retorna e remove um par (chave, valor). Os pares são retornados na ordem <abbr>LIFO</abbr> se <em>last</em> for verdadeiro ou na ordem <abbr>FIFO</abbr> se for falso.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="collections.OrderedDict.move_to_end">
+move_to_end(<em>key</em>, <em>last=True</em>)</dt>
+<dd><p>Move uma chave <em>key</em> existente para qualquer extremidade de um dicionário ordenado. O item é movido para a extremidade direita se <em>last</em> for verdadeiro (o padrão) ou para o início se <em>último</em> for falso. Levanta <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a> se a <em>key</em> não existir:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>d = OrderedDict.fromkeys(<span class="k-txt">'abcde'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>d.move_to_end(<span class="k-txt">'b'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">''</span>.join(d)
+'acdeb'
+<span class="k-pr">&gt;&gt;&gt; </span>d.move_to_end(<span class="k-txt">'b'</span>, last=<span class="k-chave">False</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">''</span>.join(d)
+'bacde'
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<p>Além dos métodos usuais de mapeamento, dicionários ordenados também oferecem suporte a iteração reversa usando a função <a href="#builtins/functions#reversed"><code class="docutils">reversed()</code></a>.</p>
+<p id="collections-ordereddict-eq">Testes de igualdade entre objetos <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> são sensíveis à ordem e são aproximadamente equivalentes a <code class="docutils">list(od1.items())==list(od2.items())</code>.</p>
+<p>Testes de igualdade entre objetos <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> e outros objetos <code class="docutils">Mapping</code> não diferenciam a ordem como dicionários regulares. Isso permite que objetos <code class="docutils">OrderedDict</code> sejam substituídos em qualquer lugar que um dicionário regular seja usado.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Os itens, chaves e valores de <a href="#glossary#term-dictionary-view">visões</a> de <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> agora oferecem suporte a iteração reversa usando <a href="#builtins/functions#reversed"><code class="docutils">reversed()</code></a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Com a aceitação da <span id="index-10"></span><strong>PEP 468</strong>, a ordem é mantida para argumentos nomeados passados para o construtor <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> e seu método <a href="#builtins/stdtypes#dict.update"><code class="docutils">update()</code></a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Adicionado operadores de mesclagem (<code class="docutils">|</code>) e de atualização (<code class="docutils">|=</code>), especificados na <span id="index-11"></span><strong>PEP 584</strong>.</p>
+</div>
+<section id="ordereddict-examples-and-recipes">
+<h3>Exemplos e receitas de <code class="docutils">OrderedDict</code></h3>
+<p>É simples criar uma variante de dicionário ordenado que lembre a ordem em que as chaves foram inseridas pela <em>última</em> vez. Se uma nova entrada substituir uma entrada existente, a posição de inserção original será alterada e movida para o final:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> LastUpdatedOrderedDict(OrderedDict):
+    <span class="k-txt">'Store items in the order the keys were last added'</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__setitem__</span>(<span class="k-func">self</span>, key, value):
+        <span class="k-func">super</span>().<span class="k-func">__setitem__</span>(key, value)
+        <span class="k-func">self</span>.move_to_end(key)
+</pre></div>
+</div>
+<p>An <a href="#library/collections#collections.OrderedDict"><code class="docutils">OrderedDict</code></a> would also be useful for implementing
+variants of <code class="docutils">@functools.lru_cache</code>:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> collections <span class="k-chave">import</span> OrderedDict
+<span class="k-chave">from</span> time <span class="k-chave">import</span> monotonic
+
+<span class="k-chave">class</span> TimeBoundedLRU:
+    <span class="k-txt">"LRU Cache that invalidates and refreshes old entries."</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, func, maxsize=<span class="k-num">128</span>, maxage=<span class="k-num">30</span>):
+        <span class="k-func">self</span>.cache = OrderedDict()      <span class="k-coment"># { args : (timestamp, result)}</span>
+        <span class="k-func">self</span>.func = func
+        <span class="k-func">self</span>.maxsize = maxsize
+        <span class="k-func">self</span>.maxage = maxage
+
+    <span class="k-chave">def</span> <span class="k-func">__call__</span>(<span class="k-func">self</span>, *args):
+        <span class="k-chave">if</span> args <span class="k-chave">in</span> <span class="k-func">self</span>.cache:
+            <span class="k-func">self</span>.cache.move_to_end(args)
+            timestamp, result = <span class="k-func">self</span>.cache[args]
+            <span class="k-chave">if</span> monotonic() - timestamp &lt;= <span class="k-func">self</span>.maxage:
+                <span class="k-chave">return</span> result
+        result = <span class="k-func">self</span>.func(*args)
+        <span class="k-func">self</span>.cache[args] = monotonic(), result
+        <span class="k-chave">if</span> <span class="k-func">len</span>(<span class="k-func">self</span>.cache) &gt; <span class="k-func">self</span>.maxsize:
+            <span class="k-func">self</span>.cache.popitem(last=<span class="k-chave">False</span>)
+        <span class="k-chave">return</span> result
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-chave">class</span> MultiHitLRUCache:
+    <span class="k-txt">""" LRU cache that defers caching a result until</span>
+<span class="k-txt">        it has been requested multiple times.</span>
+
+<span class="k-txt">        To avoid flushing the LRU cache with one-time requests,</span>
+<span class="k-txt">        we don't cache until a request has been made more than once.</span>
+
+<span class="k-txt">    """</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, func, maxsize=<span class="k-num">128</span>, maxrequests=<span class="k-num">4096</span>, cache_after=<span class="k-num">1</span>):
+        <span class="k-func">self</span>.requests = OrderedDict()   <span class="k-coment"># { uncached_key : request_count }</span>
+        <span class="k-func">self</span>.cache = OrderedDict()      <span class="k-coment"># { cached_key : function_result }</span>
+        <span class="k-func">self</span>.func = func
+        <span class="k-func">self</span>.maxrequests = maxrequests  <span class="k-coment"># max number of uncached requests</span>
+        <span class="k-func">self</span>.maxsize = maxsize          <span class="k-coment"># max number of stored return values</span>
+        <span class="k-func">self</span>.cache_after = cache_after
+
+    <span class="k-chave">def</span> <span class="k-func">__call__</span>(<span class="k-func">self</span>, *args):
+        <span class="k-chave">if</span> args <span class="k-chave">in</span> <span class="k-func">self</span>.cache:
+            <span class="k-func">self</span>.cache.move_to_end(args)
+            <span class="k-chave">return</span> <span class="k-func">self</span>.cache[args]
+        result = <span class="k-func">self</span>.func(*args)
+        <span class="k-func">self</span>.requests[args] = <span class="k-func">self</span>.requests.get(args, <span class="k-num">0</span>) + <span class="k-num">1</span>
+        <span class="k-chave">if</span> <span class="k-func">self</span>.requests[args] &lt;= <span class="k-func">self</span>.cache_after:
+            <span class="k-func">self</span>.requests.move_to_end(args)
+            <span class="k-chave">if</span> <span class="k-func">len</span>(<span class="k-func">self</span>.requests) &gt; <span class="k-func">self</span>.maxrequests:
+                <span class="k-func">self</span>.requests.popitem(last=<span class="k-chave">False</span>)
+        <span class="k-chave">else</span>:
+            <span class="k-func">self</span>.requests.pop(args, <span class="k-chave">None</span>)
+            <span class="k-func">self</span>.cache[args] = result
+            <span class="k-chave">if</span> <span class="k-func">len</span>(<span class="k-func">self</span>.cache) &gt; <span class="k-func">self</span>.maxsize:
+                <span class="k-func">self</span>.cache.popitem(last=<span class="k-chave">False</span>)
+        <span class="k-chave">return</span> result
+</pre></div>
+</div>
+</section>
+</section>
+<section id="userdict-objects">
+<h2>Objetos <code class="docutils">UserDict</code></h2>
+<p>A classe <a href="#library/collections#collections.UserDict"><code class="docutils">UserDict</code></a> atua como um invólucro em torno de objetos do tipo dicionário. A necessidade desta classe foi parcialmente suplantada pela capacidade de criar subclasses diretamente de <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>; entretanto, essa classe pode ser mais fácil de trabalhar, pois o dicionário subjacente é acessível como atributo.</p>
+<dl>
+<dt class="sig" id="collections.UserDict">
+<span class="k-chave">class</span> collections.UserDict(<em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> collections.UserDict(<em>mapping</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> collections.UserDict(<em>iterable</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dd><p>Classe que simula um dicionário. O conteúdo da instância é mantido em um dicionário regular, acessível pelo atributo <a href="#library/collections#collections.UserDict.data"><code class="docutils">data</code></a> das instâncias <code class="docutils">UserDict</code>. Se forem fornecidos argumentos, serão usados para inicializar <code class="docutils">data</code> como um dicionário regular.</p>
+<p>Além de prover suporte aos métodos e operações de mapeamentos, as instâncias de <code class="docutils">UserDict</code> fornecem o seguinte atributo:</p>
+<dl>
+<dt class="sig" id="collections.UserDict.data">
+data</dt>
+<dd><p>Um dicionário real usado para armazenar o conteúdo da classe <a href="#library/collections#collections.UserDict"><code class="docutils">UserDict</code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="userlist-objects">
+<h2>Objetos <code class="docutils">UserList</code></h2>
+<p>Esta classe atua como um invólucro em torno de objetos de lista. É uma classe base útil para suas próprias classes semelhantes a listas, que podem herdar delas e substituir métodos existentes ou adicionar novos. Desta forma, é possível adicionar novos comportamentos às listas.</p>
+<p>A necessidade desta classe foi parcialmente suplantada pela capacidade de criar subclasses diretamente de <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>; no entanto, pode ser mais fácil trabalhar com essa classe porque a lista subjacente pode ser acessada como um atributo.</p>
+<dl>
+<dt class="sig" id="collections.UserList">
+<span class="k-chave">class</span> collections.UserList([<em>list</em>])</dt>
+<dd><p>Classe que simula uma lista. O conteúdo da instância é mantido em uma lista regular, que é acessível através do atributo <a href="#library/collections#collections.UserList.data"><code class="docutils">data</code></a> das instâncias <a href="#library/collections#collections.UserList"><code class="docutils">UserList</code></a>. O conteúdo da instância é inicialmente definido como uma cópia de <em>list</em>, padronizando a lista vazia <code class="docutils">[]</code>. <em>list</em> pode ser qualquer iterável, por exemplo, uma lista Python real ou um objeto <code class="docutils">UserList</code>.</p>
+<p>Além de prover suporte aos métodos e operações de sequências mutáveis, as instâncias <a href="#library/collections#collections.UserList"><code class="docutils">UserList</code></a> fornecem o seguinte atributo:</p>
+<dl>
+<dt class="sig" id="collections.UserList.data">
+data</dt>
+<dd><p>Um objeto <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> real usado para armazenar o conteúdo da classe <a href="#library/collections#collections.UserList"><code class="docutils">UserList</code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<p><strong>Requisitos para criar subclasse:</strong> Espera-se que as subclasses de <a href="#library/collections#collections.UserList"><code class="docutils">UserList</code></a> ofereçam um construtor que pode ser chamado sem argumentos ou com um argumento. Listar operações que retornam uma nova sequência tenta criar uma instância da classe de implementação real. Para isso, presume que o construtor pode ser chamado com um único parâmetro, que é um objeto de sequência usado como fonte de dados.</p>
+<p>Se uma classe derivada não desejar atender a este requisito, todos os métodos especiais suportados por esta classe precisarão ser substituídos; consulte as fontes para obter informações sobre os métodos que precisam ser fornecidos nesse caso.</p>
+</section>
+<section id="userstring-objects">
+<h2>Objetos <code class="docutils">UserString</code></h2>
+<p>A classe <a href="#library/collections#collections.UserString"><code class="docutils">UserString</code></a> atua como um invólucro em torno de objetos string. A necessidade desta classe foi parcialmente suplantada pela capacidade de criar subclasses diretamente de <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>; entretanto, essa classe pode ser mais fácil de trabalhar porque a string subjacente é acessível como um atributo.</p>
+<dl>
+<dt class="sig" id="collections.UserString">
+<span class="k-chave">class</span> collections.UserString(<em>seq</em>)</dt>
+<dd><p>Classe que simula um objeto string. O conteúdo da instância é mantido em um objeto string regular, que é acessível através do atributo <a href="#library/collections#collections.UserString.data"><code class="docutils">data</code></a> das instâncias <a href="#library/collections#collections.UserString"><code class="docutils">UserString</code></a>. O conteúdo da instância é inicialmente definido como uma cópia de <em>seq</em>. O argumento <em>seq</em> pode ser qualquer objeto que possa ser convertido em uma string usando a função embutida <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a>.</p>
+<p>Além de prover suporte aos métodos e operações de strings, as instâncias <a href="#library/collections#collections.UserString"><code class="docutils">UserString</code></a> fornecem o seguinte atributo:</p>
+<dl>
+<dt class="sig" id="collections.UserString.data">
+data</dt>
+<dd><p>Um objeto <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> real usado para armazenar o conteúdo da classe <a href="#library/collections#collections.UserString"><code class="docutils">UserString</code></a>.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Novos métodos <code class="docutils">__getnewargs__</code>, <code class="docutils">__rmod__</code>, <code class="docutils">casefold</code>, <code class="docutils">format_map</code>, <code class="docutils">isprintable</code> e <code class="docutils">maketrans</code>.</p>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+            <div></div>

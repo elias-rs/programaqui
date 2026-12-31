@@ -1,0 +1,929 @@
+<section id="built-in-exceptions">
+<span id="bltin-exceptions"></span><h1>Exceções embutidas</h1>
+<p id="index-0">No Python, todas as exceções devem ser instâncias de uma classe derivada de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a>. Em uma instrução <code class="docutils">try</code> com uma cláusula <code class="docutils">except</code> que menciona uma classe específica, essa cláusula também lida com qualquer classe de exceção derivada dessa classe (mas não com as classes de exceção a partir das quais <em>ela</em> é derivada). Duas classes de exceção que não são relacionadas por subclasse nunca são equivalentes, mesmo que tenham o mesmo nome.</p>
+<p id="index-1">As exceções embutidas listadas neste capítulo podem ser geradas pelo interpretador ou pelas funções embutidas. Exceto onde mencionado, eles têm um “valor associado” indicando a causa detalhada do erro. Pode ser uma string ou uma tupla de vários itens de informação (por exemplo, um código de erro e uma string que explica o código). O valor associado geralmente é passado como argumentos para o construtor da classe de exceção.</p>
+<p>O código do usuário pode gerar exceções embutidas. Isso pode ser usado para testar um manipulador de exceções ou para relatar uma condição de erro “exatamente como” a situação na qual o interpretador gera a mesma exceção; mas lembre-se de que nada impede o código do usuário de gerar um erro inadequado.</p>
+<p>As classes de exceções embutidas podem ser usadas como subclasses para definir novas exceções; Os programadores são incentivados a derivar novas exceções da classe <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> ou de uma de suas subclasses, e não de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a>. Mais informações sobre a definição de exceções estão disponíveis no Tutorial do Python em <a href="#tutorial/errors#tut-userexceptions">Exceções definidas pelo usuário</a>.</p>
+<section id="exception-context">
+<h2>Contexto da exceção</h2>
+<p id="index-2">Três atributos em objetos exceções fornecem informações sobre o contexto em que a exceção foi levantada.</p>
+<dl>
+<dt class="sig" id="BaseException.__context__">
+BaseException.__context__</dt>
+<dt class="sig" id="BaseException.__cause__">
+BaseException.__cause__</dt>
+<dt class="sig" id="BaseException.__suppress_context__">
+BaseException.__suppress_context__</dt>
+<dd><p>Ao levantar uma nova exceção enquanto outra exceção já está sendo tratada, o atributo <code class="docutils">__context__</code> da nova exceção é automaticamente definido para a exceção tratada. Uma exceção pode ser tratada quando uma cláusula <code class="docutils">except</code> ou <code class="docutils">finally</code>, ou uma instrução <code class="docutils">with</code>, é usada.</p>
+<p>Esse contexto implícito da exceção pode ser complementado com uma causa explícita usando <code class="docutils">from</code> com <code class="docutils">raise</code>:</p>
+<div class="py"><div><pre><span class="k-chave">raise</span> new_exc <span class="k-chave">from</span> original_exc
+</pre></div>
+</div>
+<p>A expressão a seguir <code class="docutils">from</code> deve ser uma exceção ou <code class="docutils">None</code>. Ela será definida como <code class="docutils">__cause__</code> na exceção levantada. A definição de <code class="docutils">__cause__</code> também define implicitamente o atributo <code class="docutils">__suppress_context__</code> como <code class="docutils">True</code>, de modo que o uso de <code class="docutils">raise new_exc from None</code> substitui efetivamente a exceção antiga pela nova para fins de exibição (por exemplo, convertendo <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a> para <a href="#builtins/exceptions#AttributeError"><code class="docutils">AttributeError</code></a>), deixando a exceção antiga disponível em <code class="docutils">__context__</code> para introspecção durante a depuração.</p>
+<p>O código de exibição padrão do traceback mostra essas exceções encadeadas, além do traceback da própria exceção. Uma exceção explicitamente encadeada em <code class="docutils">__cause__</code> sempre é mostrada quando presente. Uma exceção implicitamente encadeada em <code class="docutils">__context__</code> é mostrada apenas se <code class="docutils">__cause__</code> for <code class="docutils">None</code> e <code class="docutils">__suppress_context__</code> for falso.</p>
+<p>Em qualquer um dos casos, a exceção em si sempre é mostrada após todas as exceções encadeadas, de modo que a linha final do traceback sempre mostre a última exceção que foi levantada.</p>
+</dd></dl>
+
+</section>
+<section id="inheriting-from-built-in-exceptions">
+<h2>Herdando de exceções embutidas</h2>
+<p>O código do usuário pode criar subclasses que herdam de um tipo de exceção. É recomendado criar subclasse de apenas um tipo de exceção por vez para evitar possíveis conflitos entre como as bases tratam o atributo <code class="docutils">args</code>, bem como devido a possíveis incompatibilidades de layout de memória.</p>
+<div>
+<p>A maioria das exceções embutidas são implementadas em C para eficiência, veja: Objects/exceptions.c. Algumas têm layouts de memória personalizados, o que impossibilita a criação de uma subclasse que herda de vários tipos de exceção. O layout de memória de um tipo é um detalhe de implementação e pode mudar entre as versões do Python, levando a novos conflitos no futuro. Portanto, é recomendável evitar criar subclasses de vários tipos de exceção.</p>
+</div>
+</section>
+<section id="base-classes">
+<h2>Classes base</h2>
+<p>As seguintes exceções são usadas principalmente como classes base para outras exceções.</p>
+<dl>
+<dt class="sig" id="BaseException">
+<span class="k-chave">exception</span> BaseException</dt>
+<dd><p>A classe base para todas as exceções embutidas. Não é para ser herdada diretamente por classes definidas pelo usuário (para isso, use <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a>). Se <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> for chamado em uma instância desta classe, a representação do(s) argumento(s) para a instância será retornada ou a string vazia quando não houver argumentos.</p>
+<dl>
+<dt class="sig" id="BaseException.args">
+args</dt>
+<dd><p>A tupla de argumentos fornecidos ao construtor de exceções. Algumas exceções embutidas (como <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>) esperam um certo número de argumentos e atribuem um significado especial aos elementos dessa tupla, enquanto outras são normalmente chamadas apenas com uma única string que fornece uma mensagem de erro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BaseException.with_traceback">
+with_traceback(<em>tb</em>)</dt>
+<dd><p>Este método define <em>tb</em> como o novo traceback (situação da pilha de execução) para a exceção e retorna o objeto exceção. Era mais comumente usado antes que os recursos de encadeamento de exceções de <span id="index-21"></span><strong>PEP 3134</strong> se tornassem disponíveis. O exemplo a seguir mostra como podemos converter uma instância de <code class="docutils">SomeException</code> em uma instância de <code class="docutils">OtherException</code> enquanto preservamos o traceback. Uma vez gerado, o quadro atual é empurrado para o traceback de <code class="docutils">OtherException</code>, como teria acontecido com o traceback de <code class="docutils">SomeException</code> original se tivéssemos permitido que ele se propagasse para o chamador.</p>
+<div class="py"><div><pre><span class="k-chave">try</span>:
+    ...
+<span class="k-chave">except</span> SomeException:
+    tb = sys.exception().__traceback__
+    <span class="k-chave">raise</span> OtherException(...).with_traceback(tb)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BaseException.__traceback__">
+__traceback__</dt>
+<dd><p>Um campo gravável que contém o objeto traceback associado a esta exceção. Veja também: A instrução raise.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BaseException.add_note">
+add_note(<em>note</em>)</dt>
+<dd><p>Adiciona a string <code class="docutils">note</code> às notas da exceção que aparecem no traceback padrão após a string de exceção. Uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> é levantada se <code class="docutils">note</code> não for uma string.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BaseException.__notes__">
+__notes__</dt>
+<dd><p>Uma lista das notas desta exceção, que foram adicionadas com <a href="#builtins/exceptions#BaseException.add_note"><code class="docutils">add_note()</code></a>. Este atributo é criado quando <code class="docutils">add_note()</code> é chamado.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="Exception">
+<span class="k-chave">exception</span> Exception</dt>
+<dd><p>Todas as exceções embutidas que não saem para o sistema são derivadas dessa classe. Todas as exceções definidas pelo usuário também devem ser derivadas dessa classe.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ArithmeticError">
+<span class="k-chave">exception</span> ArithmeticError</dt>
+<dd><p>A classe base para as exceções embutidas levantadas para vários erros aritméticos: <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a>, <a href="#builtins/exceptions#ZeroDivisionError"><code class="docutils">ZeroDivisionError</code></a>, <a href="#builtins/exceptions#FloatingPointError"><code class="docutils">FloatingPointError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BufferError">
+<span class="k-chave">exception</span> BufferError</dt>
+<dd><p>Levantado quando uma operação relacionada a buffer não puder ser realizada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="LookupError">
+<span class="k-chave">exception</span> LookupError</dt>
+<dd><p>A classe base para as exceções levantadas quando uma chave ou índice usado em um mapeamento ou sequência é inválido: <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>, <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a>. Isso pode ser levantado diretamente por <code class="docutils">codecs.lookup()</code>.</p>
+</dd></dl>
+
+</section>
+<section id="concrete-exceptions">
+<h2>Exceções concretas</h2>
+<p>As seguintes exceções são as que geralmente são levantadas.</p>
+<dl>
+<dt class="sig" id="AssertionError">
+<span class="k-chave">exception</span> AssertionError</dt>
+<dd><p id="index-4">Levantado quando uma instrução <code class="docutils">assert</code> falha.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="AttributeError">
+<span class="k-chave">exception</span> AttributeError</dt>
+<dd><p>Levantado quando uma referência de atributo (consulte Referências de atributo) ou atribuição falha. (Quando um objeto não oferece suporte a referências ou atribuições de atributos, <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> é levantado.)</p>
+<p>Os argumentos somente-nomeados opcionais <em>name</em> e o <em>obj</em> definem os atributos correspondente:</p>
+<dl>
+<dt class="sig" id="AttributeError.name">
+name</dt>
+<dd><p>O nome do atributo a que se tentou obter acesso.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="AttributeError.obj">
+obj</dt>
+<dd><p>O objeto acessado pelo atributo nomeado.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado os atributos <a href="#builtins/exceptions#AttributeError.name"><code class="docutils">name</code></a> e <a href="#builtins/exceptions#AttributeError.obj"><code class="docutils">obj</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="EOFError">
+<span class="k-chave">exception</span> EOFError</dt>
+<dd><p>Levantada quando a função <a href="#builtins/functions#input"><code class="docutils">input()</code></a> atinge uma condição de fim de arquivo (EOF) sem ler nenhum dado. (Note: os métodos <code class="docutils">io.TextIOBase.read()</code> e <code class="docutils">io.IOBase.readline()</code> retornam uma string vazia quando o EOF é atingido.)</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="FloatingPointError">
+<span class="k-chave">exception</span> FloatingPointError</dt>
+<dd><p>Não usado atualmente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="GeneratorExit">
+<span class="k-chave">exception</span> GeneratorExit</dt>
+<dd><p>Levantado quando um <a href="#glossary#term-generator">gerador</a> ou uma <a href="#glossary#term-coroutine">corrotina</a> está fechado(a); veja <code class="docutils">generator.close()</code> e <code class="docutils">coroutine.close()</code>. Herda diretamente de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a> em vez de <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a>, já que tecnicamente não é um erro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ImportError">
+<span class="k-chave">exception</span> ImportError</dt>
+<dd><p>Levantada quando a instrução <code class="docutils">import</code> tem problemas ao tentar carregar um módulo. Também é gerado quando o “from list” em <code class="docutils">from ... import</code> tem um nome que não pode ser encontrado.</p>
+<p>O argumentos somente-nomeados opcionais <em>name</em> e o <em>path</em> definem o atributos correspondente:</p>
+<dl>
+<dt class="sig" id="ImportError.name">
+name</dt>
+<dd><p>O nome do módulo que tentou-se fazer a importação.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ImportError.path">
+path</dt>
+<dd><p>O caminho para qualquer arquivo que acionou a exceção.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Adicionados os atributos <a href="#builtins/exceptions#ImportError.name"><code class="docutils">name</code></a> e <a href="#builtins/exceptions#ImportError.path"><code class="docutils">path</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ModuleNotFoundError">
+<span class="k-chave">exception</span> ModuleNotFoundError</dt>
+<dd><p>Uma subclasse de <a href="#builtins/exceptions#ImportError"><code class="docutils">ImportError</code></a> que é levantada por <code class="docutils">import</code> quando um módulo não pôde ser localizado. Também é levantada quando <code class="docutils">None</code> é encontrado em <code class="docutils">sys.modules</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.6.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="IndexError">
+<span class="k-chave">exception</span> IndexError</dt>
+<dd><p>Levantada quando um índice de alguma sequência está fora do intervalo.  (Índices de fatia são truncados silenciosamente para cair num intervalo permitido; se um índice não for um inteiro, <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> é levantada.)</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="KeyError">
+<span class="k-chave">exception</span> KeyError</dt>
+<dd><p>Levantada quando uma chave de mapeamento (dicionário) não é encontrada no conjunto de chaves existentes.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="KeyboardInterrupt">
+<span class="k-chave">exception</span> KeyboardInterrupt</dt>
+<dd><p>Levantada quando um usuário aperta a tecla de interrupção (normalmente <kbd class="docutils">Control</kbd>-<kbd class="docutils">C</kbd> ou <kbd class="docutils">Delete</kbd>).  Durante a execução, uma checagem de interrupção é feita regularmente. A exceção herda de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a> para que não seja capturada acidentalmente por códigos que tratam <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> e assim evita que o interpretador saia.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Capturar uma <a href="#builtins/exceptions#KeyboardInterrupt"><code class="docutils">KeyboardInterrupt</code></a> requer consideração especial. Como pode ser levantada em pontos imprevisíveis, pode, em algumas circunstâncias, deixar o programa em execução em um estado inconsistente. Geralmente é melhor permitir que <code class="docutils">KeyboardInterrupt</code> termine o programa o mais rápido possível ou evitar levantá-la de todo. (Veja Nota sobre manipuladores de sinais e exceções.)</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="MemoryError">
+<span class="k-chave">exception</span> MemoryError</dt>
+<dd><p>Levantada quando uma operação fica sem memória mas a situação ainda pode ser recuperada (excluindo alguns objetos).  O valor associado é uma string que indica o tipo de operação (interna) que ficou sem memória. Observe que, por causa da arquitetura de gerenciamento de memória subjacente (função <code class="docutils">malloc()</code> do C), o interpretador pode não ser capaz de se recuperar completamente da situação; no entanto, levanta uma exceção para que um traceback possa ser impresso, no caso de um outro programa ser a causa.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="NameError">
+<span class="k-chave">exception</span> NameError</dt>
+<dd><p>Levantada quando um nome local ou global não é encontrado. Isso se aplica apenas a nomes não qualificados. O valor associado é uma mensagem de erro que inclui o nome que não pode ser encontrado.</p>
+<p>O argumento somente-nomeado opcional <em>name</em> define o atributo:</p>
+<dl>
+<dt class="sig" id="NameError.name">
+name</dt>
+<dd><p>O nome do variável que tentou-se fazer o acesso.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado o atributo <a href="#builtins/exceptions#NameError.name"><code class="docutils">name</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="NotImplementedError">
+<span class="k-chave">exception</span> NotImplementedError</dt>
+<dd><p>Essa exceção é derivada da <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>.  Em classes base, definidas pelo usuário, os métodos abstratos devem gerar essa exceção quando requerem que classes derivadas substituam o método, ou enquanto a classe está sendo desenvolvida, para indicar que a implementação real ainda precisa ser adicionada.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Não deve ser usada para indicar que um operador ou método não será mais suportado – nesse caso deixe o operador / método indefinido ou, se é uma subclasse, defina-o como <code class="docutils">None</code>.</p>
+</div>
+<div class="admonition">
+<p class="admonition-title">Cuidado</p>
+<p><code class="docutils">NotImplementedError</code> e <code class="docutils">NotImplemented</code> não são intercambiáveis. Esta exceção deve ser usada somente conforme descrito acima; veja <code class="docutils">NotImplemented</code> para detalhes sobre o uso correto da constante embutida.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="OSError">
+<span class="k-chave">exception</span> OSError([<em>arg</em>])</dt>
+<dt class="sig">
+<span class="k-chave">exception</span> OSError(<em>errno</em>, <em>strerror</em>[, <em>filename</em>[, <em>winerror</em>[, <em>filename2</em>]]])</dt>
+<dd><p id="index-5">Esta exceção é levantada quando uma função do sistema retorna um erro relacionado ao sistema, incluindo falhas do tipo E/S como “file not found” ou “disk full” (não para tipos de argumentos não permitidos ou outro erro acessório).</p>
+<p>A segunda forma do construtor definir os atributos correspondentes, descritos abaixo.  Os atributos usarão o valor padrão <code class="docutils">None</code> se não forem especificados.  Por compatibilidade com versões anteriores, se três argumentos são passados, o atributo <a href="#builtins/exceptions#BaseException.args"><code class="docutils">args</code></a> contêm somente uma tupla de 2 elementos, os dois primeiros argumentos do construtor.</p>
+<p>O construtor geralmente retorna uma subclasse de <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>, como descrito abaixo em <a href="#builtins/exceptions#os-exceptions">OS exceptions</a> .  A subclasse particular depende do valor final de <a href="#builtins/exceptions#OSError.errno"><code class="docutils">errno</code></a>.  Este comportamento ocorre apenas durante a construção direta ou por meio de um apelido de <code class="docutils">OSError</code>, e não é herdado na criação de subclasses.</p>
+<dl>
+<dt class="sig" id="OSError.errno">
+errno</dt>
+<dd><p>Um código de erro numérico da variável C <code class="docutils">errno</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="OSError.winerror">
+winerror</dt>
+<dd><p>No Windows, isso fornece o código de erro nativo do Windows. O atributo <a href="#builtins/exceptions#OSError.errno"><code class="docutils">errno</code></a> é então uma tradução aproximada, em termos POSIX, desse código de erro nativo.</p>
+<p>No Windows, se o argumento de construtor <em>winerror</em> for um inteiro, o atributo <a href="#builtins/exceptions#OSError.errno"><code class="docutils">errno</code></a> é determinado a partir do código de erro do Windows e o argumento <em>errno</em> é ignorado. Em outras plataformas, o argumento <em>winerror</em> é ignorado e o atributo <a href="#builtins/exceptions#OSError.winerror"><code class="docutils">winerror</code></a> não existe.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="OSError.strerror">
+strerror</dt>
+<dd><p>A mensagem de erro correspondente, conforme fornecida pelo sistema operacional. No padrão POSIX, ela é obtida por meio das funções em C <code class="docutils">strerror()</code> ou <code class="docutils">strerror_r()</code>; no Windows, utiliza-se a função <code class="docutils">FormatMessage()</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="OSError.filename">
+filename</dt>
+<dt class="sig" id="OSError.filename2">
+filename2</dt>
+<dd><p>Para exceções que envolvem um caminho do sistema de arquivos (como <a href="#builtins/functions#open"><code class="docutils">open()</code></a> ou <code class="docutils">os.unlink()</code>), <a href="#builtins/exceptions#OSError.filename"><code class="docutils">filename</code></a> é o nome do arquivo passado para a função. Para funções que envolvem dois caminhos de sistema de arquivos (como <code class="docutils">os.rename()</code>), <a href="#builtins/exceptions#OSError.filename2"><code class="docutils">filename2</code></a> corresponde ao segundo nome de arquivo passado para a função.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.3: <a href="#builtins/exceptions#EnvironmentError"><code class="docutils">EnvironmentError</code></a>, <a href="#builtins/exceptions#IOError"><code class="docutils">IOError</code></a>, <a href="#builtins/exceptions#WindowsError"><code class="docutils">WindowsError</code></a>, <code class="docutils">socket.error</code>, <code class="docutils">select.error</code> e <code class="docutils">mmap.error</code> foram fundidos em <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>, e o construtor pode retornar uma subclasse.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: O atributo <a href="#builtins/exceptions#OSError.filename"><code class="docutils">filename</code></a> agora é o nome do arquivo original passado para a função, ao invés do nome codificado ou decodificado da <a href="#glossary#term-filesystem-encoding-and-error-handler">tratador de erros e codificação do sistema de arquivos</a>. Além disso, o argumento e o atributo de construtor <em>filename2</em> foi adicionado.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="OverflowError">
+<span class="k-chave">exception</span> OverflowError</dt>
+<dd><p>Levantada quando o resultado de uma operação aritmética é muito grande para ser representada. Isso não pode ocorrer para inteiros (que prefere levantar <a href="#builtins/exceptions#MemoryError"><code class="docutils">MemoryError</code></a> a desistir). No entanto, por motivos históricos, OverflowError às vezes é levantada para inteiros que estão fora de um intervalo obrigatório. Devido à falta de padronização do tratamento de exceção de ponto flutuante em C, a maioria das operações de ponto flutuante não são verificadas.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="PythonFinalizationError">
+<span class="k-chave">exception</span> PythonFinalizationError</dt>
+<dd><p>Este exceção é derivada de <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>. É levantada quando uma operação é bloqueada durante o encerramento do interpretador e também conhecido como <a href="#glossary#term-interpreter-shutdown">finalização do Python</a>.</p>
+<p>Exemplos de operações que podem ser bloqueadas com um <a href="#builtins/exceptions#PythonFinalizationError"><code class="docutils">PythonFinalizationError</code></a> durante a finalização do Python:</p>
+<ul>
+<li><p>Criação de uma nova thread no Python.</p></li>
+<li><p><code class="docutils">União</code> de uma thread de daemon em execução.</p></li>
+<li><p><code class="docutils">os.fork()</code>.</p></li>
+</ul>
+<p>Veja também a função <code class="docutils">sys.is_finalizing()</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13: Anteriormente, uma <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> simples era levantada.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: <code class="docutils">threading.Thread.join()</code> pode agora levantar essa exceção.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="RecursionError">
+<span class="k-chave">exception</span> RecursionError</dt>
+<dd><p>Esta exceção é derivada de <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>. É levantada quando o interpretador detecta que a profundidade máxima de recursão (veja <code class="docutils">sys.getrecursionlimit()</code>) foi excedida.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5: Anteriormente, uma <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> simples era levantada.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ReferenceError">
+<span class="k-chave">exception</span> ReferenceError</dt>
+<dd><p>Esta exceção é levantada quando um intermediário de referência fraca, criado pela função <code class="docutils">weakref.proxy()</code>, é usado para acessar um atributo do referente após ter sido coletado como lixo. Para mais informações sobre referências fracas, veja o módulo <code class="docutils">weakref</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="RuntimeError">
+<span class="k-chave">exception</span> RuntimeError</dt>
+<dd><p>Levantada quando um erro é detectado e não se encaixa em nenhuma das outras categorias. O valor associado é uma string indicando o que precisamente deu errado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="StopIteration">
+<span class="k-chave">exception</span> StopIteration</dt>
+<dd><p>Levantada pela função embutida <a href="#builtins/functions#next"><code class="docutils">next()</code></a> e o método <a href="#builtins/stdtypes#iterator.__next__"><code class="docutils">__next__()</code></a> de um <a href="#glossary#term-iterator">iterador</a> para sinalizar que não há mais itens produzidos pelo iterador.</p>
+<dl>
+<dt class="sig" id="StopIteration.value">
+value</dt>
+<dd><p>O objeto exceção tem um único atributo <code class="docutils">value</code>, que é fornecido como um argumento ao construir a exceção, e o padrão é <code class="docutils">None</code>.</p>
+</dd></dl>
+
+<p>Quando uma função <a href="#glossary#term-generator">geradora</a> ou <a href="#glossary#term-coroutine">corrotina</a> retorna, uma nova instância <a href="#builtins/exceptions#StopIteration"><code class="docutils">StopIteration</code></a> é levantada, e o valor retornado pela função é usado como o parâmetro <a href="#builtins/exceptions#StopIteration.value"><code class="docutils">value</code></a> para o construtor da exceção.</p>
+<p>Se um código gerador direta ou indiretamente levantar <a href="#builtins/exceptions#StopIteration"><code class="docutils">StopIteration</code></a>, ele é convertido em uma <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a> (mantendo o <code class="docutils">StopIteration</code> como a nova causa da exceção).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Adicionado o atributo <code class="docutils">value</code> e a capacidade das funções geradoras de usá-lo para retornar um valor.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Introduzida a transformação RuntimeError via <code class="docutils">from __future__ import generator_stop</code>, consulte <span id="index-22"></span><strong>PEP 479</strong>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: Habilita <span id="index-23"></span><strong>PEP 479</strong> para todo o código por padrão: um erro <a href="#builtins/exceptions#StopIteration"><code class="docutils">StopIteration</code></a> levantado em um gerador é transformado em uma <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="StopAsyncIteration">
+<span class="k-chave">exception</span> StopAsyncIteration</dt>
+<dd><p>Deve ser levantada pelo método <code class="docutils">__anext__()</code> de um objeto <a href="#glossary#term-asynchronous-iterator">iterador assíncrono</a> para parar a iteração.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SyntaxError">
+<span class="k-chave">exception</span> SyntaxError(<em>message</em>, <em>details</em>)</dt>
+<dd><p>Levantada quando o analisador encontra um erro de sintaxe. Isso pode ocorrer em uma instrução <code class="docutils">import</code>, em uma chamada às funções embutidas <a href="#builtins/functions#compile"><code class="docutils">compile()</code></a>, <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a> ou <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a>, ou ao ler o script inicial ou entrada padrão (também interativamente).</p>
+<p>A função <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> da instância de exceção retorna apenas a mensagem de erro. Detalhes é uma tupla cujos membros também estão disponíveis como atributos separados.</p>
+<dl>
+<dt class="sig" id="SyntaxError.filename">
+filename</dt>
+<dd><p>O nome do arquivo em que ocorreu o erro de sintaxe.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SyntaxError.lineno">
+lineno</dt>
+<dd><p>Em qual número de linha no arquivo o erro ocorreu. Este é indexado em 1: a primeira linha no arquivo tem um <code class="docutils">lineno</code> de 1.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SyntaxError.offset">
+offset</dt>
+<dd><p>A coluna da linha em que ocorreu o erro. Este é indexado em 1: o primeiro caractere na linha tem um <code class="docutils">offset</code> de 1.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SyntaxError.text">
+text</dt>
+<dd><p>O texto do código-fonte envolvido no erro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SyntaxError.end_lineno">
+end_lineno</dt>
+<dd><p>Em qual número de linha no arquivo o erro ocorrido termina. Este é indexado em 1: a primeira linha no arquivo tem um <code class="docutils">lineno</code> de 1.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SyntaxError.end_offset">
+end_offset</dt>
+<dd><p>A coluna da linha final em que o erro ocorreu termina. Este é indexado em 1: o primeiro caractere na linha tem um <code class="docutils">offset</code> de 1.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionados os atributos <a href="#builtins/exceptions#SyntaxError.end_lineno"><code class="docutils">end_lineno</code></a> e <a href="#builtins/exceptions#SyntaxError.end_offset"><code class="docutils">end_offset</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="IndentationError">
+<span class="k-chave">exception</span> IndentationError</dt>
+<dd><p>Classe base para erros de sintaxe relacionados a indentação incorreta. Esta é uma subclasse de <a href="#builtins/exceptions#SyntaxError"><code class="docutils">SyntaxError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="TabError">
+<span class="k-chave">exception</span> TabError</dt>
+<dd><p>Levantada quando o indentação contém um uso inconsistente de tabulações e espaços. Esta é uma subclasse de <a href="#builtins/exceptions#IndentationError"><code class="docutils">IndentationError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SystemError">
+<span class="k-chave">exception</span> SystemError</dt>
+<dd><p>Levantada quando o interpretador encontra um erro interno, mas a situação não parece tão grave para fazer com que perca todas as esperanças. O valor associado é uma string que indica o que deu errado (em termos de baixo nível). Em <a href="#glossary#term-CPython">CPython</a>, isso pode ser causado pelo uso incorreto da API C do Python, como retornar um valor <code class="docutils">NULL</code> sem um conjunto de exceções.</p>
+<p>Se você tem certeza de que essa exceção não foi culpa sua ou de um pacote que você está usando, você deve relatar isso ao autor ou mantenedor do seu interpretador Python. Certifique-se de relatar a versão do interpretador Python (<code class="docutils">sys.version</code>; também é impresso no início de uma sessão Python interativa), a mensagem de erro exata (o valor associado da exceção) e se possível a fonte do programa que acionou o erro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SystemExit">
+<span class="k-chave">exception</span> SystemExit</dt>
+<dd><p>Esta exceção é levantada pela função <code class="docutils">sys.exit()</code>. Ele herda de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a> em vez de  <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> para que não seja acidentalmente capturado pelo código que captura <code class="docutils">Exception</code>. Isso permite que a exceção se propague corretamente e faça com que o interpretador saia. Quando não é tratado, o interpretador Python sai; nenhum traceback (situação da pilha de execução) é impresso. O construtor aceita o mesmo argumento opcional passado para <code class="docutils">sys.exit()</code>. Se o valor for um inteiro, ele especifica o status de saída do sistema (passado para a função C <code class="docutils">exit()</code>); se for <code class="docutils">None</code>, o status de saída é zero; se tiver outro tipo (como uma string), o valor do objeto é exibido e o status de saída é um.</p>
+<p>Uma chamada para <code class="docutils">sys.exit()</code> é traduzida em uma exceção para que os tratadores de limpeza (cláusulas <code class="docutils">finally</code> das instruções <code class="docutils">try</code>) possam ser executados, e para que um depurador possa executar um script sem correr o risco de perder o controle. A função <code class="docutils">os._exit()</code> pode ser usada se for absolutamente necessário sair imediatamente (por exemplo, no processo filho após uma chamada para <code class="docutils">os.fork()</code>).</p>
+<dl>
+<dt class="sig" id="SystemExit.code">
+code</dt>
+<dd><p>O status de saída ou mensagem de erro transmitida ao construtor. (O padrão é <code class="docutils">None</code>.)</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="TypeError">
+<span class="k-chave">exception</span> TypeError</dt>
+<dd><p>Levantada quando uma operação ou função é aplicada a um objeto de tipo inadequado. O valor associado é uma string que fornece detalhes sobre a incompatibilidade de tipo.</p>
+<p>Essa exceção pode ser levantada pelo código do usuário para indicar que uma tentativa de operação em um objeto não é suportada e não deveria ser. Se um objeto deve ter suporte a uma dada operação, mas ainda não forneceu uma implementação, <a href="#builtins/exceptions#NotImplementedError"><code class="docutils">NotImplementedError</code></a> é a exceção apropriada a ser levantada.</p>
+<p>Passar argumentos do tipo errado (por exemplo, passar uma <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> quando um <a href="#builtins/functions#int"><code class="docutils">int</code></a> é esperado) deve resultar em uma <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>, mas passar argumentos com o valor errado (por exemplo, um número fora dos limites esperados) deve resultar em uma <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnboundLocalError">
+<span class="k-chave">exception</span> UnboundLocalError</dt>
+<dd><p>Levantada quando uma referência é feita a uma variável local em uma função ou método, mas nenhum valor foi vinculado a essa variável. Esta é uma subclasse de <a href="#builtins/exceptions#NameError"><code class="docutils">NameError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeError">
+<span class="k-chave">exception</span> UnicodeError</dt>
+<dd><p>Levantada quando ocorre um erro de codificação ou decodificação relacionado ao Unicode. É uma subclasse de <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>.</p>
+<p><a href="#builtins/exceptions#UnicodeError"><code class="docutils">UnicodeError</code></a> possui atributos que descrevem o erro de codificação ou decodificação. Por exemplo, <code class="docutils">err.object[err.start:err.end]</code> fornece a entrada inválida específica na qual o codec falhou.</p>
+<dl>
+<dt class="sig" id="UnicodeError.encoding">
+encoding</dt>
+<dd><p>O nome da codificação que levantou o erro.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeError.reason">
+reason</dt>
+<dd><p>Uma string que descreve o erro de codec específico.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeError.object">
+object</dt>
+<dd><p>O objeto que o codec estava tentando codificar ou decodificar.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeError.start">
+start</dt>
+<dd><p>O primeiro índice de dados inválidos em <a href="#builtins/functions#object"><code class="docutils">object</code></a>.</p>
+<p>Este valor não deve ser negativo, pois é interpretado como um deslocamento absoluto, mas essa restrição não é aplicada em tempo de execução.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeError.end">
+end</dt>
+<dd><p>O índice após os últimos dados inválidos em <a href="#builtins/functions#object"><code class="docutils">object</code></a>.</p>
+<p>Este valor não deve ser negativo, pois é interpretado como um deslocamento absoluto, mas essa restrição não é aplicada em tempo de execução.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeEncodeError">
+<span class="k-chave">exception</span> UnicodeEncodeError</dt>
+<dd><p>Levantada quando ocorre um erro relacionado ao Unicode durante a codificação. É uma subclasse de <a href="#builtins/exceptions#UnicodeError"><code class="docutils">UnicodeError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeDecodeError">
+<span class="k-chave">exception</span> UnicodeDecodeError</dt>
+<dd><p>Levantada quando ocorre um erro relacionado ao Unicode durante a decodificação. É uma subclasse de <a href="#builtins/exceptions#UnicodeError"><code class="docutils">UnicodeError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeTranslateError">
+<span class="k-chave">exception</span> UnicodeTranslateError</dt>
+<dd><p>Levantada quando ocorre um erro relacionado ao Unicode durante a tradução. É uma subclasse de <a href="#builtins/exceptions#UnicodeError"><code class="docutils">UnicodeError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ValueError">
+<span class="k-chave">exception</span> ValueError</dt>
+<dd><p>Levantada quando uma operação ou função recebe um argumento que tem o tipo certo, mas um valor inadequado, e a situação não é descrita por uma exceção mais precisa, como <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ZeroDivisionError">
+<span class="k-chave">exception</span> ZeroDivisionError</dt>
+<dd><p>Levantada quando o segundo argumento de uma divisão ou operação de módulo é zero. O valor associado é uma string que indica o tipo dos operandos e a operação.</p>
+</dd></dl>
+
+<p>As seguintes exceções são mantidas para compatibilidade com versões anteriores; a partir do Python 3.3, eles são apelidos de <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>.</p>
+<dl>
+<dt class="sig" id="EnvironmentError">
+<span class="k-chave">exception</span> EnvironmentError</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="IOError">
+<span class="k-chave">exception</span> IOError</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="WindowsError">
+<span class="k-chave">exception</span> WindowsError</dt>
+<dd><p>Disponível apenas no Windows.</p>
+</dd></dl>
+
+<section id="os-exceptions">
+<h3>Exceções de sistema operacional</h3>
+<p>As seguintes exceções são subclasses de <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>, elas são levantadas dependendo do código de erro do sistema.</p>
+<dl>
+<dt class="sig" id="BlockingIOError">
+<span class="k-chave">exception</span> BlockingIOError</dt>
+<dd><p>Levantada quando uma operação bloquearia em um objeto (por exemplo, um soquete) definido para operação sem bloqueio. Corresponde a <code class="docutils">errno</code> <code class="docutils">EAGAIN</code>, <code class="docutils">EALREADY</code>, <code class="docutils">EWOULDBLOCK</code> e <code class="docutils">EINPROGRESS</code>.</p>
+<p>Além daquelas de <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>, <a href="#builtins/exceptions#BlockingIOError"><code class="docutils">BlockingIOError</code></a> pode ter mais um atributo:</p>
+<dl>
+<dt class="sig" id="BlockingIOError.characters_written">
+characters_written</dt>
+<dd><p>Um inteiro contendo o número de <strong>bytes</strong> gravados no fluxo antes de ser bloqueado. Este atributo está disponível ao usar as classes de E/S em buffer do módulo <code class="docutils">io</code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ChildProcessError">
+<span class="k-chave">exception</span> ChildProcessError</dt>
+<dd><p>Levantada quando uma operação em um processo filho falha. Corresponde a <code class="docutils">errno</code> <code class="docutils">ECHILD</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ConnectionError">
+<span class="k-chave">exception</span> ConnectionError</dt>
+<dd><p>Uma classe base para problemas relacionados à conexão.</p>
+<p>Suas subclasses são <a href="#builtins/exceptions#BrokenPipeError"><code class="docutils">BrokenPipeError</code></a>, <a href="#builtins/exceptions#ConnectionAbortedError"><code class="docutils">ConnectionAbortedError</code></a>, <a href="#builtins/exceptions#ConnectionRefusedError"><code class="docutils">ConnectionRefusedError</code></a> e <a href="#builtins/exceptions#ConnectionResetError"><code class="docutils">ConnectionResetError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BrokenPipeError">
+<span class="k-chave">exception</span> BrokenPipeError</dt>
+<dd><p>Uma subclasse de <a href="#builtins/exceptions#ConnectionError"><code class="docutils">ConnectionError</code></a>,  levantada ao tentar escrever em um encadeamento, enquanto a outra extremidade foi fechada, ou ao tentar escrever em um soquete que foi desligado para escrita. Corresponde a  <code class="docutils">errno</code> <code class="docutils">EPIPE</code> e <code class="docutils">ESHUTDOWN</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ConnectionAbortedError">
+<span class="k-chave">exception</span> ConnectionAbortedError</dt>
+<dd><p>Uma subclasse de <a href="#builtins/exceptions#ConnectionError"><code class="docutils">ConnectionError</code></a>, levantada quando uma tentativa de conexão é cancelada pelo par. Corresponde a <code class="docutils">errno</code> <code class="docutils">ECONNABORTED</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ConnectionRefusedError">
+<span class="k-chave">exception</span> ConnectionRefusedError</dt>
+<dd><p>Uma subclasse de <a href="#builtins/exceptions#ConnectionError"><code class="docutils">ConnectionError</code></a>, levantada quando uma tentativa de conexão é recusada pelo par. Corresponde a <code class="docutils">errno</code> <code class="docutils">ECONNREFUSED</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ConnectionResetError">
+<span class="k-chave">exception</span> ConnectionResetError</dt>
+<dd><p>Uma subclasse de <a href="#builtins/exceptions#ConnectionError"><code class="docutils">ConnectionError</code></a>, levantada quando uma conexão é redefinida pelo par. Corresponde a <code class="docutils">errno</code> <code class="docutils">ECONNRESET</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="FileExistsError">
+<span class="k-chave">exception</span> FileExistsError</dt>
+<dd><p>Levantada ao tentar criar um arquivo ou diretório que já existe. Corresponde a <code class="docutils">errno</code> <code class="docutils">EEXIST</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="FileNotFoundError">
+<span class="k-chave">exception</span> FileNotFoundError</dt>
+<dd><p>Levantada quando um arquivo ou diretório é solicitado, mas não existe. Corresponde a <code class="docutils">errno</code> <code class="docutils">ENOENT</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="InterruptedError">
+<span class="k-chave">exception</span> InterruptedError</dt>
+<dd><p>Levantada quando uma chamada do sistema é interrompida por um sinal de entrada. Corresponde a <code class="docutils">errno</code> <code class="docutils">EINTR</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Python agora tenta novamente as chamadas de sistema quando uma delas é interrompida por um sinal, exceto se o tratador de sinal levantar uma exceção (veja <span id="index-24"></span><strong>PEP 475</strong> para a justificativa), em vez de levantar <a href="#builtins/exceptions#InterruptedError"><code class="docutils">InterruptedError</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="IsADirectoryError">
+<span class="k-chave">exception</span> IsADirectoryError</dt>
+<dd><p>Levantada quando uma operação de arquivo (como <code class="docutils">os.remove()</code>) é solicitada em um diretório. Corresponde a <code class="docutils">errno</code> <code class="docutils">EISDIR</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="NotADirectoryError">
+<span class="k-chave">exception</span> NotADirectoryError</dt>
+<dd><p>Levantada quando uma operação de diretório (como <code class="docutils">os.listdir()</code>) é solicitada em algo que não é um diretório. Na maioria das plataformas POSIX, ela também pode ser levantada se uma operação tentar abrir ou percorrer um arquivo não pertencente ao diretório como se fosse um diretório. Corresponde a <code class="docutils">errno</code> <code class="docutils">ENOTDIR</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="PermissionError">
+<span class="k-chave">exception</span> PermissionError</dt>
+<dd><p>Levantada ao tentar executar uma operação sem os direitos de acesso adequados - por exemplo, permissões do sistema de arquivos. Corresponde a <code class="docutils">errno</code> <code class="docutils">EACCES</code>, <code class="docutils">EPERM</code>, e <code class="docutils">ENOTCAPABLE</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11.1: <code class="docutils">ENOTCAPABLE</code> do WASI agora é mapeado para <a href="#builtins/exceptions#PermissionError"><code class="docutils">PermissionError</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ProcessLookupError">
+<span class="k-chave">exception</span> ProcessLookupError</dt>
+<dd><p>Levantada quando um determinado processo não existe. Corresponde a <code class="docutils">errno</code> <code class="docutils">ESRCH</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="TimeoutError">
+<span class="k-chave">exception</span> TimeoutError</dt>
+<dd><p>Levantada quando uma função do sistema expirou no nível do sistema. Corresponde a <code class="docutils">errno</code> <code class="docutils">ETIMEDOUT</code>.</p>
+</dd></dl>
+
+<div class="versionadded">
+<p>Adicionado na versão 3.3: Todas as subclasses de <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> acima foram adicionadas.</p>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p><span id="index-25"></span><strong>PEP 3151</strong> - Reorganiza a hierarquia de exceções  de SO e E/S</p>
+</div>
+</section>
+</section>
+<section id="warnings">
+<span id="warning-categories-as-exceptions"></span><h2>Avisos</h2>
+<p>As seguintes exceções são usadas como categorias de aviso; veja a documentação de Categorias de avisos para mais detalhes.</p>
+<dl>
+<dt class="sig" id="Warning">
+<span class="k-chave">exception</span> Warning</dt>
+<dd><p>Classe base para categorias de aviso.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UserWarning">
+<span class="k-chave">exception</span> UserWarning</dt>
+<dd><p>Classe base para avisos gerados pelo código do usuário.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="DeprecationWarning">
+<span class="k-chave">exception</span> DeprecationWarning</dt>
+<dd><p>Classe base para avisos sobre recursos descontinuados destinados a outros desenvolvedores Python.</p>
+<p>Ignorado pelos filtros de aviso padrão, exceto no módulo <code class="docutils">__main__</code> (<span id="index-26"></span><strong>PEP 565</strong>). Habilitar o Modo de Desenvolvimento do Python exibe este aviso.</p>
+<p>A política de descontinuação está descrita na <span id="index-27"></span><strong>PEP 387</strong>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="PendingDeprecationWarning">
+<span class="k-chave">exception</span> PendingDeprecationWarning</dt>
+<dd><p>Classe base para avisos sobre recursos obsoletos que devem ser descontinuados no futuro, mas ainda não foram.</p>
+<p>Esta classe raramente é usada para emitir um aviso de possível descontinuação futura, é incomum, e <a href="#builtins/exceptions#DeprecationWarning"><code class="docutils">DeprecationWarning</code></a> é preferível para descontinuações já ativas.</p>
+<p>Ignorado pelos filtros de aviso padrão. Habilitar o Modo de Desenvolvimento do Python exibe este aviso.</p>
+<p>A política de descontinuação está descrita na <span id="index-28"></span><strong>PEP 387</strong>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="SyntaxWarning">
+<span class="k-chave">exception</span> SyntaxWarning</dt>
+<dd><p>Classe base para avisos sobre sintaxe duvidosa.</p>
+<p>Este aviso é tipicamente emitido ao compilar código-fonte Python e, normalmente, não será exibido ao executar código já compilado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="RuntimeWarning">
+<span class="k-chave">exception</span> RuntimeWarning</dt>
+<dd><p>Classe base para avisos sobre comportamento duvidoso de tempo de execução.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="FutureWarning">
+<span class="k-chave">exception</span> FutureWarning</dt>
+<dd><p>Classe base para avisos sobre recursos descontinuados destinados a usuários finais de aplicações escritas em Python.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ImportWarning">
+<span class="k-chave">exception</span> ImportWarning</dt>
+<dd><p>Classe base para avisos sobre prováveis erros na importação de módulos.</p>
+<p>Ignorado pelos filtros de aviso padrão. Habilitar o Modo de Desenvolvimento do Python exibe este aviso.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="UnicodeWarning">
+<span class="k-chave">exception</span> UnicodeWarning</dt>
+<dd><p>Classe base para avisos relacionados a Unicode.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="EncodingWarning">
+<span class="k-chave">exception</span> EncodingWarning</dt>
+<dd><p>Classe base para avisos relacionados a codificações.</p>
+<p>Veja Ativar EncodingWarning para detalhes.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BytesWarning">
+<span class="k-chave">exception</span> BytesWarning</dt>
+<dd><p>Classe base para avisos relacionados a <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> e <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ResourceWarning">
+<span class="k-chave">exception</span> ResourceWarning</dt>
+<dd><p>Classe base para avisos relacionados ao uso de recursos.</p>
+<p>Ignorado pelos filtros de aviso padrão. Habilitar o Modo de Desenvolvimento do Python exibe este aviso.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="exception-groups">
+<span id="lib-exception-groups"></span><h2>Grupos de exceções</h2>
+<p>Os itens a seguir são usados quando é necessário levantar várias exceções não relacionadas. Eles fazem parte da hierarquia de exceção, portanto, podem ser tratados com <code class="docutils">except</code> como todas as outras exceções. Além disso, eles são reconhecidos por <code class="docutils">except*</code>, que corresponde aos seus subgrupos com base nos tipos de exceções contidas.</p>
+<dl>
+<dt class="sig" id="ExceptionGroup">
+<span class="k-chave">exception</span> ExceptionGroup(<em>msg</em>, <em>excs</em>)</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="BaseExceptionGroup">
+<span class="k-chave">exception</span> BaseExceptionGroup(<em>msg</em>, <em>excs</em>)</dt>
+<dd><p>Ambos os tipos de exceção agrupam as exceções na sequência <code class="docutils">excs</code>. O parâmetro <code class="docutils">msg</code> deve ser uma string. A diferença entre as duas classes é que <a href="#builtins/exceptions#BaseExceptionGroup"><code class="docutils">BaseExceptionGroup</code></a> estende <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a> e pode envolver qualquer exceção, enquanto <a href="#builtins/exceptions#ExceptionGroup"><code class="docutils">ExceptionGroup</code></a> estende <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> e pode agrupar apenas subclasses de <code class="docutils">Exception</code>. Este design é para que <code class="docutils">except Exception</code> capture um <code class="docutils">ExceptionGroup</code> mas não <code class="docutils">BaseExceptionGroup</code>.</p>
+<p>O construtor de <a href="#builtins/exceptions#BaseExceptionGroup"><code class="docutils">BaseExceptionGroup</code></a> retorna uma <a href="#builtins/exceptions#ExceptionGroup"><code class="docutils">ExceptionGroup</code></a> ao invés de uma <code class="docutils">BaseExceptionGroup</code> se todas as exceções contidas forem instâncias de <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a>, então ela pode ser usada para tornar a seleção automática. O construtor de <code class="docutils">ExceptionGroup</code>, por outro lado, levanta <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> se qualquer exceção contida não for uma subclasse de <code class="docutils">Exception</code>.</p>
+<p>Grupos de exceções são genéricos em relação ao tipo das exceções que contêm.</p>
+<div>
+<p>O parâmetro <code class="docutils">excs</code> pode ser qualquer sequência, mas as listas e as tuplas são processadas aqui de forma mais eficiente. Para otimizar o desempenho, passe uma tupla como <code class="docutils">excs</code>.</p>
+</div>
+<dl>
+<dt class="sig" id="BaseExceptionGroup.message">
+message</dt>
+<dd><p>O argumento <code class="docutils">msg</code> para o construtor. Este é um atributo somente leitura.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BaseExceptionGroup.exceptions">
+exceptions</dt>
+<dd><p>Uma tupla de exceções na sequência <code class="docutils">excs</code> passada ao construtor. Este é um atributo somente leitura.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BaseExceptionGroup.subgroup">
+subgroup(<em>condition</em>)</dt>
+<dd><p>Retorna um grupo de exceções que contém apenas as exceções do grupo atual que correspondam à condição <em>condition</em>, ou <code class="docutils">None</code> se o resultado estiver vazio.</p>
+<p>A condição pode ser um tipo de exceção ou uma tupla de tipos de exceção. Nesse caso, cada exceção é verificada pela mesma regra usada em uma cláusula de <code class="docutils">except</code>. A condição também pode ser um chamável (diferente de um objeto de tipo) que aceita uma exceção como único argumento e retorna verdadeiro se a exceção estiver no subgrupo.</p>
+<p>A estrutura de aninhamento da exceção atual é preservada no resultado, assim como os valores de seus campos <a href="#builtins/exceptions#BaseExceptionGroup.message"><code class="docutils">message</code></a>, <a href="#builtins/exceptions#BaseException.__traceback__"><code class="docutils">__traceback__</code></a>, <a href="#builtins/exceptions#BaseException.__cause__"><code class="docutils">__cause__</code></a>, <a href="#builtins/exceptions#BaseException.__context__"><code class="docutils">__context__</code></a> e <a href="#builtins/exceptions#BaseException.__notes__"><code class="docutils">__notes__</code></a>. Grupos aninhados vazios são omitidos do resultado.</p>
+<p>A condição é verificada para todas as exceções no grupo de exceções aninhadas, incluindo o nível superior e quaisquer grupos de exceções aninhadas. Se a condição for verdadeira para esse grupo de exceções, ela será incluída no resultado por completo.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13: <code class="docutils">condition</code> pode ser qualquer chamável que não seja um objeto de tipo.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BaseExceptionGroup.split">
+split(<em>condition</em>)</dt>
+<dd><p>Como <a href="#builtins/exceptions#BaseExceptionGroup.subgroup"><code class="docutils">subgroup()</code></a>, mas retorna o par <code class="docutils">(match, rest)</code> em que <code class="docutils">match</code> é <code class="docutils">subgroup(condition)</code> e <code class="docutils">rest</code> é a parte restante não correspondente.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="BaseExceptionGroup.derive">
+derive(<em>excs</em>)</dt>
+<dd><p>Retorna um grupo de exceções com o mesmo <a href="#builtins/exceptions#BaseExceptionGroup.message"><code class="docutils">message</code></a>, mas que agrupa as exceções em <code class="docutils">excs</code>.</p>
+<p>Este método é usado por <a href="#builtins/exceptions#BaseExceptionGroup.subgroup"><code class="docutils">subgroup()</code></a> e <a href="#builtins/exceptions#BaseExceptionGroup.split"><code class="docutils">split()</code></a>, que são usados em vários contextos para dividir um grupo de exceções. Uma subclasse precisa substituí-la para fazer com que <code class="docutils">subgroup()</code> e <code class="docutils">split()</code> retornem instâncias da subclasse em vez de <a href="#builtins/exceptions#ExceptionGroup"><code class="docutils">ExceptionGroup</code></a>.</p>
+<p><a href="#builtins/exceptions#BaseExceptionGroup.subgroup"><code class="docutils">subgroup()</code></a> e <a href="#builtins/exceptions#BaseExceptionGroup.split"><code class="docutils">split()</code></a> copiam os campos <a href="#builtins/exceptions#BaseException.__traceback__"><code class="docutils">__traceback__</code></a>, <a href="#builtins/exceptions#BaseException.__cause__"><code class="docutils">__cause__</code></a>, <a href="#builtins/exceptions#BaseException.__context__"><code class="docutils">__context__</code></a> e <a href="#builtins/exceptions#BaseException.__notes__"><code class="docutils">__notes__</code></a> do grupo de exceções original para o retornado por <a href="#builtins/exceptions#BaseExceptionGroup.derive"><code class="docutils">derive()</code></a>, então esses campos não precisam ser atualizados por <code class="docutils">derive()</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> MyGroup(ExceptionGroup):
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">derive</span>(<span class="k-func">self</span>, excs):
+<span class="k-pr">... </span>        <span class="k-chave">return</span> MyGroup(<span class="k-func">self</span>.message, excs)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>e = MyGroup(<span class="k-txt">"eg"</span>, [<span class="k-func">ValueError</span>(<span class="k-num">1</span>), <span class="k-func">TypeError</span>(<span class="k-num">2</span>)])
+<span class="k-pr">&gt;&gt;&gt; </span>e.add_note(<span class="k-txt">"a note"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>e.__context__ = <span class="k-func">Exception</span>(<span class="k-txt">"context"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>e.__cause__ = <span class="k-func">Exception</span>(<span class="k-txt">"cause"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>   <span class="k-chave">raise</span> e
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">Exception</span> <span class="k-chave">as</span> e:
+<span class="k-pr">... </span>   exc = e
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>match, rest = exc.split(<span class="k-func">ValueError</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>exc, exc.__context__, exc.__cause__, exc.__notes__
+(MyGroup('eg', [ValueError(1), TypeError(2)]), Exception('context'), Exception('cause'), ['a note'])
+<span class="k-pr">&gt;&gt;&gt; </span>match, match.__context__, match.__cause__, match.__notes__
+(MyGroup('eg', [ValueError(1)]), Exception('context'), Exception('cause'), ['a note'])
+<span class="k-pr">&gt;&gt;&gt; </span>rest, rest.__context__, rest.__cause__, rest.__notes__
+(MyGroup('eg', [TypeError(2)]), Exception('context'), Exception('cause'), ['a note'])
+<span class="k-pr">&gt;&gt;&gt; </span>exc.__traceback__ <span class="k-chave">is</span> match.__traceback__ <span class="k-chave">is</span> rest.__traceback__
+True
+</pre></div>
+</div>
+</dd></dl>
+
+<p>Observe que <a href="#builtins/exceptions#BaseExceptionGroup"><code class="docutils">BaseExceptionGroup</code></a> define <code class="docutils">__new__()</code>, então subclasses que precisam de uma assinatura de construtor diferente precisam substituir isso em vez de <code class="docutils">__init__()</code>. Por exemplo, a seguir definimos uma subclasse de grupo de exceções que aceita um exit_code e constrói a mensagem do grupo a partir dele.</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Errors(ExceptionGroup):
+   <span class="k-chave">def</span> <span class="k-func">__new__</span>(<span class="k-func">cls</span>, errors, exit_code):
+      <span class="k-func">self</span> = <span class="k-func">super</span>().<span class="k-func">__new__</span>(Errors, <span class="k-txt">f</span><span class="k-txt">"exit code: </span><span class="k-txt">{</span>exit_code<span class="k-txt">}</span><span class="k-txt">"</span>, errors)
+      <span class="k-func">self</span>.exit_code = exit_code
+      <span class="k-chave">return</span> <span class="k-func">self</span>
+
+   <span class="k-chave">def</span> <span class="k-func">derive</span>(<span class="k-func">self</span>, excs):
+      <span class="k-chave">return</span> Errors(excs, <span class="k-func">self</span>.exit_code)
+</pre></div>
+</div>
+<p>Como <a href="#builtins/exceptions#ExceptionGroup"><code class="docutils">ExceptionGroup</code></a>, qualquer subclasse de <a href="#builtins/exceptions#BaseExceptionGroup"><code class="docutils">BaseExceptionGroup</code></a> que também seja uma subclasse de <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> só pode agrupar instâncias de <code class="docutils">Exception</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.11.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="exception-hierarchy">
+<h2>Hierarquia das exceções</h2>
+<p>A hierarquia de classes para exceções embutidas é:</p>
+<div><div><pre>BaseException
+ ├── BaseExceptionGroup
+ ├── GeneratorExit
+ ├── KeyboardInterrupt
+ ├── SystemExit
+ └── Exception
+      ├── ArithmeticError
+      │    ├── FloatingPointError
+      │    ├── OverflowError
+      │    └── ZeroDivisionError
+      ├── AssertionError
+      ├── AttributeError
+      ├── BufferError
+      ├── EOFError
+      ├── ExceptionGroup [BaseExceptionGroup]
+      ├── ImportError
+      │    └── ModuleNotFoundError
+      ├── LookupError
+      │    ├── IndexError
+      │    └── KeyError
+      ├── MemoryError
+      ├── NameError
+      │    └── UnboundLocalError
+      ├── OSError
+      │    ├── BlockingIOError
+      │    ├── ChildProcessError
+      │    ├── ConnectionError
+      │    │    ├── BrokenPipeError
+      │    │    ├── ConnectionAbortedError
+      │    │    ├── ConnectionRefusedError
+      │    │    └── ConnectionResetError
+      │    ├── FileExistsError
+      │    ├── FileNotFoundError
+      │    ├── InterruptedError
+      │    ├── IsADirectoryError
+      │    ├── NotADirectoryError
+      │    ├── PermissionError
+      │    ├── ProcessLookupError
+      │    └── TimeoutError
+      ├── ReferenceError
+      ├── RuntimeError
+      │    ├── NotImplementedError
+      │    ├── PythonFinalizationError
+      │    └── RecursionError
+      ├── StopAsyncIteration
+      ├── StopIteration
+      ├── SyntaxError
+      │    └── IndentationError
+      │         └── TabError
+      ├── SystemError
+      ├── TypeError
+      ├── ValueError
+      │    └── UnicodeError
+      │         ├── UnicodeDecodeError
+      │         ├── UnicodeEncodeError
+      │         └── UnicodeTranslateError
+      └── Warning
+           ├── BytesWarning
+           ├── DeprecationWarning
+           ├── EncodingWarning
+           ├── FutureWarning
+           ├── ImportWarning
+           ├── PendingDeprecationWarning
+           ├── ResourceWarning
+           ├── RuntimeWarning
+           ├── SyntaxWarning
+           ├── UnicodeWarning
+           └── UserWarning
+</pre></div>
+</div>
+</section>
+</section>
+
+            <div></div>

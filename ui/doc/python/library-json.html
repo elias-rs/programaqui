@@ -1,0 +1,604 @@
+<section id="module-json">
+<span id="json-json-encoder-and-decoder"></span><h1><code class="docutils">json</code> — Codificador e decodificador JSON</h1>
+<p><strong>Código-fonte:</strong> Lib/json/__init__.py</p>
+<hr class="docutils">
+<p>JSON (JavaScript Object Notation), especificado pelo <span id="index-10"></span><strong>RFC 7159</strong> (que tornou o <span id="index-11"></span><strong>RFC 4627</strong> obsoleta) e pelo ECMA-404, é um formato leve de troca de dados inspirado pela sintaxe de objeto JavaScript (embora não seja um subconjunto estrito de JavaScript <a href="#library/json#rfc-errata">[1]</a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O termo “objeto” no contexto do processamento JSON em Python pode ser ambíguo. Todos os valores em Python são objetos. Em JSON, um objeto se refere a qualquer dado entre chaves, semelhante a um dicionário Python.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>Tenha cuidado quando estiver analisando dados JSON de fontes não-confiáveis. Uma string JSON maliciosa pode fazer o decodificador consumir recursos consideráveis de CPU e memória. É recomendado limitar o tamanho do dado a ser analisado.</p>
+</div>
+<p>Este módulo expõe uma API familiar para pessoas usuárias dos módulos <code class="docutils">marshal</code> e <code class="docutils">pickle</code> da biblioteca padrão.</p>
+<p>Codificação de hierarquias básicas de objetos Python:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> json
+<span class="k-pr">&gt;&gt;&gt; </span>json.dumps([<span class="k-txt">'foo'</span>, {<span class="k-txt">'bar'</span>: (<span class="k-txt">'baz'</span>, <span class="k-chave">None</span>, <span class="k-num">1.0</span>, <span class="k-num">2</span>)}])
+'["foo", {"bar": ["baz", null, 1.0, 2]}]'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(json.dumps(<span class="k-txt">"</span><span class="k-txt">\"</span><span class="k-txt">foo</span><span class="k-txt">\b</span><span class="k-txt">ar"</span>))
+"\"foo\bar"
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(json.dumps(<span class="k-txt">'</span><span class="k-txt">\u1234</span><span class="k-txt">'</span>))
+"\u1234"
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(json.dumps(<span class="k-txt">'</span><span class="k-txt">\\</span><span class="k-txt">'</span>))
+"\\"
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(json.dumps({<span class="k-txt">"c"</span>: <span class="k-num">0</span>, <span class="k-txt">"b"</span>: <span class="k-num">0</span>, <span class="k-txt">"a"</span>: <span class="k-num">0</span>}, sort_keys=<span class="k-chave">True</span>))
+{"a": 0, "b": 0, "c": 0}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> io <span class="k-chave">import</span> StringIO
+<span class="k-pr">&gt;&gt;&gt; </span>io = StringIO()
+<span class="k-pr">&gt;&gt;&gt; </span>json.dump([<span class="k-txt">'streaming API'</span>], io)
+<span class="k-pr">&gt;&gt;&gt; </span>io.getvalue()
+'["streaming API"]'
+</pre></div>
+</div>
+<p>Codificação compacta:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> json
+<span class="k-pr">&gt;&gt;&gt; </span>json.dumps([<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, {<span class="k-txt">'4'</span>: <span class="k-num">5</span>, <span class="k-txt">'6'</span>: <span class="k-num">7</span>}], separators=(<span class="k-txt">','</span>, <span class="k-txt">':'</span>))
+'[1,2,3,{"4":5,"6":7}]'
+</pre></div>
+</div>
+<p>Saída bonita:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> json
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(json.dumps({<span class="k-txt">'6'</span>: <span class="k-num">7</span>, <span class="k-txt">'4'</span>: <span class="k-num">5</span>}, sort_keys=<span class="k-chave">True</span>, indent=<span class="k-num">4</span>))
+{
+    "4": 5,
+    "6": 7
+}
+</pre></div>
+</div>
+<p>Personalizando em codificação de objeto JSON:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> json
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">custom_json</span>(obj):
+<span class="k-pr">... </span>    <span class="k-chave">if</span> <span class="k-func">isinstance</span>(obj, <span class="k-func">complex</span>):
+<span class="k-pr">... </span>        <span class="k-chave">return</span> {<span class="k-txt">'__complex__'</span>: <span class="k-chave">True</span>, <span class="k-txt">'real'</span>: obj.real, <span class="k-txt">'imag'</span>: obj.imag}
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">TypeError</span>(<span class="k-txt">f</span><span class="k-txt">'Cannot serialize object of </span><span class="k-txt">{</span><span class="k-func">type</span>(obj)<span class="k-txt">}</span><span class="k-txt">'</span>)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>json.dumps(<span class="k-num">1</span> + <span class="k-num">2</span>j, default=custom_json)
+'{"__complex__": true, "real": 1.0, "imag": 2.0}'
+</pre></div>
+</div>
+<p>Decodificando JSON:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> json
+<span class="k-pr">&gt;&gt;&gt; </span>json.loads(<span class="k-txt">'["foo", {"bar":["baz", null, 1.0, 2]}]'</span>)
+['foo', {'bar': ['baz', None, 1.0, 2]}]
+<span class="k-pr">&gt;&gt;&gt; </span>json.loads(<span class="k-txt">'"</span><span class="k-txt">\\</span><span class="k-txt">"foo</span><span class="k-txt">\\</span><span class="k-txt">bar"'</span>)
+'"foo\x08ar'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> io <span class="k-chave">import</span> StringIO
+<span class="k-pr">&gt;&gt;&gt; </span>io = StringIO(<span class="k-txt">'["streaming API"]'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>json.load(io)
+['streaming API']
+</pre></div>
+</div>
+<p>Personalizando em decodificação de objeto JSON:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> json
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">as_complex</span>(dct):
+<span class="k-pr">... </span>    <span class="k-chave">if</span> <span class="k-txt">'__complex__'</span> <span class="k-chave">in</span> dct:
+<span class="k-pr">... </span>        <span class="k-chave">return</span> <span class="k-func">complex</span>(dct[<span class="k-txt">'real'</span>], dct[<span class="k-txt">'imag'</span>])
+<span class="k-pr">... </span>    <span class="k-chave">return</span> dct
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>json.loads(<span class="k-txt">'{"__complex__": true, "real": 1, "imag": 2}'</span>,
+<span class="k-pr">... </span>    object_hook=as_complex)
+(1+2j)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> decimal
+<span class="k-pr">&gt;&gt;&gt; </span>json.loads(<span class="k-txt">'1.1'</span>, parse_float=decimal.Decimal)
+Decimal('1.1')
+</pre></div>
+</div>
+<p>Estendendo <a href="#library/json#json.JSONEncoder"><code class="docutils">JSONEncoder</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> json
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> ComplexEncoder(json.JSONEncoder):
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">default</span>(<span class="k-func">self</span>, obj):
+<span class="k-pr">... </span>        <span class="k-chave">if</span> <span class="k-func">isinstance</span>(obj, <span class="k-func">complex</span>):
+<span class="k-pr">... </span>            <span class="k-chave">return</span> [obj.real, obj.imag]
+<span class="k-pr">... </span>        <span class="k-coment"># Let the base class default method raise the TypeError</span>
+<span class="k-pr">... </span>        <span class="k-chave">return</span> <span class="k-func">super</span>().default(obj)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>json.dumps(<span class="k-num">2</span> + <span class="k-num">1</span>j, <span class="k-func">cls</span>=ComplexEncoder)
+'[2.0, 1.0]'
+<span class="k-pr">&gt;&gt;&gt; </span>ComplexEncoder().encode(<span class="k-num">2</span> + <span class="k-num">1</span>j)
+'[2.0, 1.0]'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(ComplexEncoder().iterencode(<span class="k-num">2</span> + <span class="k-num">1</span>j))
+['[2.0', ', 1.0', ']']
+</pre></div>
+</div>
+<p>Usando <code class="docutils">json</code> para validar a partir do console e exibir formatado:</p>
+<div><div><pre><span class="k-pr">$ </span><span class="k-func">echo</span> <span class="k-txt">'{"json":"obj"}'</span> | python -m json
+{
+    "json": "obj"
+}
+<span class="k-pr">$ </span><span class="k-func">echo</span> <span class="k-txt">'{1.2:3.4}'</span> | python -m json
+Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+</pre></div>
+</div>
+<p>Veja <a href="#library/json#json-commandline">Interface de linha de comando</a> para a documentação detalhada.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>JSON é um subconjunto do YAML 1.2. O JSON gerado pelas definições padrões desse módulo (particularmente, o valor padrão dos <em>separadores</em>) é também um subconjunto do YAML 1.0 e 1.1. Esse módulo pode, portanto, também ser usado como serializador YAML.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O codificador e o decodificador do módulo preservam a ordem de entrada e saída por padrão. A ordem só é perdida se os contêineres subjacentes estão desordenados.</p>
+</div>
+<section id="basic-usage">
+<h2>Uso básico</h2>
+<dl>
+<dt class="sig" id="json.dump">
+json.dump(<em>obj</em>, <em>fp</em>, <em><abbr>*</abbr></em>, <em>skipkeys=False</em>, <em>ensure_ascii=True</em>, <em>check_circular=True</em>, <em>allow_nan=True</em>, <em>cls=None</em>, <em>indent=None</em>, <em>separators=None</em>, <em>default=None</em>, <em>sort_keys=False</em>, <em>**kw</em>)</dt>
+<dd><p>Serializa um <em>obj</em> como um stream JSON formatado para <em>fp</em> (um <a href="#glossary#term-file-like-object">objeto arquivo ou similar</a> com suporte a <code class="docutils">.write()</code>) usando essa <a href="#library/json#py-to-json-table">tabela de conversão de Python para JSON</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Diferente de <code class="docutils">pickle</code> e <code class="docutils">marshal</code>, JSON não é um protocolo com datagrama, assim tentar serializar múltiplos objetos com chamadas repetidas para <a href="#library/json#json.dump"><code class="docutils">dump()</code></a> usando o mesmo <em>fp</em> resultará em um arquivo JSON inválido.</p>
+</div>
+<dl>
+<dt>Parâmetros:</dt>
+<dd><ul>
+<li><p><strong>obj</strong> (<a href="#builtins/functions#object"><em>object</em></a>) – O objeto Python a ser serializado.</p></li>
+<li><p><strong>fp</strong> (<a href="#glossary#term-file-like-object">file-like object</a>) – O objeto arquivo ou similar <em>obj</em> para o qual será serializado. O módulo <code class="docutils">json</code> sempre produz objetos <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, e não objetos <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>. Dessa forma, <code class="docutils">fp.write()</code> precisa ter suporte para entradas <code class="docutils">str</code>.</p></li>
+<li><p><strong>skipkeys</strong> (<a href="#builtins/functions#bool"><em>bool</em></a>) – Se <code class="docutils">True</code>, as chaves que não forem de um tipo básico (<a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, <a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <code class="docutils">bool</code>, <code class="docutils">None</code>) serão ignoradas ao invés de levantar uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>. Padrão <code class="docutils">False</code>.</p></li>
+<li><p><strong>ensure_ascii</strong> (<a href="#builtins/functions#bool"><em>bool</em></a>) – Se definido como <code class="docutils">True</code> (o padrão), a saída terá todos os caracteres não ASCII e não imprimíveis recebidos escapados. Se definido como <code class="docutils">False</code>, todos os caracteres serão exibidos como estão, exceto os caracteres que devem ser escapados: aspas, barra invertida e os caracteres de controle U+0000 a U+001F.</p></li>
+<li><p><strong>check_circular</strong> (<a href="#builtins/functions#bool"><em>bool</em></a>) – Se <code class="docutils">False</code>, a verificação de referência circular for de tipos contêineres é ignorada e uma referência circular resultará em uma exceção <a href="#builtins/exceptions#RecursionError"><code class="docutils">RecursionError</code></a> (ou pior). Padrão <code class="docutils">True</code>.</p></li>
+<li><p><strong>allow_nan</strong> (<a href="#builtins/functions#bool"><em>bool</em></a>) – Se <code class="docutils">False</code>, serialização de valores <a href="#builtins/functions#float"><code class="docutils">float</code></a> fora de intervalo (<code class="docutils">nan</code>, <code class="docutils">inf</code>, <code class="docutils">-inf</code>) vai resultar em um <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> em estrita conformidade com a especificação. Se <code class="docutils">True</code> (o padrão), seus equivalentes JavaScript (<code class="docutils">NaN</code>, <code class="docutils">Infinity</code>, <code class="docutils">-Infinity</code>) serão usados.</p></li>
+<li><p><strong>cls</strong> (a <a href="#library/json#json.JSONEncoder"><code class="docutils">JSONEncoder</code></a> subclass) – Se definido, um codificador JSON personalizado com o método <a href="#library/json#json.JSONEncoder.default"><code class="docutils">default()</code></a> substituído, para serializar em tipos de dados personalizados. Se <code class="docutils">None</code> (o padrão), <code class="docutils">JSONEncoder</code> é usado.</p></li>
+<li><p><strong>indent</strong> (<a href="#builtins/functions#int"><em>int</em></a><em> | </em><a href="#builtins/stdtypes#str"><em>str</em></a><em> | </em><em>None</em>) – Se for um inteiro positivo ou string, os elementos de array JSON e membros de objeto serão formatados de forma legível com esse nível de indentação. Um inteiro positivo indenta essa quantidade de espaços por nível; uma string (como <code class="docutils">"\t"</code>) é usada para indentar cada nível. Se for zero, negativo ou <code class="docutils">""</code> (a string vazia), apenas quebras de linha são inseridas. Se for <code class="docutils">None</code> (o padrão), nenhuma quebra de linha é inserida.</p></li>
+<li><p><strong>separators</strong> (<a href="#builtins/stdtypes#tuple"><em>tuple</em></a><em> | </em><em>None</em>) – Uma tupla dupla: <code class="docutils">(item_separator, key_separator)</code>. Se <code class="docutils">None</code> (o padrão), <em>separators</em> assume como padrão <code class="docutils">(', ', ': ')</code> se <em>indent</em> for <code class="docutils">None</code>, e <code class="docutils">(',', ': ')</code> caso contrário. Para o JSON mais compacto, especifique <code class="docutils">(',', ':')</code> para eliminar espaços em branco.</p></li>
+<li><p><strong>default</strong> (<a href="#glossary#term-callable">callable</a> | None) – Uma função que é chamada para objetos que não podem ser serializados de outra forma. Ela deve retornar uma versão JSON codificável do objeto ou gerar um <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>. Se <code class="docutils">None</code> (o padrão), <code class="docutils">TypeError</code> é levantada.</p></li>
+<li><p><strong>sort_keys</strong> (<a href="#builtins/functions#bool"><em>bool</em></a>) – Se <code class="docutils">True</code>, os dicionários serão emitidos classificados por chave. Padrão <code class="docutils">False</code>.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Chaves nos pares chave/valor de JSON são sempre do tipo <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>. Quando um dicionário é convertido para JSON, todas as chaves são convertidas para strings. Como resultado disso, se um dicionário é convertido para JSON e depois de volta para um dicionário, o dicionário pode não ser igual ao original. Isto é, <code class="docutils">loads(dumps(x)) != x</code> se x tem chaves não strings. <em>sort_keys</em> ordena as chaves antes de elas serem convertidas em strings; portanto, chaves numéricas são ordenadas pelo valor, e não pela sua representação como string.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Permite strings para <em>indent</em>, além de inteiros.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Usa <code class="docutils">(',', ': ')</code> como padrão se <em>indent</em> não for <code class="docutils">None</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Todos os parâmetros opcionais agora são <a href="#glossary#keyword-only-parameter">somente-nomeados</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.dumps">
+json.dumps(<em>obj</em>, <em><abbr>*</abbr></em>, <em>skipkeys=False</em>, <em>ensure_ascii=True</em>, <em>check_circular=True</em>, <em>allow_nan=True</em>, <em>cls=None</em>, <em>indent=None</em>, <em>separators=None</em>, <em>default=None</em>, <em>sort_keys=False</em>, <em>**kw</em>)</dt>
+<dd><p>Serializa <em>obj</em> para uma <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> com formato JSON usando essa <a href="#library/json#py-to-json-table">tabela de conversão</a>. Os argumentos têm o mesmo significado que na função <a href="#library/json#json.dump"><code class="docutils">dump()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.load">
+json.load(<em>fp</em>, <em><abbr>*</abbr></em>, <em>cls=None</em>, <em>object_hook=None</em>, <em>parse_float=None</em>, <em>parse_int=None</em>, <em>parse_constant=None</em>, <em>object_pairs_hook=None</em>, <em>**kw</em>)</dt>
+<dd><p>Desserializa <em>fp</em> para um objeto Python usando a <a href="#library/json#json-to-py-table">tabela de conversão JSON para Python</a>.</p>
+<dl>
+<dt>Parâmetros:</dt>
+<dd><ul>
+<li><p><strong>fp</strong> (<a href="#glossary#term-file-like-object">file-like object</a>) – Um <a href="#glossary#term-text-file">arquivo texto</a> ou <a href="#glossary#term-binary-file">arquivo binário</a> com suporte a <code class="docutils">.read()</code> contendo o documento JSON a ser desserializado.</p></li>
+<li><p><strong>cls</strong> (a <a href="#library/json#json.JSONDecoder"><code class="docutils">JSONDecoder</code></a> subclass) – Se definido, um decodificador JSON personalizado. Argumentos nomeados adicionais para <code class="docutils">load()</code> serão passados para o construtor de <em>cls</em>. Se <code class="docutils">None</code> (o padrão), <code class="docutils">JSONDecoder</code> é usado.</p></li>
+<li><p><strong>object_hook</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com o resultado de qualquer literal de objeto JSON decodificado (um <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>). O valor de retorno desta função será usado em vez do <code class="docutils">dict</code>. Este recurso pode ser usado para implementar decodificadores personalizados, por exemplo dica de classes JSON-RPC. O padrão é <code class="docutils">None</code>.</p></li>
+<li><p><strong>object_pairs_hook</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com o resultado de qualquer literal de objeto JSON decodificado com uma lista ordenada de pares. O valor de retorno desta função será usado em vez de <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>. Este recurso pode ser usado para implementar decodificadores personalizados. Se <em>object_hook</em> também for definido, <em>object_pairs_hook</em> terá prioridade. O padrão é <code class="docutils">None</code>.</p></li>
+<li><p><strong>parse_float</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com a string de cada ponto flutuante JSON a ser decodificada. Se <code class="docutils">None</code> (o padrão), é equivalente a <code class="docutils">float(num_str)</code>. Isso pode ser usado para analisar pontos flutuantes JSON em tipos de dados personalizados, por exemplo <code class="docutils">decimal.Decimal</code>.</p></li>
+<li><p><strong>parse_int</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com a string de cada int JSON a ser decodificado. Se <code class="docutils">None</code> (o padrão), é equivalente a <code class="docutils">int(num_str)</code>. Isso pode ser usado para analisar inteiros JSON em tipos de dados personalizados, por exemplo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p></li>
+<li><p><strong>parse_constant</strong> (<a href="#glossary#term-callable">callable</a> | None) – Se definido, uma função que é chamada com uma das seguintes strings: <code class="docutils">'-Infinity'</code>, <code class="docutils">'Infinity'</code> ou <code class="docutils">'NaN'</code>. Isso pode ser usado para levantar uma exceção se números JSON inválidos forem encontrados. Padrão <code class="docutils">None</code>.</p></li>
+</ul>
+</dd>
+<dt>Levanta:</dt>
+<dd><ul>
+<li><p><a href="#library/json#json.JSONDecodeError"><strong>JSONDecodeError</strong></a> – Quando os dados a serem desserializados não forem um documento JSON válido.</p></li>
+<li><p><a href="#builtins/exceptions#UnicodeDecodeError"><strong>UnicodeDecodeError</strong></a> – Quando os dados que estão sendo desserializados não contêm dados codificados em UTF-8, UTF-16 ou UTF-32.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: </p>
+<ul>
+<li><p>Adicionado o parâmetro opcional <em>object_pairs_hook</em>.</p></li>
+<li><p><em>parse_constant</em> não é mais chamada para ‘null’, ‘true’, ‘false’.</p></li>
+</ul>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: </p>
+<ul>
+<li><p>Todos os parâmetros opcionais agora são <a href="#glossary#keyword-only-parameter">somente-nomeados</a>.</p></li>
+<li><p><em>fp</em> agora pode ser um <a href="#glossary#term-binary-file">arquivo binário</a>. A entrada deve estar codificada como UTF-8, UTF-16 ou UTF-32.</p></li>
+</ul>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: O <em>parse_int</em> padrão para  <a href="#builtins/functions#int"><code class="docutils">int()</code></a> agora limita o tamanho máximo da string de inteiro via <a href="#builtins/stdtypes#int-max-str-digits">limitação de comprimento de string na conversão para inteiro</a> do interpretador para ajudar a evitar ataques por negação de serviço.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.loads">
+json.loads(<em>s</em>, <em><abbr>*</abbr></em>, <em>cls=None</em>, <em>object_hook=None</em>, <em>parse_float=None</em>, <em>parse_int=None</em>, <em>parse_constant=None</em>, <em>object_pairs_hook=None</em>, <em>**kw</em>)</dt>
+<dd><p>Idêntico a <a href="#library/json#json.load"><code class="docutils">load()</code></a>, mas em vez de um objeto arquivo ou similar, desserializa <em>s</em> (uma instância de <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> ou <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a> contendo um documento JSON) para um objeto Python usando essa <a href="#library/json#json-to-py-table">tabela de conversão</a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: <em>s</em> agora pode ser um do tipo <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> ou <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a>. A entrada deve estar codificado como UTF-8, UTF-16 ou UTF-32.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: O argumento nomeado <em>encoding</em> foi removido.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="encoders-and-decoders">
+<h2>Codificadores e decodificadores</h2>
+<dl>
+<dt class="sig" id="json.JSONDecoder">
+<span class="k-chave">class</span> json.JSONDecoder(<em><abbr>*</abbr></em>, <em>object_hook=None</em>, <em>parse_float=None</em>, <em>parse_int=None</em>, <em>parse_constant=None</em>, <em>strict=True</em>, <em>object_pairs_hook=None</em>)</dt>
+<dd><p>Decodificador JSON simples.</p>
+<p>Executa as seguintes traduções na decodificação por padrão:</p>
+<table class="docutils" id="json-to-py-table">
+<thead>
+<tr><th><p>JSON</p></th>
+<th><p>Python</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p>objeto</p></td>
+<td><p>dict</p></td>
+</tr>
+<tr><td><p>array</p></td>
+<td><p>lista</p></td>
+</tr>
+<tr><td><p>string</p></td>
+<td><p>str</p></td>
+</tr>
+<tr><td><p>número (inteiro)</p></td>
+<td><p>int</p></td>
+</tr>
+<tr><td><p>número (real)</p></td>
+<td><p>ponto flutuante</p></td>
+</tr>
+<tr><td><p>true</p></td>
+<td><p>True</p></td>
+</tr>
+<tr><td><p>false</p></td>
+<td><p>False</p></td>
+</tr>
+<tr><td><p>null</p></td>
+<td><p>None</p></td>
+</tr>
+</tbody>
+</table>
+<p>Ele também entende <code class="docutils">NaN</code>, <code class="docutils">Infinity</code> e <code class="docutils">-Infinity</code> como seus valores <code class="docutils">float</code> correspondentes, que estão fora da especificação JSON.</p>
+<p><em>object_hook</em> é uma função opcional que será chamada com o resultado de cada objeto JSON decodificado e seu valor de retorno será usado no lugar do dado <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>. Isso pode ser usado para fornecer desserializações personalizadas (por exemplo, para oferecer suporte a dicas de classe JSON-RPC)</p>
+<p><em>object_pairs_hook</em> é uma função opcional que será chamada com o resultado de todo objeto JSON decodificado com uma lista ordenada de pares. O valor de retorno de <em>object_pairs_hook</em> será usado no lugar do <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>. Este recurso pode ser usado para implementar decodificadores personalizados. Se <em>object_pairs_hook</em> também for definido, o <em>object_pairs_hook</em> terá prioridade.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.1: Adicionado suporte para <em>object_pairs_hook</em>.</p>
+</div>
+<p><em>parse_float</em> é uma função opcional que será chamada com a string de cada ponto flutuante JSON para ser decodificado. Por padrão, equivale a <code class="docutils">float(num_str)</code>. Pode ser usado para qualquer outro tipo de dado ou analisador de pontos flutuante JSON (por exemplo, <code class="docutils">decimal.Decimal</code>).</p>
+<p><em>parse_int</em> é uma função opcional que será chamada com a string de cada inteiro JSON para ser decodificado. Por padrão, equivale a <code class="docutils">int(num_str)</code>. Pode ser usado para qualquer outro tipo de dado ou analisador de inteiros JSON (por exemplo, <a href="#builtins/functions#float"><code class="docutils">float</code></a>).</p>
+<p><em>parse_constant</em> é uma função opcional que será chamada para cada um das seguintes strings: <code class="docutils">'-Infinity'</code>, <code class="docutils">'Infinity'</code>, <code class="docutils">'NaN'</code>. Isso pode ser usado para levantar uma exceção se forem encontrados números JSON inválidos.</p>
+<p>Se <em>strict</em> for falso (<code class="docutils">True</code> é o padrão), os caracteres de controle serão permitidos dentro das strings. Os caracteres de controle neste contexto são aqueles com códigos de caracteres no intervalo 0–31, incluindo <code class="docutils">'\t'</code> (tab), <code class="docutils">'\n'</code>, <code class="docutils">'\r'</code> e <code class="docutils">'\0'</code>.</p>
+<p>Se os dados a serem desserializados não forem um documento JSON válido, será levantada uma exceção <a href="#library/json#json.JSONDecodeError"><code class="docutils">JSONDecodeError</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Todos os parâmetros agora são <a href="#glossary#keyword-only-parameter">somente-nomeado</a>.</p>
+</div>
+<dl>
+<dt class="sig" id="json.JSONDecoder.decode">
+decode(<em>s</em>)</dt>
+<dd><p>Retorna a representação Python de <em>s</em> (uma instância <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> contendo um documento JSON).</p>
+<p>Uma exceção <a href="#library/json#json.JSONDecodeError"><code class="docutils">JSONDecodeError</code></a> será levantada se o documento JSON fornecido não for válido.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.JSONDecoder.raw_decode">
+raw_decode(<em>s</em>, <em>idx=0</em>)</dt>
+<dd><p>Decode a JSON document from <em>s</em> (a <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> which contains a
+JSON document) and <em>idx</em> (of <a href="#builtins/functions#int"><code class="docutils">int</code></a>). It returns a 2-tuple of the Python representation
+and the index in <em>s</em> where the document ended.</p>
+<p>Isso pode ser usado para decodificar um documento JSON a partir de uma string que possa ter dados extras ao final.</p>
+<p>The <em>idx</em> value specifies the index where the JSON
+document is expected to begin within <em>s</em>.
+Everything before <em>idx</em> is ignored.
+The value of <em>idx</em> defaults to zero. If <em>idx</em> doesn’t mark
+the beginning of a JSON object, a <a href="#library/json#json.JSONDecodeError"><code class="docutils">JSONDecodeError</code></a> is raised.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.JSONEncoder">
+<span class="k-chave">class</span> json.JSONEncoder(<em><abbr>*</abbr></em>, <em>skipkeys=False</em>, <em>ensure_ascii=True</em>, <em>check_circular=True</em>, <em>allow_nan=True</em>, <em>sort_keys=False</em>, <em>indent=None</em>, <em>separators=None</em>, <em>default=None</em>)</dt>
+<dd><p>Codificador JSON extensível para estruturas de dados Python.</p>
+<p>Por padrão, possui suporte para os seguintes objetos e tipos:</p>
+<table class="docutils" id="py-to-json-table">
+<thead>
+<tr><th><p>Python</p></th>
+<th><p>JSON</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p>dict</p></td>
+<td><p>objeto</p></td>
+</tr>
+<tr><td><p>list, tuple</p></td>
+<td><p>array</p></td>
+</tr>
+<tr><td><p>str</p></td>
+<td><p>string</p></td>
+</tr>
+<tr><td><p>int, float e Enums derivados de int e float</p></td>
+<td><p>número</p></td>
+</tr>
+<tr><td><p>True</p></td>
+<td><p>true</p></td>
+</tr>
+<tr><td><p>False</p></td>
+<td><p>false</p></td>
+</tr>
+<tr><td><p>None</p></td>
+<td><p>null</p></td>
+</tr>
+</tbody>
+</table>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Adicionado suporte para classes Enum derivadas de int e float.</p>
+</div>
+<p>Para estender isso para reconhecer outros objetos, crie uma subclasse e implemente o método <a href="#library/json#json.JSONEncoder.default"><code class="docutils">default()</code></a> com outro método que retorne um objeto serializável para <code class="docutils">o</code> se possível, caso contrário deveria chamar a implementação da superclasse (para levantar <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>).</p>
+<p>Se <em>skipkeys</em> é falso (o padrão), então sluma <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> será levantada ao tentar codificar as chaves que não são <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, <a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <a href="#builtins/functions#bool"><code class="docutils">bool</code></a> ou <code class="docutils">None</code>.  Se <em>skipkeys</em> é verdadeiro, esses itens são simplesmente pulados.</p>
+<p>Se <em>ensure_ascii</em> for verdadeiro (o padrão), a saída terá todos os caracteres não ASCII e não imprimíveis recebidos escapados. Se <em>ensure_ascii</em> for falso, todos os caracteres serão exibidos como estão, exceto os caracteres que devem ser escapados: aspas, barra invertida e os caracteres de controle U+0000 a U+001F.</p>
+<p>Se <em>check_circular</em> é verdadeiro (o padrão), então listas, dicionários e objetos codificados personalizados serão verificados por referências circulares durante a codificação para prevenir uma recursão infinita (que iria causar uma <a href="#builtins/exceptions#RecursionError"><code class="docutils">RecursionError</code></a>). Caso contrário, nenhuma verificação será feita.</p>
+<p>Se <em>allow_nan</em> for verdadeiro (o padrão), então <code class="docutils">NaN</code>, <code class="docutils">Infinity</code>, e <code class="docutils">-Infinity</code> serão codificados como tal. Esse comportamento não é compatível com a especificação do JSON, mas é consistente com a maioria dos codificadores e decodificadores baseados em JavaScript. Caso contrário, será levantada uma <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> para tais pontos flutuantes.</p>
+<p>Se <em>sort_keys</em> for verdadeiro (padrão: <code class="docutils">False</code>), então a saída dos dicionários serão ordenados pela chave; isto é útil para testes de regressão para certificar-se que as serializações de JSON possam ser comparadas com uma base no dia a dia.</p>
+<p>Se <em>indent</em> for um inteiro não negativo ou uma string, então elementos de um vetor JSON e membros de objetos terão uma saída formatada com este nível de indentação. Um nível de indentação 0, negativo ou <code class="docutils">""</code> apenas colocará novas linhas. <code class="docutils">None</code> (o padrão) seleciona a representação mais compacta. Usando um inteiro positivo a indentação terá alguns espaços por nível. Se <em>indent</em> for uma string (como <code class="docutils">"\t"</code>), essa string será usada para indentar cada nível.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Permite strings para <em>indent</em>, além de inteiros.</p>
+</div>
+<p>Se especificado, <em>separators</em> deve ser uma tupla <code class="docutils">(item_separator, key_separator)</code>. O padrão é <code class="docutils">(', ', ': ')</code> se <em>indent</em> for <code class="docutils">None</code> e <code class="docutils">(',', ': ')</code> caso contrário. Para pegar representação JSON mais compacta, você deve especificar <code class="docutils">(',', ':')</code> para eliminar espaços em branco.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Usa <code class="docutils">(',', ': ')</code> como padrão se <em>indent</em> não for <code class="docutils">None</code>.</p>
+</div>
+<p>Se especificado, <em>default</em> deve ser uma função para ser chamada para objetos que não podem ser serializados de outra forma. Deve retornar uma versão codificável JSON do objeto ou levantar uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>. Se não for especificada, <code class="docutils">TypeError</code> é levantada.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Todos os parâmetros agora são <a href="#glossary#keyword-only-parameter">somente-nomeado</a>.</p>
+</div>
+<dl>
+<dt class="sig" id="json.JSONEncoder.default">
+default(<em>o</em>)</dt>
+<dd><p>Implemente este método em uma subclasse que retorna um objeto serializável para <em>o</em> ou que chame a implementação base (para levantar uma <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>).</p>
+<p>Por exemplo, para suporte a iteradores arbitrários, você poderia implementar <a href="#library/json#json.JSONEncoder.default"><code class="docutils">default()</code></a> dessa forma:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">default</span>(<span class="k-func">self</span>, o):
+   <span class="k-chave">try</span>:
+       iterable = <span class="k-func">iter</span>(o)
+   <span class="k-chave">except</span> <span class="k-func">TypeError</span>:
+       <span class="k-chave">pass</span>
+   <span class="k-chave">else</span>:
+       <span class="k-chave">return</span> <span class="k-func">list</span>(iterable)
+   <span class="k-coment"># Faz o método padrão de classe base levantar a TypeError</span>
+   <span class="k-chave">return</span> <span class="k-func">super</span>().default(o)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.JSONEncoder.encode">
+encode(<em>o</em>)</dt>
+<dd><p>Retorna uma string representando um JSON a partir da estrutura de dados Python, <em>o</em>. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>json.JSONEncoder().encode({<span class="k-txt">"foo"</span>: [<span class="k-txt">"bar"</span>, <span class="k-txt">"baz"</span>]})
+'{"foo": ["bar", "baz"]}'
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.JSONEncoder.iterencode">
+iterencode(<em>o</em>)</dt>
+<dd><p>Codifica o objeto dado, <em>o</em>, e produz cada representação em string assim que disponível.  Por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">for</span> chunk <span class="k-chave">in</span> json.JSONEncoder().iterencode(bigobject):
+    mysocket.write(chunk)
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="exceptions">
+<h2>Exceções</h2>
+<dl>
+<dt class="sig" id="json.JSONDecodeError">
+<span class="k-chave">exception</span> json.JSONDecodeError(<em>msg</em>, <em>doc</em>, <em>pos</em>)</dt>
+<dd><p>Subclasse de <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> com os seguintes atributos adicionais:</p>
+<dl>
+<dt class="sig" id="json.JSONDecodeError.msg">
+msg</dt>
+<dd><p>A mensagem de erro não formatada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.JSONDecodeError.doc">
+doc</dt>
+<dd><p>O documento JSON sendo analisado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.JSONDecodeError.pos">
+pos</dt>
+<dd><p>O índice inicial de <em>doc</em> em que a análise falhou.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.JSONDecodeError.lineno">
+lineno</dt>
+<dd><p>A linha correspondente a <em>pos</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="json.JSONDecodeError.colno">
+colno</dt>
+<dd><p>A coluna correspondente a <em>pos</em>.</p>
+</dd></dl>
+
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="standard-compliance-and-interoperability">
+<h2>Conformidade e interoperabilidade entre padrões</h2>
+<p>O formato JSON é especificado pela <span id="index-12"></span><strong>RFC 7159</strong> e por ECMA-404. Esta seção detalha o nível de conformidade deste módulo com a RFC. Para simplificar, as subclasses <a href="#library/json#json.JSONEncoder"><code class="docutils">JSONEncoder</code></a> e <a href="#library/json#json.JSONDecoder"><code class="docutils">JSONDecoder</code></a>, e outros parâmetros além daqueles explicitamente mencionados, não são considerados.</p>
+<p>Este módulo não está em conformidade com a RFC de forma estrita, implementando algumas extensões que são JavaScript válidas, mas não JSON válido. Em particular:</p>
+<ul>
+<li><p>Os valores de números infinitos e NaN são aceitos e produzidos;</p></li>
+<li><p>Nomes repetidos em um objeto são aceitos e apenas o valor do último par nome-valor é usado.</p></li>
+</ul>
+<p>Uma vez que a RFC permite que os analisadores compatíveis com a RFC aceitem textos de entrada que não sejam compatíveis com a RFC, o desserializador deste módulo é tecnicamente compatível com a RFC nas configurações padrão.</p>
+<section id="character-encodings">
+<h3>Codificações de caracteres</h3>
+<p>A RFC requer que JSON seja representado usando UTF-8, UTF-16 ou UTF-32, com UTF-8 sendo o padrão recomendado para interoperabilidade máxima.</p>
+<p>Conforme permitido, embora não exigido, pela RFC, o serializador deste módulo define <em>ensure_ascii=True</em> por padrão, escapando a saída para que as strings resultantes contenham apenas caracteres ASCII imprimíveis.</p>
+<p>Além do parâmetro <em>ensure_ascii</em>, este módulo é definido estritamente em termos de conversão entre objetos Python e <a href="#builtins/stdtypes#str"><code class="docutils">strings Unicode</code></a> e, portanto, não aborda diretamente o problema de codificação de caracteres.</p>
+<p>A RFC proíbe adicionar uma marca de ordem de byte (do inglês <em>byte order mark</em> - BOM) ao início de um texto JSON, e o serializador deste módulo não adiciona um BOM à sua saída. A RFC permite, mas não exige, que os desserializadores JSON ignorem um BOM inicial em sua entrada. O desserializador deste módulo levanta uma <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> quando um BOM inicial está presente.</p>
+<p>A RFC não proíbe explicitamente as strings JSON que contêm sequências de bytes que não correspondem a caracteres Unicode válidos (por exemplo, substitutos UTF-16 não emparelhados), mas observa que podem causar problemas de interoperabilidade. Por padrão, este módulo aceita e produz (quando presente no original <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>) pontos de código para tais sequências.</p>
+</section>
+<section id="infinite-and-nan-number-values">
+<h3>Valores numéricos infinitos e NaN</h3>
+<p>A RFC não permite a representação de valores infinitos ou numéricos NaN. Apesar disso, por padrão, este módulo aceita e produz <code class="docutils">Infinity</code>, <code class="docutils">-Infinity</code> e <code class="docutils">NaN</code> como se fossem valores literais de número JSON válidos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Nenhuma dessas chamadas levanta uma exceção, mas os resultados não são JSON válidos</span>
+<span class="k-pr">&gt;&gt;&gt; </span>json.dumps(<span class="k-func">float</span>(<span class="k-txt">'-inf'</span>))
+'-Infinity'
+<span class="k-pr">&gt;&gt;&gt; </span>json.dumps(<span class="k-func">float</span>(<span class="k-txt">'nan'</span>))
+'NaN'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Same when deserializing</span>
+<span class="k-pr">&gt;&gt;&gt; </span>json.loads(<span class="k-txt">'-Infinity'</span>)
+-inf
+<span class="k-pr">&gt;&gt;&gt; </span>json.loads(<span class="k-txt">'NaN'</span>)
+nan
+</pre></div>
+</div>
+<p>No serializador, o parâmetro <em>allow_nan</em> pode ser usado para alterar esse comportamento. No desserializador, o parâmetro <em>parse_constant</em> pode ser usado para alterar esse comportamento.</p>
+</section>
+<section id="repeated-names-within-an-object">
+<h3>Nomes repetidos dentro de um objeto</h3>
+<p>A RFC especifica que os nomes em um objeto JSON devem ser exclusivos, mas não determina como os nomes repetidos em objetos JSON devem ser tratados. Por padrão, este módulo não levanta uma exceção; em vez disso, ele ignora tudo, exceto o último par nome-valor para um determinado nome:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>weird_json = <span class="k-txt">'{"x": 1, "x": 2, "x": 3}'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>json.loads(weird_json)
+{'x': 3}
+</pre></div>
+</div>
+<p>O parâmetro <em>object_pairs_hook</em> pode ser usado para alterar este comportamento.</p>
+</section>
+<section id="top-level-non-object-non-array-values">
+<h3>Valores não objeto e não vetor de nível superior</h3>
+<p>A versão antiga de JSON especificada pela obsoleta <span id="index-13"></span><strong>RFC 4627</strong> exige que o valor de nível superior do texto JSON deve ser do tipo object ou array (<a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> ou <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> Python), e não poderia ser dos tipos null, boolean, number ou string. <span id="index-14"></span><strong>RFC 7159</strong> removeu essa restrição, e esse módulo não tem nenhuma implementação que faça essa restrição, seja em seus serializadores, sejam nos desserializadores.</p>
+<p>Independentemente, para máxima interoperabilidade, você pode querer aderir voluntariamente à restrição.</p>
+</section>
+<section id="implementation-limitations">
+<h3>Limitações de implementação</h3>
+<p>Algumas implementações de desserializadores JSON podem definir limites em:</p>
+<ul>
+<li><p>o tamanho de textos JSON aceitos</p></li>
+<li><p>o nível máximo de aninhamento de objetos e vetores JSON</p></li>
+<li><p>o intervalo e a precisão de números JSON</p></li>
+<li><p>o conteúdo e o tamanho máximo de strings JSON</p></li>
+</ul>
+<p>Esse módulo não impõe nenhum limite além daqueles já colocados pelas estruturas de dados Python ou pelo interpretador Python em si.</p>
+<p>Quando serializando para JSON, tenha cuidado com qualquer limitação nas aplicações que irão consumir seu JSON. Em particular, é comum para números JSON serem desserializados com números de precisão dupla definida em IEEE 754 e, portanto, sujeito a limitações de precisão e de intervalo da representação. Isso é especialmente relevante quando serializando valores Python <a href="#builtins/functions#int"><code class="docutils">int</code></a> de magnitude extremamente grande, ou quando  serializando instâncias de tipos numéricos “exóticos” como <code class="docutils">decimal.Decimal</code>.</p>
+</section>
+</section>
+<section id="module-json.tool">
+<span id="command-line-interface"></span><span id="json-commandline"></span><h2>Interface de linha de comando</h2>
+<p><strong>Código-fonte:</strong> Lib/json/tool.py</p>
+<hr class="docutils">
+<p>O módulo <code class="docutils">json</code> pode ser invocado como um script via <code class="docutils">python -m json</code> para validar e fazer uma impressão bem formatada de objetos JSON. O submódulo <code class="docutils">json.tool</code> implementa essa interface.</p>
+<p>Se os argumentos opcionais <code class="docutils">infile</code> e <code class="docutils">outfile</code> não forem especificados, <code class="docutils">sys.stdin</code> e <code class="docutils">sys.stdout</code> serão usados respectivamente:</p>
+<div><div><pre><span class="k-pr">$ </span><span class="k-func">echo</span> <span class="k-txt">'{"json": "obj"}'</span> | python -m json
+{
+    "json": "obj"
+}
+<span class="k-pr">$ </span><span class="k-func">echo</span> <span class="k-txt">'{1.2:3.4}'</span> | python -m json
+Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: A saída agora está na mesma ordem da entrada. Use a opção <a href="#library/json#cmdoption-json-sort-keys"><code class="docutils">--sort-keys</code></a> para ordenar a saída de dicionários alfabeticamente pela chave.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: O módulo <code class="docutils">json</code> agora pode ser executado diretamente como <code class="docutils">python -m json</code>. Para retrocompatibilidade, a invocação da CLI como <code class="docutils">python -m json.tool</code> continua sendo aceita.</p>
+</div>
+<section id="command-line-options">
+<h3>Opções de linha de comando</h3>
+<dl>
+<dt class="sig" id="cmdoption-json-arg-infile">
+infile</dt>
+<dd><p>O arquivo JSON para ser validado ou saída embelezada:</p>
+<div><div><pre><span class="k-pr">$ </span>python -m json mp_films.json
+[
+    {
+        "title": "And Now for Something Completely Different",
+        "year": 1971
+    },
+    {
+        "title": "Monty Python and the Holy Grail",
+        "year": 1975
+    }
+]
+</pre></div>
+</div>
+<p>Se <em>infile</em> não é especificado, lê de <code class="docutils">sys.stdin</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-json-arg-outfile">
+outfile</dt>
+<dd><p>Escreve a saída de <em>infile</em> para o <em>outfile</em> dado. Caso contrário, escreve em <code class="docutils">sys.stdout</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-json-sort-keys">
+--sort-keys</dt>
+<dd><p>Ordena a saída de dicionários alfabeticamente pela chave.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.5.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-json-no-ensure-ascii">
+--no-ensure-ascii</dt>
+<dd><p>Desabilita escape de caracteres não-ascii, veja <a href="#library/json#json.dumps"><code class="docutils">json.dumps()</code></a> para mais informações.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.9.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-json-json-lines">
+--json-lines</dt>
+<dd><p>Analisa cada linha da entrada como um objeto JSON separado.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-json-indent">
+<span id="cmdoption-json-tab"></span><span id="cmdoption-json-no-indent"></span><span id="cmdoption-json-compact"></span>--indent, --tab, --no-indent, --compact</dt>
+<dd><p>Opções mutualmente exclusivas para controle de espaços em branco.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.9.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-json-h">
+<span id="cmdoption-json-help"></span>-h, --help</dt>
+<dd><p>Exibe a mensagem de ajuda.</p>
+</dd></dl>
+
+<p>Notas de rodapé</p>
+<aside>
+<aside id="rfc-errata">
+[1]
+<p>Como apresentado na errata para RFC 7159, JSON permite os caracteres literais U+2028 (SEPARADOR DE LINHA) e U+2029 (SEPARADOR DE PARÁGRAFO) em strings, enquanto que JavaScript (ECMAScript Edition 5.1) não.</p>
+</aside>
+</aside>
+</section>
+</section>
+</section>
+
+            <div></div>

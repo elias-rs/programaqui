@@ -29,7 +29,7 @@ export default function Trilha() {
     h('section.etapa', {}, h('div.et-t', {}, h('h2', {}, 'Próximas etapas'), h('span.fraco', {}, 'Em preparação')), h('ul.depois', {}, DEPOIS.map(([n, q], i) => h('li', {}, h('b', {}, `${i + 3}. ${n}`), h('span.fraco', {}, `${q} lições`)))))
   );
   return {
-    el: moldura({ caminho: [['Início', () => vai('Inicio')], ['Python']], acoes: [btTema()], area: 'Trilha', rodape: [h('span', {}, `${f} de ${TOTAL} lições feitas`), h('span', {}, 'Todas estão abertas: escolha por onde quiser')], corpo }),
+    el: moldura({ caminho: [['Início', () => vai('Inicio')], ['Python']], acoes: [btTema(), bt('Documentação', () => vai('Documentacao', { volta: ['Trilha', {}, 'Jornada de Python'] }), '', 'doc')], area: 'Trilha', rodape: [h('span', {}, `${f} de ${TOTAL} lições feitas`), h('span', {}, 'Todas estão abertas: escolha por onde quiser')], corpo }),
     titulo: 'Jornada de Python',
     pronta: () => f > 3 && aqui && aqui.scrollIntoView({ block: 'center' })
   };

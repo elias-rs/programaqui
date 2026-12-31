@@ -1,0 +1,493 @@
+<section id="errors-and-exceptions">
+<span id="tut-errors"></span><h1>8. Erros e exceções</h1>
+<p>Até agora mensagens de erro foram apenas mencionadas, mas se você testou os exemplos, talvez tenha esbarrado em algumas. Existem pelo menos dois tipos distintos de erros: <em>erros de sintaxe</em> e <em>exceções</em>.</p>
+<section id="syntax-errors">
+<span id="tut-syntaxerrors"></span><h2>8.1. Erros de sintaxe</h2>
+<p>Erros de sintaxe, também conhecidos como erros de parse, são provavelmente os mais frequentes entre aqueles que ainda estão aprendendo Python:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">while</span> <span class="k-chave">True</span> <span class="k-func">print</span>(<span class="k-txt">'Olá mundo'</span>)
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1
+    <span class="k-chave">while</span> <span class="k-chave">True</span> <span class="k-func">print</span>(<span class="k-txt">'Olá mundo'</span>)
+               ^^^^^
+<span class="k-erro">SyntaxError</span>: invalid syntax
+</pre></div>
+</div>
+<p>O analisador sintático repete a linha ofensiva e exibe pequenas setas apontando para o local onde o erro foi detectado. Note que esse nem sempre é o local que precisa ser corrigido. No exemplo, o erro é detectado na função <a href="#builtins/functions#print"><code class="docutils">print()</code></a>, já que dois pontos (<code class="docutils">':'</code>) estão faltando logo antes dele.</p>
+<p>O nome do arquivo (<code class="docutils">&lt;stdin&gt;</code> no nosso exemplo) e o número da linha são impressos para que você saiba onde procurar caso a entrada tenha vindo de um arquivo.</p>
+</section>
+<section id="exceptions">
+<span id="tut-exceptions"></span><h2>8.2. Exceções</h2>
+<p>Mesmo que um comando ou expressão estejam sintaticamente corretos, talvez ocorra um erro na hora de sua execução. Erros detectados durante a execução são chamados <em>exceções</em> e não são necessariamente fatais: logo veremos como tratá-las em programas Python. A maioria das exceções não são tratadas pelos programas e acabam resultando em mensagens de erro:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">10</span> * (<span class="k-num">1</span>/<span class="k-num">0</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+    <span class="k-num">10</span> * (<span class="k-num">1</span>/<span class="k-num">0</span>)
+          ~^~
+<span class="k-erro">ZeroDivisionError</span>: division by zero
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">4</span> + spam*<span class="k-num">3</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+    <span class="k-num">4</span> + spam*<span class="k-num">3</span>
+        ^^^^
+<span class="k-erro">NameError</span>: name 'spam' is not defined
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'2'</span> + <span class="k-num">2</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+    <span class="k-txt">'2'</span> + <span class="k-num">2</span>
+    ~~~~^~~
+<span class="k-erro">TypeError</span>: can only concatenate str (not "int") to str
+</pre></div>
+</div>
+<p>A última linha da mensagem de erro indica o que aconteceu. Exceções surgem com diferentes tipos, e o tipo é exibido como parte da mensagem: os tipos no exemplo são <a href="#builtins/exceptions#ZeroDivisionError"><code class="docutils">ZeroDivisionError</code></a>, <a href="#builtins/exceptions#NameError"><code class="docutils">NameError</code></a> e <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>. A string exibida como sendo o tipo da exceção é o nome da exceção embutida que ocorreu. Isso é verdade para todas exceções pré-definidas em Python, mas não é necessariamente verdade para exceções definidas pelo usuário (embora seja uma convenção útil). Os nomes das exceções padrões são identificadores embutidos (não palavras reservadas).</p>
+<p>O resto da linha é um detalhamento que depende do tipo da exceção ocorrida e sua causa.</p>
+<p>A parte anterior da mensagem de erro apresenta o contexto onde ocorreu a exceção. Essa informação é denominada <em>stack traceback</em> (situação da pilha de execução). Em geral, contém uma lista de linhas do código-fonte, sem apresentar, no entanto, linhas lidas da entrada padrão.</p>
+<p><a href="#builtins/exceptions#bltin-exceptions">Exceções embutidas</a> lista as exceções pré-definidas e seus significados.</p>
+</section>
+<section id="handling-exceptions">
+<span id="tut-handling"></span><h2>8.3. Tratamento de exceções</h2>
+<p>É possível escrever programas que tratam exceções específicas. Observe o exemplo seguinte, que pede dados ao usuário até que um inteiro válido seja fornecido, ainda permitindo que o programa seja interrompido (utilizando <kbd class="docutils">Control</kbd>-<kbd class="docutils">C</kbd> ou seja lá o que o sistema operacional suporte); note que uma interrupção gerada pelo usuário será sinalizada pela exceção <a href="#builtins/exceptions#KeyboardInterrupt"><code class="docutils">KeyboardInterrupt</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">while</span> <span class="k-chave">True</span>:
+<span class="k-pr">... </span>    <span class="k-chave">try</span>:
+<span class="k-pr">... </span>        x = <span class="k-func">int</span>(<span class="k-func">input</span>(<span class="k-txt">"Insira um número: "</span>))
+<span class="k-pr">... </span>        <span class="k-chave">break</span>
+<span class="k-pr">... </span>    <span class="k-chave">except</span> <span class="k-func">ValueError</span>:
+<span class="k-pr">... </span>        <span class="k-func">print</span>(<span class="k-txt">"Ops! Esse não é um número válido. Tente novamente..."</span>)
+<span class="k-pr">...</span>
+</pre></div>
+</div>
+<p>A instrução <code class="docutils">try</code> funciona da seguinte maneira:</p>
+<ul>
+<li><p>Primeiramente, a <em>cláusula try</em> (o conjunto de instruções entre as palavras reservadas <code class="docutils">try</code> e <code class="docutils">except</code> ) é executada.</p></li>
+<li><p>Se nenhuma exceção ocorrer, a <em>cláusula except</em> é ignorada e a execução da instrução <code class="docutils">try</code> é finalizada.</p></li>
+<li><p>Se ocorrer uma exceção durante a execução de uma cláusula <code class="docutils">try</code>, as instruções remanescentes nela são ignoradas. Se o tipo da exceção ocorrida tiver sido previsto em algum <code class="docutils">except</code>, essa <em>cláusula except</em> é executada, e então depois a execução continua após o bloco try/except.</p></li>
+<li><p>Se a exceção levantada não corresponder a nenhuma exceção listada na <em>cláusula de exceção</em>, ela é encaminhada a uma instrução <code class="docutils">try</code> mais externa. Se não houver nenhum tratador previsto para essa exceção, trata-se de uma <em>exceção não tratada</em> e a execução do programa termina com uma mensagem de erro.</p></li>
+</ul>
+<p>A instrução <code class="docutils">try</code> pode ter uma ou mais <em>cláusulas de exceção</em>, para especificar múltiplos tratadores para diferentes exceções. No máximo um único tratador será executado. Tratadores só são sensíveis às exceções levantadas no interior da <em>cláusula de tentativa</em>, e não às que tenham ocorrido no interior de outro tratador numa mesma instrução <code class="docutils">try</code>. Uma <em>cláusula de exceção</em> pode ser sensível a múltiplas exceções, por exemplo:</p>
+<div class="py"><div><pre>... <span class="k-chave">except</span> <span class="k-func">RuntimeError</span>, <span class="k-func">TypeError</span>, <span class="k-func">NameError</span>:
+...     <span class="k-chave">pass</span>
+</pre></div>
+</div>
+<p>Uma classe em uma cláusula <code class="docutils">except</code> corresponde a exceções que são instâncias da própria classe ou de uma de suas classes derivadas (mas o contrário não é válido — uma <em>cláusula except</em> listando uma classe derivada não corresponde a instâncias de suas classes base). Por exemplo, o seguinte código irá mostrar B, C, D nessa ordem:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> B(<span class="k-func">Exception</span>):
+    <span class="k-chave">pass</span>
+
+<span class="k-chave">class</span> C(B):
+    <span class="k-chave">pass</span>
+
+<span class="k-chave">class</span> D(C):
+    <span class="k-chave">pass</span>
+
+<span class="k-chave">for</span> <span class="k-func">cls</span> <span class="k-chave">in</span> [B, C, D]:
+    <span class="k-chave">try</span>:
+        <span class="k-chave">raise</span> <span class="k-func">cls</span>()
+    <span class="k-chave">except</span> D:
+        <span class="k-func">print</span>(<span class="k-txt">"D"</span>)
+    <span class="k-chave">except</span> C:
+        <span class="k-func">print</span>(<span class="k-txt">"C"</span>)
+    <span class="k-chave">except</span> B:
+        <span class="k-func">print</span>(<span class="k-txt">"B"</span>)
+</pre></div>
+</div>
+<p>Se a ordem das <em>cláusulas de exceção</em> fosse invertida (<code class="docutils">except B</code> no início), seria exibido B, B, B — somente a primeira <em>cláusula de exceção</em> compatível é ativada.</p>
+<p>Quando uma exceção ocorre, ela pode estar associada a valores chamados <em>argumentos</em> da exceção. A presença e os tipos dos argumentos dependem do tipo da exceção.</p>
+<p>A <em>cláusula except</em> pode especificar uma variável após o nome da exceção. A variável está vinculada à instância de exceção que normalmente possui um atributo <code class="docutils">args</code> que armazena os argumentos. Por conveniência, os tipos de exceção embutidos definem <code class="docutils">__str__()</code> para exibir todos os argumentos sem acessar explicitamente <code class="docutils">.args</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">Exception</span>(<span class="k-txt">'spam'</span>, <span class="k-txt">'ovos'</span>)
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">Exception</span> <span class="k-chave">as</span> inst:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-func">type</span>(inst))    <span class="k-coment"># o tipo da exceção</span>
+<span class="k-pr">... </span>    <span class="k-func">print</span>(inst.args)     <span class="k-coment"># argumentos armazenados em .args</span>
+<span class="k-pr">... </span>    <span class="k-func">print</span>(inst)          <span class="k-coment"># __str__ permite imprimir args diretamente,</span>
+<span class="k-pr">... </span>                         <span class="k-coment"># mas pode ser substituído em subclasses de exceção</span>
+<span class="k-pr">... </span>    x, y = inst.args     <span class="k-coment"># desempacota args</span>
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'x ='</span>, x)
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'y ='</span>, y)
+<span class="k-pr">...</span>
+&lt;class 'Exception'&gt;
+('spam', 'ovos')
+('spam', 'ovos')
+x = spam
+y = ovos
+</pre></div>
+</div>
+<p>A saída <code class="docutils">__str__()</code> da exceção é exibida como a última parte (“detalhe”) da mensagem para exceções não tratadas.</p>
+<p><a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a> é a classe base comum de todas as exceções. Uma de suas subclasses, <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a>, é a classe base de todas as exceções não fatais. Exceções que não são subclasses de <code class="docutils">Exception</code> normalmente não são tratadas, pois são usadas para indicar que o programa deve terminar. Elas incluem <a href="#builtins/exceptions#SystemExit"><code class="docutils">SystemExit</code></a>, levantada por <code class="docutils">sys.exit()</code>, e <a href="#builtins/exceptions#KeyboardInterrupt"><code class="docutils">KeyboardInterrupt</code></a>, levantada quando um usuário deseja interromper o programa.</p>
+<p><a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> pode ser usada como um curinga que captura (quase) tudo. No entanto, é uma boa prática ser o mais específico possível quanto aos tipos de exceções que pretendemos manipular, evitando que quaisquer exceções inesperadas se propaguem.</p>
+<p>O padrão mais comum para lidar com <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> é imprimir ou registrar a exceção e então levantá-la novamente (permitindo que um chamador lide com a exceção também):</p>
+<div class="py"><div><pre><span class="k-chave">import</span> sys
+
+<span class="k-chave">try</span>:
+    f = <span class="k-func">open</span>(<span class="k-txt">'meuarquivo.txt'</span>)
+    s = f.readline()
+    i = <span class="k-func">int</span>(s.strip())
+<span class="k-chave">except</span> <span class="k-func">OSError</span> <span class="k-chave">as</span> err:
+    <span class="k-func">print</span>(<span class="k-txt">"Erro de E/S:"</span>, err)
+<span class="k-chave">except</span> <span class="k-func">ValueError</span>:
+    <span class="k-func">print</span>(<span class="k-txt">"Não foi possível converter dados para um inteiro."</span>)
+<span class="k-chave">except</span> <span class="k-func">Exception</span> <span class="k-chave">as</span> err:
+    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Não esperava </span><span class="k-txt">{</span>err<span class="k-txt">=}</span><span class="k-txt">, </span><span class="k-txt">{</span><span class="k-func">type</span>(err)<span class="k-txt">=}</span><span class="k-txt">"</span>)
+    <span class="k-chave">raise</span>
+</pre></div>
+</div>
+<p>A construção <code class="docutils">try</code> … <code class="docutils">except</code> possui uma <em>cláusula else</em> opcional que, quando presente, deve ser colocada após todas as demais cláusulas. É útil para um código que precisa ser executado se nenhuma exceção foi levantada. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">for</span> arg <span class="k-chave">in</span> sys.argv[<span class="k-num">1</span>:]:
+    <span class="k-chave">try</span>:
+        f = <span class="k-func">open</span>(arg, <span class="k-txt">'r'</span>)
+    <span class="k-chave">except</span> <span class="k-func">OSError</span>:
+        <span class="k-func">print</span>(<span class="k-txt">'não foi possível abrir'</span>, arg)
+    <span class="k-chave">else</span>:
+        <span class="k-func">print</span>(arg, <span class="k-txt">'tem'</span>, <span class="k-func">len</span>(f.readlines()), <span class="k-txt">'linhas'</span>)
+        f.close()
+</pre></div>
+</div>
+<p>É melhor usar a cláusula <code class="docutils">else</code> do que colocar código adicional na cláusula <code class="docutils">try</code>, porque ela evita que, acidentalmente, seja tratada uma exceção que não foi levantada pelo código protegido pela construção com as instruções <code class="docutils">try</code> … <code class="docutils">except</code>.</p>
+<p>Os manipuladores de exceção não tratam apenas exceções que ocorrem imediatamente na <em>cláusula try</em>, mas também as que ocorrem dentro de funções chamadas (mesmo indiretamente) na <em>cláusula try</em>. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">this_fails</span>():
+<span class="k-pr">... </span>    x = <span class="k-num">1</span>/<span class="k-num">0</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    isso_aqui_falha()
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">ZeroDivisionError</span> <span class="k-chave">as</span> err:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Tratando o erro de tempo de execução:'</span>, err)
+<span class="k-pr">...</span>
+Tratando o erro de tempo de execução: division by zero
+</pre></div>
+</div>
+</section>
+<section id="raising-exceptions">
+<span id="tut-raising"></span><h2>8.4. Levantando exceções</h2>
+<p>A instrução <code class="docutils">raise</code> permite ao programador forçar a ocorrência de um determinado tipo de exceção. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">raise</span> <span class="k-func">NameError</span>(<span class="k-txt">'Olá'</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+    <span class="k-chave">raise</span> <span class="k-func">NameError</span>(<span class="k-txt">'Olá'</span>)
+<span class="k-erro">NameError</span>: Olá
+</pre></div>
+</div>
+<p>O argumento de <code class="docutils">raise</code> indica a exceção a ser levantada. Esse argumento deve ser uma instância de exceção ou uma classe de exceção (uma classe que deriva de <a href="#builtins/exceptions#BaseException"><code class="docutils">BaseException</code></a>, tal como <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a> ou uma de suas subclasses). Se uma classe de exceção for passada, será implicitamente instanciada invocando o seu construtor sem argumentos:</p>
+<div class="py"><div><pre><span class="k-chave">raise</span> <span class="k-func">ValueError</span>  <span class="k-coment"># abreviação para 'raise ValueError()'</span>
+</pre></div>
+</div>
+<p>Caso você precise determinar se uma exceção foi levantada ou não, mas não quer manipular o erro, uma forma simples de instrução <code class="docutils">raise</code> permite que você levante-a novamente:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">NameError</span>(<span class="k-txt">'Olá'</span>)
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">NameError</span>:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Uma exceção passou por aqui!'</span>)
+<span class="k-pr">... </span>    <span class="k-chave">raise</span>
+<span class="k-pr">...</span>
+Uma exceção passou por aqui!
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 2, in &lt;module&gt;
+    <span class="k-chave">raise</span> <span class="k-func">NameError</span>(<span class="k-txt">'Olá'</span>)
+<span class="k-erro">NameError</span>: Olá
+</pre></div>
+</div>
+</section>
+<section id="exception-chaining">
+<span id="tut-exception-chaining"></span><h2>8.5. Encadeamento de exceções</h2>
+<p>Se uma exceção não tratada ocorrer dentro de uma seção <code class="docutils">except</code>, ela terá a exceção sendo tratada anexada a ela e incluída na mensagem de erro:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    <span class="k-func">open</span>(<span class="k-txt">"database.sqlite"</span>)
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">OSError</span>:
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">RuntimeError</span>(<span class="k-txt">"unable to handle error"</span>)
+<span class="k-pr">...</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 2, in &lt;module&gt;
+    <span class="k-func">open</span>(<span class="k-txt">"database.sqlite"</span>)
+    ~~~~^^^^^^^^^^^^^^^^^^^
+<span class="k-erro">FileNotFoundError</span>: [Errno 2] No such file or directory: 'database.sqlite'
+
+<span class="k-erro">During handling of the above exception, another exception occurred:</span>
+
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 4, in &lt;module&gt;
+    <span class="k-chave">raise</span> <span class="k-func">RuntimeError</span>(<span class="k-txt">"unable to handle error"</span>)
+<span class="k-erro">RuntimeError</span>: unable to handle error
+</pre></div>
+</div>
+<p>Para indicar que uma exceção é uma consequência direta de outra, a instrução <code class="docutils">raise</code> permite uma cláusula opcional <code class="docutils">from</code>:</p>
+<div class="py"><div><pre><span class="k-coment"># exc deve ser uma instância de exceção ou None.</span>
+<span class="k-chave">raise</span> <span class="k-func">RuntimeError</span> <span class="k-chave">from</span> exc
+</pre></div>
+</div>
+<p>Isso pode ser útil quando você está transformando exceções. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">func</span>():
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">ConnectionError</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    func()
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">ConnectionError</span> <span class="k-chave">as</span> exc:
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">RuntimeError</span>(<span class="k-txt">'Failed to open database'</span>) <span class="k-chave">from</span> exc
+<span class="k-pr">...</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 2, in &lt;module&gt;
+    func()
+    ~~~~^^
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 2, in func
+<span class="k-erro">ConnectionError</span>
+
+<span class="k-erro">The above exception was the direct cause of the following exception:</span>
+
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 4, in &lt;module&gt;
+    <span class="k-chave">raise</span> <span class="k-func">RuntimeError</span>(<span class="k-txt">'Failed to open database'</span>) <span class="k-chave">from</span> exc
+<span class="k-erro">RuntimeError</span>: Failed to open database
+</pre></div>
+</div>
+<p>Ele também permite desabilitar o encadeamento automático de exceções usando o idioma <code class="docutils">from None</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    <span class="k-func">open</span>(<span class="k-txt">'bancodedados.sqlite'</span>)
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">OSError</span>:
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">RuntimeError</span> <span class="k-chave">from</span> <span class="k-chave">None</span>
+<span class="k-pr">...</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 4, in &lt;module&gt;
+    <span class="k-chave">raise</span> <span class="k-func">RuntimeError</span> <span class="k-chave">from</span> <span class="k-chave">None</span>
+<span class="k-erro">RuntimeError</span>
+</pre></div>
+</div>
+<p>Para mais informações sobre os mecanismos de encadeamento, veja <a href="#builtins/exceptions#bltin-exceptions">Exceções embutidas</a>.</p>
+</section>
+<section id="user-defined-exceptions">
+<span id="tut-userexceptions"></span><h2>8.6. Exceções definidas pelo usuário</h2>
+<p>Programas podem definir novos tipos de exceções, através da criação de uma nova classe (veja <a href="#tutorial/classes#tut-classes">Classes</a> para mais informações sobre classes Python). Exceções devem ser derivadas da classe <a href="#builtins/exceptions#Exception"><code class="docutils">Exception</code></a>, direta ou indiretamente.</p>
+<p>As classes de exceção podem ser definidas para fazer qualquer coisa que qualquer outra classe pode fazer, mas geralmente são mantidas simples, geralmente oferecendo apenas um número de atributos que permitem que informações sobre o erro sejam extraídas por manipuladores para a exceção.</p>
+<p>É comum que novas exceções sejam definidas com nomes terminando em “Error”, semelhante a muitas exceções embutidas.</p>
+<p>Muitos módulos padrão definem suas próprias exceções para relatar erros que podem ocorrer nas funções que definem.</p>
+</section>
+<section id="defining-clean-up-actions">
+<span id="tut-cleanup"></span><h2>8.7. Definindo ações de limpeza</h2>
+<p>A instrução <code class="docutils">try</code> possui outra cláusula opcional, cuja finalidade é permitir a implementação de ações de limpeza, que sempre devem ser executadas independentemente da ocorrência de exceções. Como no exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">KeyboardInterrupt</span>
+<span class="k-pr">... </span><span class="k-chave">finally</span>:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Adeus, mundo!'</span>)
+<span class="k-pr">...</span>
+Adeus, mundo!
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 2, in &lt;module&gt;
+    <span class="k-chave">raise</span> <span class="k-func">KeyboardInterrupt</span>
+KeyboardInterrupt
+</pre></div>
+</div>
+<p>Se uma cláusula <code class="docutils">finally</code> estiver presente, a cláusula <code class="docutils">finally</code> será executada como a última tarefa antes da conclusão da instrução <code class="docutils">try</code>. A cláusula <code class="docutils">finally</code> executa se a instrução <code class="docutils">try</code> produz uma exceção. Os pontos a seguir discutem casos mais complexos quando ocorre uma exceção:</p>
+<ul>
+<li><p>Se ocorrer uma exceção durante a execução da cláusula <code class="docutils">try</code>, a exceção poderá ser tratada por uma cláusula <code class="docutils">except</code>. Se a exceção não for tratada por uma cláusula <code class="docutils">except</code>, a exceção será gerada novamente após a execução da cláusula <code class="docutils">finally</code>.</p></li>
+<li><p>Uma exceção pode ocorrer durante a execução de uma cláusula <code class="docutils">except</code> ou <code class="docutils">else</code>. Novamente, a exceção é re-levantada depois que <code class="docutils">finally</code> é executada.</p></li>
+<li><p>Se a cláusula <code class="docutils">finally</code> executar uma instrução <code class="docutils">break</code>, <code class="docutils">continue</code> ou <code class="docutils">return</code>, as exceções não serão levantadas novamente. Isso pode ser confuso e, portanto, não é recomendado. A partir da versão 3.14, o compilador emite um <a href="#builtins/exceptions#SyntaxWarning"><code class="docutils">SyntaxWarning</code></a> para isso (consulte <span id="index-4"></span><strong>PEP 765</strong>).</p></li>
+<li><p>Se a instrução <code class="docutils">try</code> atingir uma instrução <code class="docutils">break</code>, <code class="docutils">continue</code> ou <code class="docutils">return</code>, a cláusula <code class="docutils">finally</code> será executada imediatamente antes da execução da instrução <code class="docutils">break</code>, <code class="docutils">continue</code> ou <code class="docutils">return</code>.</p></li>
+<li><p>Se uma cláusula <code class="docutils">finally</code> incluir uma instrução <code class="docutils">return</code>, o valor retornado será aquele da instrução <code class="docutils">return</code> da cláusula <code class="docutils">finally</code>, não o valor da instrução <code class="docutils">return</code> da cláusula <code class="docutils">try</code>. A partir da versão 3.14, o compilador emite um <a href="#builtins/exceptions#SyntaxWarning"><code class="docutils">SyntaxWarning</code></a> para ela (veja <span id="index-5"></span><strong>PEP 765</strong>).</p></li>
+</ul>
+<p>Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">retorna_booleano</span>():
+<span class="k-pr">... </span>    <span class="k-chave">try</span>:
+<span class="k-pr">... </span>        <span class="k-chave">return</span> <span class="k-chave">True</span>
+<span class="k-pr">... </span>    <span class="k-chave">finally</span>:
+<span class="k-pr">... </span>        <span class="k-chave">return</span> <span class="k-chave">False</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>retorna_booleano()
+False
+</pre></div>
+</div>
+<p>Um exemplo mais complicado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">divide</span>(x, y):
+<span class="k-pr">... </span>    <span class="k-chave">try</span>:
+<span class="k-pr">... </span>        result = x / y
+<span class="k-pr">... </span>    <span class="k-chave">except</span> <span class="k-func">ZeroDivisionError</span>:
+<span class="k-pr">... </span>        <span class="k-func">print</span>(<span class="k-txt">"division by zero!"</span>)
+<span class="k-pr">... </span>    <span class="k-chave">else</span>:
+<span class="k-pr">... </span>        <span class="k-func">print</span>(<span class="k-txt">"result is"</span>, result)
+<span class="k-pr">... </span>    <span class="k-chave">finally</span>:
+<span class="k-pr">... </span>        <span class="k-func">print</span>(<span class="k-txt">"executing finally clause"</span>)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>divide(<span class="k-num">2</span>, <span class="k-num">1</span>)
+result is 2.0
+executing finally clause
+<span class="k-pr">&gt;&gt;&gt; </span>divide(<span class="k-num">2</span>, <span class="k-num">0</span>)
+division by zero!
+executing finally clause
+<span class="k-pr">&gt;&gt;&gt; </span>divide(<span class="k-txt">"2"</span>, <span class="k-txt">"1"</span>)
+executing finally clause
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+    divide(<span class="k-txt">"2"</span>, <span class="k-txt">"1"</span>)
+    ~~~~~~^^^^^^^^^^
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 3, in divide
+    result = x / y
+             ~~^~~
+<span class="k-erro">TypeError</span>: unsupported operand type(s) for /: 'str' and 'str'
+</pre></div>
+</div>
+<p>Como você pode ver, a cláusula <code class="docutils">finally</code> é executada em todos os casos. A exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> levantada pela divisão de duas strings não é tratada pela cláusula <code class="docutils">except</code> e portanto é re-levantada depois que a cláusula <code class="docutils">finally</code> é executada.</p>
+<p>Em aplicação do mundo real, a cláusula <code class="docutils">finally</code> é útil para liberar recursos externos (como arquivos ou conexões de rede), independentemente do uso do recurso ter sido bem sucedido ou não.</p>
+</section>
+<section id="predefined-clean-up-actions">
+<span id="tut-cleanup-with"></span><h2>8.8. Ações de limpeza predefinidas</h2>
+<p>Alguns objetos definem ações de limpeza padrões para serem executadas quando o objeto não é mais necessário, independentemente da operação que estava usando o objeto ter sido ou não bem sucedida. Veja o exemplo a seguir, que tenta abrir um arquivo e exibir seu conteúdo na tela.</p>
+<div class="py"><div><pre><span class="k-chave">for</span> linha <span class="k-chave">in</span> <span class="k-func">open</span>(<span class="k-txt">"meuarquivo.txt"</span>):
+    <span class="k-func">print</span>(linha, end=<span class="k-txt">""</span>)
+</pre></div>
+</div>
+<p>O problema com esse código é que ele deixa o arquivo aberto um período indeterminado depois que o código é executado. Isso não chega a ser problema em scripts simples, mas pode ser um problema para grandes aplicações. A palavra reservada <code class="docutils">with</code> permite que objetos como arquivos sejam utilizados com a certeza de que sempre serão prontamente e corretamente finalizados.</p>
+<div class="py"><div><pre><span class="k-chave">with</span> <span class="k-func">open</span>(<span class="k-txt">"meuarquivo.txt"</span>) <span class="k-chave">as</span> f:
+    <span class="k-chave">for</span> linha <span class="k-chave">in</span> f:
+        <span class="k-func">print</span>(linha, end=<span class="k-txt">""</span>)
+</pre></div>
+</div>
+<p>Depois que a instrução é executada, o arquivo <em>f</em> é sempre fechado, mesmo se ocorrer um problema durante o processamento das linhas. Outros objetos que, como arquivos, fornecem ações de limpeza predefinidas as indicarão em suas documentações.</p>
+</section>
+<section id="raising-and-handling-multiple-unrelated-exceptions">
+<span id="tut-exception-groups"></span><h2>8.9. Criando e tratando várias exceções não relacionadas</h2>
+<p>Existem situações em que é necessário relatar várias exceções que ocorreram. Isso geralmente ocorre em estruturas de simultaneidade, quando várias tarefas podem ter falhado em paralelo, mas também há outros casos de uso em que é desejável continuar a execução e coletar vários erros em vez de levantar a primeira exceção.</p>
+<p>O <a href="#builtins/exceptions#ExceptionGroup"><code class="docutils">ExceptionGroup</code></a> integrado envolve uma lista de instâncias de exceção para que elas possam ser levantadas juntas. É uma exceção em si, portanto, pode ser capturada como qualquer outra exceção.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">f</span>():
+<span class="k-pr">... </span>    excs = [<span class="k-func">OSError</span>(<span class="k-txt">'error 1'</span>), <span class="k-func">SystemError</span>(<span class="k-txt">'error 2'</span>)]
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> ExceptionGroup(<span class="k-txt">'houve problemas'</span>, excs)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>f()
+  + Exception Group Traceback (most recent call last):
+  |   File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+  |     f()
+  |     ~^^
+  |   File "&lt;stdin&gt;", line 3, in f
+  | ExceptionGroup: houve problemas (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | OSError: error 1
+    +---------------- 2 ----------------
+    | SystemError: error 2
+    +------------------------------------
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    f()
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">Exception</span> <span class="k-chave">as</span> e:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'capturada </span><span class="k-txt">{</span><span class="k-func">type</span>(e)<span class="k-txt">}</span><span class="k-txt">: </span><span class="k-txt">{</span>e<span class="k-txt">}</span><span class="k-txt">'</span>)
+<span class="k-pr">...</span>
+caught &lt;class 'ExceptionGroup'&gt;: houve problemas (2 sub-exceptions)
+<span class="k-pr">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p>Usando <code class="docutils">except*</code> em vez de <code class="docutils">except</code>, podemos manipular seletivamente apenas as exceções no grupo que correspondem a um determinado tipo. No exemplo a seguir, que mostra um grupo de exceção aninhado, cada cláusula <code class="docutils">except*</code> extrai do grupo exceções de um certo tipo enquanto permite que todas as outras exceções se propaguem para outras cláusulas e eventualmente sejam levantadas novamente.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">f</span>():
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> ExceptionGroup(
+<span class="k-pr">... </span>        <span class="k-txt">"group1"</span>,
+<span class="k-pr">... </span>        [
+<span class="k-pr">... </span>            <span class="k-func">OSError</span>(<span class="k-num">1</span>),
+<span class="k-pr">... </span>            <span class="k-func">SystemError</span>(<span class="k-num">2</span>),
+<span class="k-pr">... </span>            ExceptionGroup(
+<span class="k-pr">... </span>                <span class="k-txt">"group2"</span>,
+<span class="k-pr">... </span>                [
+<span class="k-pr">... </span>                    <span class="k-func">OSError</span>(<span class="k-num">3</span>),
+<span class="k-pr">... </span>                    <span class="k-func">RecursionError</span>(<span class="k-num">4</span>)
+<span class="k-pr">... </span>                ]
+<span class="k-pr">... </span>            )
+<span class="k-pr">... </span>        ]
+<span class="k-pr">... </span>    )
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    f()
+<span class="k-pr">... </span><span class="k-chave">except</span>* <span class="k-func">OSError</span> <span class="k-chave">as</span> e:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">"Houve OSErrors"</span>)
+<span class="k-pr">... </span><span class="k-chave">except</span>* <span class="k-func">SystemError</span> <span class="k-chave">as</span> e:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">"Houve SystemErrors"</span>)
+<span class="k-pr">...</span>
+Houve OSErrors
+Houve SystemErrors
+  + Exception Group Traceback (most recent call last):
+  |   File "&lt;stdin&gt;", line 2, in &lt;module&gt;
+  |     f()
+  |     ~^^
+  |   File "&lt;stdin&gt;", line 2, in f
+  |     raise ExceptionGroup(
+  |     ...&lt;12 lines&gt;...
+  |     )
+  | ExceptionGroup: group1
+  +-+---------------- 1 ----------------
+    | ExceptionGroup: group2
+    +-+---------------- 1 ----------------
+      | RecursionError: 4
+      +------------------------------------
+<span class="k-pr">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p>Observe que as exceções aninhadas em um grupo de exceções devem ser instâncias, não tipos. Isso ocorre porque, na prática, as exceções normalmente seriam aquelas que já foram levantadas e capturadas pelo programa, seguindo o seguinte padrão:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>excs = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> test <span class="k-chave">in</span> tests:
+<span class="k-pr">... </span>    <span class="k-chave">try</span>:
+<span class="k-pr">... </span>        test.run()
+<span class="k-pr">... </span>    <span class="k-chave">except</span> <span class="k-func">Exception</span> <span class="k-chave">as</span> e:
+<span class="k-pr">... </span>        excs.append(e)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">if</span> excs:
+<span class="k-pr">... </span>   <span class="k-chave">raise</span> ExceptionGroup(<span class="k-txt">"Test Failures"</span>, excs)
+<span class="k-pr">...</span>
+</pre></div>
+</div>
+</section>
+<section id="enriching-exceptions-with-notes">
+<span id="tut-exception-notes"></span><h2>8.10. Enriquecendo exceções com notas</h2>
+<p>Quando uma exceção é criada para ser levantada, geralmente é inicializada com informações que descrevem o erro ocorrido. Há casos em que é útil adicionar informações após a captura da exceção. Para este propósito, as exceções possuem um método <code class="docutils">add_note(note)</code> que aceita uma string e a adiciona à lista de notas da exceção. A renderização de traceback padrão inclui todas as notas, na ordem em que foram adicionadas, após a exceção.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">try</span>:
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">TypeError</span>(<span class="k-txt">'tipo inválido'</span>)
+<span class="k-pr">... </span><span class="k-chave">except</span> <span class="k-func">Exception</span> <span class="k-chave">as</span> e:
+<span class="k-pr">... </span>    e.add_note(<span class="k-txt">'Adiciona algumas informações'</span>)
+<span class="k-pr">... </span>    e.add_note(<span class="k-txt">'Adiciona mais algumas informações'</span>)
+<span class="k-pr">... </span>    <span class="k-chave">raise</span>
+<span class="k-pr">...</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 2, in &lt;module&gt;
+    <span class="k-chave">raise</span> <span class="k-func">TypeError</span>(<span class="k-txt">'tipo inválido'</span>)
+<span class="k-erro">TypeError</span>: tipo inválido
+Adiciona algumas informações
+Adiciona mais algumas informações
+<span class="k-pr">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p>Por exemplo, ao coletar exceções em um grupo de exceções, podemos querer adicionar informações de contexto para os erros individuais. A seguir, cada exceção no grupo tem uma nota indicando quando esse erro ocorreu.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">f</span>():
+<span class="k-pr">... </span>    <span class="k-chave">raise</span> <span class="k-func">OSError</span>(<span class="k-txt">'operação falhou'</span>)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>excs = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">3</span>):
+<span class="k-pr">... </span>    <span class="k-chave">try</span>:
+<span class="k-pr">... </span>        f()
+<span class="k-pr">... </span>    <span class="k-chave">except</span> <span class="k-func">Exception</span> <span class="k-chave">as</span> e:
+<span class="k-pr">... </span>        e.add_note(<span class="k-txt">f</span><span class="k-txt">'Aconteceu na iteração </span><span class="k-txt">{</span>i+<span class="k-num">1</span><span class="k-txt">}</span><span class="k-txt">'</span>)
+<span class="k-pr">... </span>        excs.append(e)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">raise</span> ExceptionGroup(<span class="k-txt">'Nós temos alguns problemas'</span>, excs)
+  + Exception Group Traceback (most recent call last):
+  |   File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+  |     raise ExceptionGroup('Nós temos alguns problemas', excs)
+  | ExceptionGroup: Nós temos alguns problemas (3 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "&lt;stdin&gt;", line 3, in &lt;module&gt;
+    |     f()
+    |     ~^^
+    |   File "&lt;stdin&gt;", line 2, in f
+    |     raise OSError('operação falhou')
+    | OSError: operação falhou
+    | Aconteceu na iteração 1
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "&lt;stdin&gt;", line 3, in &lt;module&gt;
+    |     f()
+    |     ~^^
+    |   File "&lt;stdin&gt;", line 2, in f
+    |     raise OSError('operação falhou')
+    | OSError: operação falhou
+    | Aconteceu na iteração 2
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "&lt;stdin&gt;", line 3, in &lt;module&gt;
+    |     f()
+    |     ~^^
+    |   File "&lt;stdin&gt;", line 2, in f
+    |     raise OSError('operação falhou')
+    | OSError: operação falhou
+    | Aconteceu na iteração 3
+    +------------------------------------
+<span class="k-pr">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+            <div></div>

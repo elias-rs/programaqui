@@ -10,3 +10,5 @@ Para mudar o código:
 4. Com um servidor local simples na pasta `ui`, as telas abrem no navegador com perfis de mentira, só na memória. É útil para ajustar o visual.
 
 Não aceitamos coleta de dados, propaganda nem recurso que dependa de internet. Personagens, textos e imagens precisam ser originais ou de uso livre.
+
+**Ícones das linguagens:** são desenhos próprios, não os logotipos oficiais. Para usar outro arquivo, coloque-o em `ui/capas` e acrescente `arq: 'capas/nome.svg'` à linguagem em `ui/nucleo/temas.js`. Antes, confira as regras de uso da marca.

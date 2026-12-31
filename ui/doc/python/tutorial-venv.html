@@ -1,0 +1,129 @@
+<section id="virtual-environments-and-packages">
+<span id="tut-venv"></span><h1>12. Ambientes virtuais e pacotes</h1>
+<section id="introduction">
+<h2>12.1. Introdução</h2>
+<p>Aplicações em Python normalmente usam pacotes e módulos que não vêm como parte da instalação padrão. Aplicações às vezes necessitam uma versão específica de uma biblioteca, porque ela requer que algum problema em particular tenha sido consertado ou foi escrita utilizando-se de uma versão obsoleta da interface da biblioteca.</p>
+<p>Isso significa que talvez não seja possível que uma instalação Python preencha os requisitos de qualquer aplicação. Se uma aplicação A necessita a versão 1.0 de um módulo particular mas a aplicação B necessita a versão 2.0, os requisitos entrarão em conflito e instalar qualquer uma das duas versões 1.0 ou 2.0 fará com que uma das aplicações não consiga executar.</p>
+<p>A solução para este problema é criar um <a href="#glossary#term-virtual-environment">ambiente virtual</a>, uma árvore de diretórios que contém uma instalação Python para uma versão particular do Python, além de uma série de pacotes adicionais.</p>
+<p>Diferentes aplicações podem então usar diferentes ambientes virtuais. Para resolver o exemplo anterior de requisitos conflitantes, a aplicação A deve ter seu próprio ambiente virtual com a versão 1.0 instalada enquanto a aplicação B vai possuir outro ambiente virtual com a versão 2.0. Se a aplicação B precisar fazer uma atualização para a versão 3.0, isso não afetará o ambiente da aplicação A.</p>
+</section>
+<section id="creating-virtual-environments">
+<h2>12.2. Criando ambientes virtuais</h2>
+<p>O módulo usado para criar e gerenciar ambientes virtuais é chamado <code class="docutils">venv</code>. <code class="docutils">venv</code> instalará a versão do Python a partir da qual o comando foi executado (conforme relatado pela opção <code class="docutils">--version</code>). Por exemplo, executar o comando com <code class="docutils">python3.12</code> instalará a versão 3.12.</p>
+<p>Para criar um ambiente virtual, escolha um diretório onde deseja colocá-lo e execute o módulo <code class="docutils">venv</code> como um script com o caminho do diretório:</p>
+<div class="py"><div><pre>python -m venv tutorial-env
+</pre></div>
+</div>
+<p>Isso irá criar o diretório <code class="docutils">tutorial-env</code> se ele não existir, e também criará diretórios dentro dele contendo uma cópia do interpretador Python, a biblioteca padrão e diversos arquivos de suporte.</p>
+<p>Um diretório de localização comum para um ambiente virtual é <code class="docutils">.venv</code>. Esse nome tipicamente mantém o diretório oculto em seu ambiente, portanto é transparente, ao menos tempo que explica o motivo desse diretório existir. Também previne conflitos com <code class="docutils">.env</code>, arquivos de definição de variáveis de ambiente que algumas ferramentas utilizam.</p>
+<p>Uma vez criado seu ambiente virtual, você deve ativá-lo.</p>
+<p>No Windows, execute:</p>
+<div class="py"><div><pre>tutorial-env\Scripts\activate
+</pre></div>
+</div>
+<p>No Unix ou no MacOS, executa:</p>
+<div class="py"><div><pre>source tutorial-env/<span class="k-func">bin</span>/activate
+</pre></div>
+</div>
+<p>(Este script é escrito para o shell bash. Se você usa shells <strong>csh</strong> ou <strong>fish</strong>, existem scripts alternativos <code class="docutils">activate.csh</code> e <code class="docutils">activate.fish</code> para utilização.)</p>
+<p>Ao ativar seu ambiente virtual haverá uma mudança no prompt do shell para mostrar qual ambiente virtual você está usando e modificará o ambiente para que quando você executar <code class="docutils">python</code> ativar a versão e instalação do Python particular àquele ambiente. Por exemplo:</p>
+<div><div><pre><span class="k-pr">$ </span><span class="k-func">source</span> ~/envs/tutorial-env/bin/activate
+<span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>python
+Python 3.5.1 (default, May  6 2016, 10:59:36)
+  ...
+&gt;&gt;&gt; import sys
+&gt;&gt;&gt; sys.path
+['', '/usr/local/lib/python35.zip', ...,
+'~/envs/tutorial-env/lib/python3.5/site-packages']
+&gt;&gt;&gt;
+</pre></div>
+</div>
+<p>Note que o ambiente virtual ativado não altera <code class="docutils">PYTHONPATH</code> variáveis de forma alguma. Isso pode levar a resultados inesperados se o path incluir referencia  a código incompatível com a versão Python do ambiente virtual em uso. A melhor prática é usar <code class="docutils">unset PYTHONPATH</code> no bash ou no shell que você está usando.</p>
+<p>Para desativar um ambiente virtual, digite:</p>
+<div class="py"><div><pre>deactivate
+</pre></div>
+</div>
+<p>no terminal.</p>
+</section>
+<section id="managing-packages-with-pip">
+<h2>12.3. Gerenciando pacotes com o pip</h2>
+<p>Você pode instalar, atualizar e remover pacotes usando um programa chamado <strong>pip</strong>. Por padrão <code class="docutils">pip</code> irá instalar pacotes do Python Package Index. Você pode navegar pelo Python Package Index através do seu navegador web.</p>
+<p><code class="docutils">pip</code> tem uma série de subcomandos: “install”, “uninstall”, “freeze”, etc. (Consulte o guia Instalando módulos Python para a documentação completa do <code class="docutils">pip</code>.)</p>
+<p>Você pode instalar a última versão de um pacote apenas especificando nome do pacote:</p>
+<div><div><pre><span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>python -m pip install novas
+Collecting novas
+  Downloading novas-3.1.1.3.tar.gz (136kB)
+Installing collected packages: novas
+  Running setup.py install for novas
+Successfully installed novas-3.1.1.3
+</pre></div>
+</div>
+<p>Você também pode instalar uma versão específica de um pacote dando o nome do pacote seguido por <code class="docutils">==</code> e o número da versão:</p>
+<div><div><pre><span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>python -m pip install requests==2.6.0
+Collecting requests==2.6.0
+  Using cached requests-2.6.0-py2.py3-none-any.whl
+Installing collected packages: requests
+Successfully installed requests-2.6.0
+</pre></div>
+</div>
+<p>Se você executar novamente o comando, <code class="docutils">pip</code> será notificado de que a versão já está instalada, e não fará nada. Você pode fornecer um número de versão diferente para obter essa versão ou pode executar <code class="docutils">python -m pip install --upgrade</code> para atualizar o pacote para a versão mais recente:</p>
+<div><div><pre><span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>python -m pip install --upgrade requests
+Collecting requests
+Installing collected packages: requests
+  Found existing installation: requests 2.6.0
+    Uninstalling requests-2.6.0:
+      Successfully uninstalled requests-2.6.0
+Successfully installed requests-2.7.0
+</pre></div>
+</div>
+<p><code class="docutils">python -m pip uninstall</code> seguido por um ou mais nomes de pacote removerá os pacotes do ambiente virtual.</p>
+<p><code class="docutils">python -m pip show</code> exibirá informações sobre um pacote específico:</p>
+<div><div><pre><span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>python -m pip show requests
+---
+Metadata-Version: 2.0
+Name: requests
+Version: 2.7.0
+Summary: Python HTTP for Humans.
+Home-page: http://python-requests.org
+Author: Kenneth Reitz
+Author-email: me@kennethreitz.com
+License: Apache 2.0
+Location: /Users/akuchling/envs/tutorial-env/lib/python3.4/site-packages
+Requires:
+</pre></div>
+</div>
+<p><code class="docutils">python -m pip list</code> exibirá todos os pacotes instalados no ambiente virtual:</p>
+<div><div><pre><span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>python -m pip list
+novas (3.1.1.3)
+numpy (1.9.2)
+pip (7.0.3)
+requests (2.7.0)
+setuptools (16.0)
+</pre></div>
+</div>
+<p><code class="docutils">python -m pip freeze</code> produzirá uma lista semelhante dos pacotes instalados, mas a saída usa o formato que <code class="docutils">python -m pip install</code> espera. Uma convenção comum é colocar esta lista em um arquivo <code class="docutils">requirements.txt</code>:</p>
+<div><div><pre><span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>python -m pip freeze &gt; requirements.txt
+<span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>cat requirements.txt
+novas==3.1.1.3
+numpy==1.9.2
+requests==2.7.0
+</pre></div>
+</div>
+<p>O arquivo <code class="docutils">requirements.txt</code> pode ser submetido no controle de versão e adicionado como parte da aplicação. Usuários poderão então instalar todos os pacotes necessários com um <code class="docutils">install -r</code>:</p>
+<div><div><pre><span class="k-pr">(tutorial-env)</span> <span class="k-pr">$ </span>python -m pip install -r requirements.txt
+Collecting novas==3.1.1.3 (from -r requirements.txt (line 1))
+  ...
+Collecting numpy==1.9.2 (from -r requirements.txt (line 2))
+  ...
+Collecting requests==2.7.0 (from -r requirements.txt (line 3))
+  ...
+Installing collected packages: novas, numpy, requests
+  Running setup.py install for novas
+Successfully installed novas-3.1.1.3 numpy-1.9.2 requests-2.7.0
+</pre></div>
+</div>
+<p><code class="docutils">pip</code> tem inúmeras outras opções. Consulte o guia Instalando módulos Python para a documentação completa do <code class="docutils">pip</code>. Quando você escrever um pacote e desejar deixá-lo disponível no Python Package Index, consulte o guia de usuário para empacotamento de Python.</p>
+</section>
+</section>
+
+            <div></div>

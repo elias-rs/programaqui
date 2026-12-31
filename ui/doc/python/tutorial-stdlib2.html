@@ -1,0 +1,285 @@
+<section id="brief-tour-of-the-standard-library-part-ii">
+<span id="tut-brieftourtwo"></span><h1>11. Um breve passeio pela biblioteca padrão — parte II</h1>
+<p>Este segundo passeio apresenta alguns módulos avançados que atendem necessidades de programação profissional. Estes módulos raramente aparecem em scripts pequenos.</p>
+<section id="output-formatting">
+<span id="tut-output-formatting"></span><h2>11.1. Formatando a saída</h2>
+<p>O módulo <code class="docutils">reprlib</code> fornece uma versão de <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a> personalizado para exibições abreviadas de contêineres grandes ou profundamente aninhados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> reprlib
+<span class="k-pr">&gt;&gt;&gt; </span>reprlib.repr(<span class="k-func">set</span>(<span class="k-txt">'supercalifragilisticexpialidoce'</span>))
+"{'a', 'c', 'd', 'e', 'f', 'g', ...}"
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">pprint</code> oferece um controle mais sofisticado na exibição tanto de objetos embutidos quanto aqueles criados pelo usuário de maneira que fique legível para o interpretador. Quando o resultado é maior que uma linha, o “pretty printer” acrescenta quebras de linha e indentação para revelar as estruturas de maneira mais clara:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> pprint
+<span class="k-pr">&gt;&gt;&gt; </span>t = [[[[<span class="k-txt">'preto'</span>, <span class="k-txt">'ciano'</span>], <span class="k-txt">'branco'</span>, [<span class="k-txt">'verde'</span>, <span class="k-txt">'vermelho'</span>]], [[<span class="k-txt">'magenta'</span>,
+<span class="k-pr">... </span>    <span class="k-txt">'amarelo'</span>], <span class="k-txt">'azul'</span>]]]
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span>pprint.pprint(t, width=<span class="k-num">30</span>)
+[[[['preto', 'ciano'],
+   'branco',
+   ['verde', 'vermelho']],
+  [['magenta', 'amarelo'],
+   'azul']]]
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">textwrap</code> formata parágrafos de texto para que caibam em uma dada largura de tela:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> textwrap
+<span class="k-pr">&gt;&gt;&gt; </span>doc = <span class="k-txt">"""O método wrap() é como fill(), exceto que ele retorna</span>
+<span class="k-pr">... </span><span class="k-txt">uma lista de strings em vez de uma string grande com quebras</span>
+<span class="k-pr">... </span><span class="k-txt">de linha para separar as linhas quebradas."""</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(textwrap.fill(doc, width=<span class="k-num">40</span>))
+O método wrap() é como fill(), exceto
+que ele retorna uma lista de strings em
+vez de uma string grande com quebras de
+linha para separar as linhas quebradas.
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">locale</code> acessa uma base de dados de formatos específicos a determinada cultura. O atributo de agrupamento da função “format” oferece uma forma direta de formatar números com separadores de grupo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> locale
+<span class="k-pr">&gt;&gt;&gt; </span>locale.setlocale(locale.LC_ALL, <span class="k-txt">'English_United States.1252'</span>)
+'English_United States.1252'
+<span class="k-pr">&gt;&gt;&gt; </span>conv = locale.localeconv()          <span class="k-coment"># obtém mapeamento de convenções</span>
+<span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-num">1234567.8</span>
+<span class="k-pr">&gt;&gt;&gt; </span>locale.format_string(<span class="k-txt">"</span><span class="k-txt">%d</span><span class="k-txt">"</span>, x, grouping=<span class="k-chave">True</span>)
+'1,234,567'
+<span class="k-pr">&gt;&gt;&gt; </span>locale.format_string(<span class="k-txt">"</span><span class="k-txt">%s%.*f</span><span class="k-txt">"</span>, (conv[<span class="k-txt">'currency_symbol'</span>],
+<span class="k-pr">... </span>                     conv[<span class="k-txt">'frac_digits'</span>], x), grouping=<span class="k-chave">True</span>)
+'$1,234,567.80'
+</pre></div>
+</div>
+</section>
+<section id="templating">
+<span id="tut-templating"></span><h2>11.2. Usando templates</h2>
+<p>módulo <code class="docutils">string</code> inclui a versátil classe <code class="docutils">Template</code> com uma sintaxe simplificada, adequada para ser editada por usuários finais. Isso permite que usuários personalizem suas aplicações sem a necessidade de alterar a aplicação.</p>
+<p>Em um template são colocadas marcações indicando o local onde o texto variável deve ser inserido. Uma marcação é formada por <code class="docutils">$</code> seguido de um identificador Python válido (caracteres alfanuméricos e underscores). Envolvendo-se o identificador da marcação entre chaves, permite que ele seja seguido por mais caracteres alfanuméricos sem a necessidade de espaços. Escrevendo-se <code class="docutils">$$</code> cria-se um único <code class="docutils">$</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> string <span class="k-chave">import</span> Template
+<span class="k-pr">&gt;&gt;&gt; </span>t = Template(<span class="k-txt">'O povo de $</span><span class="k-txt">{vila}</span><span class="k-txt"> envia $$10 para $causa.'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>t.substitute(vila=<span class="k-txt">'Nottingham'</span>, causa=<span class="k-txt">'o fundo de recuperação'</span>)
+'O povo de Nottingham envia $10 para o fundo de recuperação.'
+</pre></div>
+</div>
+<p>O método <code class="docutils">substitute()</code> levanta uma exceção <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a> quando o identificador de uma marcação não é fornecido em um dicionário ou em um argumento nomeado (<em>keyword argument</em>). Para aplicações que podem receber dados incompletos fornecidos pelo usuário, o método <code class="docutils">safe_substitute()</code> pode ser mais apropriado — deixará os marcadores intactos se os dados estiverem faltando:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>t = Template(<span class="k-txt">'Devolva $item para $dono.'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>d = <span class="k-func">dict</span>(item=<span class="k-txt">'a andorinha descarregada'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>t.substitute(d)
+<span class="k-erro">Traceback (most recent call last):</span>
+  <span class="k-coment">...</span>
+<span class="k-erro">KeyError</span>: 'dono'
+<span class="k-pr">&gt;&gt;&gt; </span>t.safe_substitute(d)
+'Devolva a andorinha descarregada para $dono.'
+</pre></div>
+</div>
+<p>Subclasses de Template podem especificar um delimitador personalizado. Por exemplo, um utilitário para renomeação em lote de fotos pode usar o sinal de porcentagem para marcações como a data atual, número sequencial da imagem ou formato do aquivo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> time, os.path
+<span class="k-pr">&gt;&gt;&gt; </span>arquivos_fotos = [<span class="k-txt">'img_1074.jpg'</span>, <span class="k-txt">'img_1076.jpg'</span>, <span class="k-txt">'img_1077.jpg'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> RenomeiaEmLote(Template):
+<span class="k-pr">... </span>    delimiter = <span class="k-txt">'%'</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>formato = <span class="k-func">input</span>(<span class="k-txt">'Informe o estilo de renomeação (</span><span class="k-txt">%d</span><span class="k-txt">-data %n-sequencia </span><span class="k-txt">%f</span><span class="k-txt">-formato):  '</span>)
+Informe o estilo de renomeação (%d-data %n-sequencia %f-formato):  Ashley_%n%f
+
+<span class="k-pr">&gt;&gt;&gt; </span>t = RenomeiaEmLote(formato)
+<span class="k-pr">&gt;&gt;&gt; </span>data = time.strftime(<span class="k-txt">'</span><span class="k-txt">%d</span><span class="k-txt">%b%y'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i, nome_arquivo <span class="k-chave">in</span> <span class="k-func">enumerate</span>(arquivos_fotos):
+<span class="k-pr">... </span>    base, extensão = os.path.splitext(nome_arquivo)
+<span class="k-pr">... </span>    novo_nome = t.substitute(d=data, n=i, f=extensão)
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'</span><span class="k-txt">{0}</span><span class="k-txt"> --&gt; </span><span class="k-txt">{1}</span><span class="k-txt">'</span>.format(nome_arquivo, novo_nome))
+
+img_1074.jpg --&gt; Ashley_0.jpg
+img_1076.jpg --&gt; Ashley_1.jpg
+img_1077.jpg --&gt; Ashley_2.jpg
+</pre></div>
+</div>
+<p>Outra aplicação para templates é separar a lógica da aplicação dos detalhes de múltiplos formatos de saída. Assim é possível usar templates personalizados para gerar arquivos XML, relatórios em texto puro e relatórios web em HTML.</p>
+</section>
+<section id="working-with-binary-data-record-layouts">
+<span id="tut-binary-formats"></span><h2>11.3. Trabalhando com formatos binários de dados</h2>
+<p>O módulo <code class="docutils">struct</code> oferece as funções <code class="docutils">pack()</code> e <code class="docutils">unpack()</code> para trabalhar com registros binários de tamanho variável. O exemplo a seguir mostra como iterar através do cabeçalho de informação num aquivo ZIP sem usar o módulo <code class="docutils">zipfile</code>. Os códigos de empacotamento <code class="docutils">"H"</code> e <code class="docutils">"I"</code> representam números sem sinal de dois e quatro bytes respectivamente. O <code class="docutils">"&lt;"</code> indica que os números têm tamanho padrão e são little-endian (bytes menos significativos primeiro):</p>
+<div class="py"><div><pre><span class="k-chave">import</span> struct
+
+<span class="k-chave">with</span> <span class="k-func">open</span>(<span class="k-txt">'meuarquivo.zip'</span>, <span class="k-txt">'rb'</span>) <span class="k-chave">as</span> arq:
+    dados = arq.read()
+
+inicio = <span class="k-num">0</span>
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">3</span>):                      <span class="k-coment"># mostra o cabeçalho dos 3 primeiros arquivos</span>
+    inicio += <span class="k-num">14</span>
+    campos = struct.unpack(<span class="k-txt">'&lt;IIIHH'</span>, dados[inicio:inicio+<span class="k-num">16</span>])
+    crc32, tamanho_comprimido, tamanho_descomprimido, tamanho_nome_arquivo, tamanho_extra = campos
+
+    inicio += <span class="k-num">16</span>
+    nome_arquivo = dados[inicio:inicio+tamanho_nome_arquivo]
+    inicio += tamanho_nome_arquivo
+    extra = dados[inicio:inicio+tamanho_extra]
+    <span class="k-func">print</span>(nome_arquivo, <span class="k-func">hex</span>(crc32), tamanho_comprimido, tamanho_descomprimido)
+
+    inicio += tamanho_extra + tamanho_comprimido     <span class="k-coment"># pula para o próximo cabeçalho</span>
+</pre></div>
+</div>
+</section>
+<section id="multi-threading">
+<span id="tut-multi-threading"></span><h2>11.4. Multi-threading</h2>
+<p>O uso de threads é uma técnica para desacoplar tarefas que não são sequencialmente dependentes. Threads podem ser usadas para melhorar o tempo de resposta de aplicações que aceitam entradas do usuário enquanto outras tarefas são executadas em segundo plano. Um caso relacionado é executar ações de entrada e saída (I/O) em uma thread paralelamente a cálculos em outra thread.</p>
+<p>The following code shows how the high level <code class="docutils">threading</code> module can run
+tasks in the background while the main program continues to run:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> threading, zipfile
+
+<span class="k-chave">class</span> AsyncZip(threading.Thread):
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, infile, outfile):
+        <span class="k-func">super</span>().<span class="k-func">__init__</span>()
+        <span class="k-func">self</span>.infile = infile
+        <span class="k-func">self</span>.outfile = outfile
+
+    <span class="k-chave">def</span> <span class="k-func">run</span>(<span class="k-func">self</span>):
+        <span class="k-chave">with</span> zipfile.ZipFile(<span class="k-func">self</span>.outfile, <span class="k-txt">'w'</span>, zipfile.ZIP_DEFLATED) <span class="k-chave">as</span> f:
+            f.write(<span class="k-func">self</span>.infile)
+        <span class="k-func">print</span>(<span class="k-txt">'Finished background zip of:'</span>, <span class="k-func">self</span>.infile)
+
+background = AsyncZip(<span class="k-txt">'mydata.txt'</span>, <span class="k-txt">'myarchive.zip'</span>)
+background.start()
+<span class="k-func">print</span>(<span class="k-txt">'The main program continues to run in the foreground.'</span>)
+
+background.join()    <span class="k-coment"># Wait for the background task to finish</span>
+<span class="k-func">print</span>(<span class="k-txt">'Main program waited until the background task was done.'</span>)
+</pre></div>
+</div>
+<p>O principal desafio para as aplicações que usam múltiplas threads é coordenar as threads que compartilham dados ou outros recursos. Para esta finalidade, o módulo threading oferece alguns mecanismos primitivos de sincronização, como travas, eventos, variáveis de condição e semáforos.</p>
+<p>Ainda que todas essas ferramentas sejam poderosas, pequenos erros de design podem resultar em problemas difíceis de serem diagnosticados. Por isso, a abordagem preferida para a coordenação da tarefa é concentrar todo o acesso a um recurso em um único tópico e, em seguida, usar o módulo <code class="docutils">queue</code> para alimentar esse segmento com solicitações de outros tópicos. Aplicações que utilizam objetos <code class="docutils">Queue</code> para comunicação e coordenação inter-thread são mais fáceis de serem projetados, mais legíveis e mais confiáveis.</p>
+</section>
+<section id="logging">
+<span id="tut-logging"></span><h2>11.5. Gerando logs</h2>
+<p>O módulo <code class="docutils">logging</code> oferece um completo e flexível sistema de log. Da maneira mais simples, mensagens de log são enviadas para um arquivo ou para <code class="docutils">sys.stderr</code>:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> logging
+logging.debug(<span class="k-txt">'Depurando informações'</span>)
+logging.info(<span class="k-txt">'Mensagem informática'</span>)
+logging.warning(<span class="k-txt">'Alerta: arquivo de configuração  </span><span class="k-txt">%s</span><span class="k-txt"> não encontrado'</span>, <span class="k-txt">'server.conf'</span>)
+logging.error(<span class="k-txt">'Ocorreu um erro'</span>)
+logging.critical(<span class="k-txt">'Erro crítico -- desligando'</span>)
+</pre></div>
+</div>
+<p>Isso produz a seguinte saída:</p>
+<div><div><pre>WARNING:root:Alerta:arquivo de configuração server.conf não encontrado
+ERROR:root:Ocorreu um erro
+CRITICAL:root:Erro crítico -- shutting down
+</pre></div>
+</div>
+<p>Por padrão, mensagens informativas e de depuração são suprimidas e a saída é enviada para a saída de erros padrão (stderr). Outras opções de saída incluem envio de mensagens através de correio eletrônico, datagramas, sockets ou para um servidor HTTP. Novos filtros podem selecionar diferentes formas de envio de mensagens, baseadas na prioridade da mensagem: <code class="docutils">DEBUG</code>, <code class="docutils">INFO</code>, <code class="docutils">WARNING</code>, <code class="docutils">ERROR</code> e <code class="docutils">CRITICAL</code>.</p>
+<p>O sistema de log pode ser configurado diretamente do Python ou pode ser carregado a partir de um arquivo de configuração editável pelo usuário para logs personalizados sem a necessidade de alterar a aplicação.</p>
+</section>
+<section id="weak-references">
+<span id="tut-weak-references"></span><h2>11.6. Referências fracas</h2>
+<p>Python faz gerenciamento automático de memória (contagem de referências para a maioria dos objetos e <a href="#glossary#term-garbage-collection">coleta de lixo</a> para eliminar ciclos). A memória ocupada por um objeto é liberada logo depois da última referência a ele ser eliminada.</p>
+<p>Essa abordagem funciona bem para a maioria das aplicações, mas ocasionalmente surge a necessidade de rastrear objetos apenas enquanto estão sendo usados por algum outro. Infelizmente rastreá-los cria uma referência, e isso os fazem permanentes. O módulo <code class="docutils">weakref</code> oferece ferramentas para rastrear objetos sem criar uma referência. Quando o objeto não é mais necessário, ele é automaticamente removido de uma tabela de referências fracas e uma chamada (<em>callback</em>) é disparada. Aplicações típicas incluem armazenamento em cache de objetos que são muito custosos para criar:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> weakref, gc
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> A:
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, valor):
+<span class="k-pr">... </span>        <span class="k-func">self</span>.valor = valor
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__repr__</span>(<span class="k-func">self</span>):
+<span class="k-pr">... </span>        <span class="k-chave">return</span> <span class="k-func">str</span>(<span class="k-func">self</span>.valor)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>a = A(<span class="k-num">10</span>)                   <span class="k-coment"># cria uma referência</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d = weakref.WeakValueDictionary()
+<span class="k-pr">&gt;&gt;&gt; </span>d[<span class="k-txt">'primaria'</span>] = a            <span class="k-coment"># não cria uma referência</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d[<span class="k-txt">'primaria'</span>]                <span class="k-coment"># busca o objeto se ele estiver ativo</span>
+10
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">del</span> a                       <span class="k-coment"># remove a referência criada</span>
+<span class="k-pr">&gt;&gt;&gt; </span>gc.collect()                <span class="k-coment"># roda imediatamente a coleta de lixo</span>
+0
+<span class="k-pr">&gt;&gt;&gt; </span>d[<span class="k-txt">'primaria'</span>]                <span class="k-coment"># o acesso foi automaticamente removido</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+    d[<span class="k-txt">'primaria'</span>]                <span class="k-coment"># o acesso foi automaticamente removido</span>
+  File <span class="k-func">"C:/python314/lib/weakref.py"</span>, line 46, in __getitem__
+    o = <span class="k-func">self</span>.data[key]()
+<span class="k-erro">KeyError</span>: 'primaria'
+</pre></div>
+</div>
+</section>
+<section id="tools-for-working-with-lists">
+<span id="tut-list-tools"></span><h2>11.7. Ferramentas para trabalhar com listas</h2>
+<p>Muitas necessidades envolvendo estruturas de dados podem ser satisfeitas com o tipo embutido lista. Entretanto, algumas vezes há uma necessidade por implementações alternativas que sacrificam algumas facilidades em nome de melhor desempenho.</p>
+<p>O módulo <code class="docutils">array</code> oferece uma classe <code class="docutils">array</code>, semelhante a uma lista, mas que armazena apenas dados homogêneos e de maneira mais compacta. O exemplo a seguir mostra um vetor de números armazenados como números binários de dois bytes sem sinal (código de tipo <code class="docutils">"H"</code>) ao invés dos 16 bytes usuais para cada item em uma lista de <code class="docutils">int</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> array <span class="k-chave">import</span> array
+<span class="k-pr">&gt;&gt;&gt; </span>a = array(<span class="k-txt">'H'</span>, [<span class="k-num">4000</span>, <span class="k-num">10</span>, <span class="k-num">700</span>, <span class="k-num">22222</span>])
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>(a)
+26932
+<span class="k-pr">&gt;&gt;&gt; </span>a[<span class="k-num">1</span>:<span class="k-num">3</span>]
+array('H', [10, 700])
+</pre></div>
+</div>
+<p>O módulo <a href="#library/collections#module-collections"><code class="docutils">collections</code></a> oferece um objeto <a href="#library/collections#collections.deque"><code class="docutils">deque</code></a> que comporta-se como uma lista mas com <em>appends</em> e <em>pops</em> pela esquerda mais rápidos, porém mais lento ao percorrer o meio da sequência. Esses objetos são adequados para implementar filas e buscas em amplitude em árvores de dados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> collections <span class="k-chave">import</span> deque
+<span class="k-pr">&gt;&gt;&gt; </span>d = deque([<span class="k-txt">"tarefa1"</span>, <span class="k-txt">"tarefa2"</span>, <span class="k-txt">"tarefa3"</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>d.append(<span class="k-txt">"tarefa4"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">"Tratando"</span>, d.popleft())
+Tratando tarefa1
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">breadth_first_search</span>(starting_node):
+    unsearched = deque([starting_node])
+    <span class="k-chave">while</span> unsearched:
+        node = unsearched.popleft()
+        <span class="k-chave">if</span> is_goal(node):
+            <span class="k-chave">return</span> node
+        unsearched.extend(gen_moves(node))
+</pre></div>
+</div>
+<p>Além de implementações alternativas de listas, a biblioteca também oferece outras ferramentas como o módulo <code class="docutils">bisect</code> com funções para manipulação de listas ordenadas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> bisect
+<span class="k-pr">&gt;&gt;&gt; </span>notas = [(<span class="k-num">100</span>, <span class="k-txt">'perl'</span>), (<span class="k-num">200</span>, <span class="k-txt">'tcl'</span>), (<span class="k-num">400</span>, <span class="k-txt">'lua'</span>), (<span class="k-num">500</span>, <span class="k-txt">'python'</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span>bisect.insort(notas, (<span class="k-num">300</span>, <span class="k-txt">'ruby'</span>))
+<span class="k-pr">&gt;&gt;&gt; </span>notas
+[(100, 'perl'), (200, 'tcl'), (300, 'ruby'), (400, 'lua'), (500, 'python')]
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">heapq</code> oferece funções para implementação de <em>heaps</em> baseadas em listas normais. O valor mais baixo é sempre mantido na posição zero. Isso é útil para aplicações que acessam repetidamente o menor elemento, mas não querem reordenar a lista toda a cada acesso:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> heapq <span class="k-chave">import</span> heapify, heappop, heappush
+<span class="k-pr">&gt;&gt;&gt; </span>dados = [<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>, <span class="k-num">7</span>, <span class="k-num">9</span>, <span class="k-num">2</span>, <span class="k-num">4</span>, <span class="k-num">6</span>, <span class="k-num">8</span>, <span class="k-num">0</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>heapify(dados)                      <span class="k-coment"># reorganiza a lista como um heap</span>
+<span class="k-pr">&gt;&gt;&gt; </span>heappush(dados, -<span class="k-num">5</span>)                 <span class="k-coment"># adiciona o valor -5 ao heap</span>
+<span class="k-pr">&gt;&gt;&gt; </span>[heappop(dados) <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">3</span>)]  <span class="k-coment"># encontra as 3 menores entradas</span>
+[-5, 0, 1]
+</pre></div>
+</div>
+</section>
+<section id="decimal-floating-point-arithmetic">
+<span id="tut-decimal-fp"></span><h2>11.8. Aritmética decimal com ponto flutuante</h2>
+<p>O módulo <code class="docutils">decimal</code> oferece o tipo <code class="docutils">Decimal</code> para aritmética decimal com ponto flutuante. Comparado a implementação embutida <a href="#builtins/functions#float"><code class="docutils">float</code></a> que usa aritmética binária de ponto flutuante, a classe é especialmente útil para:</p>
+<ul>
+<li><p>aplicações financeiras que requerem representação decimal exata,</p></li>
+<li><p>controle sobre a precisão,</p></li>
+<li><p>controle sobre arredondamento para satisfazer requisitos legais,</p></li>
+<li><p>rastreamento de casas decimais significativas, ou</p></li>
+<li><p>aplicações onde o usuário espera que os resultados sejam os mesmos que os dos cálculos feitos à mão.</p></li>
+</ul>
+<p>Por exemplo, calcular um imposto de 5% sobre uma chamada telefônica de 70 centavos devolve diferentes resultados com aritmética de ponto flutuante decimal ou binária. A diferença torna-se significativa se os resultados são arredondados para o centavo mais próximo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> *
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(Decimal(<span class="k-txt">'0.70'</span>) * Decimal(<span class="k-txt">'1.05'</span>), <span class="k-num">2</span>)
+Decimal('0.74')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(<span class="k-num">.70</span> * <span class="k-num">1.05</span>, <span class="k-num">2</span>)
+0.73
+</pre></div>
+</div>
+<p>O resultado de <code class="docutils">Decimal</code> considera zeros à direita, automaticamente inferindo quatro casas decimais a partir de multiplicandos com duas casas decimais. O módulo Decimal reproduz a aritmética como fazemos à mão e evita problemas que podem ocorrer quando a representação binária do ponto flutuante não consegue representar quantidades decimais com exatidão.</p>
+<p>A representação exata permite à classe <code class="docutils">Decimal</code> executar cálculos de módulo e testes de igualdade que não funcionam bem em ponto flutuante binário:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-txt">'1.00'</span>) % Decimal(<span class="k-txt">'.10'</span>)
+Decimal('0.00')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">1.00</span> % <span class="k-num">0.10</span>
+0.09999999999999995
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>([Decimal(<span class="k-txt">'0.1'</span>)]*<span class="k-num">10</span>) == Decimal(<span class="k-txt">'1.0'</span>)
+True
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">0.1</span> + <span class="k-num">0.1</span> + <span class="k-num">0.1</span> + <span class="k-num">0.1</span> + <span class="k-num">0.1</span> + <span class="k-num">0.1</span> + <span class="k-num">0.1</span> + <span class="k-num">0.1</span> + <span class="k-num">0.1</span> + <span class="k-num">0.1</span> == <span class="k-num">1.0</span>
+False
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">decimal</code> implementa a aritmética com tanta precisão quanto necessária:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>getcontext().prec = <span class="k-num">36</span>
+<span class="k-pr">&gt;&gt;&gt; </span>Decimal(<span class="k-num">1</span>) / Decimal(<span class="k-num">7</span>)
+Decimal('0.142857142857142857142857142857142857')
+</pre></div>
+</div>
+</section>
+</section>
+
+            <div></div>

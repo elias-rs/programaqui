@@ -1,0 +1,6 @@
+Documentação do Python 3.14, © 2001 Python Software Foundation, sob a licença PSF versão 2.
+Os exemplos de código também podem ser usados sob a licença BSD Zero Clause.
+Texto das licenças: https://docs.python.org/pt-br/3/license.html
+Tradução para o português feita pela comunidade brasileira: https://github.com/python/python-docs-pt-br
+
+O que mudou aqui: só parte das páginas foi incluída, o visual foi refeito e as ligações para fora viraram texto.

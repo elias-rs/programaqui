@@ -16,7 +16,7 @@ export const btRoda = f => {
   return { b, poe };
 };
 export const aba = (nome, l = 'py') => h('span.aba', {}, ling(l, 17), nome);
-export default function Codigo({ n }) {
+export default function Codigo({ n, direto }) {
   const l = LICOES[n - 1],
     col = h('div.col');
   let tent = 0,
@@ -87,6 +87,7 @@ export default function Codigo({ n }) {
       h('h2.rot', {}, 'Conferência'),
       h('ul.testes', {}, testes),
       res,
+      h('button.elo', { onclick: () => vai('Documentacao', { p: l.doc, volta: ['Codigo', { n, direto: true }, l.t] }) }, 'Ler na documentação oficial'),
       h('div.linha', {}, bt('Rever a aula', () => abreAula()), bt('Recomeçar', () => (ed.poe(l.ini), ed.foco())))
     ),
     h('section.mesa-c', {}, h('div.abas', {}, aba(l.arq), h('span.vao'), !l.livre && aj), ed.el, h('div.term-t', {}, 'Terminal'), term.el)
@@ -107,7 +108,8 @@ export default function Codigo({ n }) {
   return {
     el: moldura({ caminho: [['Python', () => vai('Trilha')], [`${n}. ${l.t}`]], acoes: [btTema(), R.b], area: 'Trilha', rodape: [vs, situ, h('span', {}, 'Espaços: 4'), h('span', {}, `Lição ${n} de ${TOTAL}`)], corpo: col }),
     titulo: l.t,
-    pronta: abreAula,
+    doc: l.doc,
+    pronta: () => (direto ? abreEditor() : abreAula()),
     sai: () => ((vivo = false), au.para(), term.fecha()),
     tecla(e, c) {
       if (R.b.hidden) return e.key === 'Enter' && document.activeElement === document.body && (au.prox(), true);

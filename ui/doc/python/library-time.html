@@ -1,0 +1,915 @@
+<section id="module-time">
+<span id="time-time-access-and-conversions"></span><h1><code class="docutils">time</code> — Acesso e conversões de tempo</h1>
+<hr class="docutils">
+<p>Esse módulo provê várias funções relacionadas à tempo. Para funcionalidades relacionadas veja também os módulos <a href="#library/datetime#module-datetime"><code class="docutils">datetime</code></a> e <code class="docutils">calendar</code></p>
+<p>Apesar desse módulo sempre estar disponível, nem todas as suas funções estão disponíveis em todas as plataformas. A maioria das funções definidas nesse módulo chamam funções da biblioteca da plataforma de C com mesmo nome.  Pode ser útil consultar a documentação da plataforma, pois da semântica dessas funções variam a depender da plataforma.</p>
+<p>A seguir, uma explicação de algumas terminologias e convenções.</p>
+<span id="epoch"></span><ul id="index-0">
+<li><p>O <em>era</em> (<em>epoch</em>) é o ponto onde o tempo começa, o valor de retorno de <code class="docutils">time.gmtime(0)</code>. É 1º de janeiro de 1970, 00:00:00 (UTC) em todas as plataformas.</p></li>
+</ul>
+<ul id="index-1">
+<li><p>O termo <em>segundos desde a era</em> refere-se ao número total de segundos decorrido desde a era, tipicamente excluindo-se os segundos bissextos. Segundos bissextos são excluídos desse total em todas as plataformas compatíveis com POSIX.</p></li>
+</ul>
+<ul id="index-2">
+<li><p>As funções desse módulo podem não conseguir tratar de datas e horários antes do <a href="#library/time#epoch">epoch</a> ou muito distantes no futuro. O limite no futuro é determinado pela biblioteca C; para sistemas de 32 bit, geralmente é 2038.</p></li>
+</ul>
+<ul id="index-3">
+<li><p>A função <a href="#library/time#time.strptime"><code class="docutils">strptime()</code></a> pode analisar anos de 2 dígitos quando é passado o código de formato <code class="docutils">%y</code>. Quando anos de 2 dígitos são analisados, eles são convertidos de acordo com os padrões POSIX e ISO C: valores 69–99 são mapeados para 1969–1999, e valores 0–68 são mapeados para 2000–2068.</p></li>
+</ul>
+<ul id="index-4">
+<li><p>UTC é Coordinated Universal Time (em português, Horário Universal Coordenado) e substituiu o GMT ou Greenwich Mean Time (em português, Horário Médio de Greenwich) como base da cronometragem internacional. A sigla UTC não é um erro, mas está em conformidade com um esquema de nomenclatura anterior, independente de idioma, para padrões de tempo como UT0, UT1 e UT2.</p></li>
+</ul>
+<ul id="index-5">
+<li><p>DST é Daylight Saving Time (Horário de Verão), um ajuste de fuso horário por (normalmente) uma hora durante parte do ano. As regras de Horário de Verão são mágicas (determinadas por leis locais) e podem mudar de ano a ano. A biblioteca C possui uma tabela contendo as regras locais (normalmente lidas de um arquivo de sistema por flexibilidade) e nesse contexto é a única fonte de Conhecimento Verdadeiro.</p></li>
+<li><p>A precisão de várias funções em tempo real podem ser menores do que o que pode estar sugerido pelas unidades nas quais seu valor ou argumento estão expressos. Por exemplo, na maioria dos sistemas Unix, o relógio “conta” apenas 50 ou 100 vezes por segundo.</p></li>
+<li><p>Por outro lado, a precisão de <a href="#library/time#time.time"><code class="docutils">time()</code></a> e <a href="#library/time#time.sleep"><code class="docutils">sleep()</code></a> é melhor do que suas equivalentes Unix: tempos são expressos como números em ponto flutuante, <code class="docutils">time()</code> retorna o tempo mais preciso disponível (utilizando <code class="docutils">gettimeofday()</code> do Unix, quando disponível) e <code class="docutils">sleep()</code> irá aceitar qualquer tempo como uma fração não zero (<code class="docutils">select()</code> do Unix é utilizada para implementar isto, quando disponível).</p></li>
+<li><p>O valor de tempo conforme retornado pelas <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a>, <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a>, e <a href="#library/time#time.strptime"><code class="docutils">strptime()</code></a>, e aceito pelas <a href="#library/time#time.asctime"><code class="docutils">asctime()</code></a>, <a href="#library/time#time.mktime"><code class="docutils">mktime()</code></a> e <a href="#library/time#time.strftime"><code class="docutils">strftime()</code></a>, é uma sequência de 9 inteiros. Os valores retornados das <code class="docutils">gmtime()</code>, <code class="docutils">localtime()</code>, e <code class="docutils">strptime()</code> também oferecem nomes de atributo para campos individuais.</p>
+<p>Veja <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> para a descrição desses objetos.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: O tipo <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> foi estendido para prover os atributos <a href="#library/time#time.struct_time.tm_gmtoff"><code class="docutils">tm_gmtoff</code></a> e <a href="#library/time#time.struct_time.tm_zone"><code class="docutils">tm_zone</code></a> quando a plataforma suporta os membros <code class="docutils">struct tm</code> correspondentes</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Os atributos <a href="#library/time#time.struct_time.tm_gmtoff"><code class="docutils">tm_gmtoff</code></a> e <a href="#library/time#time.struct_time.tm_zone"><code class="docutils">tm_zone</code></a> da classe <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> estão disponíveis em todas as plataformas agora.</p>
+</div>
+</li>
+<li><p>Utilize as seguintes funções para converter entre representações de tempo:</p>
+<table class="docutils">
+<thead>
+<tr><th><p>De</p></th>
+<th><p>Para</p></th>
+<th><p>Utilize</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p>segundos desde a era</p></td>
+<td><p><a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em UTC</p></td>
+<td><p><a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a></p></td>
+</tr>
+<tr><td><p>segundos desde a era</p></td>
+<td><p><a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em tempo local</p></td>
+<td><p><a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a></p></td>
+</tr>
+<tr><td><p><a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em UTC</p></td>
+<td><p>segundos desde a era</p></td>
+<td><p><code class="docutils">calendar.timegm()</code></p></td>
+</tr>
+<tr><td><p><a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em tempo local</p></td>
+<td><p>segundos desde a era</p></td>
+<td><p><a href="#library/time#time.mktime"><code class="docutils">mktime()</code></a></p></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ul>
+<section id="functions">
+<span id="time-functions"></span><h2>Funções</h2>
+<dl>
+<dt class="sig" id="time.asctime">
+time.asctime([<em>time_tuple</em>])</dt>
+<dd><p>Converte a tupla ou <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> representando um tempo como retornado pela <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a> ou <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a> para uma string com o seguinte formato: <code class="docutils">'Sun Jun 20 23:21:05 1993'</code>. O campo dia contém dois caracteres e possui espaçamento se o dia é de apenas um dígito. Por exemplo, <code class="docutils">'Wed Jun 9 04:26:40 1993'</code>.</p>
+<p>Se <em>time_tuple</em> não é fornecido, o tempo atual como retornado por <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a> é utilizado. Informação de localidade não é utilizada por <a href="#library/time#time.asctime"><code class="docutils">asctime()</code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Diferentemente da função em C de mesmo nome, <a href="#library/time#time.asctime"><code class="docutils">asctime()</code></a> não adiciona uma nova linha em seguida.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.pthread_getcpuclockid">
+time.pthread_getcpuclockid(<em>thread_id</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o <em>clk_id</em> do relógio de tempo de CPU específico da thread para a <em>thread_id</em> especificada.</p>
+<p>Utilize a <code class="docutils">threading.get_ident()</code> ou o atributo <code class="docutils">ident</code> dos objetos <code class="docutils">threading.Thread</code> para obter um valor adequado para <em>thread_id</em>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>Passando um <em>thread_id</em> inválido ou expirado pode resultar em um comportamento indefinido, como, por exemplo, falha de segmentação.</p>
+</div>
+<div class="docutils">
+<p>Disponibilidade: Unix</p>
+<p>Veja a página man para <em>pthread_getcpuclockid(3)</em> para mais informações.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.clock_getres">
+time.clock_getres(<em>clk_id</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna a resolução (precisão) do relógio <em>clk_id</em> especificado. Confira <a href="#library/time#time-clock-id-constants">Constantes de ID de Relógio</a> para uma lista de valores aceitos para <em>clk_id</em></p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.clock_gettime">
+time.clock_gettime(<em>clk_id</em>, <em><abbr>/</abbr></em>) → <a href="#builtins/functions#float">float</a></dt>
+<dd><p>Retorna o tempo to relógio <em>clk_id</em> especificado. Confira <a href="#library/time#time-clock-id-constants">Constantes de ID de Relógio</a> para uma lista de valores aceitos para <em>clk_id</em>.</p>
+<p>Use <a href="#library/time#time.clock_gettime_ns"><code class="docutils">clock_gettime_ns()</code></a> para evitar perda de precisão causada pelo tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.clock_gettime_ns">
+time.clock_gettime_ns(<em>clk_id</em>, <em><abbr>/</abbr></em>) → <a href="#builtins/functions#int">int</a></dt>
+<dd><p>Semelhante à <a href="#library/time#time.clock_gettime"><code class="docutils">clock_gettime()</code></a>, mas retorna o tempo em nanossegundos.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.clock_settime">
+time.clock_settime(<em>clk_id</em>, <em>time: <a href="#builtins/functions#float">float</a></em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Define o tempo do relógio <em>clk_id</em> especificado. Atualmente, <a href="#library/time#time.CLOCK_REALTIME"><code class="docutils">CLOCK_REALTIME</code></a> é o único valor aceito para <em>clk_id</em>.</p>
+<p>Use <a href="#library/time#time.clock_settime_ns"><code class="docutils">clock_settime_ns()</code></a> para evitar perda de precisão causada pelo tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix, not Android, not iOS.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.clock_settime_ns">
+time.clock_settime_ns(<em>clk_id</em>, <em>time: <a href="#builtins/functions#int">int</a></em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Semelhante à <a href="#library/time#time.clock_settime"><code class="docutils">clock_settime()</code></a>, mas define o tempo em nanossegundos.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix, not Android, not iOS.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.ctime">
+time.ctime(<em>seconds=None</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Converte um tempo expresso em segundos desde o <a href="#library/time#epoch">epoch</a> para uma string de forma: <code class="docutils">'Sun Jun 20 23:21:05 1993'</code> representando tempo local. O campo dia tem comprimento de dois caracteres e é deslocado por um espaço se o dia tem um único dígito. Por exemplo, <code class="docutils">'Wed Jun 9 04:26:40 1993'</code>.</p>
+<p>Se <em>seconds</em> não é fornecido ou <code class="docutils">None</code>, o tempo atual como retornado por <a href="#library/time#time.time"><code class="docutils">time()</code></a> é utilizado. <code class="docutils">ctime(seconds)</code> é equivalente a <code class="docutils">asctime(localtime(seconds))</code>. Informação de localidade não é utilizada por <a href="#library/time#time.ctime"><code class="docutils">ctime()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.get_clock_info">
+time.get_clock_info(<em>name</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Obtém informação do relógio específico como um objeto espaço de nomes. Nomes de relógios suportados e as funções correspondentes para ler seus valores são:</p>
+<ul>
+<li><p><code class="docutils">'monotonic'</code>: <a href="#library/time#time.monotonic"><code class="docutils">time.monotonic()</code></a></p></li>
+<li><p><code class="docutils">'perf_counter'</code>: <a href="#library/time#time.perf_counter"><code class="docutils">time.perf_counter()</code></a></p></li>
+<li><p><code class="docutils">'process_time'</code>: <a href="#library/time#time.process_time"><code class="docutils">time.process_time()</code></a></p></li>
+<li><p><code class="docutils">'thread_time'</code>: <a href="#library/time#time.thread_time"><code class="docutils">time.thread_time()</code></a></p></li>
+<li><p><code class="docutils">'time'</code>: <a href="#library/time#time.time"><code class="docutils">time.time()</code></a></p></li>
+</ul>
+<p>O resultado tem os seguintes atributos:</p>
+<ul>
+<li><p><em>adjustable</em>: <code class="docutils">True</code> se o relógio puder ser configurado para avançar ou retroceder no tempo, <code class="docutils">False</code> caso contrário. Não se refere a ajustes graduais da taxa NTP.</p></li>
+<li><p><em>implementation</em>: O nome da função C subjacente utilizada para obter o valor do relógio. Confira <a href="#library/time#time-clock-id-constants">Constantes de ID de Relógio</a> para valores possíveis.</p></li>
+<li><p><em>monotonic</em>: <code class="docutils">True</code> se o relógio não pode retornar a valores anteriores, backward, <code class="docutils">False</code> contrário</p></li>
+<li><p><em>resolution</em>: A resolução do relógio em segundos (<a href="#builtins/functions#float"><code class="docutils">float</code></a>)</p></li>
+</ul>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.gmtime">
+time.gmtime(<em>seconds=None</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Converte um tempo expresso em segundos desde o <a href="#library/time#epoch">epoch</a> para uma <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> em UTC onde o sinalizador de horário de verão é sempre zero. Se <em>seconds</em> não é fornecido ou <code class="docutils">None</code>, o tempo atual como retornado por <a href="#library/time#time.time"><code class="docutils">time()</code></a> é utilizado. Frações de segundo são ignoradas. Veja acima para uma descrição do objeto <code class="docutils">struct_time</code>. Veja <code class="docutils">calendar.timegm()</code> para o inverso desta função.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.localtime">
+time.localtime(<em>seconds=None</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Como <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a>, mas converte para o tempo local. Se <em>seconds</em> não é fornecido ou <code class="docutils">None</code>, o tempo atual como retornado por <a href="#library/time#time.time"><code class="docutils">time()</code></a> é utilizado. O sinalizador de horário de verão é definido como <code class="docutils">1</code> quando o Horário de verão for aplicável para o tempo fornecido.</p>
+<p><a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a> pode levantar <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a>, se o registro de data e hora estiver fora de valores suportados pelas funções <code class="docutils">localtime()</code> or <code class="docutils">gmtime()</code> da plataforma C, e <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> no caso de <code class="docutils">localtime()</code> ou <code class="docutils">gmtime()</code> falharem. É comum É comum que isso seja restrito a anos de 1970 a 2038.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.mktime">
+time.mktime(<em>time_tuple</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Esta é a função inversa de <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a>. Seu argumento é a <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> ou uma tupla com 9 itens (sendo o sinalizador de horário de verão necessário; utilize <code class="docutils">-1</code> como sinalizador de horário de verão quando este for desconhecido) que expressa o tempo em tempo <em>local</em>, não UTC. Retorna um número em ponto flutuante, para ter compatibilidade com <a href="#library/time#time.time"><code class="docutils">time()</code></a>. Se o valor de entrada não puder ser representado como um tempo válido, ou <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a> ou <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> serão levantadas (o que irá depender se o valor inválido é capturado pelo Python ou por bibliotecas C subjacentes). A data mais recente para qual um tempo pode ser gerado é dependente da plataforma.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.monotonic">
+time.monotonic() → <a href="#builtins/functions#float">float</a></dt>
+<dd><p>Retorna o valor (em frações de segundos) de um relógio monotônico, i.e. um relógio que não pode voltar a valores anteriores. O relógio não é afetado por atualizações do relógio do sistema. O ponto de referência do valor retornado é indefinido, portanto apenas a diferença entre os resultados de duas chamadas é válida.</p>
+<p>Relógio:</p>
+<ul>
+<li><p>No Windows, chama <code class="docutils">QueryPerformanceCounter()</code> e <code class="docutils">QueryPerformanceFrequency()</code>.</p></li>
+<li><p>No macOS, chama <code class="docutils">mach_absolute_time()</code> e <code class="docutils">mach_timebase_info()</code>.</p></li>
+<li><p>No HP-UX, chama <code class="docutils">gethrtime()</code>.</p></li>
+<li><p>Chama <code class="docutils">clock_gettime(CLOCK_HIGHRES)</code> se disponível.</p></li>
+<li><p>Do contrário, chama <code class="docutils">clock_gettime(CLOCK_MONOTONIC)</code>.</p></li>
+</ul>
+<p>Use <a href="#library/time#time.monotonic_ns"><code class="docutils">monotonic_ns()</code></a> para evitar perda de precisão causada pelo tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: A função agora está sempre disponível e o relógio agora é o mesmo para todos os processos.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: No macOS, o relógio agora é o mesmo para todos os processos.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.monotonic_ns">
+time.monotonic_ns() → <a href="#builtins/functions#int">int</a></dt>
+<dd><p>Semelhante à <a href="#library/time#time.monotonic"><code class="docutils">monotonic()</code></a>, mas retorna tempo em nanossegundos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.perf_counter">
+time.perf_counter() → <a href="#builtins/functions#float">float</a></dt>
+<dd><p id="index-6">Retorna o valor (em frações de segundo) de um contador de desempenho, i.e. um relógio com a maior resolução disponível para medir uma duração curta. Inclui o tempo decorrido durante a pausa. O relógio é o mesmo para todos os processos. O ponto de referência é do valor retornado é indefinido, portanto apenas a diferença entre resultados de duas chamadas é válida.</p>
+<div>
+<p>No CPython, use o mesmo relógio que <a href="#library/time#time.monotonic"><code class="docutils">time.monotonic()</code></a> e é um relógio monotônico, ou seja, um relógio que não pode retroceder.</p>
+</div>
+<p>Use <a href="#library/time#time.perf_counter_ns"><code class="docutils">perf_counter_ns()</code></a> para evitar perda de precisão causada pelo tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: No Windows, o relógio agora é o mesmo para todos os processos.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Usa o mesmo relógio que <a href="#library/time#time.monotonic"><code class="docutils">time.monotonic()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.perf_counter_ns">
+time.perf_counter_ns() → <a href="#builtins/functions#int">int</a></dt>
+<dd><p>Semelhante à <a href="#library/time#time.perf_counter"><code class="docutils">perf_counter()</code></a>, mas retorna o tempo em nanossegundos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.process_time">
+time.process_time() → <a href="#builtins/functions#float">float</a></dt>
+<dd><p id="index-7">Retorna o valor (em frações de segundo) da soma dos tempos do sistema e CPU de usuário do processo atual. Não inclui o tempo decorrido durante a pausa. É de todo o processo por definição. O ponto de referência do valor retornado é indefinido, então apenas a diferença dos resultados de duas chamadas é válida.</p>
+<p>Use <a href="#library/time#time.process_time_ns"><code class="docutils">process_time_ns()</code></a> para evitar perda de precisão causada pelo tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.process_time_ns">
+time.process_time_ns() → <a href="#builtins/functions#int">int</a></dt>
+<dd><p>Semelhante à <a href="#library/time#time.process_time"><code class="docutils">process_time()</code></a>, mas retorna o tempo em nanossegundos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.sleep">
+time.sleep(<em>seconds</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Suspende a execução da thread de chamada por um determinado número de segundos. O argumento pode ser um número de ponto flutuante para indicar um tempo de pausa mais preciso.</p>
+<p>Se a pausa for interrompida por um sinal e nenhuma exceção for levantada pelo manipulador de sinal, a pausa será reiniciada com um tempo limite recalculado.</p>
+<p>O tempo de suspensão pode ser maior do que o solicitado por um valor arbitrário, devido ao agendamento de outras atividades no sistema.</p>
+<p>Implementação no Windows</p>
+<p>No Windows, se <em>seconds</em> é zero, a thread renuncia ao restante de sua fatia de tempo para qualquer outra thread que esteja pronto para executar. Se nenhuma outra thread estiver pronta pra ser executada, a função retorna imediatamente, e a thread continua a execução. No Windows 8.1 e mais novos a implementação usa um temporizador de alta resolução que provê uma resolução de 100 nanossegundos. Se <em>seconds</em> é zero, é usado <code class="docutils">Sleep(0)</code>.</p>
+<p>Implementação no Unix</p>
+<ul>
+<li><p>Usa <code class="docutils">clock_nanosleep()</code> se disponível (resolução: 1 nanossegundo);</p></li>
+<li><p>Ou usa <code class="docutils">nanosleep()</code> se disponível (resolução: 1 nanossegunda);</p></li>
+<li><p>Ou usa <code class="docutils">select()</code> (resolução: 1 microssegundo).</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Para emular um “no-op”, use <code class="docutils">pass</code> em vez de <code class="docutils">time.sleep(0)</code>.</p>
+<p>Para abrir mão voluntariamente da CPU, especifique uma política de agendamento em tempo real e use <code class="docutils">os.sched_yield()</code> em seu lugar.</p>
+</div>
+<p id="audit_event_time_sleep_0">Levanta um evento de auditoria <code class="docutils">time.sleep</code> com o argumento <code class="docutils">seconds</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: A função agora pausa por pelo menos <em>seconds</em> mesmo se a pausa é interrompido por um sinal, exceto se o tratador de sinal levanta uma exceção (veja <span id="index-37"></span><strong>PEP 475</strong> para a explicação).</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: No Unix, as funções <code class="docutils">clock_nanosleep()</code> e <code class="docutils">nanosleep()</code> são agora usadas se estiverem disponíveis. No Windows, um temporizador aguardável é agora usado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Levanta um evento de auditoria.</p>
+</div>
+</dd></dl>
+
+<dl id="index-9">
+<dt class="sig" id="time.strftime">
+time.strftime(<em>format</em>[, <em>time_tuple</em>])</dt>
+<dd><p>Converte a tupla ou <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> representando um tempo como retornado por <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a> ou <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a> para uma string como especificado pelo argumento <em>format</em>. Se <em>time_tuple</em> não é fornecido, o tempo atual como retornado pela <code class="docutils">localtime()</code> é utilizado. <em>format</em> deve ser uma string. A exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantada se qualquer campo em <em>time_tuple</em> está fora do intervalo permitido.</p>
+<p>0 é um argumento legal para qualquer posição na tupla de tempo; se é normalmente ilegal, o valor é formado a um valor correto.</p>
+<p>As diretivas a seguir podem ser incorporadas na string <em>format</em>. Elas estão mostradas sem os campos de comprimento e especificação de precisão opcionais, e estão substituídos pelos caracteres indicados no resultado da <a href="#library/time#time.strftime"><code class="docutils">strftime()</code></a>:</p>
+<table class="docutils">
+<thead>
+<tr><th><p>Diretiva</p></th>
+<th><p>Significado</p></th>
+<th><p>Notas</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">%a</code></p></td>
+<td><p>Nome abreviado do dia da semana da localidade.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%A</code></p></td>
+<td><p>Nome completo do dia da semana da localidade.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%b</code></p></td>
+<td><p>Nome abreviado do mês da localidade.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%B</code></p></td>
+<td><p>Nome completo do mês da localidade.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%c</code></p></td>
+<td><p>Representação de data e hora apropriada da localidade.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%d</code></p></td>
+<td><p>Dia do mês como um número decimal [01,31].</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%f</code></p></td>
+<td><p>Microssegundos como um número decimal [000000,999999].</p></td>
+<td><p>(1)</p></td>
+</tr>
+<tr><td><p><code class="docutils">%H</code></p></td>
+<td><p>Hora (relógio 24 horas) como um número decimal [00,23].</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%I</code></p></td>
+<td><p>Hora (relógio 12 horas) como um número decimal [01,12].</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%j</code></p></td>
+<td><p>Dia do ano como um número decimal [001,366].</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%m</code></p></td>
+<td><p>Mês como um número decimal [01,12].</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%M</code></p></td>
+<td><p>Minuto como um número decimal [00,59].</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%p</code></p></td>
+<td><p>Equivalente da localidade a AM ou PM.</p></td>
+<td><p>(2)</p></td>
+</tr>
+<tr><td><p><code class="docutils">%S</code></p></td>
+<td><p>Segundo como um número decimal [00,61].</p></td>
+<td><p>(3)</p></td>
+</tr>
+<tr><td><p><code class="docutils">%U</code></p></td>
+<td><p>Número da semana do ano (domingo como primeiro dia da semana) como um número decimal [00,53]. Todos os dias em um ano novo que precedem o primeiro domingo são considerados como estando na semana 0.</p></td>
+<td><p>(4)</p></td>
+</tr>
+<tr><td><p><code class="docutils">%u</code></p></td>
+<td><p>Dia da semana (segunda-feira é 1; domingo é 7) como um número decimal [1, 7].</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%w</code></p></td>
+<td><p>Dia da semana como um número decimal [0(Domingo),6]</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%W</code></p></td>
+<td><p>Número da semana do ano (segunda-feira como o primeiro dia da semana) como um número decimal [00,53]. Todos os dias do ano que precedem o primeiro domingo serão considerados como estando na semana 0.</p></td>
+<td><p>(4)</p></td>
+</tr>
+<tr><td><p><code class="docutils">%x</code></p></td>
+<td><p>Representação de data apropriada de localidade.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%X</code></p></td>
+<td><p>Representação de hora apropriada da localidade.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%y</code></p></td>
+<td><p>Ano sem século como um número decimal [00,99].</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%Y</code></p></td>
+<td><p>Ano com século como um número decimal.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%z</code></p></td>
+<td><p>Deslocamento de fuso horário indicando uma diferença de tempo positiva ou negativa de UTC/GMT formatado como +HHMM ou -HHMM, onde H representa os dígitos decimais de hora e M representa os dígitos decimais de minuto [-23:59, +23:59]. <a href="#library/time#id4">[1]</a></p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%Z</code></p></td>
+<td><p>Nome do fuso horário (nenhum caractere se nenhum fuso horário existe). Descontinuado. <a href="#library/time#id4">[1]</a></p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%G</code></p></td>
+<td><p>Ano ISO 8601 (semelhante a <code class="docutils">%Y</code>, mas segue as regras para o ano calendário ISO 8601). O ano começa com a semana que contém a primeira quinta-feira do ano calendário.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%V</code></p></td>
+<td><p>Número da semana ISO 8601 (como um número decimal [01,53]). A primeira semana do ano é aquela que contém a primeira quinta-feira do ano. As semanas começam na segunda-feira.</p></td>
+<td></td>
+</tr>
+<tr><td><p><code class="docutils">%%</code></p></td>
+<td><p>Um caractere literal <code class="docutils">'%'</code>.</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Notas:</p>
+<ol>
+<li><p>A diretiva de formatação <code class="docutils">%f</code> é somente aplicada para <a href="#library/time#time.strptime"><code class="docutils">strptime()</code></a>, não para <a href="#library/time#time.strftime"><code class="docutils">strftime()</code></a>. Contudo, veja também <a href="#library/datetime#datetime.datetime.strptime"><code class="docutils">datetime.datetime.strptime()</code></a> e <a href="#library/datetime#datetime.datetime.strftime"><code class="docutils">datetime.datetime.strftime()</code></a> onde a diretiva de formatação <code class="docutils">%f</code>  <a href="#library/datetime#format-codes">é aplicada para microssegundos</a>.</p></li>
+<li><p>Quando utilizado com a função <a href="#library/time#time.strptime"><code class="docutils">strptime()</code></a>, a diretiva <code class="docutils">%p</code> apenas afeta a saída do campo se a diretiva <code class="docutils">%I</code> é utilizada para analisar a hora.</p></li>
+</ol>
+<ol id="leap-second">
+<li><p>O intervalo é realmente <code class="docutils">0</code> até <code class="docutils">61</code>; o valor <code class="docutils">60</code> é válido em registros de data e hora  representando segundos bissextos e o valor <code class="docutils">61</code> é suportado por razões históricas.</p></li>
+<li><p>Quando utilizado co a função <a href="#library/time#time.strptime"><code class="docutils">strptime()</code></a>, <code class="docutils">%U</code> e <code class="docutils">%W</code> são utilizados em cálculos apenas quando o dia da semana e ano são especificados.</p></li>
+</ol>
+<p>Veja este exemplo, um formato para datas compatível com as especificações dos padrões de e-mail <span id="index-38"></span><strong>RFC 5322</strong>. <a href="#library/time#id4">[1]</a></p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> time <span class="k-chave">import</span> gmtime, strftime
+<span class="k-pr">&gt;&gt;&gt; </span>strftime(<span class="k-txt">"</span><span class="k-txt">%a</span><span class="k-txt">, </span><span class="k-txt">%d</span><span class="k-txt"> %b %Y %H:%M:%S +0000"</span>, gmtime())
+'Thu, 28 Jun 2001 14:17:15 +0000'
+</pre></div>
+</div>
+<p>Diretivas adicionais podem ser suportadas por algumas plataformas, mas apenas as listadas aqui possuem significado padronizado por ANSI C. Para ver a lista completa de códigos de formato suportados na sua plataforma, consulte a documentação <em>strftime(3)</em>.</p>
+<p>Em algumas plataformas, um campo adicional de comprimento e especificação de precisão podem seguir imediatamente após <code class="docutils">'%'</code> como uma diretiva da seguinte ordem; isto também não é portátil. O campo comprimento normalmente é 2 exceto para <code class="docutils">%j</code> quando é 3.</p>
+</dd></dl>
+
+<dl id="index-11">
+<dt class="sig" id="time.strptime">
+time.strptime(<em>string</em>[, <em>format</em>])</dt>
+<dd><p>Analisa a string representando um tempo de acordo com um formato. O valor retornado é um <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> como retornado por <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a> ou <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a>.</p>
+<p>O parâmetro <em>format</em> utiliza as mesmas diretivas das utilizadas por <a href="#library/time#time.strftime"><code class="docutils">strftime()</code></a>; é definido por padrão para <code class="docutils">"%a %b %d %H:%M:%S %Y"</code> que corresponde com a formatação retornada por <a href="#library/time#time.ctime"><code class="docutils">ctime()</code></a>. Se <em>string</em> não puder ser analisada de acordo com <em>format</em>, ou se possui excesso de dados após analisar, <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantado. Os valores padrão utilizados para preencher quaisquer dados faltantes quando valores mais precisos não puderem ser inferidos são <code class="docutils">(1900, 1, 1, 0, 0, 0, 0, 1, -1)</code>. Ambos <em>string</em> e <em>format</em> devem ser strings.</p>
+<p>Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> time
+<span class="k-pr">&gt;&gt;&gt; </span>time.strptime(<span class="k-txt">"30 Nov 00"</span>, <span class="k-txt">"</span><span class="k-txt">%d</span><span class="k-txt"> %b %y"</span>)
+time.struct_time(tm_year=2000, tm_mon=11, tm_mday=30, tm_hour=0, tm_min=0,
+                 tm_sec=0, tm_wday=3, tm_yday=335, tm_isdst=-1)
+</pre></div>
+</div>
+<p>Suporte para a diretiva <code class="docutils">%Z</code> é baseado nos valores contidos em <code class="docutils">tzname</code> e se <code class="docutils">daylight</code> é verdade.  Por causa disso, é específico de plataforma exceto por reconhecer UTC e GMT, que são sempre conhecidos (e considerados fuso horários sem horários de verão).</p>
+<p>Apenas as diretivas especificadas na documentação são suportadas. Como <code class="docutils">strftime()</code> é implementada por plataforma, esta pode apenas as vezes oferecer mais diretivas do que as listadas aqui. Mas <code class="docutils">strptime()</code> é independente de quaisquer plataformas e portanto não necessariamente suporta todas as diretivas disponíveis que não estão documentadas como suportadas.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.struct_time">
+<span class="k-chave">class</span> time.struct_time</dt>
+<dd><p>O tipo da sequência de valor de tempo retornado por <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a>, <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a>, e <a href="#library/time#time.strptime"><code class="docutils">strptime()</code></a>. É um objeto com uma interface <a href="#glossary#term-named-tuple">named tuple</a>: os valores podem ser acessados por um índice e por um nome de atributo. Os seguintes valores estão presentes:</p>
+<table class="docutils">
+<tbody>
+<tr><td><p>Índice</p></td>
+<td><p>Atributo</p></td>
+<td><p>Valores</p></td>
+</tr>
+<tr><td><p>0</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_year">
+tm_year</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>(por exemplo, 1993)</p></td>
+</tr>
+<tr><td><p>1</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_mon">
+tm_mon</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>intervalo [1,12]</p></td>
+</tr>
+<tr><td><p>2</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_mday">
+tm_mday</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>intervalo [1,31]</p></td>
+</tr>
+<tr><td><p>3</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_hour">
+tm_hour</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>intervalo [0,23]</p></td>
+</tr>
+<tr><td><p>4</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_min">
+tm_min</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>intervalo [0,59]</p></td>
+</tr>
+<tr><td><p>5</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_sec">
+tm_sec</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>intervalo [0, 61]; veja <a href="#library/time#leap-second">Nota (3)</a> em <a href="#library/time#time.strftime"><code class="docutils">strftime()</code></a></p></td>
+</tr>
+<tr><td><p>6</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_wday">
+tm_wday</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>intervalo [0, 6]; segunda-feira é 0</p></td>
+</tr>
+<tr><td><p>7</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_yday">
+tm_yday</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>intervalo [1, 366]</p></td>
+</tr>
+<tr><td><p>8</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_isdst">
+tm_isdst</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>0, 1 ou -1; veja abaixo</p></td>
+</tr>
+<tr><td><p>N/D</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_zone">
+tm_zone</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>abreviação do nome do fuso horário</p></td>
+</tr>
+<tr><td><p>N/D</p></td>
+<td><dl>
+<dt class="sig" id="time.struct_time.tm_gmtoff">
+tm_gmtoff</dt>
+<dd></dd></dl>
+
+</td>
+<td><p>deslocamento a leste de UTC em segundos</p></td>
+</tr>
+</tbody>
+</table>
+<p>Note que diferentemente da estrutura C, o valor do mês é um intervalo [1,12] e não [0,11].</p>
+<p>Em chamadas para <a href="#library/time#time.mktime"><code class="docutils">mktime()</code></a>, <a href="#library/time#time.struct_time.tm_isdst"><code class="docutils">tm_isdst</code></a> pode ser definido como 1 quando o horário de verão estiver em efeito, e 0 quando não. Um valor de -1 indica que esta informação não é conhecida, e geralmente resultará no preenchimento do estado correto.</p>
+<p>Quando uma tupla com comprimento incorreto é passada para uma função que espera por um <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a>, ou por possuir elementos do tipo errado, um <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> é levantado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.time">
+time.time() → <a href="#builtins/functions#float">float</a></dt>
+<dd><p>Retorna o tempo em segundos desde o <a href="#library/time#epoch">epoch</a> como um número em ponto flutuante. A manipulação de segundos bissextos é dependente da plataforma. No Windows e na maioria dos sistemas Unix, o segundo bissexto não é contado para o tempo desde o <a href="#library/time#epoch">epoch</a>. Isso é comumente referido como epoch ou era Unix.</p>
+<p>Note que mesmo o tempo sendo retornado sempre como um número em ponto flutuante, nem todos os sistemas fornecem o tempo com precisão melhor que 1 segundo. Enquanto esta função normalmente retorna valores não decrescentes, pode retornar valores menores do que os de uma chamada anterior se o relógio do sistema foi redefinido entre duas chamadas.</p>
+<p>O número retornado por <a href="#library/time#time.time"><code class="docutils">time()</code></a> pode ser convertido a um formato de tempo mais comum (i.e. ano, mês, dia, hora etc…) em UTC por passá-lo para a função <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a> ou em tempo local por passar para a função <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a>. Em ambos os casos, o objeto <a href="#library/time#time.struct_time"><code class="docutils">struct_time</code></a> é retornado, por onde os componentes de data do calendário podem ser acessados ou atribuídos.</p>
+<p>Relógio:</p>
+<ul>
+<li><p>No Windows, chama <code class="docutils">GetSystemTimePreciseAsFileTime()</code>.</p></li>
+<li><p>Chama <code class="docutils">clock_gettime(CLOCK_REALTIME)</code> se disponível.</p></li>
+<li><p>Caso contrário, chama <code class="docutils">gettimeofday()</code>.</p></li>
+</ul>
+<p>Use <a href="#library/time#time.time_ns"><code class="docutils">time_ns()</code></a> para evitar perda de precisão causada pelo tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.13: No Windows, chama <code class="docutils">GetSystemTimePreciseAsFileTime()</code> em vez de <code class="docutils">GetSystemTimeAsFileTime()</code>.</p>
+</div>
+<dl>
+<dt class="sig" id="time.time_ns">
+time.time_ns() → <a href="#builtins/functions#int">int</a></dt>
+<dd><p>Semelhante à <a href="#library/time#time.time"><code class="docutils">time()</code></a>, mas retorna o tempo como um número inteiro de nanossegundos desde o <a href="#library/time#epoch">epoch</a>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.thread_time">
+time.thread_time() → <a href="#builtins/functions#float">float</a></dt>
+<dd><p id="index-12">Retorna o valor (em fração de segundos) da soma dos tempos de sistema e CPU de usuário para a thread atual. Não inclui o tempo decorrido durante a pausa. É específico a thread por definição. O ponto de referência do valor retornado é indefinido, então apenas a diferença dos resultados de duas chamadas é válida.</p>
+<p>Use <a href="#library/time#time.thread_time_ns"><code class="docutils">thread_time_ns()</code></a> para evitar perda de precisão causada pelo tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+<div class="docutils">
+<p>Disponibilidade: Linux, Unix, Windows.</p>
+<p>Sistemas Unix possuem suporte para <code class="docutils">CLOCK_THREAD_CPUTIME_ID</code>.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.thread_time_ns">
+time.thread_time_ns() → <a href="#builtins/functions#int">int</a></dt>
+<dd><p>Semelhante à <a href="#library/time#time.thread_time"><code class="docutils">thread_time()</code></a>, mas retorna o tempo em nanossegundos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.tzset">
+time.tzset()</dt>
+<dd><p>Redefine as regras de conversão utilizadas pelas rotinas da biblioteca. A variável de ambiente <span id="index-39"></span><code class="docutils">TZ</code> especifica como isto é feito. Também irá redefinir as variáveis <code class="docutils">tzname</code> (da variável de ambiente <span id="index-40"></span><code class="docutils">TZ</code>), <code class="docutils">timezone</code> (segundos sem horário de verão a oeste de UTC), <code class="docutils">altzone</code> (segundos com horário de verão a oeste de UTC) e <code class="docutils">daylight</code> (para 0 se este fuso horário não possui nenhuma regra de horário de verão, ou diferente de zero se há um tempo, no presente, passado ou futuro quando o horário de verão se aplica).</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Embora em vários casos, alterar a variável de sistema <span id="index-41"></span><code class="docutils">TZ</code> pode afetar a saída de funções como <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a> sem chamar <a href="#library/time#time.tzset"><code class="docutils">tzset()</code></a>, este comportamento não deve ser confiado.</p>
+<p>A variável de sistema <span id="index-42"></span><code class="docutils">TZ</code> não deve conter espaços em branco.</p>
+</div>
+<p>O formato padrão da variável de sistema <span id="index-43"></span><code class="docutils">TZ</code> é (espaços foram adicionados por motivos de clareza):</p>
+<div class="py"><div><pre>std offset [dst [offset [,start[/time], end[/time]]]]
+</pre></div>
+</div>
+<p>Onde os componentes são:</p>
+<dl>
+<dt><code class="docutils">std</code> e <code class="docutils">dst</code></dt><dd><p>Três ou mais alfanuméricos fornecendo a abreviação do fuso horário. Estes serão propagados para time.tzname</p>
+</dd>
+<dt><code class="docutils">offset</code></dt><dd><p>O deslocamento tem a forma: <code class="docutils">± hh[:mm[:ss]]</code>. Isso indica que o valor adicionado adicionou o horário local para chegar a UTC. Se precedido por um ‘-’, o fuso horário está a leste do Meridiano Primário; do contrário, está a oeste. Se nenhum deslocamento segue o horário de verão, o tempo no verão é presumido como estando uma hora a frente do horário padrão.</p>
+</dd>
+<dt><code class="docutils">start[/time], end[/time]</code></dt><dd><p>Indica quando mudar e voltar do Horário de Verão. O formato das datas de início e fim é um dos seguintes:</p>
+<dl>
+<dt><code class="docutils">J<em>n</em></code></dt><dd><p>I dia juliano <em>n</em> (1 &lt;= <em>n</em> &lt;= 365). Os dias bissextos não são contados, então, em todos os anos, 28 de fevereiro é o dia 59 e 1 de março é o dia 60.</p>
+</dd>
+<dt><code class="docutils"><em>n</em></code></dt><dd><p>O dia juliano baseado em zero (0 &lt;= <em>n</em> &lt;= 365). Dias bissextos são contados, e é possível fazer referência a 29 de fevereiro.</p>
+</dd>
+<dt><code class="docutils">M<em>m</em>.<em>n</em>.<em>d</em></code></dt><dd><p>O <em>d</em>-ésimo dia (0 &lt;= <em>d</em> &lt;= 6) da semana <em>n</em> do mês <em>m</em> do ano (1 &lt;= <em>n</em> &lt;= 5, 1 &lt;= <em>m</em> &lt;= 12, onde semana 5 significa “o último dia <em>d</em> no mês <em>m</em>” que pode ocorrer tanto na quarta como quinta semana). Semana 1 é a primeira semana na qual o <em>d</em>-ésimo dia ocorre. Dia zero é o domingo.</p>
+</dd>
+</dl>
+<p><code class="docutils">time</code> tem o mesmo formato que <code class="docutils">offset</code>, exceto que nenhum sinal no início é permitido (‘-’ ou ‘+’). O padrão, se o tempo não é dado, é 02:00:00.</p>
+</dd>
+</dl>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>os.environ[<span class="k-txt">'TZ'</span>] = <span class="k-txt">'EST+05EDT,M4.1.0,M10.5.0'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>time.tzset()
+<span class="k-pr">&gt;&gt;&gt; </span>time.strftime(<span class="k-txt">'</span><span class="k-txt">%X</span><span class="k-txt"> </span><span class="k-txt">%x</span><span class="k-txt"> %Z'</span>)
+'02:07:36 05/08/03 EDT'
+<span class="k-pr">&gt;&gt;&gt; </span>os.environ[<span class="k-txt">'TZ'</span>] = <span class="k-txt">'AEST-10AEDT-11,M10.5.0,M3.5.0'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>time.tzset()
+<span class="k-pr">&gt;&gt;&gt; </span>time.strftime(<span class="k-txt">'</span><span class="k-txt">%X</span><span class="k-txt"> </span><span class="k-txt">%x</span><span class="k-txt"> %Z'</span>)
+'16:08:12 05/08/03 AEST'
+</pre></div>
+</div>
+<p>Em muitos sistemas Unix (incluindo *BSD, Linux, Solaris, e Darwin), é mais conveniente utilizar o banco de dados de informação de fuso do sistema (<em>tzfile(5)</em>) para especificar as regras de fuso horário. Para fazer isso, defina a variável de sistema <span id="index-44"></span><code class="docutils">TZ</code> ao path do arquivo de dados requerido de fuso horários, relativo à raiz do banco de dados de fuso horário ‘zoneinfo’ do sistema, geralmente encontrado em <code class="docutils">/usr/share/zoneinfo</code>. Por exemplo, <code class="docutils">'US/Eastern'</code>, <code class="docutils">'Australia/Melbourne'</code>, <code class="docutils">'Egypt'</code> ou <code class="docutils">'Europe/Amsterdam'</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>os.environ[<span class="k-txt">'TZ'</span>] = <span class="k-txt">'US/Eastern'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>time.tzset()
+<span class="k-pr">&gt;&gt;&gt; </span>time.tzname
+('EST', 'EDT')
+<span class="k-pr">&gt;&gt;&gt; </span>os.environ[<span class="k-txt">'TZ'</span>] = <span class="k-txt">'Egypt'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>time.tzset()
+<span class="k-pr">&gt;&gt;&gt; </span>time.tzname
+('EET', 'EEST')
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<section id="clock-id-constants">
+<span id="time-clock-id-constants"></span><h2>Constantes de ID de Relógio</h2>
+<p>Essas constantes são utilizadas como parâmetros para <a href="#library/time#time.clock_getres"><code class="docutils">clock_getres()</code></a> e <a href="#library/time#time.clock_gettime"><code class="docutils">clock_gettime()</code></a>.</p>
+<dl>
+<dt class="sig" id="time.CLOCK_BOOTTIME">
+time.CLOCK_BOOTTIME</dt>
+<dd><p>Idêntica a <a href="#library/time#time.CLOCK_MONOTONIC"><code class="docutils">CLOCK_MONOTONIC</code></a>, exceto por também incluir qualquer tempo que o sistema está suspenso.</p>
+<p>Isto permite que aplicações recebam um relógio monotônico consciente suspenso sem precisar lidar com as complicações de <a href="#library/time#time.CLOCK_REALTIME"><code class="docutils">CLOCK_REALTIME</code></a>, que pode conter descontinuidades se o tempo é alterado utilizando <code class="docutils">settimeofday()</code> ou algo semelhante.</p>
+<div class="docutils">
+<p>Disponibilidade: Linux &gt;= 2.6.39.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_HIGHRES">
+time.CLOCK_HIGHRES</dt>
+<dd><p>O Solaris OS possui um timer <code class="docutils">CLOCK_HIGHRES</code> que tenta utilizar recursos otimizados do hardware, e pode fornecer resolução perto de nanossegundos. <code class="docutils">CLOCK_HIGHRES</code> é o relógio nanoajustável de alta resolução.</p>
+<div class="docutils">
+<p>Disponibilidade: Solaris.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_MONOTONIC">
+time.CLOCK_MONOTONIC</dt>
+<dd><p>Relógio que não pode ser definido e representa um tempo monotônico desde um ponto de início não especificado.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_MONOTONIC_RAW">
+time.CLOCK_MONOTONIC_RAW</dt>
+<dd><p>Semelhante à <a href="#library/time#time.CLOCK_MONOTONIC"><code class="docutils">CLOCK_MONOTONIC</code></a>, mas fornece acesso a um tempo bruto baseado em hardware que não está sujeito a ajustes NTP.</p>
+<div class="docutils">
+<p>Disponibilidade: Linux &gt;= 2.6.28, macOS &gt;= 10.12.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_MONOTONIC_RAW_APPROX">
+time.CLOCK_MONOTONIC_RAW_APPROX</dt>
+<dd><p>Semelhante a <a href="#library/time#time.CLOCK_MONOTONIC_RAW"><code class="docutils">CLOCK_MONOTONIC_RAW</code></a>, mas lê um armazenado pelo sistema no gerenciador de contexto e, portanto, tem menor precisão.</p>
+<div class="docutils">
+<p>Disponibilidade: macOS &gt;= 10.12.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_PROCESS_CPUTIME_ID">
+time.CLOCK_PROCESS_CPUTIME_ID</dt>
+<dd><p>Timer de alta resolução por processo no CPU.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_PROF">
+time.CLOCK_PROF</dt>
+<dd><p>Timer de alta resolução por processo no CPU.</p>
+<div class="docutils">
+<p>Disponibilidade: FreeBSD, NetBSD &gt;= 7, OpenBSD.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_TAI">
+time.CLOCK_TAI</dt>
+<dd><p>Tempo Atômico Internacional</p>
+<p>O sistema deve ter uma tabela de segundos bissextos para que possa fornecer a resposta correta. Softwares PTP ou NTP podem manter uma tabela de segundos bissextos.</p>
+<div class="docutils">
+<p>Disponibilidade: Linux.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.9.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_THREAD_CPUTIME_ID">
+time.CLOCK_THREAD_CPUTIME_ID</dt>
+<dd><p>Relógio de tempo de CPU específico a thread.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_UPTIME">
+time.CLOCK_UPTIME</dt>
+<dd><p>Tempo cujo valor absoluto é o tempo que o sistema está sendo executado e não suspenso, fornecendo medidas de tempo de atividade precisas, tanto em valor absoluto quanto intervalo.</p>
+<div class="docutils">
+<p>Disponibilidade: FreeBSD, OpenBSD &gt;= 5.5.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_UPTIME_RAW">
+time.CLOCK_UPTIME_RAW</dt>
+<dd><p>Relógio que incrementa de forma monotônica, contando o tempo desde um ponto arbitrário, não afetado pela frequência ou ajustes de tempo e não incrementado enquanto o sistema está dormindo.</p>
+<div class="docutils">
+<p>Disponibilidade: macOS &gt;= 10.12.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.CLOCK_UPTIME_RAW_APPROX">
+time.CLOCK_UPTIME_RAW_APPROX</dt>
+<dd><p>Semelhante a <a href="#library/time#time.CLOCK_UPTIME_RAW"><code class="docutils">CLOCK_UPTIME_RAW</code></a>, mas o valor é armazenado pelo sistema no gerenciador de contexto e, portanto, tem menor precisão.</p>
+<div class="docutils">
+<p>Disponibilidade: macOS &gt;= 10.12.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<p>A constante a seguir é o único parâmetro que pode ser enviado para <a href="#library/time#time.clock_settime"><code class="docutils">clock_settime()</code></a>.</p>
+<dl>
+<dt class="sig" id="time.CLOCK_REALTIME">
+time.CLOCK_REALTIME</dt>
+<dd><p>Relógio em tempo real. Configurar este relógio requer privilégios apropriados. O relógio é o mesmo para todos os processos.</p>
+<div class="docutils">
+<p>Disponibilidade: Unix.</p>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.3.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="timezone-constants">
+<span id="time-timezone-constants"></span><h2>Constantes de Fuso Horário</h2>
+<dl>
+<dt class="sig" id="time.altzone">
+time.altzone</dt>
+<dd><p>O deslocamento do fuso horário DST local, em segundos a oeste de UTC, se algum for fornecido. É negativo se o fuso horário DST local está a leste de UTC (como na Europa Ocidental, incluindo o Reino Unido). Somente utilize se <code class="docutils">daylight</code> for diferente de zero. Veja a nota abaixo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.daylight">
+time.daylight</dt>
+<dd><p>Diferente de zero se um fuso horário DST é definido. Veja nota abaixo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.timezone">
+time.timezone</dt>
+<dd><p>O deslocamento para o fuso horário local (não DST), em segundos a oeste de UTC (negativo na maior parte da Europa Ocidental, positivo nos Estados Unidos e Brasil, zero no Reino Unido). Ver nota abaixo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="time.tzname">
+time.tzname</dt>
+<dd><p>A tupla de duas strings: A primeira é o nome do fuso horário local não DST, a segunda é o nome do fuso horário local DST. Se nenhum fuso horário DST for definido, a segunda string é usada. Veja nota abaixo.</p>
+</dd></dl>
+
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Para as constantes de Fuso Horário acima (<a href="#library/time#time.altzone"><code class="docutils">altzone</code></a>, <a href="#library/time#time.daylight"><code class="docutils">daylight</code></a>, <a href="#library/time#time.timezone"><code class="docutils">timezone</code></a>, e <a href="#library/time#time.tzname"><code class="docutils">tzname</code></a>), o valor é determinado pelas regras de fuso horário em efeito no módulo de carregamento de tempo ou a última vez que <a href="#library/time#time.tzset"><code class="docutils">tzset()</code></a> é chamada e pode estar incorreto para tempos no passado. É recomendado utilizar os resultados <a href="#library/time#time.struct_time.tm_gmtoff"><code class="docutils">tm_gmtoff</code></a> e <a href="#library/time#time.struct_time.tm_zone"><code class="docutils">tm_zone</code></a> da <a href="#library/time#time.localtime"><code class="docutils">localtime()</code></a> para obter informação de fuso horário.</p>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<dl>
+<dt>Módulo <a href="#library/datetime#module-datetime"><code class="docutils">datetime</code></a></dt><dd><p>Mais interfaces orientada a objetos para datas e tempos.</p>
+</dd>
+<dt>Módulo <code class="docutils">locale</code></dt><dd><p>Serviços de internacionalização. A configuração de localidade afeta a interpretação de muitos especificadores de formato em <a href="#library/time#time.strftime"><code class="docutils">strftime()</code></a> e <a href="#library/time#time.strptime"><code class="docutils">strptime()</code></a>.</p>
+</dd>
+<dt>Módulo <code class="docutils">calendar</code></dt><dd><p>Funções gerais relacionadas a calendários. <code class="docutils">timegm()</code> é a função inversa de <a href="#library/time#time.gmtime"><code class="docutils">gmtime()</code></a> deste módulo.</p>
+</dd>
+</dl>
+</div>
+<p>Notas de rodapé</p>
+<aside>
+<aside id="id4">
+[1]
+(1,2,3)
+<p>A utilização de <code class="docutils">%Z</code> está descontinuada, mas o escape <code class="docutils">%z</code> que expande para um deslocamento hora/minuto preferido não é suportado por todas as bibliotecas ANSI C. Além disso, a leitura do padrão original <span id="index-45"></span><strong>RFC 822</strong> de 1982 mostra que este pede um ano com dois dígitos (<code class="docutils">%y</code> em vez de <code class="docutils">%Y</code>), mas a prática consolidou a utilização de anos com 4 dígitos mesmo antes dos anos 2000. Após isso, o <span id="index-46"></span><strong>RFC 822</strong> tornou-se obsoleto e o ano de 4 dígitos foi primeiro recomendado por <span id="index-47"></span><strong>RFC 1123</strong> e depois obrigatório por <span id="index-48"></span><strong>RFC 2822</strong>, com <span id="index-49"></span><strong>RFC 5322</strong> continuando este requisito.</p>
+</aside>
+</aside>
+</section>
+</section>
+
+            <div></div>

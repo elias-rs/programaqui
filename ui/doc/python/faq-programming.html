@@ -1,0 +1,1548 @@
+<section id="programming-faq">
+<h1>FAQ sobre programação</h1>
+
+<section id="general-questions">
+<h2>General questions</h2>
+<section id="is-there-a-source-code-level-debugger-with-breakpoints-and-single-stepping">
+<h3>Is there a source code-level debugger with breakpoints and single-stepping?</h3>
+<p>Sim.</p>
+<p>Vários depuradores para Python estão descritos abaixo, e a função embutida <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a> permite que você caia em qualquer um desses pontos.</p>
+<p>O módulo pdb é um depurador em modo Console simples, mas adequado, para o Python. Faz parte da biblioteca padrão do Python e está documentado no <code class="docutils">manual de referencia da biblioteca</code>. Você também pode construir do seu próprio depurador usando o código do pdb como um exemplo.</p>
+<p>The IDLE interactive development environment, which is part of the standard
+Python distribution (normally available as <code class="docutils">idlelib</code>),
+includes a graphical debugger.</p>
+<p>O PythonWin é uma IDE feita para o Python que inclui um depurador gráfico baseado no pdb. O depurador do PythonWin colore os pontos de interrupção e tem alguns recursos legais, como a depuração de programas que não são PythonWin. O PythonWin está disponível como parte do projeto pywin32 e como parte da distribuição ActivePython.</p>
+<p>Eric é uma IDE construída com PyQt e o componente de edição Scintilla.</p>
+<p>trepan3k é um depurador similar ao gdb.</p>
+<p>Visual Studio Code é uma IDE com ferramentas de depuração integrada com softwares de controle de versão.</p>
+<p>Há uma série de IDE comerciais para desenvolvimento com o Python que inclui depuradores gráficos. Dentre tantas temos:</p>
+<ul>
+<li><p>Wing IDE</p></li>
+<li><p>PyCharm</p></li>
+</ul>
+</section>
+<section id="are-there-tools-to-help-find-bugs-or-perform-static-analysis">
+<h3>Existem ferramentas para ajudar a encontrar bugs ou fazer análise estática de desempenho?</h3>
+<p>Sim.</p>
+<p>Ruff,
+Pylint and
+Pyflakes do basic checking that will
+help you catch bugs sooner.</p>
+<p>Static type checkers such as mypy,
+ty,
+Pyrefly, and
+pytype can check type hints in Python
+source code.</p>
+</section>
+<section id="how-can-i-create-a-stand-alone-binary-from-a-python-script">
+<span id="faq-create-standalone-binary"></span><h3>Como posso criar um binário independente a partir de um script Python?</h3>
+<p>Você não precisa possuir a capacidade de compilar o código Python para C se o que deseja é um programa autônomo que os usuários possam baixar e executar sem ter que instalar a distribuição Python primeiro. Existem várias ferramentas que determinam o conjunto de módulos exigidos por um programa e vinculam esses módulos ao binário do Python para produzir um único executável.</p>
+<p>One is to use the freeze tool, which is included in the Python source tree as
+Tools/freeze.
+It converts Python byte code to C arrays; with a C compiler you can
+embed all your modules into a new program, which is then linked with the
+standard Python modules.</p>
+<p>A <em>freeze</em> trabalha percorrendo seu código recursivamente, procurando por instruções de importação (ambas as formas), e procurando por módulos tanto no caminho padrão do Python, quanto por módulos embutidos no diretório fonte. Ela então transforma o <em>bytecode</em> de módulos Python em código C (inicializadores de vetor que podem ser transformados em objetos código usando o módulo <cite>marshal</cite>), e depois cria um arquivo de configurações personalizado que só contém os módulos embutidos usados no programa. A ferramenta então compila os códigos C e os vincula como o resto do interpretador Python, formando um binário autônomo que funciona exatamente como seu <em>script</em>.</p>
+<p>Os pacotes a seguir podem ajudar com a criação dos executáveis do console e da GUI:</p>
+<ul>
+<li><p>Nuitka (Multiplataforma)</p></li>
+<li><p>PyInstaller (Multiplataforma)</p></li>
+<li><p>PyOxidizer (Multiplataforma)</p></li>
+<li><p>cx_Freeze (Multiplataforma)</p></li>
+<li><p>py2app (somente macOS)</p></li>
+<li><p>py2exe (somente Windows)</p></li>
+</ul>
+</section>
+<section id="are-there-coding-standards-or-a-style-guide-for-python-programs">
+<h3>Existem padrões para a codificação ou um guia de estilo utilizado pela comunidade Python?</h3>
+<p>Sim. O guia de estilo esperado para módulos e biblioteca padrão possui o nome de PEP8 e você pode acessar a sua documentação em <span id="index-8"></span><strong>PEP 8</strong>.</p>
+</section>
+</section>
+<section id="core-language">
+<h2>Core language</h2>
+<section id="why-am-i-getting-an-unboundlocalerror-when-the-variable-has-a-value">
+<span id="faq-unboundlocalerror"></span><h3>Porque recebo o erro UnboundLocalError quando a variável possui um valor associado?</h3>
+<p>Pode ser uma surpresa obter a exceção <a href="#builtins/exceptions#UnboundLocalError"><code class="docutils">UnboundLocalError</code></a> em um código previamente funcional quando adicionamos uma instrução de atribuição em algum lugar no corpo de uma função.</p>
+<p>Este código:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-num">10</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">bar</span>():
+<span class="k-pr">... </span>    <span class="k-func">print</span>(x)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>bar()
+10
+</pre></div>
+</div>
+<p>funciona, mas este código:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-num">10</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">foo</span>():
+<span class="k-pr">... </span>    <span class="k-func">print</span>(x)
+<span class="k-pr">... </span>    x += <span class="k-num">1</span>
+</pre></div>
+</div>
+<p>resulta em uma <code class="docutils">UnboundLocalError</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>foo()
+<span class="k-erro">Traceback (most recent call last):</span>
+  <span class="k-coment">...</span>
+<span class="k-erro">UnboundLocalError</span>: cannot access local variable 'x' where it is not associated with a value
+</pre></div>
+</div>
+<p>Isso acontece porque, quando atribuímos um valor a uma variável em determinado escopo, essa variável torna-se local desse escopo, acabando por esconder qualquer outra variável de mesmo nome no escopo externo. Como a última instrução em foo atribui um novo valor a <code class="docutils">x</code>, o interpretador a reconhece como uma variável local. Consequentemente, quando o <code class="docutils">print(x)</code> anterior tentar exibir a variável local não inicializada, um erro aparece.</p>
+<p>No exemplo acima, podemos acessar a variável do escopo externo declarando-a como global:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-num">10</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">foobar</span>():
+<span class="k-pr">... </span>    <span class="k-chave">global</span> x
+<span class="k-pr">... </span>    <span class="k-func">print</span>(x)
+<span class="k-pr">... </span>    x += <span class="k-num">1</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>foobar()
+10
+</pre></div>
+</div>
+<p>Esta declaração explícita é necessária para lembrarmos que estamos modificando o valor da variável no escopo externo (ao contrário da situação superficialmente análoga com variáveis de classe e instância):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(x)
+11
+</pre></div>
+</div>
+<p>Podemos fazer algo parecido num escopo aninhado usando a palavra reservada <code class="docutils">nonlocal</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">foo</span>():
+<span class="k-pr">... </span>   x = <span class="k-num">10</span>
+<span class="k-pr">... </span>   <span class="k-chave">def</span> <span class="k-func">bar</span>():
+<span class="k-pr">... </span>       <span class="k-chave">nonlocal</span> x
+<span class="k-pr">... </span>       <span class="k-func">print</span>(x)
+<span class="k-pr">... </span>       x += <span class="k-num">1</span>
+<span class="k-pr">... </span>   bar()
+<span class="k-pr">... </span>   <span class="k-func">print</span>(x)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>foo()
+10
+11
+</pre></div>
+</div>
+</section>
+<section id="what-are-the-rules-for-local-and-global-variables-in-python">
+<h3>Quais são as regras para variáveis locais e globais em Python?</h3>
+<p>Em Python, as variáveis que são apenas utilizadas (referenciadas) dentro de uma função são implicitamente globais. Se uma variável for associada a um valor em qualquer lugar dentro do corpo da função, presume-se que a mesma seja local, a menos que seja explicitamente declarada como global.</p>
+<p>Embora um pouco surpreendente no início, um momento de consideração explica isso. Por um lado, exigir <code class="docutils">global</code> para variáveis atribuídas fornece uma barreira contra efeitos colaterais indesejados. Por outro lado, se <code class="docutils">global</code> fosse necessário para todas as referências globais, você estaria usando <code class="docutils">global</code> o tempo todo. Você teria que declarar como global todas as referências a uma função embutida ou a um componente de um módulo importado. Essa desordem anularia a utilidade da declaração de <code class="docutils">global</code> para identificar efeitos colaterais.</p>
+</section>
+<section id="why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result">
+<h3>Por que os lambdas definidos em um laço com valores diferentes retornam o mesmo resultado?</h3>
+<p>Assume you use a for loop to define a few different lambdas (or even plain
+functions), for example:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>squares = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">5</span>):
+<span class="k-pr">... </span>    squares.append(<span class="k-chave">lambda</span>: x**<span class="k-num">2</span>)
+</pre></div>
+</div>
+<p>Isso oferece uma lista que contém 5 lambdas que calculam <code class="docutils">x**2</code>. Você pensar que, quando invocado, os mesmos retornam, respectivamente, <code class="docutils">0</code>, <code class="docutils">1</code>, <code class="docutils">4</code>, <code class="docutils">9</code>, e <code class="docutils">16</code>. No entanto, quando realmente tentar, vai ver que todos retornam <code class="docutils">16</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>squares[<span class="k-num">2</span>]()
+16
+<span class="k-pr">&gt;&gt;&gt; </span>squares[<span class="k-num">4</span>]()
+16
+</pre></div>
+</div>
+<p>This happens because <code class="docutils">x</code> is not local to the lambdas, but is defined in
+the outer scope, and it is accessed when the lambda is called — not when it
+is defined.  At the end of the loop, the value of <code class="docutils">x</code> is <code class="docutils">4</code>, so all the
+functions now return <code class="docutils">4**2</code>, that is <code class="docutils">16</code>.  You can also verify this by
+changing the value of <code class="docutils">x</code> and see how the results of the lambdas change:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-num">8</span>
+<span class="k-pr">&gt;&gt;&gt; </span>squares[<span class="k-num">2</span>]()
+64
+</pre></div>
+</div>
+<p>Para evitar isso, é necessário salvar os valores nas variáveis locais para os lambdas, para que eles não dependam do valor de <code class="docutils">x</code> global:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>squares = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">5</span>):
+<span class="k-pr">... </span>    squares.append(<span class="k-chave">lambda</span> n=x: n**<span class="k-num">2</span>)
+</pre></div>
+</div>
+<p>Aqui, <code class="docutils">n=x</code> cria uma nova variável <code class="docutils">n</code> local para o lambda e é calculada quando o lambda é definido para que ele tenha o mesmo valor que <code class="docutils">x</code> tem nesse ponto no laço. Isso significa que o valor de <code class="docutils">n</code> será <code class="docutils">0</code> no primeiro “ciclo” do lambda, <code class="docutils">1</code> no segundo “ciclo”, <code class="docutils">2</code> no terceiro, e assim por diante. Portanto, cada lambda agora retornará o resultado correto:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>squares[<span class="k-num">2</span>]()
+4
+<span class="k-pr">&gt;&gt;&gt; </span>squares[<span class="k-num">4</span>]()
+16
+</pre></div>
+</div>
+<p>Observe que esse comportamento não é peculiar dos lambdas, o mesmo também ocorre com as funções regulares.</p>
+</section>
+<section id="how-do-i-share-global-variables-across-modules">
+<h3>Como definir variáveis globais dentro de módulos?</h3>
+<p>A maneira canônica de compartilhar informações entre módulos dentro de um único programa é criando um módulo especial (geralmente chamado de config ou cfg). Basta importar o módulo de configuração em todos os módulos da sua aplicação; o módulo ficará disponível como um nome global. Como há apenas uma instância de cada módulo, todas as alterações feitas no objeto do módulo se refletem em todos os lugares. Por exemplo:</p>
+<p>config.py:</p>
+<div class="py"><div><pre>x = <span class="k-num">0</span>   <span class="k-coment"># Valor padrão para a configuração de 'x'</span>
+</pre></div>
+</div>
+<p>mod.py:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> config
+config.x = <span class="k-num">1</span>
+</pre></div>
+</div>
+<p>main.py:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> config
+<span class="k-chave">import</span> mod
+<span class="k-func">print</span>(config.x)
+</pre></div>
+</div>
+<p>Note que usar um módulo também é a base para a implementação do padrão de projeto Singleton, pela mesma razão.</p>
+</section>
+<section id="what-are-the-best-practices-for-using-import-in-a-module">
+<h3>Quais são as “melhores práticas” quando fazemos uso da importação de módulos?</h3>
+<p>Em geral, não use <code class="docutils">from nomemódulo import *</code>. Isso desorganiza o espaço de nomes do importador e torna muito mais difícil para as ferramentas de análise estática detectarem nomes indefinidos.</p>
+<p>Faça a importação de módulos na parte superior do arquivo. Isso deixa claro quais outros módulos nosso código necessita e evita dúvidas sobre, por exemplo, se o nome do módulo está no escopo. Usar uma importação por linha facilita a adição e exclusão de importações de módulos, porém, usar várias importações num única linha, ocupa menos espaço da tela.</p>
+<p>É uma boa prática importar os módulos na seguinte ordem:</p>
+<ol>
+<li><p>standard library modules – such as <code class="docutils">sys</code>, <code class="docutils">os</code>, <code class="docutils">argparse</code>, <code class="docutils">re</code></p></li>
+<li><p>third-party library modules (anything installed in Python’s site-packages
+directory) – such as dateutil, requests, tzdata</p></li>
+<li><p>módulos desenvolvidos localmente</p></li>
+</ol>
+<p>Às vezes, é necessário transferir as importações para uma função ou classe para evitar problemas com importação circular. Gordon McMillan diz:</p>
+<blockquote>
+<div><p>As importações circulares vão bem onde ambos os módulos utilizam a forma de importação “import &lt;módulo&gt;”. Elas falham quando o 2º módulo quer pegar um nome do primeiro (“from módulo import nome”) e a importação está no nível superior. Isso porque os nomes no primeiro ainda não estão disponíveis, porque o 1º módulo está ocupado importando o 2º.</p>
+</div></blockquote>
+<p>Nesse caso, se o segundo módulo for usado apenas numa função, a importação pode ser facilmente movida para dentro do escopo dessa função. No momento em que a importação for chamada, o primeiro módulo terá finalizado a inicialização e o segundo módulo poderá ser importado sem maiores complicações.</p>
+<p>Também poderá ser necessário mover as importações para fora do nível superior do código se alguns dos módulos forem específicos de uma determinada plataforma (SO). Nesse caso, talvez nem seja possível importar todos os módulos na parte superior do arquivo. Nessas situações devemos importar os módulos que são específicos de cada plataforma antes de necessitar utilizar os mesmos.</p>
+<p>Apenas mova as importações para um escopo local, como dentro da definição de função, se for necessário resolver algum tipo de problema, como, por exemplo, evitar importações circulares ou tentar reduzir o tempo de inicialização do módulo. Esta técnica é especialmente útil se muitas das importações forem desnecessárias, dependendo de como o programa é executado. Também podemos desejar mover as importações para uma função se os módulos forem usados somente nessa função. Note que carregar um módulo pela primeira vez pode ser demorado devido ao tempo de inicialização de cada módulo, no entanto, carregar um módulo várias vezes é praticamente imperceptível, tendo somente o custo de processamento de pesquisas no dicionário de nomes. Mesmo que o nome do módulo tenha saído do escopo, o módulo provavelmente estará disponível em <code class="docutils">sys.modules</code>.</p>
+</section>
+<section id="why-are-default-values-shared-between-objects">
+<h3>Por que os valores padrão são compartilhados entre objetos?</h3>
+<p>Este tipo de erro geralmente pega programadores neófitos. Considere esta função:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">foo</span>(meudict={}):  <span class="k-coment"># Perigo: referência compartilhada a um dicionário para todas as chamadas</span>
+    ... faz alguma coisa ...
+    meudict[chave] = valor
+    <span class="k-chave">return</span> meudict
+</pre></div>
+</div>
+<p>Na primeira vez que chamar essa função, <code class="docutils">meudict</code> vai conter um único item. Na segunda vez, <code class="docutils">meudict</code> vai conter dois itens porque, quando <code class="docutils">foo()</code> começar a ser executado, <code class="docutils">meudict</code> começará com um item já existente.</p>
+<p>Muitas vezes, espera-se que ao invocar uma função sejam criados novos objetos referente aos valores padrão. Isso não é o que acontece. Os valores padrão são criados exatamente uma vez, quando a função está sendo definida. Se esse objeto for alterado, como o dicionário neste exemplo, as chamadas subsequentes para a essa função se referirão a este objeto alterado.</p>
+<p>Por definição, objetos imutáveis, como números, strings, tuplas e o <code class="docutils">None</code>, estão protegidos de sofrerem alteração. Alterações em objetos mutáveis, como dicionários, listas e instâncias de classe, podem levar à confusão.</p>
+<p>Por causa desse recurso, é uma boa prática de programação para evitar o uso de objetos mutáveis contendo valores padrão. Em vez disso, utilize <code class="docutils">None</code> como o valor padrão e dentro da função, verifique se o parâmetro é <code class="docutils">None</code> e crie uma nova lista, dicionário ou o que quer que seja. Por exemplo, escreva o seguinte código:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">foo</span>(meudict={}):
+    ...
+</pre></div>
+</div>
+<p>mas:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">foo</span>(meudict=<span class="k-chave">None</span>):
+    <span class="k-chave">if</span> meudict <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        meudict = {}  <span class="k-coment"># cria um novo dicionário para o espaço de nomes local</span>
+</pre></div>
+</div>
+<p>Esse recurso pode ser útil. Quando se tem uma função que consome muito tempo para calcular, uma técnica comum é armazenar em cache os parâmetros e o valor resultante de cada chamada para a função e retornar o valor em cache se o mesmo valor for solicitado novamente. Isso se chama “memoizar”, e pode ser implementado da seguinte forma:</p>
+<div class="py"><div><pre><span class="k-coment"># Chamadores só podem fornecer dois parâmetros e opcionalmente passar _cache como parâmetro nomeado</span>
+<span class="k-chave">def</span> <span class="k-func">expensive</span>(arg1, arg2, *, _cache={}):
+    <span class="k-chave">if</span> (arg1, arg2) <span class="k-chave">in</span> _cache:
+        <span class="k-chave">return</span> _cache[(arg1, arg2)]
+
+    <span class="k-coment"># Cacula o valor</span>
+    result = ... cálculo custoso ...
+    _cache[(arg1, arg2)] = result           <span class="k-coment"># Armazena o resultado no cache</span>
+    <span class="k-chave">return</span> result
+</pre></div>
+</div>
+<p>Pode-se usar uma variável global contendo um dicionário ao invés do valor padrão; isso é uma questão de gosto.</p>
+</section>
+<section id="how-can-i-pass-optional-or-keyword-parameters-from-one-function-to-another">
+<h3>Como passo parâmetros opcionais ou parâmetros nomeados de uma função para outra?</h3>
+<p>Colete os argumentos usando os especificadores <code class="docutils">*</code> ou <code class="docutils">**</code> na lista de parâmetros da função. Isso faz com que os argumentos posicionais como tupla e os argumentos nomeados sejam passados como um dicionário. Você pode, também, passar esses argumentos ao invocar outra função usando <code class="docutils">*</code> e <code class="docutils">**</code>:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">f</span>(x, *args, **kwargs):
+    ...
+    kwargs[<span class="k-txt">'width'</span>] = <span class="k-txt">'14.3c'</span>
+    ...
+    g(x, *args, **kwargs)
+</pre></div>
+</div>
+</section>
+<section id="what-is-the-difference-between-arguments-and-parameters">
+<span id="faq-argument-vs-parameter"></span><span id="index-1"></span><h3>Qual a diferença entre argumentos e parâmetros?</h3>
+<p><a href="#glossary#term-parameter">Parâmetros</a> são definidos pelos nomes que aparecem na definição da função, enquanto <a href="#glossary#term-argument">argumentos</a> são os valores que serão passados para a função no momento em que esta estiver sendo invocada. Os parâmetros irão definir quais os tipos de argumentos que uma função pode receber. Por exemplo, dada a definição da função:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">func</span>(foo, bar=<span class="k-chave">None</span>, **kwargs):
+    <span class="k-chave">pass</span>
+</pre></div>
+</div>
+<p><em>foo</em>, <em>bar</em> e <em>kwargs</em> são parâmetros de <code class="docutils">func</code>. Dessa forma, ao invocar <code class="docutils">func</code>, por exemplo:</p>
+<div class="py"><div><pre>func(<span class="k-num">42</span>, bar=<span class="k-num">314</span>, extra=algumvalor)
+</pre></div>
+</div>
+<p>os valores <code class="docutils">42</code>, <code class="docutils">314</code>, e <code class="docutils">algumvalor</code> são os argumentos.</p>
+</section>
+<section id="why-did-changing-list-y-also-change-list-x">
+<h3>Por que ao alterar a lista ‘y’ também altera a lista ‘x’?</h3>
+<p>Se você escreveu um código como:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = []
+<span class="k-pr">&gt;&gt;&gt; </span>y = x
+<span class="k-pr">&gt;&gt;&gt; </span>y.append(<span class="k-num">10</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>y
+[10]
+<span class="k-pr">&gt;&gt;&gt; </span>x
+[10]
+</pre></div>
+</div>
+<p>pode estar se perguntando por que acrescentar um elemento a <code class="docutils">y</code> também mudou <code class="docutils">x</code>.</p>
+<p>Há dois fatores que produzem esse resultado:</p>
+<ol>
+<li><p>As variáveis são simplesmente nomes que referem-se a objetos. Usar <code class="docutils">y = x</code> não cria uma cópia da lista. Isso cria uma nova variável <code class="docutils">y</code> que faz referência ao mesmo objeto ao qual <code class="docutils">x</code> está se referindo. Isso significa que existe apenas um objeto (a lista) e que ambos <code class="docutils">x</code> e <code class="docutils">y</code> fazem referência a ele.</p></li>
+<li><p>Listas são objetos <a href="#glossary#term-mutable">mutáveis</a>, o que significa que você pode alterar o seu conteúdo.</p></li>
+</ol>
+<p>Após a chamada para <a href="#builtins/stdtypes#sequence.append"><code class="docutils">append()</code></a>, o conteúdo do objeto mutável mudou de <code class="docutils">[]</code> para <code class="docutils">[10]</code>. Uma vez que ambas as variáveis referem-se ao mesmo objeto, usar qualquer um dos nomes acessará o valor modificado <code class="docutils">[10]</code>.</p>
+<p>Se por acaso, atribuímos um objeto imutável a <code class="docutils">x</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-num">5</span>  <span class="k-coment"># ints são imutáveis</span>
+<span class="k-pr">&gt;&gt;&gt; </span>y = x
+<span class="k-pr">&gt;&gt;&gt; </span>x = x + <span class="k-num">1</span>  <span class="k-coment"># 5 não pode ser mutado, estamos criando um novo objeto aqui</span>
+<span class="k-pr">&gt;&gt;&gt; </span>x
+6
+<span class="k-pr">&gt;&gt;&gt; </span>y
+5
+</pre></div>
+</div>
+<p>podemos ver que nesse caso <code class="docutils">x</code> e <code class="docutils">y</code> não são mais iguais. Isso ocorre porque os números inteiros são <a href="#glossary#term-immutable">imutáveis</a>, e quando fazemos <code class="docutils">x = x + 1</code> não estamos mudando o int <code class="docutils">5</code> e incrementando o seu valor. Em vez disso, estamos criando um novo objeto (o int <code class="docutils">6</code>) e atribuindo-o a <code class="docutils">x</code> (isto é, mudando para o objeto no qual <code class="docutils">x</code> se refere). Após esta atribuição, temos dois objetos (os ints <code class="docutils">6</code> e <code class="docutils">5</code>) e duas variáveis que referem-se a elas (<code class="docutils">x</code> agora se refere a <code class="docutils">6</code>, mas <code class="docutils">y</code> ainda refere-se a <code class="docutils">5</code>).</p>
+<p>Algumas operações (por exemplo, <code class="docutils">y.append(10)</code> e <code class="docutils">y.sort()</code>) alteram o objeto, enquanto operações superficialmente semelhantes (por exemplo, <code class="docutils">y = y + [10]</code> e <a href="#builtins/functions#sorted"><code class="docutils">sorted(y)</code></a>) criam um novo objeto. Em geral, em Python (e em todos os casos na biblioteca padrão) um método que causa mutação em um objeto retornará <code class="docutils">None</code> para ajudar a evitar confundir os dois tipos de operações. Portanto, se você escrever por engano <code class="docutils">y.sort()</code> pensando que lhe dará uma cópia ordenada de <code class="docutils">y</code>, você terminará com <code class="docutils">None</code>, o que provavelmente fará com que seu programa gere um erro facilmente diagnosticado.</p>
+<p>No entanto, há uma classe de operações em que a mesma operação às vezes tem comportamentos diferentes com tipos diferentes: os operadores de atribuição aumentada. Por exemplo, <code class="docutils">+=</code> transforma listas, mas não tuplas ou ints (<code class="docutils">uma_lista += [1, 2, 3]</code> equivale a <code class="docutils">uma_lista.extend([1, 2, 3])</code> a transforma <code class="docutils">uma_lista</code>, sendo que <code class="docutils">alguma_tupla += (1, 2, 3)</code> e <code class="docutils">algum_int += 1</code> cria novos objetos).</p>
+<p>Em outras palavras:</p>
+<ul>
+<li><p>If we have a mutable object (such as <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>, <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>, <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a>),
+we can use some specific operations to mutate it and all the variables
+that refer to it will see the change.</p></li>
+<li><p>If we have an immutable object (such as <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, <a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple</code></a>),
+all the variables that refer to it will always see the same value,
+but operations that transform that value into a new value always return a new
+object.</p></li>
+</ul>
+<p>Caso queira saber se duas variáveis fazem referência ao mesmo objeto ou não, pode-se usar o operador <code class="docutils">is</code> ou a função embutida <a href="#builtins/functions#id"><code class="docutils">id()</code></a>.</p>
+</section>
+<section id="how-do-i-write-a-function-with-output-parameters-call-by-reference">
+<h3>Como escrevo uma função com parâmetros de saída (chamada por referência)?</h3>
+<p>Remember that arguments are passed by assignment in Python.  Since assignment
+just creates references to objects, there’s no alias between an argument name in
+the caller and callee, and consequently no call-by-reference.  You can achieve the
+desired effect in a number of ways.</p>
+<ol>
+<li><p>Retornando um tupla com os resultados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">func1</span>(a, b):
+<span class="k-pr">... </span>    a = <span class="k-txt">'valor-novo'</span>       <span class="k-coment"># a e b são nomes locais</span>
+<span class="k-pr">... </span>    b = b + <span class="k-num">1</span>              <span class="k-coment"># atribuídos a novos objetos</span>
+<span class="k-pr">... </span>    <span class="k-chave">return</span> a, b            <span class="k-coment"># retorna novos valores</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>x, y = <span class="k-txt">'valor-antigo'</span>, <span class="k-num">99</span>
+<span class="k-pr">&gt;&gt;&gt; </span>func1(x, y)
+('valor-novo', 100)
+</pre></div>
+</div>
+<p>Esta é quase sempre a solução mais clara.</p>
+</li>
+<li><p>Utilizando variáveis globais. Essa forma não é segura para thread e, portanto, não é recomendada.</p></li>
+<li><p>Pela passagem de um objeto mutável (que possa ser alterado internamente):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">func2</span>(a):
+<span class="k-pr">... </span>    a[<span class="k-num">0</span>] = <span class="k-txt">'valor-novo'</span>    <span class="k-coment"># 'a' referencia uma lista mutável</span>
+<span class="k-pr">... </span>    a[<span class="k-num">1</span>] = a[<span class="k-num">1</span>] + <span class="k-num">1</span>        <span class="k-coment"># altera um objeto compartilhado</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>args = [<span class="k-txt">'valor-antigo'</span>, <span class="k-num">99</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>func2(args)
+<span class="k-pr">&gt;&gt;&gt; </span>args
+['valor-novo', 100]
+</pre></div>
+</div>
+</li>
+<li><p>Pela passagem de um dicionário que sofra mutação:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">func3</span>(args):
+<span class="k-pr">... </span>    args[<span class="k-txt">'a'</span>] = <span class="k-txt">'valor-novo'</span>     <span class="k-coment"># args é um dicionário mutável</span>
+<span class="k-pr">... </span>    args[<span class="k-txt">'b'</span>] = args[<span class="k-txt">'b'</span>] + <span class="k-num">1</span>   <span class="k-coment"># alteração local, nele mesmo</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>args = {<span class="k-txt">'a'</span>: <span class="k-txt">'valor-antigo'</span>, <span class="k-txt">'b'</span>: <span class="k-num">99</span>}
+<span class="k-pr">&gt;&gt;&gt; </span>func3(args)
+<span class="k-pr">&gt;&gt;&gt; </span>args
+{'a': 'valor-novo', 'b': 100}
+</pre></div>
+</div>
+</li>
+<li><p>Ou agrupando valores numa instância de classe:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> Namespace:
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, /, **args):
+<span class="k-pr">... </span>        <span class="k-chave">for</span> key, value <span class="k-chave">in</span> args.items():
+<span class="k-pr">... </span>            <span class="k-func">setattr</span>(<span class="k-func">self</span>, key, value)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">func4</span>(args):
+<span class="k-pr">... </span>    args.a = <span class="k-txt">'valor-novo'</span>        <span class="k-coment"># args é um Namespace mutável</span>
+<span class="k-pr">... </span>    args.b = args.b + <span class="k-num">1</span>         <span class="k-coment"># alteração local do objeto, nele mesmo</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>args = Namespace(a=<span class="k-txt">'valor-antigo'</span>, b=<span class="k-num">99</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>func4(args)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">vars</span>(args)
+{'a': 'valor-novo', 'b': 100}
+</pre></div>
+</div>
+<p>Quase nunca existe uma boa razão para complicar isso.</p>
+</li>
+</ol>
+<p>A sua melhor escolha será retornar uma tupla contendo os múltiplos resultados.</p>
+</section>
+<section id="how-do-you-make-a-higher-order-function-in-python">
+<h3>Como fazer uma função de ordem superior em Python?</h3>
+<p>Existem duas opções: pode-se usar escopos aninhados ou usar objetos chamáveis. Por exemplo, suponha que queira definir <code class="docutils">linear(a,b)</code>, o qual retorna uma função <code class="docutils">f(x)</code> que calcula o valor <code class="docutils">a*x+b</code>. Usando escopos aninhados, temos:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">linear</span>(a, b):
+    <span class="k-chave">def</span> <span class="k-func">result</span>(x):
+        <span class="k-chave">return</span> a * x + b
+    <span class="k-chave">return</span> result
+</pre></div>
+</div>
+<p>Ou utilizando um objeto chamável:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> linear:
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, a, b):
+        <span class="k-func">self</span>.a, <span class="k-func">self</span>.b = a, b
+
+    <span class="k-chave">def</span> <span class="k-func">__call__</span>(<span class="k-func">self</span>, x):
+        <span class="k-chave">return</span> <span class="k-func">self</span>.a * x + <span class="k-func">self</span>.b
+</pre></div>
+</div>
+<p>Em ambos os casos:</p>
+<div class="py"><div><pre>taxas = linear(<span class="k-num">0.3</span>, <span class="k-num">2</span>)
+</pre></div>
+</div>
+<p>resulta em um objeto chamável, onde <code class="docutils">taxes(10e6) == 0.3 * 10e6 + 2</code>.</p>
+<p>A abordagem do objeto chamável tem a desvantagem de que é um pouco mais lenta e resulta num código ligeiramente mais longo. No entanto, note que uma coleção de chamáveis pode compartilhar sua assinatura via herança:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> exponential(linear):
+    <span class="k-coment"># __init__ herdado</span>
+    <span class="k-chave">def</span> <span class="k-func">__call__</span>(<span class="k-func">self</span>, x):
+        <span class="k-chave">return</span> <span class="k-func">self</span>.a * (x ** <span class="k-func">self</span>.b)
+</pre></div>
+</div>
+<p>Objetos podem encapsular o estado para vários métodos:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> counter:
+
+    value = <span class="k-num">0</span>
+
+    <span class="k-chave">def</span> <span class="k-func">set</span>(<span class="k-func">self</span>, x):
+        <span class="k-func">self</span>.value = x
+
+    <span class="k-chave">def</span> <span class="k-func">up</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>.value = <span class="k-func">self</span>.value + <span class="k-num">1</span>
+
+    <span class="k-chave">def</span> <span class="k-func">down</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>.value = <span class="k-func">self</span>.value - <span class="k-num">1</span>
+
+count = counter()
+inc, dec, reset = count.up, count.down, count.set
+</pre></div>
+</div>
+<p>Aqui <code class="docutils">inc()</code>, <code class="docutils">dec()</code> e <code class="docutils">reset()</code> funcionam como funções que compartilham a mesma variável contadora.</p>
+</section>
+<section id="how-do-i-copy-an-object-in-python">
+<h3>Como faço para copiar um objeto no Python?</h3>
+<p>Basicamente, tente utilizar a função <code class="docutils">copy.copy()</code> ou a função <code class="docutils">copy.deepcopy()</code> para casos gerais. Nem todos os objetos podem ser copiados, mas a maioria poderá.</p>
+<p>Alguns objetos podem ser copiados com mais facilidade. Os dicionários têm um método <a href="#builtins/stdtypes#dict.copy"><code class="docutils">copy()</code></a>:</p>
+<div class="py"><div><pre>novodict = antigodict.copy()
+</pre></div>
+</div>
+<p>As sequências podem ser copiadas através do uso de fatiamento:</p>
+<div class="py"><div><pre>nova_l = l[:]
+</pre></div>
+</div>
+</section>
+<section id="how-can-i-find-the-methods-or-attributes-of-an-object">
+<h3>Como posso encontrar os métodos ou atributos de um objeto?</h3>
+<p>Para uma instância <code class="docutils">x</code> de uma classe definida pelo usuário, <a href="#builtins/functions#dir"><code class="docutils">dir(x)</code></a> retorna uma lista organizada alfabeticamente dos nomes contidos, os atributos da instância e os métodos e atributos definidos por sua classe.</p>
+</section>
+<section id="how-can-my-code-discover-the-name-of-an-object">
+<h3>Como que o meu código pode descobrir o nome de um objeto?</h3>
+<p>De um modo geral, não pode, porque os objetos realmente não têm nomes. Essencialmente, a atribuição sempre liga um nome a um valor; o mesmo é verdade para as instruções <code class="docutils">def</code> e <code class="docutils">class</code>, mas nesse caso o valor é um chamável. Considere o seguinte código:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> A:
+<span class="k-pr">... </span>    <span class="k-chave">pass</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>B = A
+<span class="k-pr">&gt;&gt;&gt; </span>a = B()
+<span class="k-pr">&gt;&gt;&gt; </span>b = a
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(b)
+&lt;__main__.A object at 0x16D07CC&gt;
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(a)
+&lt;__main__.A object at 0x16D07CC&gt;
+</pre></div>
+</div>
+<p>Provavelmente, a classe tem um nome: mesmo que seja vinculada a dois nomes e invocada através do nome <code class="docutils">B</code>, a instância criada ainda é relatada como uma instância da classe <code class="docutils">A</code>. No entanto, é impossível dizer se o nome da instância é <code class="docutils">a</code> ou <code class="docutils">b</code>, uma vez que ambos os nomes estão vinculados ao mesmo valor.</p>
+<p>De um modo geral, não deveria ser necessário que o seu código “conheça os nomes” de valores específicos. A menos que se escreva deliberadamente programas introspectivos, isso geralmente é uma indicação de que uma mudança de abordagem pode ser benéfica.</p>
+<p>Em comp.lang.python, Fredrik Lundh deu uma excelente analogia em resposta a esta pergunta:</p>
+<blockquote>
+<div><p>Da mesma forma que você pega o nome daquele gato que encontrou na sua varanda: o próprio gato (objeto) não pode lhe dizer o seu nome, e ele realmente não se importa – então, a única maneira de descobrir como ele se chama é perguntar a todos os seus vizinhos (espaços de nomes) se é o gato deles (objeto)…</p>
+<p>….e não fique surpreso se você descobrir que é conhecido por muitos nomes, ou até mesmo nenhum nome.</p>
+</div></blockquote>
+</section>
+<section id="what-s-up-with-the-comma-operator-s-precedence">
+<h3>O que há com a precedência do operador vírgula?</h3>
+<p>A vírgula não é um operador em Python. Considere este código:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">"a"</span> <span class="k-chave">in</span> <span class="k-txt">"b"</span>, <span class="k-txt">"a"</span>
+(False, 'a')
+</pre></div>
+</div>
+<p>Uma vez que a vírgula não seja um operador, mas um separador entre as expressões acima, o código será avaliado como se tivéssemos entrado:</p>
+<div class="py"><div><pre>(<span class="k-txt">"a"</span> <span class="k-chave">in</span> <span class="k-txt">"b"</span>), <span class="k-txt">"a"</span>
+</pre></div>
+</div>
+<p>não:</p>
+<div class="py"><div><pre><span class="k-txt">"a"</span> <span class="k-chave">in</span> (<span class="k-txt">"b"</span>, <span class="k-txt">"a"</span>)
+</pre></div>
+</div>
+<p>The same is true of the various assignment operators (<code class="docutils">=</code>, <code class="docutils">+=</code>, and so on).
+They are not truly operators but syntactic delimiters in assignment statements.</p>
+</section>
+<section id="is-there-an-equivalent-of-c-s-ternary-operator">
+<h3>Existe um equivalente ao operador ternário “?:” do C?</h3>
+<p>Sim, existe. A sintaxe é a seguinte:</p>
+<div class="py"><div><pre>[quando_verdadeiro] <span class="k-chave">if</span> [expressão] <span class="k-chave">else</span> [quando_falso]
+
+x, y = <span class="k-num">50</span>, <span class="k-num">25</span>
+small = x <span class="k-chave">if</span> x &lt; y <span class="k-chave">else</span> y
+</pre></div>
+</div>
+<p>Antes que essa sintaxe fosse introduzida no Python 2.5, uma expressão comum era usar operadores lógicos:</p>
+<div class="py"><div><pre>[expressão] <span class="k-chave">and</span> [quando_verdadeiro] <span class="k-chave">or</span> [quando_falso]
+</pre></div>
+</div>
+<p>No entanto, essa forma não é segura, pois pode dar resultados inesperados quando <em>quando_verdadeiro</em> tiver um valor booleano falso. Portanto, é sempre melhor usar a forma <code class="docutils">... if ... else ...</code>.</p>
+</section>
+<section id="is-it-possible-to-write-obfuscated-one-liners-in-python">
+<h3>É possível escrever instruções de uma só linha ofuscadas em Python?</h3>
+<p>Sim. Normalmente, isso é feito aninhando <code class="docutils">lambda</code> dentro de <code class="docutils">lambda</code>. Veja os três exemplos a seguir, ligeiramente adaptados de Ulf Bartelt:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> functools <span class="k-chave">import</span> reduce
+
+<span class="k-coment"># Primos &lt; 1000</span>
+<span class="k-func">print</span>(<span class="k-func">list</span>(<span class="k-func">filter</span>(<span class="k-chave">None</span>,<span class="k-func">map</span>(<span class="k-chave">lambda</span> y:y*reduce(<span class="k-chave">lambda</span> x,y:x*y!=<span class="k-num">0</span>,
+<span class="k-func">map</span>(<span class="k-chave">lambda</span> x,y=y:y%x,<span class="k-func">range</span>(<span class="k-num">2</span>,<span class="k-func">int</span>(<span class="k-func">pow</span>(y,<span class="k-num">0.5</span>)+<span class="k-num">1</span>))),<span class="k-num">1</span>),<span class="k-func">range</span>(<span class="k-num">2</span>,<span class="k-num">1000</span>)))))
+
+<span class="k-coment"># Primeiros 10 números de Fibonacci</span>
+<span class="k-func">print</span>(<span class="k-func">list</span>(<span class="k-func">map</span>(<span class="k-chave">lambda</span> x,f=<span class="k-chave">lambda</span> x,f:(f(x-<span class="k-num">1</span>,f)+f(x-<span class="k-num">2</span>,f)) <span class="k-chave">if</span> x&gt;<span class="k-num">1</span> <span class="k-chave">else</span> <span class="k-num">1</span>:
+f(x,f), <span class="k-func">range</span>(<span class="k-num">10</span>))))
+
+<span class="k-coment"># Conjunto de Mandelbrot</span>
+<span class="k-func">print</span>((<span class="k-chave">lambda</span> Ru,Ro,Iu,Io,IM,Sx,Sy:reduce(<span class="k-chave">lambda</span> x,y:x+<span class="k-txt">'</span><span class="k-txt">\n</span><span class="k-txt">'</span>+y,<span class="k-func">map</span>(<span class="k-chave">lambda</span> y,
+Iu=Iu,Io=Io,Ru=Ru,Ro=Ro,Sy=Sy,L=<span class="k-chave">lambda</span> yc,Iu=Iu,Io=Io,Ru=Ru,Ro=Ro,i=IM,
+Sx=Sx,Sy=Sy:reduce(<span class="k-chave">lambda</span> x,y:x+y,<span class="k-func">map</span>(<span class="k-chave">lambda</span> x,xc=Ru,yc=yc,Ru=Ru,Ro=Ro,
+i=i,Sx=Sx,F=<span class="k-chave">lambda</span> xc,yc,x,y,k,f=<span class="k-chave">lambda</span> xc,yc,x,y,k,f:(k&lt;=<span class="k-num">0</span>)<span class="k-chave">or</span> (x*x+y*y
+&gt;=<span class="k-num">4.0</span>) <span class="k-chave">or</span> <span class="k-num">1</span>+f(xc,yc,x*x-y*y+xc,<span class="k-num">2.0</span>*x*y+yc,k-<span class="k-num">1</span>,f):f(xc,yc,x,y,k,f):<span class="k-func">chr</span>(
+<span class="k-num">64</span>+F(Ru+x*(Ro-Ru)/Sx,yc,<span class="k-num">0</span>,<span class="k-num">0</span>,i)),<span class="k-func">range</span>(Sx))):L(Iu+y*(Io-Iu)/Sy),<span class="k-func">range</span>(Sy
+))))(-<span class="k-num">2.1</span>, <span class="k-num">0.7</span>, -<span class="k-num">1.2</span>, <span class="k-num">1.2</span>, <span class="k-num">30</span>, <span class="k-num">80</span>, <span class="k-num">24</span>))
+<span class="k-coment">#    \___ ___/  \___ ___/  |   |   |__ linhas na tela</span>
+<span class="k-coment">#        V          V      |   |______ colunas na tela</span>
+<span class="k-coment">#        |          |      |__________ máximo de "interações"</span>
+<span class="k-coment">#        |          |_________________ faixa no eixo y</span>
+<span class="k-coment">#        |____________________________ faixa no eixo x</span>
+</pre></div>
+</div>
+<p>Não tente isso em casa, crianças!</p>
+</section>
+<section id="what-does-the-slash-in-the-parameter-list-of-a-function-mean">
+<span id="faq-positional-only-arguments"></span><h3>O que a barra(/) na lista de parâmetros de uma função significa?</h3>
+<p>Uma barra na lista de argumentos de uma função indica que os parâmetros anteriores a ela são somente-posicionais. Os parâmetros somente-posicionais são aqueles que não têm nome utilizável externamente. Ao chamar uma função que aceita parâmetros somente-posicionais, os argumentos são mapeados para parâmetros com base apenas em sua posição. Por exemplo, <a href="#builtins/functions#divmod"><code class="docutils">divmod()</code></a> é uma função que aceita parâmetros somente-posicionais. Sua documentação tem esta forma:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>help(<span class="k-func">divmod</span>)
+Help on built-in function divmod in module builtins:
+
+divmod(x, y, /)
+    Return the tuple (x//y, x%y).  Invariant: div*y + mod == x.
+</pre></div>
+</div>
+<p>A barra no final da lista de parâmetros significa que ambos os parâmetros são somente-posicionais. Assim, chamar <a href="#builtins/functions#divmod"><code class="docutils">divmod()</code></a> com argumentos nomeados levaria a um erro:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">divmod</span>(x=<span class="k-num">3</span>, y=<span class="k-num">4</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">TypeError</span>: divmod() takes no keyword arguments
+</pre></div>
+</div>
+</section>
+</section>
+<section id="numbers-and-strings">
+<h2>Números e strings</h2>
+<section id="how-do-i-specify-hexadecimal-and-octal-integers">
+<h3>Como faço para especificar números inteiros hexadecimais e octais?</h3>
+<p>Para especificar um dígito no formato octal, preceda o valor octal com um zero e, em seguida, um “o” minúsculo ou maiúsculo. Por exemplo, para definir a variável “a” para o valor octal “10” (8 em decimal), digite:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = <span class="k-num">0o10</span>
+<span class="k-pr">&gt;&gt;&gt; </span>a
+8
+</pre></div>
+</div>
+<p>Hexadecimal é bem fácil. Basta preceder o número hexadecimal com um zero e, em seguida, um “x” minúsculo ou maiúsculo. Os dígitos hexadecimais podem ser especificados em letras maiúsculas e minúsculas. Por exemplo, no interpretador Python:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = <span class="k-num">0xa5</span>
+<span class="k-pr">&gt;&gt;&gt; </span>a
+165
+<span class="k-pr">&gt;&gt;&gt; </span>b = <span class="k-num">0XB2</span>
+<span class="k-pr">&gt;&gt;&gt; </span>b
+178
+</pre></div>
+</div>
+</section>
+<section id="why-does-22-10-return-3">
+<h3>Por que -22 // 10 retorna -3?</h3>
+<p>Esta dúvida é primariamente direcionado pelo desejo de que <code class="docutils">i % j</code> tenha o mesmo sinal que <code class="docutils">j</code>. Se quiser isso, e também quiser:</p>
+<div class="py"><div><pre>i == (i // j) * j + (i % j)
+</pre></div>
+</div>
+<p>então a divisão inteira deve retornar o piso. C também requer que essa identidade seja mantida, e então os compiladores que truncarem <code class="docutils">i // j</code> precisam fazer com que <code class="docutils">i % j</code> tenham o mesmo sinal que <code class="docutils">i</code>.</p>
+<p>Existem poucos casos de uso reais para <code class="docutils">i % j</code> quando <code class="docutils">j</code> é negativo. Quando <code class="docutils">j</code> é positivo, existem muitos, e em virtualmente todos eles é mais útil para <code class="docutils">i % j</code> ser <code class="docutils">&gt;= 0</code>. Se o relógio marca 10 agora, o que dizia há 200 horas? <code class="docutils">-190 % 12 == 2</code> é útil, enquanto <code class="docutils">-190 % 12 == -10</code> é um bug esperando para morder.</p>
+</section>
+<section id="how-do-i-get-int-literal-attribute-instead-of-syntaxerror">
+<h3>Como obtenho um atributo de um literal int em vez de SyntaxError?</h3>
+<p>Tentar obter um atributo de um literal <code class="docutils">int</code> da maneira normal retorna um <a href="#builtins/exceptions#SyntaxError"><code class="docutils">SyntaxError</code></a> porque o ponto é visto como um ponto decimal:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">1.</span>__class__
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1
+<span class="k-erro">  1.__class__</span>
+<span class="k-erro">   ^</span>
+<span class="k-erro">SyntaxError</span>: invalid decimal literal
+</pre></div>
+</div>
+<p>A solução é separar o literal do ponto com um espaço ou parênteses.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">1</span> .__class__
+&lt;class 'int'&gt;
+<span class="k-pr">&gt;&gt;&gt; </span>(<span class="k-num">1</span>).__class__
+&lt;class 'int'&gt;
+</pre></div>
+</div>
+</section>
+<section id="how-do-i-convert-a-string-to-a-number">
+<h3>Como faço para converter uma string em um número?</h3>
+<p>For integers, use the built-in <a href="#builtins/functions#int"><code class="docutils">int()</code></a> type constructor, for example, <code class="docutils">int('144')
+== 144</code>.  Similarly, <a href="#builtins/functions#float"><code class="docutils">float()</code></a> converts to a floating-point number,
+for example, <code class="docutils">float('144') == 144.0</code>.</p>
+<p>Por padrão, eles interpretam o número como decimal, de modo que <code class="docutils">int('0144') == 144</code> é verdadeiro e <code class="docutils">int('0x144')</code> levanta <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>. <code class="docutils">int(string, base)</code> toma a base para converter como um segundo argumento opcional, então <code class="docutils">int( '0x144', 16) == 324</code>. Se a base for especificada como 0, o número é interpretado usando as regras do Python: um “0o” à esquerda indica octal e “0x” indica um número hexadecimal.</p>
+<p>Não use a função embutida <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a> se tudo que você precisa é converter strings em números. <code class="docutils">eval()</code> será significativamente mais lento e apresenta um risco de segurança: alguém pode passar a você uma expressão Python que pode ter efeitos colaterais indesejados. Por exemplo, alguém poderia passar <code class="docutils">__import__('os').system("rm -rf $HOME")</code> que apagaria seu diretório pessoal.</p>
+<p><a href="#builtins/functions#eval"><code class="docutils">eval()</code></a> also has the effect of interpreting numbers as Python expressions,
+so that, for example, <code class="docutils">eval('09')</code> gives a syntax error because Python does not allow
+leading ‘0’ in a decimal number (except ‘0’).</p>
+</section>
+<section id="how-do-i-convert-a-number-to-a-string">
+<h3>Como faço para converter um número em uma string?</h3>
+<p>For example, to convert the number <code class="docutils">144</code> to the string <code class="docutils">'144'</code>, use the built-in type
+constructor <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a>.  If you want a hexadecimal or octal representation, use
+the built-in functions <a href="#builtins/functions#hex"><code class="docutils">hex()</code></a> or <a href="#builtins/functions#oct"><code class="docutils">oct()</code></a>.  For fancy formatting, see
+the f-strings and Sintaxe das strings de formato sections.
+For example, <code class="docutils">"{:04d}".format(144)</code> yields
+<code class="docutils">'0144'</code> and <code class="docutils">"{:.3f}".format(1.0/3.0)</code> yields <code class="docutils">'0.333'</code>.</p>
+</section>
+<section id="how-do-i-modify-a-string-in-place">
+<h3>Como faço para modificar uma string internamente?</h3>
+<p>You can’t, because strings are immutable.  In most situations, you should
+simply construct a new string from the various parts you want to assemble
+it from.  However, if you need an object with the ability to modify in-place
+Unicode data, try using an <code class="docutils">io.StringIO</code> object or the <code class="docutils">array</code>
+module:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> io
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">"Hello, world"</span>
+<span class="k-pr">&gt;&gt;&gt; </span>sio = io.StringIO(s)
+<span class="k-pr">&gt;&gt;&gt; </span>sio.getvalue()
+'Hello, world'
+<span class="k-pr">&gt;&gt;&gt; </span>sio.seek(<span class="k-num">7</span>)
+7
+<span class="k-pr">&gt;&gt;&gt; </span>sio.write(<span class="k-txt">"there!"</span>)
+6
+<span class="k-pr">&gt;&gt;&gt; </span>sio.getvalue()
+'Hello, there!'
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> array
+<span class="k-pr">&gt;&gt;&gt; </span>a = array.array(<span class="k-txt">'w'</span>, s)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(a)
+array('w', 'Hello, world')
+<span class="k-pr">&gt;&gt;&gt; </span>a[<span class="k-num">0</span>] = <span class="k-txt">'y'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(a)
+array('w', 'yello, world')
+<span class="k-pr">&gt;&gt;&gt; </span>a.tounicode()
+'yello, world'
+</pre></div>
+</div>
+</section>
+<section id="how-do-i-use-strings-to-call-functions-methods">
+<h3>Como faço para invocar funções/métodos através de strings?</h3>
+<p>Existem várias técnicas.</p>
+<ul>
+<li><p>A melhor forma é usar um dicionário que mapeie strings para funções. A principal vantagem desta técnica é que estas strings não precisam corresponder aos nomes das funções. Esta é também a principal técnica utilizada para emular uma construção de instrução estilo <em>case</em>:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">a</span>():
+    <span class="k-chave">pass</span>
+
+<span class="k-chave">def</span> <span class="k-func">b</span>():
+    <span class="k-chave">pass</span>
+
+dispatch = {<span class="k-txt">'go'</span>: a, <span class="k-txt">'stop'</span>: b}  <span class="k-coment"># Note a falta de parênteses para funções</span>
+
+dispatch[get_input()]()  <span class="k-coment"># Note os parênteses ao final para chamar a função</span>
+</pre></div>
+</div>
+</li>
+<li><p>Usar a função embutida <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a>:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> foo
+<span class="k-func">getattr</span>(foo, <span class="k-txt">'bar'</span>)()
+</pre></div>
+</div>
+<p>Observe que a função <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a> funciona com qualquer objeto, incluindo classes, instâncias de classe, módulos e assim por diante.</p>
+<p>A mesma é usado em vários lugares na biblioteca padrão, como este:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Foo:
+    <span class="k-chave">def</span> <span class="k-func">faz_foo</span>(<span class="k-func">self</span>):
+        ...
+
+    <span class="k-chave">def</span> <span class="k-func">faz_bar</span>(<span class="k-func">self</span>):
+        ...
+
+f = <span class="k-func">getattr</span>(instancia_foo, <span class="k-txt">'faz_'</span> + opname)
+f()
+</pre></div>
+</div>
+</li>
+<li><p>Use <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a> para determinar o nome da função:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">minhaFunc</span>():
+    <span class="k-func">print</span>(<span class="k-txt">"hello"</span>)
+
+fname = <span class="k-txt">"minhaFunc"</span>
+
+f = <span class="k-func">locals</span>()[fname]
+f()
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="is-there-an-equivalent-to-perl-s-chomp-for-removing-trailing-newlines-from-strings">
+<h3>Existe um equivalente em Perl <code class="docutils">chomp()</code> para remover linhas novas ao final de strings?</h3>
+<p>Pode-se utilizar <code class="docutils">S.rstrip("\r\n")</code> para remover todas as ocorrência de qualquer terminador de linha que esteja no final da string <code class="docutils">S</code> sem remover os espaços em branco. Se a string <code class="docutils">S</code> representar mais de uma linha, contendo várias linhas vazias no final, os terminadores de linha de todas linhas em branco serão removidos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>linhas = (<span class="k-txt">"linha 1 </span><span class="k-txt">\r\n</span><span class="k-txt">"</span>
+<span class="k-pr">... </span>         <span class="k-txt">"</span><span class="k-txt">\r\n</span><span class="k-txt">"</span>
+<span class="k-pr">... </span>         <span class="k-txt">"</span><span class="k-txt">\r\n</span><span class="k-txt">"</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>linhas.rstrip(<span class="k-txt">"</span><span class="k-txt">\n\r</span><span class="k-txt">"</span>)
+'linha 1 '
+</pre></div>
+</div>
+<p>Geralmente isso só é desejado ao ler um texto linha por linha, usando <code class="docutils">S.rstrip()</code> dessa maneira funciona bem.</p>
+</section>
+<section id="is-there-a-scanf-or-sscanf-equivalent">
+<h3>Existe uma função <code class="docutils">scanf()</code> ou <code class="docutils">sscanf()</code> ou algo equivalente?</h3>
+<p>Não como tal.</p>
+<p>Para a análise de entrada simples, a abordagem mais fácil geralmente é dividir a linha em palavras delimitadas por espaços em branco usando o método <a href="#builtins/stdtypes#str.split"><code class="docutils">split()</code></a> de objetos strings e, em seguida, converter as strings decimais para valores numéricos usando a função <a href="#builtins/functions#int"><code class="docutils">int()</code></a> ou a função <a href="#builtins/functions#float"><code class="docutils">float()</code></a>. O método <code class="docutils">split()</code> aceita um parâmetro “sep” opcional que é útil se a linha utilizar algo diferente de espaço em branco como separador.</p>
+<p>Para análise de entradas de textos mais complicadas, as expressões regulares são mais poderosas do que a <code class="docutils">sscanf</code> do C e mais adequadas para essa tarefa.</p>
+</section>
+<section id="what-does-unicodedecodeerror-or-unicodeencodeerror-error-mean">
+<h3>O que significa o erro <code class="docutils">UnicodeDecodeError</code> ou <code class="docutils">UnicodeEncodeError</code>?</h3>
+<p>Consulte Unicode guide.</p>
+</section>
+<section id="can-i-end-a-raw-string-with-an-odd-number-of-backslashes">
+<span id="faq-programming-raw-string-backslash"></span><h3>Posso terminar uma string bruta com um número ímpar de contrabarras?</h3>
+<p>Uma string bruta terminando com um número ímpar de contrabarras vai escapar as aspas da string:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">r</span><span class="k-txt">'C:\this\will\not\work</span><span class="k-txt">\'</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1
+    <span class="k-txt">r</span><span class="k-txt">'C:\this\will\not\work</span><span class="k-txt">\'</span>
+    ^
+<span class="k-erro">SyntaxError</span>: unterminated string literal (detected at line 1); perhaps you escaped the end quote?
+</pre></div>
+</div>
+<p>Há várias soluções alternativas para isso. Uma delas é usar strings regulares e duplicar as contrabarras:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'C:</span><span class="k-txt">\\</span><span class="k-txt">isso</span><span class="k-txt">\\</span><span class="k-txt">vai</span><span class="k-txt">\\</span><span class="k-txt">funcionar</span><span class="k-txt">\\</span><span class="k-txt">'</span>
+'C:\\isso\\vai\\funcionar\\'
+</pre></div>
+</div>
+<p>Outra é concatenar uma string regular contendo uma contrabarra de escape à string bruta:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">r</span><span class="k-txt">'C:\isso\vai\funcionar'</span> <span class="k-txt">'</span><span class="k-txt">\\</span><span class="k-txt">'</span>
+'C:\\isso\\vai\\funcionar\\'
+</pre></div>
+</div>
+<p>Também é possível usar <code class="docutils">os.path.join()</code> para acrescentar uma contrabarra no Windows:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>os.path.join(<span class="k-txt">r</span><span class="k-txt">'C:\isso\vai\funcionar'</span>, <span class="k-txt">''</span>)
+'C:\\isso\\vai\\funcionar\\'
+</pre></div>
+</div>
+<p>Note que, embora uma contrabarra vai “escapar” uma aspa para fins de determinar onde a string bruta termina, nenhum escape ocorre ao interpretar o valor da string bruta. Ou seja, a contrabarra permanece presente no valor da string bruta:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">r</span><span class="k-txt">'contrabarra</span><span class="k-txt">\'</span><span class="k-txt">preservada'</span>
+"contrabarra\\'preservada"
+</pre></div>
+</div>
+<p>Veja também a especificação na referência da linguagem.</p>
+</section>
+</section>
+<section id="performance">
+<h2>Desempenho</h2>
+<section id="my-program-is-too-slow-how-do-i-speed-it-up">
+<h3>Meu programa está muito lento. Como faço para melhorar o desempenho?</h3>
+<p>That’s a tough one, in general.  First, here is a list of things to
+remember before diving further:</p>
+<ul>
+<li><p>As características da desempenho podem variar conforme a implementação do Python. Esse FAQ se concentra no <a href="#glossary#term-CPython">CPython</a>.</p></li>
+<li><p>O comportamento pode variar em cada sistemas operacionais, especialmente quando estivermos tratando de E/S ou multi-threading.</p></li>
+<li><p>Sempre devemos encontrar os hot spots em nosso programa <em>antes de</em> tentar otimizar qualquer código (veja o módulo <code class="docutils">profile</code>).</p></li>
+<li><p>Escrever scripts de benchmark permitirá iterar rapidamente buscando melhorias (veja o módulo <code class="docutils">timeit</code>).</p></li>
+<li><p>É altamente recomendável ter boa cobertura de código (através de testes de unidade ou qualquer outra técnica) antes de potencialmente apresentar regressões escondidas em otimizações sofisticadas.</p></li>
+</ul>
+<p>Dito isto, existem muitos truques para acelerar nossos códigos Python. Aqui estão alguns dos principais tópicos e que geralmente ajudam a atingir níveis de desempenho aceitáveis:</p>
+<ul>
+<li><p>Fazer seus algoritmos rápidos (ou mudando para mais rápidos) podem produzir benefícios maiores que tentar encaixar várias micro-otimizações no seu código.</p></li>
+<li><p>Usar as estruturas de dados corretas. Estude a documentação para <a href="#builtins/stdtypes#bltin-types">Tipos embutidos</a> e o módulo <a href="#library/collections#module-collections"><code class="docutils">collections</code></a>.</p></li>
+<li><p>Quando a biblioteca padrão fornecer um tipo primitivo para fazer algo, é provável (embora não garantido) que isso seja mais rápido do que qualquer alternativa que possa surgir. Isso geralmente é verdade para os tipos primitivos escritos em C, como os embutidos e alguns tipos de extensão. Por exemplo, certifique-se de usar o método embutido <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a> ou a função relacionada <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> para fazer a ordenação (e veja Sorting techniques para exemplos de uso moderadamente avançado).</p></li>
+<li><p>As abstrações tendem a criar indireções e forçar o interpretador a trabalhar mais. Se os níveis de indireção superarem a quantidade de trabalho útil feito, seu programa ficará mais lento. Você deve evitar a abstração excessiva, especialmente sob a forma de pequenas funções ou métodos (que também são muitas vezes prejudiciais à legibilidade).</p></li>
+</ul>
+<p>Se você atingiu o limite do que Python puro pode permitir, existem ferramentas para levá-lo mais longe. Por exemplo, o Cython pode compilar uma versão ligeiramente modificada do código Python numa extensão C e pode ser usado em muitas plataformas diferentes. O Cython pode tirar proveito da compilação (e anotações tipo opcional) para tornar o seu código significativamente mais rápido do que quando interpretado. Se você está confiante em suas habilidades de programação C, também pode escrever um módulo de extensão de C.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>A página wiki dedicada a dicas de desempenho.</p>
+</div>
+</section>
+<section id="what-is-the-most-efficient-way-to-concatenate-many-strings-together">
+<span id="efficient-string-concatenation"></span><h3>Qual é a maneira mais eficiente de concatenar muitas strings?</h3>
+<p><a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> and <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> objects are immutable, therefore concatenating
+many strings together is inefficient as each concatenation creates a new
+object.  In the general case, the total runtime cost is quadratic in the
+total string length.  See Complexidade de tempo de operações em tipos embutidos for more information.</p>
+<p>Para juntar vários objetos <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, a linguagem recomendada colocá-los numa lista e invocar o método <a href="#builtins/stdtypes#str.join"><code class="docutils">str.join()</code></a>:</p>
+<div class="py"><div><pre>chunks = []
+<span class="k-chave">for</span> s <span class="k-chave">in</span> my_strings:
+    chunks.append(s)
+result = <span class="k-txt">''</span>.join(chunks)
+</pre></div>
+</div>
+<p>(Another reasonably efficient idiom is to use <code class="docutils">io.StringIO</code>.)</p>
+<p>Para juntar vários objetos <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>, a forma recomendada é estender uma classe <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a> usando a concatenação local (com o operador <code class="docutils">+=</code>):</p>
+<div class="py"><div><pre>result = <span class="k-func">bytearray</span>()
+<span class="k-chave">for</span> b <span class="k-chave">in</span> my_bytes_objects:
+    result += b
+</pre></div>
+</div>
+</section>
+</section>
+<section id="sequences-tuples-lists">
+<h2>Sequences (tuples/lists)</h2>
+<section id="how-do-i-convert-between-tuples-and-lists">
+<h3>Como faço para converter tuplas em listas?</h3>
+<p>O construtor de tipo <code class="docutils">tuple(seq)</code> converte qualquer sequência (na verdade, qualquer iterável) numa tupla com os mesmos itens na mesma ordem.</p>
+<p>Por exemplo, <code class="docutils">tuple([1, 2, 3])</code> produz <code class="docutils">(1, 2, 3)</code> e <code class="docutils">tuple('abc')</code> produz <code class="docutils">('a', 'b', 'c')</code>. Se o argumento for uma tupla, a mesma não faz uma cópia, mas retorna o mesmo objeto, por isso é barato invocar a função <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple()</code></a> quando você não tiver certeza que determinado objeto já é uma tupla.</p>
+<p>O construtor de tipos <code class="docutils">list(seq)</code> converte qualquer sequência ou iterável em uma lista com os mesmos itens na mesma ordem. Por exemplo, <code class="docutils">list((1, 2, 3))</code> produz <code class="docutils">[1, 2, 3]</code> e <code class="docutils">list('abc')</code> produz <code class="docutils">['a', 'b', 'c']</code>. Se o argumento for uma lista, o meso fará uma cópia como em <code class="docutils">seq[:]</code>.</p>
+</section>
+<section id="what-s-a-negative-index">
+<h3>O que é um índice negativo?</h3>
+<p>Sequências em Python são indexadas com números positivos e números negativos. Para números positivos, 0 é o índice do primeiro elemento, 1 é o índice do segundo elemento e assim por diante. Para números negativos, -1 é índice do último elemento e -2 é o penúltimo (anterior ao último) índice e assim por diante. Pense em <code class="docutils">seq[-n]</code> como o mesmo que <code class="docutils">seq[len(seq)-n]</code>.</p>
+<p>Usar índices negativos pode ser muito conveniente. Por exemplo, <code class="docutils">S[:-1]</code> é a string inteira exceto pelo seu último caractere, o que é útil para remover o caractere de nova linha no final de uma string.</p>
+</section>
+<section id="how-do-i-iterate-over-a-sequence-in-reverse-order">
+<h3>Como que eu itero uma sequência na ordem inversa?</h3>
+<p>Use a função embutida <a href="#builtins/functions#reversed"><code class="docutils">reversed()</code></a>:</p>
+<div class="py"><div><pre><span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">reversed</span>(sequence):
+    ...  <span class="k-coment"># faz alguma coisa com x ...</span>
+</pre></div>
+</div>
+<p>This returns a reverse iterator without modifying your original sequence.</p>
+</section>
+<section id="how-do-you-remove-duplicates-from-a-list">
+<h3>Como que removo itens duplicados de uma lista?</h3>
+<p>Veja o Python Cookbook para uma longa discussão de várias formas de fazer isso:</p>
+<blockquote>
+<div><p>https://code.activestate.com/recipes/52560/</p>
+</div></blockquote>
+<p>Se você não se importar em reordenar a lista, ordene-a e depois examine a partir do final da lista, excluindo duplicatas conforme avança:</p>
+<div class="py"><div><pre><span class="k-chave">if</span> mylist:
+    mylist.sort()
+    last = mylist[-<span class="k-num">1</span>]
+    <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-func">len</span>(mylist)-<span class="k-num">2</span>, -<span class="k-num">1</span>, -<span class="k-num">1</span>):
+        <span class="k-chave">if</span> last == mylist[i]:
+            <span class="k-chave">del</span> mylist[i]
+        <span class="k-chave">else</span>:
+            last = mylist[i]
+</pre></div>
+</div>
+<p>If all elements of the list may be used as set keys (that is, they are all
+<a href="#glossary#term-hashable">hashable</a>) this is often faster:</p>
+<div class="py"><div><pre>mylist = <span class="k-func">list</span>(<span class="k-func">set</span>(mylist))
+</pre></div>
+</div>
+<p>Isso converte a lista em um conjunto, deste modo removendo itens duplicados, e depois de volta em uma lista.</p>
+</section>
+<section id="how-do-you-remove-multiple-items-from-a-list">
+<h3>How do you remove multiple items from a list?</h3>
+<p>As with removing duplicates, explicitly iterating in reverse with a
+delete condition is one possibility.  However, it is easier and faster
+to use slice replacement with an implicit or explicit forward iteration.
+Here are three variations:</p>
+<div class="py"><div><pre>mylist[:] = <span class="k-func">filter</span>(keep_function, mylist)
+mylist[:] = (x <span class="k-chave">for</span> x <span class="k-chave">in</span> mylist <span class="k-chave">if</span> keep_condition)
+mylist[:] = [x <span class="k-chave">for</span> x <span class="k-chave">in</span> mylist <span class="k-chave">if</span> keep_condition]
+</pre></div>
+</div>
+<p>A compreensão de lista pode ser a mais rápida.</p>
+</section>
+<section id="how-do-you-make-an-array-in-python">
+<h3>Como fazer um vetor em Python?</h3>
+<p>Utilize uma lista:</p>
+<div class="py"><div><pre>[<span class="k-txt">"isto"</span>, <span class="k-num">1</span>, <span class="k-txt">"é"</span>, <span class="k-txt">"um"</span>, <span class="k-txt">"vetor"</span>]
+</pre></div>
+</div>
+<p>Listas são equivalentes aos vetores de C ou Pascal em termos de complexidade de tempo; a diferença primária é que uma lista em Python pode conter objetos de tipos diferentes.</p>
+<p>The <code class="docutils">array</code> module also provides methods for creating arrays of fixed types
+with compact representations, but they are slower to index than lists.  Also
+note that NumPy
+and other third-party packages define array-like structures with
+various characteristics as well.</p>
+<p>Para obter listas ligadas no estilo Lisp, você pode emular <em>células cons</em> usando tuplas:</p>
+<div class="py"><div><pre>lista_lisp = (<span class="k-txt">"como"</span>,  (<span class="k-txt">"este"</span>,  (<span class="k-txt">"exemplo"</span>, <span class="k-chave">None</span>) ) )
+</pre></div>
+</div>
+<p>Se mutabilidade é desejada, você pode usar listas no lugar de tuplas.  Aqui o análogo de um <em>car</em> Lisp é  <code class="docutils">lista_lisp[0]</code> e o análogo de <em>cdr</em> é <code class="docutils">lista_lisp[1]</code>.  Faça isso somente se você tem certeza que precisa disso, porque isso é usualmente muito mais lento que usar listas Python.</p>
+</section>
+<section id="how-do-i-create-a-multidimensional-list">
+<span id="faq-multidimensional-list"></span><h3>Como faço para criar uma lista multidimensional?</h3>
+<p>Você provavelmente tentou fazer um vetor multidimensional assim:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>A = [[<span class="k-chave">None</span>] * <span class="k-num">2</span>] * <span class="k-num">3</span>
+</pre></div>
+</div>
+<p>Isso parece correto se você imprimir:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>A
+[[None, None], [None, None], [None, None]]
+</pre></div>
+</div>
+<p>Mas quando atribuíres um valor, o mesmo aparecerá em vários lugares:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>A[<span class="k-num">0</span>][<span class="k-num">0</span>] = <span class="k-num">5</span>
+<span class="k-pr">&gt;&gt;&gt; </span>A
+[[5, None], [5, None], [5, None]]
+</pre></div>
+</div>
+<p>A razão é que replicar uma lista com <code class="docutils">*</code> não cria cópias, ela apenas cria referências aos objetos existentes. O <code class="docutils">*3</code> cria uma lista contendo 3 referências para a mesma lista que contém 2 itens cada. Mudanças numa linha serão mostradas em todas as linhas, o que certamente não é o que você deseja.</p>
+<p>A abordagem sugerida é criar uma lista com o comprimento desejado primeiro e, em seguida, preencher cada elemento com uma lista recém-criada:</p>
+<div class="py"><div><pre>A = [<span class="k-chave">None</span>] * <span class="k-num">3</span>
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">3</span>):
+    A[i] = [<span class="k-chave">None</span>] * <span class="k-num">2</span>
+</pre></div>
+</div>
+<p>Isso gera uma lista contendo 3 listas diferentes contendo 2 itens cada. Você também pode usar uma compreensão de lista:</p>
+<div class="py"><div><pre>w, h = <span class="k-num">2</span>, <span class="k-num">3</span>
+A = [[<span class="k-chave">None</span>] * w <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(h)]
+</pre></div>
+</div>
+<p>Ou você pode usar uma extensão que provê um tipo de dados matrix; NumPy é o mais conhecido.</p>
+</section>
+<section id="how-do-i-apply-a-method-or-function-to-a-sequence-of-objects">
+<h3>Como eu aplico um método ou função para uma sequência de objetos?</h3>
+<p>To call a method or function and accumulate the return values in a list,
+a <a href="#glossary#term-list-comprehension">list comprehension</a> is an elegant solution:</p>
+<div class="py"><div><pre>result = [obj.method() <span class="k-chave">for</span> obj <span class="k-chave">in</span> mylist]
+
+result = [function(obj) <span class="k-chave">for</span> obj <span class="k-chave">in</span> mylist]
+</pre></div>
+</div>
+<p>Para apenas chamar o método ou função sem salvar os valores retornados, um laço <code class="docutils">for</code> será o suficiente:</p>
+<div class="py"><div><pre><span class="k-chave">for</span> obj <span class="k-chave">in</span> mylist:
+    obj.method()
+
+<span class="k-chave">for</span> obj <span class="k-chave">in</span> mylist:
+    function(obj)
+</pre></div>
+</div>
+</section>
+<section id="why-does-a-tuple-i-item-raise-an-exception-when-the-addition-works">
+<span id="faq-augmented-assignment-tuple-error"></span><h3>Porque uma_tupla[i] += [‘item’] levanta uma exceção quando a adição funciona?</h3>
+<p>Isso se deve a uma combinação do fato de que os operadores de atribuição aumentada são operadores de <em>atribuição</em> e à diferença entre objetos mutáveis e imutáveis no Python.</p>
+<p>Essa discussão se aplica em geral quando operadores de atribuição aumentada são aplicados a elementos de uma tupla que aponta para objetos mutáveis, mas usaremos uma <code class="docutils">lista</code>  e <code class="docutils">+=</code> como exemplo.</p>
+<p>Se você escrever:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a_tuple = (<span class="k-num">1</span>, <span class="k-num">2</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>a_tuple[<span class="k-num">0</span>] += <span class="k-num">1</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+   <span class="k-coment">...</span>
+<span class="k-erro">TypeError</span>: 'tuple' object does not support item assignment
+</pre></div>
+</div>
+<p>O motivo da exceção deve ser imediatamente claro: <code class="docutils">1</code> é adicionado ao objeto que <code class="docutils">a_tuple[0]</code> aponta para (<code class="docutils">1</code>), produzindo o objeto de resultado, <code class="docutils">2</code>, mas quando tentamos atribuir o resultado do cálculo, <code class="docutils">2</code>, ao elemento <code class="docutils">0</code> da tupla, recebemos um erro porque não podemos alterar o que um elemento de uma tupla aponta.</p>
+<p>Por baixo, o que a instrução de atribuição aumentada está fazendo é aproximadamente isso:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>result = a_tuple[<span class="k-num">0</span>] + <span class="k-num">1</span>
+<span class="k-pr">&gt;&gt;&gt; </span>a_tuple[<span class="k-num">0</span>] = result
+<span class="k-erro">Traceback (most recent call last):</span>
+  <span class="k-coment">...</span>
+<span class="k-erro">TypeError</span>: 'tuple' object does not support item assignment
+</pre></div>
+</div>
+<p>Essa é a parte da atribuição da operação que produz o erro, já que a tupla é imutável.</p>
+<p>Quando você escreve algo como:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a_tuple = ([<span class="k-txt">'foo'</span>], <span class="k-txt">'bar'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>a_tuple[<span class="k-num">0</span>] += [<span class="k-txt">'item'</span>]
+<span class="k-erro">Traceback (most recent call last):</span>
+  <span class="k-coment">...</span>
+<span class="k-erro">TypeError</span>: 'tuple' object does not support item assignment
+</pre></div>
+</div>
+<p>A exceção é um pouco mais surpreendente, e ainda mais surpreendente é o fato de que, embora tenha havido um erro, o acréscimo à lista funcionou:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a_tuple[<span class="k-num">0</span>]
+['foo', 'item']
+</pre></div>
+</div>
+<p>Para entender por que isso acontece, você precisa saber que (a) se um objeto implementa um método mágico <code class="docutils">__iadd__()</code>, ele é chamado quando a atribuição aumentada <code class="docutils">+=</code> é executada, e seu valor de retorno é o que é usado na instrução de atribuição; e (b) para listas, <code class="docutils">__iadd__()</code> é equivalente a chamar <a href="#builtins/stdtypes#sequence.extend"><code class="docutils">extend()</code></a> na lista e retornar a lista. É por isso que dizemos que, para listas, <code class="docutils">+=</code> é uma “abreviação” para <a href="#builtins/stdtypes#list.extend"><code class="docutils">list.extend()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a_list = []
+<span class="k-pr">&gt;&gt;&gt; </span>a_list += [<span class="k-num">1</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>a_list
+[1]
+</pre></div>
+</div>
+<p>Isso equivale a:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>result = a_list.<span class="k-func">__iadd__</span>([<span class="k-num">1</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>a_list = result
+</pre></div>
+</div>
+<p>O objeto apontado por a_list foi alterado e o ponteiro para o objeto alterado é atribuído novamente a <code class="docutils">a_list</code>. O resultado final da atribuição é um no-op, pois é um ponteiro para o mesmo objeto para o qual <code class="docutils">a_list</code> estava apontando anteriormente, mas a atribuição ainda acontece.</p>
+<p>Portanto, em nosso exemplo da tupla, o que está acontecendo é equivalente a:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>result = a_tuple[<span class="k-num">0</span>].<span class="k-func">__iadd__</span>([<span class="k-txt">'item'</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>a_tuple[<span class="k-num">0</span>] = result
+<span class="k-erro">Traceback (most recent call last):</span>
+  <span class="k-coment">...</span>
+<span class="k-erro">TypeError</span>: 'tuple' object does not support item assignment
+</pre></div>
+</div>
+<p>O <code class="docutils">__iadd__()</code> é bem-sucedido e, portanto, a lista é estendida, mas mesmo que <code class="docutils">result</code> aponte para o mesmo objeto para o qual <code class="docutils">a_tuple[0]</code> já aponta, essa atribuição final ainda resulta em um erro, pois as tuplas são imutáveis.</p>
+</section>
+<section id="i-want-to-do-a-complicated-sort-can-you-do-a-schwartzian-transform-in-python">
+<h3>Quero fazer uma ordenação confusa: você pode fazer uma transformação schwartziana em Python?</h3>
+<p>A técnica, atribuída a Randal Schwartz da comunidade Perl, ordena os elementos de uma lista por uma métrica que mapeia cada elemento para seu “valor de ordem”. Em Python, use o argumento <code class="docutils">key</code> para o método <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a>:</p>
+<div class="py"><div><pre>Isorted = L[:]
+Isorted.sort(key=<span class="k-chave">lambda</span> s: <span class="k-func">int</span>(s[<span class="k-num">10</span>:<span class="k-num">15</span>]))
+</pre></div>
+</div>
+</section>
+<section id="how-can-i-sort-one-list-by-values-from-another-list">
+<h3>Como eu posso ordenar uma lista pelos valores de outra lista?</h3>
+<p>Merge them into an iterator of tuples, sort the resulting list, and then pick
+out the element you want.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>list1 = [<span class="k-txt">"what"</span>, <span class="k-txt">"I'm"</span>, <span class="k-txt">"sorting"</span>, <span class="k-txt">"by"</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>list2 = [<span class="k-txt">"something"</span>, <span class="k-txt">"else"</span>, <span class="k-txt">"to"</span>, <span class="k-txt">"sort"</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>pairs = <span class="k-func">zip</span>(list1, list2)
+<span class="k-pr">&gt;&gt;&gt; </span>pairs = <span class="k-func">sorted</span>(pairs)
+<span class="k-pr">&gt;&gt;&gt; </span>pairs
+[("I'm", 'else'), ('by', 'sort'), ('sorting', 'to'), ('what', 'something')]
+<span class="k-pr">&gt;&gt;&gt; </span>result = [x[<span class="k-num">1</span>] <span class="k-chave">for</span> x <span class="k-chave">in</span> pairs]
+<span class="k-pr">&gt;&gt;&gt; </span>result
+['else', 'sort', 'to', 'something']
+</pre></div>
+</div>
+</section>
+</section>
+<section id="objects">
+<h2>Objetos</h2>
+<section id="what-is-a-class">
+<h3>O que é uma classe?</h3>
+<p>Uma classe é o tipo de objeto específico criado pela execução da instrução class. Os objetos classe são usados como modelos para criar objetos instância, que incorporam os dados (atributos) e o código (métodos) específicos de um tipo de dado.</p>
+<p>Uma classe pode ser baseada em uma ou mais outras classes, chamadas de classe(s) base(s), herdando seus atributos e métodos. Isso permite que um modelo de objeto seja sucessivamente refinado por herança.  Você pode ter uma classe genérica <code class="docutils">Mailbox</code> que fornece métodos básicos para uma caixa de correio e subclasses como <code class="docutils">MboxMailbox</code>, <code class="docutils">MaildirMailbox</code>, <code class="docutils">OutlookMailbox</code> que manipula vários formatos específicos de caixa de correio.</p>
+</section>
+<section id="what-is-a-method">
+<h3>O que é um método?</h3>
+<p>Um método é uma função em algum objeto <code class="docutils">x</code> que você normalmente chama com <code class="docutils">x.name(arguments...)</code>. Métodos são definidos como funções dentro da definição da classe:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C:
+    <span class="k-chave">def</span> <span class="k-func">meth</span>(<span class="k-func">self</span>, arg):
+        <span class="k-chave">return</span> arg * <span class="k-num">2</span> + <span class="k-func">self</span>.attribute
+</pre></div>
+</div>
+</section>
+<section id="what-is-self">
+<h3>O que é o self?</h3>
+<p>Self é apenas um nome convencional para o primeiro argumento de um método. Um método definido como <code class="docutils">meth(self, a, b, c)</code> deve ser chamado com <code class="docutils">x.meth(a, b, c)</code> para alguma instância <code class="docutils">x</code> da classe em que a definição ocorre; o método chamado pensará que é chamado com <code class="docutils">meth(x, a, b, c)</code>.</p>
+<p>Veja também Por que o ‘self’ deve ser usado explicitamente em definições de método e chamadas?.</p>
+</section>
+<section id="how-do-i-check-if-an-object-is-an-instance-of-a-given-class-or-of-a-subclass-of-it">
+<h3>Como eu verifico se um objeto é uma instância de uma dada classe ou de uma subclasse dela?</h3>
+<p>Use the built-in function <a href="#builtins/functions#isinstance"><code class="docutils">isinstance(obj, cls)</code></a>.  You can
+check if an object
+is an instance of any of a number of classes by providing a tuple instead of a
+single class, for example, <code class="docutils">isinstance(obj, (class1, class2, ...))</code>, and can also
+check whether an object is one of Python’s built-in types, for example,
+<code class="docutils">isinstance(obj, str)</code> or <code class="docutils">isinstance(obj, (int, float, complex))</code>.</p>
+<p>Note that <a href="#builtins/functions#isinstance"><code class="docutils">isinstance()</code></a> also checks for virtual inheritance from an
+<a href="#glossary#term-abstract-base-class">abstract base class</a>.  So, the test will return <code class="docutils">True</code> for a
+registered class even if hasn’t directly or indirectly inherited from it.  To
+test for “true inheritance”, scan the <a href="#glossary#term-method-resolution-order">method resolution order</a> (MRO) of
+the class:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> collections.abc <span class="k-chave">import</span> Mapping
+
+<span class="k-chave">class</span> P:
+     <span class="k-chave">pass</span>
+
+<span class="k-chave">class</span> C(P):
+    <span class="k-chave">pass</span>
+
+Mapping.register(P)
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>c = C()
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">isinstance</span>(c, C)        <span class="k-coment"># direta</span>
+True
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">isinstance</span>(c, P)        <span class="k-coment"># indireta</span>
+True
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">isinstance</span>(c, Mapping)  <span class="k-coment"># virtual</span>
+True
+
+# Cadeira de herança real
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">type</span>(c).__mro__
+(&lt;class 'C'&gt;, &lt;class 'P'&gt;, &lt;class 'object'&gt;)
+
+# Teste pela "herança verdadeira"
+<span class="k-pr">&gt;&gt;&gt; </span>Mapping <span class="k-chave">in</span> <span class="k-func">type</span>(c).__mro__
+False
+</pre></div>
+</div>
+<p>Observe que a maioria dos programas não usa <a href="#builtins/functions#isinstance"><code class="docutils">isinstance()</code></a> em classes definidas pelo usuário com muita frequência. Se você estiver desenvolvendo as classes por conta própria, um estilo orientado a objetos mais adequado é definir métodos nas classes que encapsulam um comportamento específico, em vez de verificar a classe do objeto e fazer uma coisa diferente com base na classe que ele é. Por exemplo, se você tiver uma função que faz algo:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">search</span>(obj):
+    <span class="k-chave">if</span> <span class="k-func">isinstance</span>(obj, Mailbox):
+        ...  <span class="k-coment"># código para pesquisar uma caixa de correio</span>
+    <span class="k-chave">elif</span> <span class="k-func">isinstance</span>(obj, documento):
+        ...  <span class="k-coment"># código para pesquisar um documento</span>
+    <span class="k-chave">elif</span> ...
+</pre></div>
+</div>
+<p>Uma abordagem melhor é definir um método <code class="docutils">search()</code> em todas as classes e apenas chamá-lo:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Mailbox:
+    <span class="k-chave">def</span> <span class="k-func">search</span>(<span class="k-func">self</span>):
+        ...  <span class="k-coment"># código para pesquisar uma caixa de correio</span>
+
+<span class="k-chave">class</span> documento:
+    <span class="k-chave">def</span> <span class="k-func">search</span>(<span class="k-func">self</span>):
+        ...  <span class="k-coment"># código para pesquisar um documento</span>
+
+obj.search()
+</pre></div>
+</div>
+</section>
+<section id="what-is-delegation">
+<h3>O que é delegação?</h3>
+<p>Delegation is an object-oriented technique (also called a design pattern).
+Let’s say you have an object <code class="docutils">x</code> and want to change the behaviour of just one
+of its methods.  You can create a new class that provides a new implementation
+of the method you’re interested in changing and delegates all other methods to
+the corresponding method of <code class="docutils">x</code>.</p>
+<p>Com Python, você pode implementar delegação facilmente. Por exemplo, o trecho de código a seguir implementa uma classe que se comporta como um arquivo, mas converte todos os dados gravados em letras maiúsculas:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> UpperOut:
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, outfile):
+        <span class="k-func">self</span>._outfile = outfile
+
+    <span class="k-chave">def</span> <span class="k-func">write</span>(<span class="k-func">self</span>, s):
+        <span class="k-func">self</span>._outfile.write(s.upper())
+
+    <span class="k-chave">def</span> <span class="k-func">__getattr__</span>(<span class="k-func">self</span>, name):
+        <span class="k-chave">return</span> <span class="k-func">getattr</span>(<span class="k-func">self</span>._outfile, name)
+</pre></div>
+</div>
+<p>Aqui, a classe <code class="docutils">UpperOut</code> redefine o método <code class="docutils">write()</code> para converter o argumento string em maiúsculas antes de chamar o método <code class="docutils">self._outfile.write()</code> subjacente.  Todos os outros métodos são delegados ao objeto <code class="docutils">self._outfile</code> subjacente.  A delegação é realizada por meio do método <code class="docutils">__getattr__()</code>; consulte a referência da linguagem para obter mais informações sobre o controle de acesso a atributo.</p>
+<p>Observe que, em casos mais gerais, a delegação pode se tornar mais complicada. Quando o atributo precisa ser definido e recuperado, a classe deve definir um método <code class="docutils">__setattr__()</code>  também, e deve fazê-lo com cuidado.  A implementação básica do <code class="docutils">__setattr__()</code> é aproximadamente equivalente ao seguinte:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> X:
+    ...
+    <span class="k-chave">def</span> <span class="k-func">__setattr__</span>(<span class="k-func">self</span>, name, value):
+        <span class="k-func">self</span>.__dict__[name] = value
+    ...
+</pre></div>
+</div>
+<p>Muitas implementações do método <code class="docutils">__setattr__()</code> chamam o <code class="docutils">object.__setattr__()</code> para definir um atributo em si mesmo sem causar recursão infinita:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> X:
+    <span class="k-chave">def</span> <span class="k-func">__setattr__</span>(<span class="k-func">self</span>, name, value):
+        <span class="k-coment"># Lógica personalizada aqui...</span>
+        <span class="k-func">object</span>.<span class="k-func">__setattr__</span>(<span class="k-func">self</span>, name, value)
+</pre></div>
+</div>
+<p>Como alternativa, é possível definir atributos inserindo entradas em <code class="docutils">self.__dict__</code> diretamente.</p>
+</section>
+<section id="how-do-i-call-a-method-defined-in-a-base-class-from-a-derived-class-that-extends-it">
+<h3>Como eu chamo um método definido em uma classe base a partir de uma classe derivada que a estende?</h3>
+<p>Use a função embutida <a href="#builtins/functions#super"><code class="docutils">super()</code></a>:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Derived(Base):
+    <span class="k-chave">def</span> <span class="k-func">meth</span>(<span class="k-func">self</span>):
+        <span class="k-func">super</span>().meth()  <span class="k-coment"># chama Base.meth</span>
+</pre></div>
+</div>
+<p>In the example, <a href="#builtins/functions#super"><code class="docutils">super()</code></a> will automatically determine the instance from
+which it was called (the <code class="docutils">self</code> value), look up the <a href="#glossary#term-method-resolution-order">method resolution
+order</a> (MRO) with <code class="docutils">type(self).__mro__</code>, and return a proxy that searches for
+methods starting with the next class after <code class="docutils">Derived</code> in the MRO: <code class="docutils">Base</code>.</p>
+</section>
+<section id="how-can-i-organize-my-code-to-make-it-easier-to-change-the-base-class">
+<h3>Como eu posso organizar meu código para facilitar a troca da classe base?</h3>
+<p>You could assign the base class to an alias and derive from the alias.  Then all
+you have to change is the value assigned to the alias.  Incidentally, this trick
+is also handy if you want to decide dynamically (such as depending on availability
+of resources) which base class to use.  Example:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Base:
+    ...
+
+BaseAlias = Base
+
+<span class="k-chave">class</span> Derived(BaseAlias):
+    ...
+</pre></div>
+</div>
+</section>
+<section id="how-do-i-create-static-class-data-and-static-class-methods">
+<h3>Como faço para criar dados de classe estáticos e métodos de classe estáticos?</h3>
+<p>Tanto dados estáticos quanto métodos estáticos (no sentido de C++ ou Java) são possíveis com Python.</p>
+<p>Para dados estáticos, basta definir um atributo de classe. Para atribuir um novo valor ao atributo, você precisa usar explicitamente o nome da classe na atribuição:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C:
+    count = <span class="k-num">0</span> <span class="k-coment"># número de vezes que C.__init__ foi chamado</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>):
+        C.count = C.count + <span class="k-num">1</span>
+
+    <span class="k-chave">def</span> <span class="k-func">getcount</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> C.count <span class="k-coment"># ou return self.count</span>
+</pre></div>
+</div>
+<p><code class="docutils">c.count</code> também se refere a <code class="docutils">C.count</code> para qualquer <code class="docutils">c</code> de modo que <code class="docutils">isinstance(c, C)</code> seja válido, a menos que seja substituído pelo próprio <code class="docutils">c</code> ou por alguma classe no caminho de busca da classe base de <code class="docutils">c.__class__</code> até <code class="docutils">C</code>.</p>
+<p>Caution: within a method of C, an assignment like <code class="docutils">self.count = 42</code> creates a
+new and unrelated attribute named “count” in <code class="docutils">self</code>’s own dict.  Rebinding of a
+class-static data name must always specify the class whether inside a method or
+not:</p>
+<div class="py"><div><pre>C.count = <span class="k-num">314</span>
+</pre></div>
+</div>
+<p>Métodos estáticos são possíveis:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C:
+    <span class="k-func">@staticmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">static</span>(arg1, arg2, arg3):
+        <span class="k-coment"># Sem parâmetro 'self'!</span>
+        ...
+</pre></div>
+</div>
+<p>No entanto, uma maneira muito mais direta de obter o efeito de um método estático é por meio de uma simples função em nível de módulo:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">getcount</span>():
+    <span class="k-chave">return</span> C.count
+</pre></div>
+</div>
+<p>Se o seu código está estruturado de modo a definir uma classe (ou uma hierarquia de classes estreitamente relacionada) por módulo, isso fornecerá o encapsulamento desejado.</p>
+</section>
+<section id="how-can-i-overload-constructors-or-methods-in-python">
+<h3>Como eu posso sobrecarregar construtores (ou métodos) em Python?</h3>
+<p>Essa resposta na verdade se aplica para todos os métodos, mas a pergunta normalmente aparece primeiro no contexto de construtores.</p>
+<p>In C++ you’d write:</p>
+<div><div><pre><span class="k-chave">class</span> C {
+    C() { cout &lt;&lt; <span class="k-txt">"Sem argumentos</span><span class="k-txt">\n</span><span class="k-txt">"</span>; }
+    C(<span class="k-chave">int</span> i) { cout &lt;&lt; <span class="k-txt">"Argumento é igual a "</span> &lt;&lt; i &lt;&lt; <span class="k-txt">"</span><span class="k-txt">\n</span><span class="k-txt">"</span>; }
+}
+</pre></div>
+</div>
+<p>Em Python, você tem que escrever um único construtor que pega todos os casos usando argumentos padrão. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C:
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, i=<span class="k-chave">None</span>):
+        <span class="k-chave">if</span> i <span class="k-chave">is</span> <span class="k-chave">None</span>:
+            <span class="k-func">print</span>(<span class="k-txt">"Sem argumentos"</span>)
+        <span class="k-chave">else</span>:
+            <span class="k-func">print</span>(<span class="k-txt">"Argumento é igual a"</span>, i)
+</pre></div>
+</div>
+<p>Isso não é inteiramente equivalente, mas já está bem próximo.</p>
+<p>You could also try a variable-length argument list, for example:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, *args):
+    ...
+</pre></div>
+</div>
+<p>A mesma abordagem funciona para todas as definições de métodos.</p>
+</section>
+<section id="i-try-to-use-spam-and-i-get-an-error-about-someclassname-spam">
+<h3>Eu tentei usar __spam e recebi um erro sobre _SomeClassName__spam.</h3>
+<p>Os nomes de variáveis com dois sublinhados à esquerda são “manipulados” para fornecer uma maneira simples, mas eficaz, de definir variáveis privadas de classe.  Qualquer identificador no formato <code class="docutils">__spam</code> (pelo menos dois sublinhados à esquerda, no máximo um sublinhado à direita) é textualmente substituído por <code class="docutils">_classname__spam</code>, em que <code class="docutils">classname</code> é o nome da classe atual sem nenhum sublinhado à esquerda.</p>
+<p>O identificador pode ser usado normalmente dentro da classe, mas para acessá-lo fora da classe, deve ser usado o nome manipulado:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> A:
+    <span class="k-chave">def</span> <span class="k-func">__one</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-num">1</span>
+    <span class="k-chave">def</span> <span class="k-func">two</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-num">2</span> * <span class="k-func">self</span>.__one()
+
+<span class="k-chave">class</span> B(A):
+    <span class="k-chave">def</span> <span class="k-func">three</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-num">3</span> * <span class="k-func">self</span>._A__one()
+
+four = <span class="k-num">4</span> * A()._A__one()
+</pre></div>
+</div>
+<p>Em particular, isso não garante a privacidade, pois um usuário externo ainda pode acessar deliberadamente o atributo privado; muitas pessoas que usam Python nunca se preocuparam em usar nomes de variáveis privadas.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>O especificações de desfiguração de nome privado para detalhes e casos especiais.</p>
+</div>
+</section>
+<section id="my-class-defines-del-but-it-is-not-called-when-i-delete-the-object">
+<h3>Minha classe define __del__, mas o mesmo não é chamado quando eu excluo o objeto.</h3>
+<p>Há várias razões possíveis para isto.</p>
+<p>A instrução <code class="docutils">del</code> não necessariamente chama o método <code class="docutils">__del__()</code> - ele simplesmente diminui o contagem de referências do objeto e, se ele chegar a zero, o <code class="docutils">__del__()</code> é chamado.</p>
+<p>If your data structures contain circular links (for example, a tree where each child has
+a parent reference and each parent has a list of children) the reference counts
+will never go back to zero.  Once in a while Python runs an algorithm to detect
+such cycles, but the garbage collector might run some time after the last
+reference to your data structure vanishes, so your <code class="docutils">__del__()</code> method may be
+called at an inconvenient and random time. This is inconvenient if you’re trying
+to reproduce a problem. Worse, the order in which object’s <code class="docutils">__del__()</code>
+methods are executed is arbitrary.  You can run <code class="docutils">gc.collect()</code> to force a
+collection, but there <em>are</em> pathological cases where objects will never be
+collected.</p>
+<p>Apesar do coletor de ciclos, ainda é uma boa ideia definir um método <code class="docutils">close()</code> explícito nos objetos a ser chamado sempre que você terminar de usá-los.  O método <code class="docutils">close()</code> pode então remover o atributo que se refere a subobjetos.  Não chame <code class="docutils">__del__()</code> diretamente - <code class="docutils">__del__()</code> deve chamar <code class="docutils">close()</code> e <code class="docutils">close()</code> deve garantir que ele possa ser chamado mais de uma vez para o mesmo objeto.</p>
+<p>Outra forma de evitar referências cíclicas é usar o módulo <code class="docutils">weakref</code>, que permite apontar para objetos sem incrementar o contagem de referências. As estruturas de dados em árvore, por exemplo, devem usar o referência fraca para referenciar seus pais e irmãos (se precisarem deles!).</p>
+<p>Por fim, se seu método <code class="docutils">__del__()</code> levanta uma exceção, uma mensagem de alerta será enviada para <code class="docutils">sys.stderr</code>.</p>
+</section>
+<section id="how-do-i-get-a-list-of-all-instances-of-a-given-class">
+<h3>Como eu consigo pegar uma lista de todas as instâncias de uma dada classe?</h3>
+<p>Python não mantém o controle de todas as instâncias de uma classe (ou de um tipo embutido). Você pode programar o construtor da classe para manter o controle de todas as instâncias, mantendo uma lista de referências fracas para cada instância.</p>
+</section>
+<section id="why-does-the-result-of-id-appear-to-be-not-unique">
+<h3>Por que o resultado de <code class="docutils">id()</code> aparenta não ser único?</h3>
+<p>The <a href="#builtins/functions#id"><code class="docutils">id()</code></a> builtin returns an integer that is guaranteed to be unique during
+the lifetime of the object.  In CPython, this is the object’s memory address.
+The first temporary list below can be freed before the second is created,
+so CPython may reuse its address:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">id</span>([<span class="k-num">1</span>]) == <span class="k-func">id</span>([<span class="k-num">2</span>])
+True
+</pre></div>
+</div>
+<p>If you keep both lists alive, their IDs must differ:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a, b = [<span class="k-num">1</span>], [<span class="k-num">2</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">id</span>(a) == <span class="k-func">id</span>(b)
+False
+</pre></div>
+</div>
+</section>
+<section id="when-can-i-rely-on-identity-tests-with-the-is-operator">
+<span id="faq-identity-with-is"></span><h3>Quando eu posso depender dos testes de identidade com o operador <em>is</em>?</h3>
+<p>O operador <code class="docutils">is</code> testa a identidade do objeto. O teste <code class="docutils">a is b</code> equivale a <code class="docutils">id(a) == id(b)</code>.</p>
+<p>A propriedade mais importante de um teste de identidade é que um objeto é sempre idêntico a si mesmo, <code class="docutils">a is a</code> sempre retorna <code class="docutils">True</code>. Testes de identidade são geralmente mais rápidos do que os testes de igualdade. E, ao contrário dos testes de igualdade, teste de identidade garante que retorno seja um booleano <code class="docutils">True</code> ou <code class="docutils">False</code>.</p>
+<p>Entretanto, o teste de identidade <em>somente</em> pode ser substituído por testes de igualdade quando a identidade do objeto é garantida. Em geral, há três circunstâncias em que a identidade é garantida:</p>
+<ol>
+<li><p>Atribuições criam novos nomes, mas não alteram a identidade do objeto. Após a atribuição <code class="docutils">new = old</code>, é garantido que <code class="docutils">new is old</code>.</p></li>
+<li><p>Colocar um objeto em um contêiner que armazena referências de objetos não altera a identidade do objeto. Após a lista atribuição <code class="docutils">s[0] = x</code>, é garantido que <code class="docutils">s[0] is x</code>.</p></li>
+<li><p>Se um objeto for um Singleton, isso significa que só pode existir uma instância desse objeto. Depois de atribuição <code class="docutils">a = None</code> e <code class="docutils">b = None</code>, é garantido que <code class="docutils">a is b</code> porque <code class="docutils">None</code> é um Singleton.</p></li>
+</ol>
+<p>Na maioria das outras circunstâncias, o teste de identidade é desaconselhável e os testes de igualdade são preferíveis. Em particular, teste de identidade não deve ser usado para verificar constantes, como <a href="#builtins/functions#int"><code class="docutils">int</code></a> e <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, que não têm garantia de serem Singletons:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = <span class="k-num">10_000_000</span>
+<span class="k-pr">&gt;&gt;&gt; </span>b = <span class="k-num">5_000_000</span>
+<span class="k-pr">&gt;&gt;&gt; </span>c = b + <span class="k-num">5_000_000</span>
+<span class="k-pr">&gt;&gt;&gt; </span>a <span class="k-chave">is</span> c
+False
+
+<span class="k-pr">&gt;&gt;&gt; </span>a = <span class="k-txt">'Python'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>b = <span class="k-txt">'Py'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>c = b + <span class="k-txt">'thon'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>a <span class="k-chave">is</span> c
+False
+</pre></div>
+</div>
+<p>Do mesmo jeito, novas instâncias de contêineres mutáveis nunca são idênticas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = []
+<span class="k-pr">&gt;&gt;&gt; </span>b = []
+<span class="k-pr">&gt;&gt;&gt; </span>a <span class="k-chave">is</span> b
+False
+</pre></div>
+</div>
+<p>No código da biblioteca padrão, você encontrará vários padrões comuns para usar corretamente o teste de identidade:</p>
+<ol>
+<li><p>Conforme recomendado por <span id="index-9"></span><strong>PEP 8</strong>, um teste de identidade é a maneira preferida de verificar <code class="docutils">None</code>.  Isso é lido como se fosse inglês simples no código e evita confusão com outros objetos que podem ter valor booleano avaliado para falso.</p></li>
+<li><p>A detecção de argumento opcional pode ser complicada quando <code class="docutils">None</code> é uma valor de entrada válido.  Nessas situações, você pode criar um objeto Singleton sinalizador com garantia de ser distinto de outros objetos. Por exemplo, veja como implementar um método que se comporta como <a href="#builtins/stdtypes#dict.pop"><code class="docutils">dict.pop()</code></a>:</p>
+<div class="py"><div><pre>_sentinel = <span class="k-func">object</span>()
+
+<span class="k-chave">def</span> <span class="k-func">pop</span>(<span class="k-func">self</span>, key, default=_sentinel):
+    <span class="k-chave">if</span> key <span class="k-chave">in</span> <span class="k-func">self</span>:
+        value = <span class="k-func">self</span>[key]
+        <span class="k-chave">del</span> <span class="k-func">self</span>[key]
+        <span class="k-chave">return</span> value
+    <span class="k-chave">if</span> default <span class="k-chave">is</span> _sentinel:
+        <span class="k-chave">raise</span> <span class="k-func">KeyError</span>(key)
+    <span class="k-chave">return</span> default
+</pre></div>
+</div>
+</li>
+<li><p>Implementações de contêiner às vezes precisam combinar testes de igualdade com testes de identidade. Isso evita que o código seja confundido por objetos como <code class="docutils">float('NaN')</code> que não são iguais a si mesmos.</p></li>
+</ol>
+<p>Por exemplo, aqui está a implementação de <code class="docutils">collections.abc.Sequence.__contains__()</code>:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">__contains__</span>(<span class="k-func">self</span>, value):
+    <span class="k-chave">for</span> v <span class="k-chave">in</span> <span class="k-func">self</span>:
+        <span class="k-chave">if</span> v <span class="k-chave">is</span> value <span class="k-chave">or</span> v == value:
+            <span class="k-chave">return</span> <span class="k-chave">True</span>
+    <span class="k-chave">return</span> <span class="k-chave">False</span>
+</pre></div>
+</div>
+</section>
+<section id="how-can-a-subclass-control-what-data-is-stored-in-an-immutable-instance">
+<h3>Como uma subclasse pode controlar quais dados são armazenados em uma instância imutável?</h3>
+<p>Quando estender um tipo imutável, sobrescreva o método <code class="docutils">__new__()</code> em vez do método <code class="docutils">__init__()</code>.  O último só é executado <em>depois</em> que uma instância é criada, o que é tarde demais para alterar os dados em uma instância imutável.</p>
+<p>Todas essas classes imutáveis têm um assinatura diferente da sua classe base:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> datetime <span class="k-chave">as</span> dt
+
+<span class="k-chave">class</span> FirstOfMonthDate(dt.date):
+    <span class="k-txt">"Always choose the first day of the month"</span>
+    <span class="k-chave">def</span> <span class="k-func">__new__</span>(<span class="k-func">cls</span>, year, month, day):
+        <span class="k-chave">return</span> <span class="k-func">super</span>().<span class="k-func">__new__</span>(<span class="k-func">cls</span>, year, month, <span class="k-num">1</span>)
+
+<span class="k-chave">class</span> NamedInt(<span class="k-func">int</span>):
+    <span class="k-txt">"Allow text names for some numbers"</span>
+    xlat = {<span class="k-txt">'zero'</span>: <span class="k-num">0</span>, <span class="k-txt">'one'</span>: <span class="k-num">1</span>, <span class="k-txt">'ten'</span>: <span class="k-num">10</span>}
+    <span class="k-chave">def</span> <span class="k-func">__new__</span>(<span class="k-func">cls</span>, value):
+        value = <span class="k-func">cls</span>.xlat.get(value, value)
+        <span class="k-chave">return</span> <span class="k-func">super</span>().<span class="k-func">__new__</span>(<span class="k-func">cls</span>, value)
+
+<span class="k-chave">class</span> TitleStr(<span class="k-func">str</span>):
+    <span class="k-txt">"Convert str to name suitable for a URL path"</span>
+    <span class="k-chave">def</span> <span class="k-func">__new__</span>(<span class="k-func">cls</span>, s):
+        s = s.lower().replace(<span class="k-txt">' '</span>, <span class="k-txt">'-'</span>)
+        s = <span class="k-txt">''</span>.join([c <span class="k-chave">for</span> c <span class="k-chave">in</span> s <span class="k-chave">if</span> c.isalnum() <span class="k-chave">or</span> c == <span class="k-txt">'-'</span>])
+        <span class="k-chave">return</span> <span class="k-func">super</span>().<span class="k-func">__new__</span>(<span class="k-func">cls</span>, s)
+</pre></div>
+</div>
+<p>As classes podem ser usadas da seguinte forma:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>FirstOfMonthDate(<span class="k-num">2012</span>, <span class="k-num">2</span>, <span class="k-num">14</span>)
+FirstOfMonthDate(2012, 2, 1)
+<span class="k-pr">&gt;&gt;&gt; </span>NamedInt(<span class="k-txt">'ten'</span>)
+10
+<span class="k-pr">&gt;&gt;&gt; </span>NamedInt(<span class="k-num">20</span>)
+20
+<span class="k-pr">&gt;&gt;&gt; </span>TitleStr(<span class="k-txt">'Blog: Porque Python domina'</span>)
+'blog-porque-python-domina'
+</pre></div>
+</div>
+</section>
+<section id="how-do-i-cache-method-calls">
+<span id="faq-cache-method-calls"></span><h3>Como faço para armazenar em cache as chamadas de um método?</h3>
+<p>The two principal tools for caching methods are
+<code class="docutils">@functools.cached_property</code> and <code class="docutils">@functools.lru_cache</code>.  The
+former stores results at the instance level and the latter at the class
+level.</p>
+<p>The <code class="docutils">cached_property</code> approach only works with methods that do not take
+any arguments.  It does not create a reference to the instance.  The
+cached method result will be kept only as long as the instance is alive.</p>
+<p>A vantagem é que, quando um instância não for mais usada, o resultado do método armazenado em cache será liberado imediatamente.  A desvantagem é que, se as instâncias se acumularem, os resultados do método também serão acumulados. Eles podem crescer sem limites.</p>
+<p>The <code class="docutils">lru_cache</code> approach works with methods that have <a href="#glossary#term-hashable">hashable</a>
+arguments.  It creates a reference to the instance unless special
+efforts are made to pass in weak references.</p>
+<p>A vantagem do algoritmo menos recentemente usado é que o cache é limitado pelo <em>maxsize</em> especificado.  A desvantagem é que as instâncias são mantidas vivas até que saiam do cache ou até que o cache seja limpo.</p>
+<p>Esse exemplo mostra as várias técnicas:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Weather:
+    <span class="k-txt">"Procura informações de tempo em sites governamentais"</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, station_id):
+        <span class="k-func">self</span>._station_id = station_id
+        <span class="k-coment"># O _station_id é privado e imutável</span>
+
+    <span class="k-chave">def</span> <span class="k-func">current_temperature</span>(<span class="k-func">self</span>):
+        <span class="k-txt">"Última observação horária"</span>
+        <span class="k-coment"># Não armazena isso em cache porque os dados anteriores</span>
+        <span class="k-coment"># podem estar desatualizados.</span>
+
+    <span class="k-func">@cached_property</span>
+    <span class="k-chave">def</span> <span class="k-func">location</span>(<span class="k-func">self</span>):
+        <span class="k-txt">"Retornas as coordenadas longitude/latitude coordinates da estação"</span>
+        <span class="k-coment"># Resultado depende apenas de station_id</span>
+
+    <span class="k-func">@lru_cache</span>(maxsize=<span class="k-num">20</span>)
+    <span class="k-chave">def</span> <span class="k-func">historic_rainfall</span>(<span class="k-func">self</span>, date, units=<span class="k-txt">'mm'</span>):
+        <span class="k-txt">"Precipitação em uma determinada data"</span>
+        <span class="k-coment"># Depende de station_id, date, e units.</span>
+</pre></div>
+</div>
+<p>The above example assumes that the <em>station_id</em> never changes.  If the
+relevant instance attributes are mutable, the <code class="docutils">cached_property</code> approach
+can’t be made to work because it cannot detect changes to the
+attributes.</p>
+</section>
+</section>
+<section id="modules">
+<h2>Módulos</h2>
+<section id="how-do-i-create-a-pyc-file">
+<h3>Como faço para criar um arquivo .pyc?</h3>
+<p>Quando um módulo é importado pela primeira vez (ou quando o arquivo de origem foi alterado desde que o arquivo compilado atual foi criado), um arquivo <code class="docutils">.pyc</code> contendo o código compilado deve ser criado em um subdiretório <code class="docutils">__pycache__</code> do diretório que contém o arquivo <code class="docutils">.py</code>.  O arquivo <code class="docutils">.pyc</code> terá um nome de arquivo que começa com o mesmo nome do arquivo <code class="docutils">.py</code> e termina com <code class="docutils">.pyc</code>, com um componente intermediário que depende do binário <code class="docutils">python</code> específico que o criou.  (Consulte <span id="index-10"></span><strong>PEP 3147</strong> para obter detalhes.)</p>
+<p>Um dos motivos pelos quais um arquivo <code class="docutils">.pyc</code> pode não ser criado é um problema de permissões no diretório que contém o arquivo de origem, o que significa que o subdiretório <code class="docutils">__pycache__</code> não pode ser criado. Isso pode acontecer, por exemplo, se você desenvolver como um usuário, mas executar como outro, como se estivesse testando em um servidor web.</p>
+<p>Unless the <span id="index-4"></span><code class="docutils">PYTHONDONTWRITEBYTECODE</code> environment variable is set,
+creation of a .pyc file is automatic if you’re importing a module and Python
+has the ability (permissions, free space, and so on) to create a <code class="docutils">__pycache__</code>
+subdirectory and write the compiled module to that subdirectory.</p>
+<p>Running Python on a top-level script is not considered an import and no
+<code class="docutils">.pyc</code> will be created.  For example, if you have a top-level module
+<code class="docutils">foo.py</code> that imports another module <code class="docutils">xyz.py</code>, when you run <code class="docutils">foo</code> (by
+typing <code class="docutils">python foo.py</code> as a shell command), a <code class="docutils">.pyc</code> will be created for
+<code class="docutils">xyz</code> because <code class="docutils">xyz</code> is imported, but no <code class="docutils">.pyc</code> file will be created for
+<code class="docutils">foo</code> since <code class="docutils">foo.py</code> isn’t being imported.</p>
+<p>Se você precisar criar um arquivo <code class="docutils">.pyc</code> para <code class="docutils">foo</code>, ou seja, criar um arquivo <code class="docutils">.pyc</code> para um módulo que não é importado, você pode usar os módulos <code class="docutils">py_compile</code> e <code class="docutils">compileall</code>.</p>
+<p>O módulo <code class="docutils">py_compile</code> pode compilar manualmente qualquer módulo.  Uma maneira é usar interativamente a função <code class="docutils">compile()</code> nesse módulo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> py_compile
+<span class="k-pr">&gt;&gt;&gt; </span>py_compile.compile(<span class="k-txt">'foo.py'</span>)
+</pre></div>
+</div>
+<p>This will write the <code class="docutils">.pyc</code> to a <code class="docutils">__pycache__</code> subdirectory in the same
+location as <code class="docutils">foo.py</code> (or you can override that with the optional parameter
+<em>cfile</em>).</p>
+<p>Você também pode compilar automaticamente todos os arquivos em um diretório ou diretórios usando o módulo <code class="docutils">compileall</code>.  Você pode fazer isso no console do SO executando <code class="docutils">compileall.py</code> e fornecendo o caminho de um diretório que contenha os arquivos Python a serem compilados:</p>
+<div class="py"><div><pre>python -m compileall .
+</pre></div>
+</div>
+</section>
+<section id="how-do-i-find-the-current-module-name">
+<h3>Como encontro o nome do módulo atual?</h3>
+<p>Um módulo pode descobrir seu próprio nome consultando a variável global predefinida <code class="docutils">__name__</code> .  Se ela tiver o valor <code class="docutils">'__main__'</code> , o programa estará sendo executado como um script.  Muitos módulos que são normalmente usados ao serem importados também fornecem uma interface de linha de comando ou um autoteste, e só executam esse código depois de verificar <code class="docutils">__name__</code>:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">main</span>():
+    <span class="k-func">print</span>(<span class="k-txt">'Executando teste...'</span>)
+    ...
+
+<span class="k-chave">if</span> __name__ == <span class="k-txt">'__main__'</span>:
+    main()
+</pre></div>
+</div>
+</section>
+<section id="how-can-i-have-modules-that-mutually-import-each-other">
+<h3>Como posso ter módulos que se importam mutuamente?</h3>
+<p>Suponha que tenhas os seguintes módulos:</p>
+<p><code class="docutils">foo.py</code>:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> bar importar bar_var
+foo_var = <span class="k-num">1</span>
+</pre></div>
+</div>
+<p><code class="docutils">bar.py</code>:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> foo <span class="k-chave">import</span> foo_var
+bar_var = <span class="k-num">2</span>
+</pre></div>
+</div>
+<p>O problema é que o interpretador vai realizar os seguintes passos:</p>
+<ul>
+<li><p>Programa principal importa <code class="docutils">foo</code></p></li>
+<li><p>São criados globais vazios para <code class="docutils">foo</code></p></li>
+<li><p><code class="docutils">foo</code> é compilado e começa a ser executado</p></li>
+<li><p><code class="docutils">foo</code> importa <code class="docutils">bar</code></p></li>
+<li><p>São criados globais vazios para <code class="docutils">bar</code></p></li>
+<li><p><code class="docutils">bar</code> é compilado e começa a ser executado</p></li>
+<li><p><code class="docutils">bar</code> importa <code class="docutils">foo</code> (o que não é executado de fato, pois já existe um módulo chamado <code class="docutils">foo</code>)</p></li>
+<li><p>O mecanismo de importação tenta ler <code class="docutils">foo_var</code> do <code class="docutils">foo</code> em globais, para definir <code class="docutils">bar.foo_var = foo.foo_var</code></p></li>
+</ul>
+<p>A última etapa falha, pois Python ainda não terminou de interpretar <code class="docutils">foo</code> e o dicionário de símbolos global para <code class="docutils">foo</code> ainda está vazio.</p>
+<p>O mesmo acontece quando você usa <code class="docutils">import foo</code> e, em seguida, tenta acessar <code class="docutils">foo.foo_var</code> no código global.</p>
+<p>Há (pelo menos) três possíveis soluções alternativas para esse problema.</p>
+<p>Guido van Rossum recomenda evitar todos os usos de <code class="docutils">from &lt;module&gt; import ...</code> e colocar todo o código dentro de funções.  As inicializações de variáveis globais e variáveis de classe devem usar apenas constantes ou funções embutidas.  Isso significa que tudo de um módulo importado é referenciado como <code class="docutils">&lt;module&gt;.&lt;name&gt;</code>.</p>
+<p>Jim Roskind sugere a execução das etapas na seguinte ordem em cada módulo:</p>
+<ul>
+<li><p>exportações (globais, função e classes que não precisam de classes base importadas)</p></li>
+<li><p>instruções <code class="docutils">import</code></p></li>
+<li><p>código ativo (incluindo globais que são inicializadas de valores importados)</p></li>
+</ul>
+<p>Van Rossum não gosta muito dessa abordagem porque a importação aparece em um lugar estranho, mas ela funciona.</p>
+<p>Matthias Urlichs recomenda reestruturar seu código para que importação recursiva não seja necessária em primeiro lugar.</p>
+<p>Essas soluções não são mutuamente exclusivas.</p>
+</section>
+<section id="import-x-y-z-returns-module-x-how-do-i-get-z">
+<h3>__import__(‘x.y.z’) retorna &lt;módulo ‘x’&gt;; como faço para obter z?</h3>
+<p>Em vez disso, considere usar a conveniente função <code class="docutils">import_module()</code> de <code class="docutils">importlib</code>:</p>
+<div class="py"><div><pre>z = importlib.import_module(<span class="k-txt">'x.y.z'</span>)
+</pre></div>
+</div>
+</section>
+<section id="when-i-edit-an-imported-module-and-reimport-it-the-changes-don-t-show-up-why-does-this-happen">
+<h3>Quando eu edito um módulo importado e o reimporto, as mudanças não aparecem. Por que isso acontece?</h3>
+<p>Por motivos de eficiência e consistência, o Python só lê o arquivo do módulo na primeira vez em que um módulo é importado.  Caso contrário, em um programa que consiste em muitos módulos em que cada um importa o mesmo módulo básico, o módulo básico seria analisado e reanalisado várias vezes.  Para forçar a releitura de um módulo alterado, faça o seguinte:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> importlib
+<span class="k-chave">import</span> modname
+importlib.reload(modname)
+</pre></div>
+</div>
+<p>Warning: this technique is not 100% fool-proof.  In particular, modules
+containing statements like:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> modname <span class="k-chave">import</span> some_objects
+</pre></div>
+</div>
+<p>continuará com a versão antiga dos objetos importados.  Se o módulo contiver definições de classe, as instâncias de classe existentes <em>não</em> serão atualizadas para usar a nova definição da classe.  Isso pode resultar no seguinte comportamento paradoxal:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> importlib
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> cls
+<span class="k-pr">&gt;&gt;&gt; </span>c = <span class="k-func">cls</span>.C()                <span class="k-coment"># Cria uma instância de C</span>
+<span class="k-pr">&gt;&gt;&gt; </span>importlib.reload(<span class="k-func">cls</span>)
+&lt;module 'cls' from 'cls.py'&gt;
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">isinstance</span>(c, <span class="k-func">cls</span>.C)       <span class="k-coment"># isinstance é falso?!?</span>
+False
+</pre></div>
+</div>
+<p>A natureza do problema fica clara se você exibir a “identidade” dos objetos da classe:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">hex</span>(<span class="k-func">id</span>(c.__class__))
+'0x7352a0'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">hex</span>(<span class="k-func">id</span>(<span class="k-func">cls</span>.C))
+'0x4198d0'
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+            <div></div>

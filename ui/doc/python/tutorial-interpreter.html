@@ -1,0 +1,73 @@
+<section id="using-the-python-interpreter">
+<span id="tut-using"></span><h1>2. Utilizando o interpretador Python</h1>
+<section id="invoking-the-interpreter">
+<span id="tut-invoking"></span><h2>2.1. Chamando o interpretador</h2>
+<p>O interpretador Python é frequentemente instalado como <code class="docutils">/usr/local/bin/python3.14</code> nas máquinas onde está disponível; adicionando <code class="docutils">/usr/local/bin</code> ao caminho de busca da shell de seu Unix torna-se possível iniciá-lo digitando o comando:</p>
+<div><div><pre>python3.14
+</pre></div>
+</div>
+<p>no shell. <a href="#tutorial/interpreter#id2">[1]</a> Considerando que a escolha do diretório onde o interpretador está é uma opção de instalação, outros locais são possíveis; verifique com seu guru local de Python ou administrador do sistema local. (Por exemplo, <code class="docutils">/usr/local/python</code> é um local alternativo popular.)</p>
+<p>Em máquinas Windows onde você instalou Python a partir da Microsoft Store, o comando <code class="docutils">python3.14</code> estará disponível. Se você tem o lançador py.exe instalado, você pode usar o comando <code class="docutils">py</code>. Veja Gerenciador de instalação do Python para outras maneiras de executar o Python.</p>
+<p>Digitar um caractere de fim de arquivo (<kbd class="docutils">Control</kbd>-<kbd class="docutils">D</kbd> no Unix, <kbd class="docutils">Control</kbd>-<kbd class="docutils">Z</kbd> no Windows) diretamente no prompt força o interpretador a sair com status de saída zero. Se isso não funcionar, você pode sair do interpretador digitando o seguinte comando: <code class="docutils">quit()</code>.</p>
+<p>Os recursos de edição de linha do interpretador incluem edição interativa, substituição de histórico e autocompletar código na maioria dos sistemas. Talvez a maneira mais rápida de verificar se a edição da linha de comando é suportada seja digitar uma palavra no prompt do Python e, em seguida, pressionar a seta para a esquerda (ou <kbd class="docutils">Control</kbd>-<kbd class="docutils">b</kbd>). Se o cursor mover-se, tem edição de linha de comando; consulte o Apêndice <a href="#tutorial/interactive#tut-interacting">Edição de entrada interativa e substituição de histórico</a> para uma introdução às teclas. Se nada parecer acontecer, ou se uma sequência como <code class="docutils">^[[D</code> ou <code class="docutils">^B</code> aparecer, a edição de linha de comando não está disponível; só poderá usar a tecla Backspace para remover caracteres da linha atual.</p>
+<p>O interpretador trabalha de forma semelhante a uma shell de Unix: quando chamado com a saída padrão conectada a um console de terminal, ele lê e executa comandos interativamente; quando chamado com um nome de arquivo como argumento, ou com redirecionamento da entrada padrão para ler um arquivo, o interpretador lê e executa o <em>script</em> contido no arquivo.</p>
+<p>Uma segunda forma de iniciar o interpretador é <code class="docutils">python -c comando [arg] ...</code>, que executa uma ou mais instruções especificadas na posição <em>comando</em>, analogamente à opção de shell <code class="docutils">-c</code>. Considerando que comandos Python frequentemente têm espaços em branco (ou outros caracteres que são especiais para a shell) é aconselhável que todo o <em>comando</em> esteja entre as aspas.</p>
+<p>Alguns módulos Python são também úteis como scripts. Estes podem ser chamados usando <code class="docutils">python -m módulo [arg] ...</code> que executa o arquivo fonte do <em>módulo</em> como se você tivesse digitado seu caminho completo na linha de comando.</p>
+<p>Quando um arquivo de script é utilizado, às vezes é útil executá-lo e logo em seguida entrar em modo interativo. Isto pode ser feito acrescentando o argumento <code class="docutils">-i</code> antes do nome do script.</p>
+<p>Todas as opções de linha de comando são descritas em Linha de comando e ambiente.</p>
+<section id="argument-passing">
+<span id="tut-argpassing"></span><h3>2.1.1. Passagem de argumentos</h3>
+<p>Quando são de conhecimento do interpretador, o nome do script e demais argumentos da linha de comando da shell são acessíveis ao próprio script através da variável <code class="docutils">argv</code> do módulo <code class="docutils">sys</code>. Pode-se acessar essa lista executando <code class="docutils">import sys</code>. Essa lista tem sempre ao menos um elemento; quando nenhum script ou argumento for passado para o interpretador, <code class="docutils">sys.argv[0]</code> será uma string vazia. Quando o nome do script for <code class="docutils">'-'</code> (significando entrada padrão), o conteúdo de <code class="docutils">sys.argv[0]</code> será <code class="docutils">'-'</code>. Quando for utilizado <code class="docutils">-c</code> <em>comando</em>, <code class="docutils">sys.argv[0]</code> conterá <code class="docutils">'-c'</code>. Quando for utilizado <code class="docutils">-m</code> <em>módulo</em>, <code class="docutils">sys.argv[0]</code> conterá o caminho completo do módulo localizado. Opções especificadas após <code class="docutils">-c</code> <em>comando</em> ou <code class="docutils">-m</code> <em>módulo</em> não serão consumidas pelo interpretador mas deixadas em <code class="docutils">sys.argv</code> para serem tratadas pelo comando ou módulo.</p>
+</section>
+<section id="interactive-mode">
+<span id="tut-interactive"></span><h3>2.1.2. Modo interativo</h3>
+<p>Quando os comandos são lidos a partir do console, diz-se que o interpretador está em modo interativo. Nesse modo ele solicita um próximo comando através do <em>prompt primário</em>, tipicamente três sinais de maior (<code class="docutils">&gt;&gt;&gt;</code>); para linhas de continuação do comando atual, o <em>prompt secundário</em> padrão é formado por três pontos (<code class="docutils">...</code>). O interpretador exibe uma mensagem de boas vindas, informando seu número de versão e um aviso de copyright antes de exibir o primeiro prompt:</p>
+<div><div><pre><span class="k-pr">$ </span>python3.14
+Python 3.14 (default, April 4 2024, 09:25:04)
+[GCC 10.2.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+&gt;&gt;&gt;
+</pre></div>
+</div>
+<p>Linhas de continuação são necessárias em construções multi-linha. Como exemplo, dê uma olhada nesse comando <code class="docutils">if</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>o_mundo_é_plano = <span class="k-chave">True</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">if</span> o_mundo_é_plano:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">"Cuidado para não cair da borda!"</span>)
+<span class="k-pr">...</span>
+Cuidado para não cair da borda!
+</pre></div>
+</div>
+<p>Para mais informações sobre o modo interativo, veja Modo interativo.</p>
+</section>
+</section>
+<section id="the-interpreter-and-its-environment">
+<span id="tut-interp"></span><h2>2.2. O interpretador e seu ambiente</h2>
+<section id="source-code-encoding">
+<span id="tut-source-encoding"></span><h3>2.2.1. Edição de código-fonte</h3>
+<p>Por padrão, arquivos fonte de Python são tratados com codificação UTF-8. Nessa codificação, caracteres de muitos idiomas no mundo podem ser usados simultaneamente em literais string, identificadores e comentários — embora a biblioteca padrão use apenas caracteres ASCII para identificadores, uma convenção que qualquer código portável deve seguir. Para exibir todos esses caracteres corretamente, seu editor deve reconhecer que o arquivo é UTF-8 e deve usar uma fonte com suporte a todos os caracteres no arquivo.</p>
+<p>Para declarar uma codificação diferente da padrão, uma linha de comentário especial deve ser adicionada como <em>primeira</em> linha do arquivo. A sintaxe é essa:</p>
+<div class="py"><div><pre><span class="k-coment"># -*- coding: encoding -*-</span>
+</pre></div>
+</div>
+<p>onde <em>encoding</em> é uma das <code class="docutils">codecs</code> válidas com suporte do Python.</p>
+<p>Por exemplo, para declarar que a codificação Windows-1252 deve ser usada, a primeira linha do seu arquivo fonte deve ser:</p>
+<div class="py"><div><pre><span class="k-coment"># -*- coding: cp1252 -*-</span>
+</pre></div>
+</div>
+<p>Uma exceção para a regra da <em>primeira linha</em> é quando o código-fonte inicia com uma linha com UNIX “shebang”. Nesse caso, a declaração de codificação deve ser adicionada como a segunda linha do arquivo. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-coment">#!/usr/bin/env python3</span>
+<span class="k-coment"># -*- coding: cp1252 -*-</span>
+</pre></div>
+</div>
+<p>Notas de rodapé</p>
+<aside>
+<aside id="id2">
+[1]
+<p>No Unix, o interpretador Python 3.x não é instalado por padrão com o executável nomeado <code class="docutils">python</code>, então não vai conflitar com um executável Python 2.x instalado simultaneamente.</p>
+</aside>
+</aside>
+</section>
+</section>
+</section>
+
+            <div></div>

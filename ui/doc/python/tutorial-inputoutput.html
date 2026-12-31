@@ -1,0 +1,325 @@
+<section id="input-and-output">
+<span id="tut-io"></span><h1>7. Entrada e Saída</h1>
+<p>Existem várias maneiras de apresentar a saída de um programa; os dados podem ser exibidos em forma legível para seres humanos, ou escritos em arquivos para uso posterior. Este capítulo apresentará algumas das possibilidades.</p>
+<section id="fancier-output-formatting">
+<span id="tut-formatting"></span><h2>7.1. Refinando a formatação de saída</h2>
+<p>Até agora vimos duas maneiras de exibir valores: <em>expressões</em> e a função <a href="#builtins/functions#print"><code class="docutils">print()</code></a>. (Uma outra maneira é utilizar o método <code class="docutils">write()</code> de objetos do tipo arquivo; o arquivo saída padrão pode ser referenciado como <code class="docutils">sys.stdout</code>. Veja a Referência da Biblioteca Python para mais informações sobre isso.)</p>
+<p>Muitas vezes se deseja mais controle sobre a formatação da saída do que simplesmente exibir valores separados por espaço. Existem várias maneiras de formatar a saída.</p>
+<ul>
+<li><p>Para usar <a href="#tutorial/inputoutput#tut-f-strings">strings literais formatadas</a>, comece uma string com <code class="docutils">f</code> ou <code class="docutils">F</code>, antes de abrir as aspas ou aspas triplas. Dentro dessa string, pode-se escrever uma expressão Python entre caracteres <code class="docutils">{</code> e <code class="docutils">}</code>, que podem se referir a variáveis, ou valores literais.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>ano = <span class="k-num">2016</span>
+<span class="k-pr">&gt;&gt;&gt; </span>evento = <span class="k-txt">'Referendo'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">f</span><span class="k-txt">'Resultados do </span><span class="k-txt">{</span>evento<span class="k-txt">}</span><span class="k-txt"> </span><span class="k-txt">{</span>ano<span class="k-txt">}</span><span class="k-txt">'</span>
+'Resultados do Referendo 2016'
+</pre></div>
+</div>
+</li>
+<li><p>O método de strings <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a> requer mais esforço manual. Ainda será necessário usar <code class="docutils">{</code> e <code class="docutils">}</code> para marcar onde a variável será substituída e pode-se incluir diretivas de formatação detalhadas, mas também precisará incluir a informação a ser formatada. No bloco de código a seguir há dois exemplos de como formatar variáveis:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>votos_sim = <span class="k-num">42_572_654</span>
+<span class="k-pr">&gt;&gt;&gt; </span>votos_totais = <span class="k-num">85_705_149</span>
+<span class="k-pr">&gt;&gt;&gt; </span>porcentagem = votos_sim / votos_totais
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">{:-9}</span><span class="k-txt"> votos SIM  </span><span class="k-txt">{:2.2%}</span><span class="k-txt">'</span>.format(votos_sim, porcentagem)
+' 42572654 votos SIM  49.67%'
+</pre></div>
+</div>
+<p>Observe como <code class="docutils">yes_votes</code> são preenchidos com espaços e um sinal negativo apenas para números negativos. O exemplo também imprime <code class="docutils">percentage</code> multiplicado por 100, com 2 casas decimais e seguido por um sinal de porcentagem (veja Minilinguagem de especificação de formato para detalhes).</p>
+</li>
+<li><p>Finalmente, pode-se fazer todo o tratamento da saída usando as operações de fatiamento e concatenação de strings para criar qualquer layout que se possa imaginar. O tipo string possui alguns métodos que realizam operações úteis para preenchimento de strings para uma determinada largura de coluna.</p></li>
+</ul>
+<p>Quando não é necessário sofisticar a saída, mas apenas exibir algumas variáveis com propósito de depuração, pode-se converter qualquer valor para uma string com as funções <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a> ou <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a>.</p>
+<p>A função <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> serve para retornar representações de valores que sejam legíveis para as pessoas, enquanto <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a> é para gerar representações que o interpretador Python consegue ler (ou levantará uma exceção <a href="#builtins/exceptions#SyntaxError"><code class="docutils">SyntaxError</code></a>, se não houver sintaxe equivalente). Para objetos que não têm uma representação adequada para consumo humano, <code class="docutils">str()</code> devolve o mesmo valor que <code class="docutils">repr()</code>. Muitos valores, tal como números ou estruturas, como listas e dicionários, têm a mesma representação usando quaisquer das funções. Strings, em particular, têm duas representações distintas.</p>
+<p>Alguns exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">'Olá, mundo.'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">str</span>(s)
+'Olá, mundo.'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">repr</span>(s)
+"'Olá, mundo.'"
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">str</span>(<span class="k-num">1</span>/<span class="k-num">7</span>)
+'0.14285714285714285'
+<span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-num">10</span> * <span class="k-num">3.25</span>
+<span class="k-pr">&gt;&gt;&gt; </span>y = <span class="k-num">200</span> * <span class="k-num">200</span>
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">'O valor de x é '</span> + <span class="k-func">repr</span>(x) + <span class="k-txt">' e de y é '</span> + <span class="k-func">repr</span>(y) + <span class="k-txt">'...'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(s)
+O valor de x é 32.5 e de y é 40000...
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># A repr() da string adiciona aspas e contrabarras:</span>
+<span class="k-pr">&gt;&gt;&gt; </span>olá = <span class="k-txt">'olá, mundo</span><span class="k-txt">\n</span><span class="k-txt">'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>olás = <span class="k-func">repr</span>(olá)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(olás)
+'olá, mundo\n'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># O argumento de repr() pode ser qualquer objeto Python:</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">repr</span>((x, y, (<span class="k-txt">'spam'</span>, <span class="k-txt">'ovos'</span>)))
+"(32.5, 40000, ('spam', 'ovos'))"
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">string</code> contém suporte para uma abordagem simples de criação de modelos baseada em expressões regulares, via <code class="docutils">string.Template</code>. Isso oferece outra maneira de substituir valores em strings, usando espaços reservados como <code class="docutils">$x</code> e substituindo-os por valores de um dicionário. Essa sintaxe é fácil de usar, embora ofereça muito menos controle sobre a formatação.</p>
+<section id="formatted-string-literals">
+<span id="tut-f-strings"></span><span id="index-0"></span><h3>7.1.1. Strings literais formatadas</h3>
+<p>Strings literais formatadas (também chamadas f-strings, para abreviar) permite que se inclua o valor de expressões Python dentro de uma string, prefixando-a com <code class="docutils">f</code> ou <code class="docutils">F</code> e escrevendo expressões na forma <code class="docutils">{expression}</code>.</p>
+<p>Um especificador opcional de formato pode ser incluído após a expressão. Isso permite maior controle sobre como o valor é formatado. O exemplo a seguir arredonda pi para três casas decimais:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> math
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'O valor de pi é aproximadamente </span><span class="k-txt">{</span>math.pi<span class="k-txt">:</span><span class="k-txt">.3f</span><span class="k-txt">}</span><span class="k-txt">.'</span>)
+O valor de pi é aproximadamente 3.142.
+</pre></div>
+</div>
+<p>Passando um inteiro após o <code class="docutils">':'</code> fará com que o campo tenha um número mínimo de caracteres de largura. Isso é útil para alinhar colunas.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>tabela = {<span class="k-txt">'Sjoerd'</span>: <span class="k-num">4127</span>, <span class="k-txt">'Jack'</span>: <span class="k-num">4098</span>, <span class="k-txt">'Dcab'</span>: <span class="k-num">7678</span>}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> nome, telefone <span class="k-chave">in</span> tabela.items():
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span>nome<span class="k-txt">:</span><span class="k-txt">10</span><span class="k-txt">}</span><span class="k-txt"> ==&gt; </span><span class="k-txt">{</span>telefone<span class="k-txt">:</span><span class="k-txt">10d</span><span class="k-txt">}</span><span class="k-txt">'</span>)
+<span class="k-pr">...</span>
+Sjoerd     ==&gt;       4127
+Jack       ==&gt;       4098
+Dcab       ==&gt;       7678
+</pre></div>
+</div>
+<p>Outros modificadores podem ser usados para converter o valor antes de ser formatado. <code class="docutils">'!a'</code> aplica a função <a href="#builtins/functions#ascii"><code class="docutils">ascii()</code></a>, <code class="docutils">'!s'</code> aplica a função <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> e <code class="docutils">'!r'</code> aplica a função <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a></p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>animais = <span class="k-txt">'enguias'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'Meu hovercraft está cheio de </span><span class="k-txt">{</span>animais<span class="k-txt">}</span><span class="k-txt">.'</span>)
+Meu hovercraft está cheio de enguias.
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'Meu hovercraft está cheio de </span><span class="k-txt">{</span>animais<span class="k-txt">!r}</span><span class="k-txt">.'</span>)
+Meu hovercraft está cheio de 'enguias'.
+</pre></div>
+</div>
+<p>O especificador <code class="docutils">=</code> pode ser usado para expandir uma expressão para o texto da expressão, um sinal de igual e, então, a representação da expressão avaliada:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>bugs = <span class="k-txt">'roaches'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>count = <span class="k-num">13</span>
+<span class="k-pr">&gt;&gt;&gt; </span>area = <span class="k-txt">'living room'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'Debugging </span><span class="k-txt">{</span>bugs<span class="k-txt">=}</span><span class="k-txt"> </span><span class="k-txt">{</span>count<span class="k-txt">=}</span><span class="k-txt"> </span><span class="k-txt">{</span>area<span class="k-txt">=}</span><span class="k-txt">'</span>)
+Debugging bugs='roaches' count=13 area='living room'
+</pre></div>
+</div>
+<p>Veja expressões autodocumentadas para mais informações sobre o especificador <code class="docutils">=</code>. Para obter uma referência sobre essas especificações de formato, consulte o guia de referência para a Minilinguagem de especificação de formato.</p>
+</section>
+<section id="the-string-format-method">
+<span id="tut-string-format"></span><h3>7.1.2. O método format()</h3>
+<p>Um uso básico do método <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a> tem esta forma:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'Nós somos os </span><span class="k-txt">{}</span><span class="k-txt"> que dizem "</span><span class="k-txt">{}</span><span class="k-txt">!"'</span>.format(<span class="k-txt">'cavaleiros'</span>, <span class="k-txt">'Ni'</span>))
+Nós somos os cavaleiros que dizem "Ni!"
+</pre></div>
+</div>
+<p>As chaves e seus conteúdos (chamados campos de formatação) são substituídos pelos objetos passados para o método <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>. Um número nas chaves pode ser usado para referenciar a posição do objeto passado no método <code class="docutils">str.format()</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'</span><span class="k-txt">{0}</span><span class="k-txt"> e </span><span class="k-txt">{1}</span><span class="k-txt">'</span>.format(<span class="k-txt">'spam'</span>, <span class="k-txt">'ovos'</span>))
+spam e eggs
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'</span><span class="k-txt">{1}</span><span class="k-txt"> e </span><span class="k-txt">{0}</span><span class="k-txt">'</span>.format(<span class="k-txt">'spam'</span>, <span class="k-txt">'ovos'</span>))
+eggs e spam
+</pre></div>
+</div>
+<p>Se argumentos nomeados são passados para o método <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, seus valores serão referenciados usando o nome do argumento:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'Este </span><span class="k-txt">{comida}</span><span class="k-txt"> está </span><span class="k-txt">{adjetivo}</span><span class="k-txt">.'</span>.format(
+<span class="k-pr">... </span>      comida=<span class="k-txt">'spam'</span>, adjetivo=<span class="k-txt">'absolutamente horrível'</span>))
+Este spam está absolutamente horrível.
+</pre></div>
+</div>
+<p>Argumentos posicionais e nomeados podem ser combinados à vontade:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'A história de </span><span class="k-txt">{0}</span><span class="k-txt">, </span><span class="k-txt">{1}</span><span class="k-txt"> e </span><span class="k-txt">{outro}</span><span class="k-txt">.'</span>.format(<span class="k-txt">'Bill'</span>, <span class="k-txt">'Manfred'</span>,
+<span class="k-pr">... </span>                                                   outro=<span class="k-txt">'Georg'</span>))
+A história de Bill, Manfred e Georg.
+</pre></div>
+</div>
+<p>Se uma string de formatação é muito longa, e não se deseja quebrá-la, pode ser bom fazer referência aos valores a serem formatados por nome, em vez de posição. Isto pode ser feito passando um dicionário usando colchetes <code class="docutils">'[]'</code> para acessar as chaves.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>tabela = {<span class="k-txt">'Sjoerd'</span>: <span class="k-num">4127</span>, <span class="k-txt">'Jack'</span>: <span class="k-num">4098</span>, <span class="k-txt">'Dcab'</span>: <span class="k-num">8637678</span>}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'Jack: </span><span class="k-txt">{0[Jack]:d}</span><span class="k-txt">; Sjoerd: </span><span class="k-txt">{0[Sjoerd]:d}</span><span class="k-txt">; '</span>
+<span class="k-pr">... </span>      <span class="k-txt">'Dcab: </span><span class="k-txt">{0[Dcab]:d}</span><span class="k-txt">'</span>.format(tabela))
+Jack: 4098; Sjoerd: 4127; Dcab: 8637678
+</pre></div>
+</div>
+<p>Isto também pode ser feito passando o dicionário <code class="docutils">table</code> como argumentos nomeados com a notação <code class="docutils">**</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>tabela = {<span class="k-txt">'Sjoerd'</span>: <span class="k-num">4127</span>, <span class="k-txt">'Jack'</span>: <span class="k-num">4098</span>, <span class="k-txt">'Dcab'</span>: <span class="k-num">8637678</span>}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'Jack: </span><span class="k-txt">{Jack:d}</span><span class="k-txt">; Sjoerd: </span><span class="k-txt">{Sjoerd:d}</span><span class="k-txt">; Dcab: </span><span class="k-txt">{Dcab:d}</span><span class="k-txt">'</span>.format(**tabela))
+Jack: 4098; Sjoerd: 4127; Dcab: 8637678
+</pre></div>
+</div>
+<p>Isto é particularmente útil em conjunto com a função embutida <a href="#builtins/functions#vars"><code class="docutils">vars()</code></a>, que devolve um dicionário contendo todas as variáveis locais:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>tabela = {k: <span class="k-func">str</span>(v) <span class="k-chave">for</span> k, v <span class="k-chave">in</span> <span class="k-func">vars</span>().items()}
+<span class="k-pr">&gt;&gt;&gt; </span>mensagem = <span class="k-txt">" "</span>.join([<span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span>k<span class="k-txt">}</span><span class="k-txt">: '</span> + <span class="k-txt">'{'</span> + k +<span class="k-txt">'};'</span> <span class="k-chave">for</span> k <span class="k-chave">in</span> tabela.keys()])
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(mensagem.format(**tabela))
+__name__: __main__; __doc__: None; __package__: None; __loader__: ...
+</pre></div>
+</div>
+<p>Como exemplo, as linhas seguintes produzem um conjunto de colunas alinhadas, com alguns inteiros e seus quadrados e cubos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">1</span>, <span class="k-num">11</span>):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'</span><span class="k-txt">{0:2d}</span><span class="k-txt"> </span><span class="k-txt">{1:3d}</span><span class="k-txt"> </span><span class="k-txt">{2:4d}</span><span class="k-txt">'</span>.format(x, x*x, x*x*x))
+<span class="k-pr">...</span>
+ 1   1    1
+ 2   4    8
+ 3   9   27
+ 4  16   64
+ 5  25  125
+ 6  36  216
+ 7  49  343
+ 8  64  512
+ 9  81  729
+10 100 1000
+</pre></div>
+</div>
+<p>Para uma visão completa da formatação de strings com <a href="#builtins/stdtypes#str.format"><code class="docutils">str.format()</code></a>, veja a seção Sintaxe das strings de formato.</p>
+</section>
+<section id="manual-string-formatting">
+<h3>7.1.3. Formatação manual de string</h3>
+<p>Aqui está a mesma tabela de quadrados e cubos, formatados manualmente:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">1</span>, <span class="k-num">11</span>):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-func">repr</span>(x).rjust(<span class="k-num">2</span>), <span class="k-func">repr</span>(x*x).rjust(<span class="k-num">3</span>), end=<span class="k-txt">' '</span>)
+<span class="k-pr">... </span>    <span class="k-coment"># Observe o uso do 'end' na linha anterior</span>
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-func">repr</span>(x*x*x).rjust(<span class="k-num">4</span>))
+<span class="k-pr">...</span>
+ 1   1    1
+ 2   4    8
+ 3   9   27
+ 4  16   64
+ 5  25  125
+ 6  36  216
+ 7  49  343
+ 8  64  512
+ 9  81  729
+10 100 1000
+</pre></div>
+</div>
+<p>(Note que o espaço entre cada coluna foi adicionado pela forma que a função <a href="#builtins/functions#print"><code class="docutils">print()</code></a> funciona: sempre adiciona espaços entre seus argumentos.)</p>
+<p>O método <a href="#builtins/stdtypes#str.rjust"><code class="docutils">str.rjust()</code></a> justifica uma string à direita, num campo de tamanho definido, acrescentando espaços à esquerda. De forma similar, os métodos <a href="#builtins/stdtypes#str.ljust"><code class="docutils">str.ljust()</code></a>, justifica à esquerda, e <a href="#builtins/stdtypes#str.center"><code class="docutils">str.center()</code></a>, para centralizar. Esses métodos não escrevem nada, apenas retornam uma nova string. Se a string de entrada é muito longa, os métodos não truncarão a saída, e retornarão a mesma string, sem mudança; isso vai atrapalhar o layout da coluna, mas geralmente é melhor do que a alternativa, que estaria distorcendo o valor. (Se realmente quiser truncar, sempre se pode adicionar uma operação de fatiamento, como em <code class="docutils">x.ljust(n)[:n]</code>.)</p>
+<p>Existe ainda o método <a href="#builtins/stdtypes#str.zfill"><code class="docutils">str.zfill()</code></a> que preenche uma string numérica com zeros à esquerda, e sabe lidar com sinais positivos e negativos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'12'</span>.zfill(<span class="k-num">5</span>)
+'00012'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'-3.14'</span>.zfill(<span class="k-num">7</span>)
+'-003.14'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'3.14159265359'</span>.zfill(<span class="k-num">5</span>)
+'3.14159265359'
+</pre></div>
+</div>
+</section>
+<section id="old-string-formatting">
+<h3>7.1.4. Formatação de strings à moda antiga</h3>
+<p>O operador % (módulo) também pode ser usado para formatação de string. Dado <code class="docutils">formato % valores</code> (onde <em>formato</em> é uma string), as instâncias de <code class="docutils">%</code> em <code class="docutils">formato</code> serão substituídas por zero ou mais elementos de <code class="docutils">valores</code>. Essa operação é conhecida como interpolação de string. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> math
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(<span class="k-txt">'O valor de pi é aproximadamente </span><span class="k-txt">%5.3f</span><span class="k-txt">.'</span> % math.pi)
+O valor de pi é aproximadamente 3.142.
+</pre></div>
+</div>
+<p>Mais informação pode ser encontrada na seção <a href="#builtins/stdtypes#old-string-formatting">Formatação de string no estilo printf</a>.</p>
+</section>
+</section>
+<section id="reading-and-writing-files">
+<span id="tut-files"></span><h2>7.2. Leitura e escrita de arquivos</h2>
+<p id="index-1"><a href="#builtins/functions#open"><code class="docutils">open()</code></a> retorna um <a href="#glossary#term-file-object">objeto arquivo</a>, e é mais utilizado com dois argumentos posicionais e um argumento nomeado: <code class="docutils">open(filename, mode, encoding=None)</code></p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>f = <span class="k-func">open</span>(<span class="k-txt">'arquivo_de_trabalho'</span>, <span class="k-txt">'w'</span>, encoding=<span class="k-txt">"utf-8"</span>)
+</pre></div>
+</div>
+<p>O primeiro argumento é uma string contendo o nome do arquivo. O segundo argumento é outra string, contendo alguns caracteres que descrevem o modo como o arquivo será usado. <em>modo</em> pode ser <code class="docutils">'r'</code> quando o arquivo será apenas lido, <code class="docutils">'w'</code> para escrever (se o arquivo já existir seu conteúdo prévio será apagado), e <code class="docutils">'a'</code> para abrir o arquivo para adição; qualquer escrita será adicionada ao final do arquivo. A opção <code class="docutils">'r+'</code> abre o arquivo tanto para leitura como para escrita. O argumento <em>modo</em> é opcional, em caso de omissão será presumido <code class="docutils">'r'</code>.</p>
+<p>Normalmente, arquivos são abertos no <em>modo texto</em>, o que significa que você lê strings de e para o arquivo, o qual está em um codificação específica. Se a <em>codificação</em> não for especificada, o padrão irá depender da plataforma (veja <a href="#builtins/functions#open"><code class="docutils">open()</code></a>). Como o UTF-8 é o padrão mais moderno, <code class="docutils">encoding="utf-8"</code> é recomendado a não ser que você precise utilizar uma <em>codificação</em> diferente. Adicionando <code class="docutils">'b'</code> ao modo irá abrir o o arquivo em <em>modo binário</em>. Dados no modo binário são lidos e escritos como objetos <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a>.  Você não pode especificar a <em>codificação</em> quando estiver abrindo os arquivos em modo binário.</p>
+<p>Em modo texto, o padrão durante a leitura é converter terminadores de linha específicos da plataforma (<code class="docutils">\n</code> no Unix, <code class="docutils">\r\n</code> no Windows) para apenas <code class="docutils">\n</code>. Ao escrever no modo de texto, o padrão é converter as ocorrências de <code class="docutils">\n</code> de volta para os finais de linha específicos da plataforma. Essa modificação de bastidores nos dados do arquivo é adequada para arquivos de texto, mas corromperá dados binários, como arquivos <code class="docutils">JPEG</code> ou <code class="docutils">EXE</code>. Tenha muito cuidado para só usar o modo binário, ao ler e gravar esses arquivos.</p>
+<p>É uma boa prática usar a palavra-chave <code class="docutils">with</code> ao lidar com arquivos. A vantagem é que o arquivo é fechado corretamente após o término de sua utilização, mesmo que uma exceção seja levantada em algum momento. Usar <code class="docutils">with</code> também é muito mais curto que escrever seu bloco equivalente <code class="docutils">try</code>-<code class="docutils">finally</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">with</span> <span class="k-func">open</span>(<span class="k-txt">'arquivo_de_trabalho'</span>, encoding=<span class="k-txt">"utf-8"</span>) <span class="k-chave">as</span> f:
+<span class="k-pr">... </span>    read_data = f.read()
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Podemos verificar se o arquivo foi fechado automaticamente.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>f.closed
+True
+</pre></div>
+</div>
+<p>Se você não está usando a palavra reservada <code class="docutils">with</code>, então você deveria chamar <code class="docutils">f.close()</code> para fechar o arquivo e imediatamente liberar qualquer recurso do sistema usado por ele.</p>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>Chamar <code class="docutils">f.write()</code> sem usar a palavra reservada <code class="docutils">with</code> ou chamar <code class="docutils">f.close()</code> <strong>pode</strong> resultar nos argumentos de <code class="docutils">f.write()</code> não serem completamente escritos no disco, mesmo se o programa for encerrado com êxito.</p>
+</div>
+<p>Depois que um arquivo é fechado, seja por uma instrução <code class="docutils">with</code> ou chamando <code class="docutils">f.close()</code>, as tentativas de usar o arquivo falharão automaticamente.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>f.close()
+<span class="k-pr">&gt;&gt;&gt; </span>f.read()
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">ValueError</span>: I/O operation on closed file.
+</pre></div>
+</div>
+<section id="methods-of-file-objects">
+<span id="tut-filemethods"></span><h3>7.2.1. Métodos de objetos arquivo</h3>
+<p>Para simplificar, o resto dos exemplos nesta seção presumem que um objeto arquivo chamado <code class="docutils">f</code> já foi criado.</p>
+<p>Para ler o conteúdo de um arquivo, chame <code class="docutils">f.read(tamanho)</code>, que lê um punhado de dados devolvendo-os como uma string (em modo texto) ou bytes (em modo binário). <em>tamanho</em> é um argumento numérico opcional. Quando <em>tamanho</em> é omitido ou negativo, todo o conteúdo do arquivo é lido e devolvido; se o arquivo é duas vezes maior que memória da máquina, o problema é seu. Caso contrário, no máximo <em>tamanho</em> caracteres (em modo texto) ou <em>tamanho</em> bytes (em modo binário) são lidos e devolvidos. Se o fim do arquivo for atingido, <code class="docutils">f.read()</code> devolve uma string vazia (<code class="docutils">''</code>).</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>f.read()
+'Este é o arquivo inteiro.\n'
+<span class="k-pr">&gt;&gt;&gt; </span>f.read()
+''
+</pre></div>
+</div>
+<p>O método <code class="docutils">f.readline()</code> lê uma única linha do arquivo; o caractere de quebra de linha (<code class="docutils">\n</code>) é mantido ao final da string, e só é omitido na última linha do arquivo, se o arquivo não terminar com uma quebra de linha. Isso elimina a ambiguidade do valor retornado; se <code class="docutils">f.readline()</code> retorna uma string vazia, o fim do arquivo foi atingido. Linhas em branco são representadas por um <code class="docutils">'\n'</code> – uma string contendo apenas o caractere terminador de linha.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>f.readline()
+'Está é a primeira linha do arquivo.\n'
+<span class="k-pr">&gt;&gt;&gt; </span>f.readline()
+'Segunda linha do arquivo\n'
+<span class="k-pr">&gt;&gt;&gt; </span>f.readline()
+''
+</pre></div>
+</div>
+<p>Uma maneira alternativa de ler linhas do arquivo é iterar diretamente pelo objeto arquivo. É eficiente, rápido e resulta em código mais simples:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> line <span class="k-chave">in</span> f:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(line, end=<span class="k-txt">''</span>)
+<span class="k-pr">...</span>
+Esta é a primeira linha do arquivo.
+Segunda linha do arquivo
+</pre></div>
+</div>
+<p>Se desejar ler todas as linhas de um arquivo em uma lista, pode-se usar <code class="docutils">list(f)</code> ou <code class="docutils">f.readlines()</code>.</p>
+<p><code class="docutils">f.write(string)</code> escreve o conteúdo de <em>string</em> para o arquivo, retornando o número de caracteres escritos.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>f.write(<span class="k-txt">'Este é um teste</span><span class="k-txt">\n</span><span class="k-txt">'</span>)
+15
+</pre></div>
+</div>
+<p>Outros tipos de objetos precisam ser convertidos – seja para uma string (em modo texto) ou para bytes (em modo binário) – antes de escrevê-los:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>value = (<span class="k-txt">'a resposta'</span>, <span class="k-num">42</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-func">str</span>(value)  <span class="k-coment"># converte a tupla para string</span>
+<span class="k-pr">&gt;&gt;&gt; </span>f.write(s)
+18
+</pre></div>
+</div>
+<p><code class="docutils">f.tell()</code> retorna um inteiro dando a posição atual do objeto arquivo, no arquivo representado, como número de bytes desde o início do arquivo, no modo binário, e um número ininteligível, quando no modo de texto.</p>
+<p>Para mudar a posição, use <code class="docutils">f.seek(offset, de_onde)</code>. A nova posição é computada pela soma do deslocamento <em>offset</em> a um ponto de referência especificado pelo argumento <em>de-onde</em>. Se o valor de <em>de_onde</em> é 0,a referência é o início do arquivo, 1 refere-se à posição atual, e 2 refere-se ao fim do arquivo. Este argumento pode ser omitido e o valor padrão é 0, usando o início do arquivo como referência.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>f = <span class="k-func">open</span>(<span class="k-txt">'arquivo_de_trabalho'</span>, <span class="k-txt">'rb+'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>f.write(<span class="k-txt">b</span><span class="k-txt">'0123456789abcdef'</span>)
+16
+<span class="k-pr">&gt;&gt;&gt; </span>f.seek(<span class="k-num">5</span>)      <span class="k-coment"># Vai até o 6º byte no arquivo</span>
+5
+<span class="k-pr">&gt;&gt;&gt; </span>f.read(<span class="k-num">1</span>)
+b'5'
+<span class="k-pr">&gt;&gt;&gt; </span>f.seek(-<span class="k-num">3</span>, <span class="k-num">2</span>)  <span class="k-coment"># Vai até o 3º byte antes do fim</span>
+13
+<span class="k-pr">&gt;&gt;&gt; </span>f.read(<span class="k-num">1</span>)
+b'd'
+</pre></div>
+</div>
+<p>Em arquivos texto (abertos sem um <code class="docutils">b</code>, em modo string), somente <em>seeks</em> relativos ao início do arquivo serão permitidos (exceto se for indicado o final do arquivo, com <code class="docutils">seek(0, 2)</code>) e o único valor válido para <em>offset</em> são aqueles retornados por chamada à <code class="docutils">f.tell()</code>, ou zero. Qualquer outro valor para <em>offset</em> produz um comportamento indefinido.</p>
+<p>Objetos arquivo tem alguns métodos adicionais, como <code class="docutils">isatty()</code> e <code class="docutils">truncate()</code> que não são usados com frequência; consulte a Biblioteca de Referência para um guia completo de objetos arquivo.</p>
+</section>
+<section id="saving-structured-data-with-json">
+<span id="tut-json"></span><h3>7.2.2. Gravando dados estruturados com <code class="docutils">json</code></h3>
+<p id="index-2">Strings podem ser facilmente gravadas e lidas em um arquivo. Números dão um pouco mais de trabalho, já que o método <code class="docutils">read()</code> só retorna strings, que terão que ser passadas para uma função como <a href="#builtins/functions#int"><code class="docutils">int()</code></a>, que pega uma string como <code class="docutils">'123'</code> e retorna seu valor numérico 123. Quando você deseja salvar tipos de dados mais complexos, como listas e dicionários aninhados, a análise e serialização manual tornam-se complicadas.</p>
+<p>Ao invés de ter usuários constantemente escrevendo e depurando código para gravar tipos complicados de dados em arquivos, o Python permite que se use o popular formato de troca de dados chamado JSON (JavaScript Object Notation). O módulo padrão chamado <a href="#library/json#module-json"><code class="docutils">json</code></a> pode pegar hierarquias de dados em Python e convertê-las em representações de strings; esse processo é chamado <em>serialização</em>. Reconstruir os dados estruturados da representação string é chamado <em>desserialização</em>. Entre serializar e desserializar, a string que representa o objeto pode ser armazenada em um arquivo, ou estrutura de dados, ou enviada por uma conexão de rede para alguma outra máquina.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O formato JSON é comumente usado por aplicativos modernos para permitir troca de dados. Pessoas que programam já estão familiarizadas com esse formato, o que o torna uma boa opção para interoperabilidade.</p>
+</div>
+<p>Um objeto <code class="docutils">x</code>, pode ser visualizado na sua representação JSON com uma simples linha de código:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> json
+<span class="k-pr">&gt;&gt;&gt; </span>x = [<span class="k-num">1</span>, <span class="k-txt">'lista'</span>, <span class="k-txt">'simples'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>json.dumps(x)
+'[1, "lista", "simples"]'
+</pre></div>
+</div>
+<p>Outra variação da função <a href="#library/json#json.dumps"><code class="docutils">dumps()</code></a>, chamada <a href="#library/json#json.dump"><code class="docutils">dump()</code></a>, serializa o objeto para um <a href="#glossary#term-text-file">arquivo texto</a>. Se <code class="docutils">f</code> é um arquivo texto aberto para escrita, podemos fazer isto:</p>
+<div class="py"><div><pre>json.dump(x, f)
+</pre></div>
+</div>
+<p>Para decodificar o objeto novamente, se <code class="docutils">f</code> é um objeto <a href="#glossary#term-binary-file">arquivo binário</a> ou <a href="#glossary#term-text-file">arquivo texto</a> que foi aberto para leitura:</p>
+<div class="py"><div><pre>x = json.load(f)
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Arquivos JSON devem ser codificados em UTF-8. Use <code class="docutils">encoding="utf-8"</code> quando abrir um arquivo JSON como um <a href="#glossary#term-text-file">arquivo texto</a> tanto para leitura quanto para escrita.</p>
+</div>
+<p>Essa técnica de serialização simples pode manipular listas e dicionários, mas a serialização de instâncias de classes arbitrárias no JSON requer um pouco mais de esforço. A referência para o módulo <a href="#library/json#module-json"><code class="docutils">json</code></a> contém uma explicação disso.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>O módulo <code class="docutils">pickle</code></p>
+<p>Ao contrário do <a href="#tutorial/inputoutput#tut-json">JSON</a>, <em>pickle</em> é um protocolo que permite a serialização de objetos Python arbitrariamente complexos. Por isso, é específico do Python e não pode ser usado para se comunicar com aplicativos escritos em outros linguagens. Também é inseguro por padrão: desserializar dados de pickle, provenientes de uma fonte não confiável, pode executar código arbitrário, se os dados foram criados por um invasor habilidoso.</p>
+</div>
+</section>
+</section>
+</section>
+
+            <div></div>

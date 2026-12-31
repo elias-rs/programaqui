@@ -12,7 +12,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
 D=$T/deb; mkdir -p "$D/DEBIAN" "$D/usr/bin" "$D/usr/share/doc/programaqui"
 cp "$BIN" "$D/usr/bin/programaqui"; cp -r linux/share "$D/usr/"
-cat LICENSE ui/fontes/LICENCA-*.txt ui/py/LICENCA.txt ui/voz/LICENCA.txt > "$D/usr/share/doc/programaqui/copyright"
+cat LICENSE ui/fontes/LICENCA-*.txt ui/py/LICENCA.txt ui/voz/LICENCA.txt ui/doc/LICENCA.txt > "$D/usr/share/doc/programaqui/copyright"
 cat > "$D/DEBIAN/control" <<C
 Package: programaqui
 Version: $V
@@ -20,7 +20,7 @@ Section: education
 Priority: optional
 Architecture: amd64
 Depends: libc6 (>= $LIBC), libwebkit2gtk-4.1-0, libgtk-3-0t64 | libgtk-3-0
-Recommends: xdg-utils
+Recommends: xdg-utils, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good
 Installed-Size: $(du -sk "$D/usr" | cut -f1)
 Maintainer: elias-rs <elias-rs@users.noreply.github.com>
 Homepage: https://github.com/elias-rs/programaqui

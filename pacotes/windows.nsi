@@ -30,7 +30,7 @@ Section
   ; O Windows guarda ícones antigos: pede para desenhar de novo
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   WriteRegStr HKCU "${CHAVE}" "DisplayName" "Programaqui"
-  WriteRegStr HKCU "${CHAVE}" "DisplayVersion" "0.1.0"
+  WriteRegStr HKCU "${CHAVE}" "DisplayVersion" "0.1.1"
   WriteRegStr HKCU "${CHAVE}" "DisplayIcon" "$INSTDIR\Programaqui.exe"
   WriteRegStr HKCU "${CHAVE}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
 SectionEnd

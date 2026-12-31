@@ -1,0 +1,829 @@
+<section id="module-statistics">
+<span id="statistics-mathematical-statistics-functions"></span><h1><code class="docutils">statistics</code> — Funções estatísticas</h1>
+<div class="versionadded">
+<p>Adicionado na versão 3.4.</p>
+</div>
+<p><strong>Código-fonte:</strong> Lib/statistics.py</p>
+<hr class="docutils">
+<p>Esse módulo fornece funções para o cálculo de estatísticas matemáticas de dados numéricos (para valores do tipo <code class="docutils">Real</code>).</p>
+<p>O módulo não tem a intenção de competir com bibliotecas de terceiros como NumPy, SciPy, ou pacotes proprietários de estatísticas com todos os recursos destinados a estatísticos profissionais como Minitab, SAS e Matlab. Ela destina-se ao nível de calculadoras gráficas e científicas.</p>
+<p>A menos que seja explicitamente indicado, essas funções suportam <a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <code class="docutils">Decimal</code> e <code class="docutils">Fraction</code>. O uso com outros tipos (sejam numéricos ou não) não é atualmente suportado. Coleções com uma mistura de tipos também são indefinidas e dependentes da implementação. Se os seus dados de entrada consistem de tipos misturados, você pode usar <a href="#builtins/functions#map"><code class="docutils">map()</code></a> para garantir um resultado consistente, por exemplo <code class="docutils">map(float, dado_entrada)</code>.</p>
+<p>Alguns conjuntos de dados usam valores <code class="docutils">NaN</code> (não um número) para representar dados ausentes. Como os NaNs possuem semântica de comparação incomum, eles causam comportamentos surpreendentes ou indefinidos nas funções estatísticas que classificam dados ou contam ocorrências. As funções afetadas são <code class="docutils">median()</code>, <code class="docutils">median_low()</code>, <code class="docutils">median_high()</code>, <code class="docutils">median_grouped()</code>, <code class="docutils">mode()</code>, <code class="docutils">multimode()</code> e <code class="docutils">quantiles()</code>. Os valores <code class="docutils">NaN</code> devem ser removidos antes de chamar estas funções:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> statistics <span class="k-chave">import</span> median
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> math <span class="k-chave">import</span> isnan
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> itertools <span class="k-chave">import</span> filterfalse
+
+<span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-num">20.7</span>, <span class="k-func">float</span>(<span class="k-txt">'NaN'</span>),<span class="k-num">19.2</span>, <span class="k-num">18.3</span>, <span class="k-func">float</span>(<span class="k-txt">'NaN'</span>), <span class="k-num">14.4</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(data)  <span class="k-coment"># This has surprising behavior</span>
+[18.3, nan, 14.4, 20.7, nan, 19.2]
+<span class="k-pr">&gt;&gt;&gt; </span>median(data)  <span class="k-coment"># This result is unexpected</span>
+17.55
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>(<span class="k-func">map</span>(isnan, data))    <span class="k-coment"># Number of missing values</span>
+2
+<span class="k-pr">&gt;&gt;&gt; </span>clean = <span class="k-func">list</span>(filterfalse(isnan, data))  <span class="k-coment"># Strip NaN values</span>
+<span class="k-pr">&gt;&gt;&gt; </span>clean
+[20.7, 19.2, 18.3, 14.4]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(clean)  <span class="k-coment"># Sorting now works as expected</span>
+[14.4, 18.3, 19.2, 20.7]
+<span class="k-pr">&gt;&gt;&gt; </span>median(clean)       <span class="k-coment"># This result is now well defined</span>
+18.75
+</pre></div>
+</div>
+<section id="averages-and-measures-of-central-location">
+<h2>Médias e medidas de valor central</h2>
+<p>Essas funções calculam a média ou o valor típico de uma população ou amostra.</p>
+<table class="docutils">
+<tbody>
+<tr><td><p><a href="#library/statistics#statistics.mean"><code class="docutils">mean()</code></a></p></td>
+<td><p>Média aritmética dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.fmean"><code class="docutils">fmean()</code></a></p></td>
+<td><p>Média aritmética rápida de ponto flutuante, com ponderação opcional.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.geometric_mean"><code class="docutils">geometric_mean()</code></a></p></td>
+<td><p>Média geométrica dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.harmonic_mean"><code class="docutils">harmonic_mean()</code></a></p></td>
+<td><p>Média harmônica dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.kde"><code class="docutils">kde()</code></a></p></td>
+<td><p>Estima a distribuição de densidade de probabilidade dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.kde_random"><code class="docutils">kde_random()</code></a></p></td>
+<td><p>Amostragem aleatória do PDF gerado por kde().</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.median"><code class="docutils">median()</code></a></p></td>
+<td><p>Mediana (valor do meio) dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.median_low"><code class="docutils">median_low()</code></a></p></td>
+<td><p>Mediana inferior dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.median_high"><code class="docutils">median_high()</code></a></p></td>
+<td><p>Mediana superior dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.median_grouped"><code class="docutils">median_grouped()</code></a></p></td>
+<td><p>Mediana (50º percentil) dos dados agrupados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.mode"><code class="docutils">mode()</code></a></p></td>
+<td><p>Moda (valor mais comum) de dados discretos ou nominais.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.multimode"><code class="docutils">multimode()</code></a></p></td>
+<td><p>Lista de modas (valores mais comuns) de dados discretos ou nominais.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.quantiles"><code class="docutils">quantiles()</code></a></p></td>
+<td><p>Divide os dados em intervalos com probabilidade igual.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="measures-of-spread">
+<h2>Medidas de espalhamento</h2>
+<p>Essas funções calculam o quanto a população ou amostra tendem a desviar dos valores típicos ou médios.</p>
+<table class="docutils">
+<tbody>
+<tr><td><p><a href="#library/statistics#statistics.pstdev"><code class="docutils">pstdev()</code></a></p></td>
+<td><p>Desvio padrão populacional dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.pvariance"><code class="docutils">pvariance()</code></a></p></td>
+<td><p>Variância populacional dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.stdev"><code class="docutils">stdev()</code></a></p></td>
+<td><p>Desvio padrão amostral dos dados.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.variance"><code class="docutils">variance()</code></a></p></td>
+<td><p>Variância amostral dos dados.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="statistics-for-relations-between-two-inputs">
+<h2>Estatísticas para relações entre duas entradas</h2>
+<p>Essas funções calculam estatísticas sobre relações entre duas entradas.</p>
+<table class="docutils">
+<tbody>
+<tr><td><p><a href="#library/statistics#statistics.covariance"><code class="docutils">covariance()</code></a></p></td>
+<td><p>Covariância amostral para duas variáveis.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.correlation"><code class="docutils">correlation()</code></a></p></td>
+<td><p>Coeficientes de correlação de Pearson e Spearman.</p></td>
+</tr>
+<tr><td><p><a href="#library/statistics#statistics.linear_regression"><code class="docutils">linear_regression()</code></a></p></td>
+<td><p>Inclinação e intersecção para regressão linear simples.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="function-details">
+<h2>Detalhes das funções</h2>
+<p>Nota: as funções não exigem que os dados estejam ordenados. No entanto, para conveniência do leitor, a maioria dos exemplos mostrará sequências ordenadas.</p>
+<dl>
+<dt class="sig" id="statistics.mean">
+statistics.mean(<em>data</em>)</dt>
+<dd><p>Retorna a média aritmética amostral de <em>data</em> que pode ser uma sequência ou iterável.</p>
+<p>A média aritmética é a soma dos dados dividida pela quantidade de dados. É comumente chamada apenas de “média”, apesar de ser uma das diversas médias matemáticas. Ela representa uma medida da localização central dos dados.</p>
+<p>Se <em>data</em> for vazio, uma exceção do tipo <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> será levantada.</p>
+<p>Alguns exemplos de uso:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>mean([<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">4</span>])
+2.8
+<span class="k-pr">&gt;&gt;&gt; </span>mean([-<span class="k-num">1.0</span>, <span class="k-num">2.5</span>, <span class="k-num">3.25</span>, <span class="k-num">5.75</span>])
+2.625
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fractions <span class="k-chave">import</span> Fraction <span class="k-chave">as</span> F
+<span class="k-pr">&gt;&gt;&gt; </span>mean([F(<span class="k-num">3</span>, <span class="k-num">7</span>), F(<span class="k-num">1</span>, <span class="k-num">21</span>), F(<span class="k-num">5</span>, <span class="k-num">3</span>), F(<span class="k-num">1</span>, <span class="k-num">3</span>)])
+Fraction(13, 21)
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> Decimal <span class="k-chave">as</span> D
+<span class="k-pr">&gt;&gt;&gt; </span>mean([D(<span class="k-txt">"0.5"</span>), D(<span class="k-txt">"0.75"</span>), D(<span class="k-txt">"0.625"</span>), D(<span class="k-txt">"0.375"</span>)])
+Decimal('0.5625')
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>A média é fortemente afetada por outliers (valor atípico) e não é necessariamente um exemplo típico dos pontos de dados. Para uma medida mais robusta, embora menos eficiente, de tendência central, veja <a href="#library/statistics#statistics.median"><code class="docutils">median()</code></a>.</p>
+<p>A média amostral fornece uma estimativa não enviesada da média populacional verdadeira, ou seja, quando a média é obtida para todas as possíveis amostras, <code class="docutils">mean(sample)</code> converge para a média verdadeira de toda população. Se <em>data</em> representa toda população ao invés de uma amostra, então <code class="docutils">mean(data)</code> é equivalente a calcular a verdadeira média populacional μ.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.fmean">
+statistics.fmean(<em>data</em>, <em>weights=None</em>)</dt>
+<dd><p>Converte valores em <em>data</em> para ponto flutuante e calcula a média aritmética.</p>
+<p>Essa função executa mais rapidamente do que a função <a href="#library/statistics#statistics.mean"><code class="docutils">mean()</code></a> e sempre retorna um <a href="#builtins/functions#float"><code class="docutils">float</code></a>. <em>data</em> pode ser uma sequência ou iterável. Se o conjunto de dados de entrada estiver vazio, levanta uma exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>fmean([<span class="k-num">3.5</span>, <span class="k-num">4.0</span>, <span class="k-num">5.25</span>])
+4.25
+</pre></div>
+</div>
+<p>A ponderação opcional é suportada. Por exemplo, um professor atribui uma nota para um curso ponderando questionários em 20%, trabalhos de casa em 20%, um exame de meio de período em 30% e um exame final em 30%:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>grades = [<span class="k-num">85</span>, <span class="k-num">92</span>, <span class="k-num">83</span>, <span class="k-num">91</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>weights = [<span class="k-num">0.20</span>, <span class="k-num">0.20</span>, <span class="k-num">0.30</span>, <span class="k-num">0.30</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>fmean(grades, weights)
+87.6
+</pre></div>
+</div>
+<p>Se <em>weights</em> for fornecido, deve ter o mesmo comprimento que <em>data</em> ou uma <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> será levantada.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionado suporte a <em>weights</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.geometric_mean">
+statistics.geometric_mean(<em>data</em>)</dt>
+<dd><p>Converte valores em <em>data</em> para ponto flutuante e calcula a média geométrica.</p>
+<p>A média geométrica indica a tendência central ou valor típico de <em>data</em> usando o produto dos valores (em oposição à média aritmética que usa a soma deles).</p>
+<p>Levanta uma exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> se a entrada do conjunto de dados for vazia, contiver um zero ou um valor negativo. <em>data</em> pode ser uma sequência ou iterável.</p>
+<p>Nenhum esforço especial é feito para alcançar resultados exatos. (Mas, isso pode mudar no futuro).</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(geometric_mean([<span class="k-num">54</span>, <span class="k-num">24</span>, <span class="k-num">36</span>]), <span class="k-num">1</span>)
+36.0
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.harmonic_mean">
+statistics.harmonic_mean(<em>data</em>, <em>weights=None</em>)</dt>
+<dd><p>Retorna a média harmônica de <em>data</em>, uma sequência ou iterável de números de valor real. Se <em>weights</em> for omitido ou <code class="docutils">None</code>, então a ponderação igual é presumida.</p>
+<p>A média harmônica é a recíproca da média arimética calculada pela função <a href="#library/statistics#statistics.mean"><code class="docutils">mean()</code></a> dos recíprocos dos dados. Por exemplo, a média harmônica de três valores <em>a</em>, <em>b</em> e <em>c</em> será equivalente a <code class="docutils">3/(1/a + 1/b + 1/c)</code>. Se um dos valores for zero, o resultado também será zero.</p>
+<p>A média harmônica é um tipo de média, uma medida de localização central dos dados. Ela é geralmente apropriada quando se está calculando a média de razões e taxas; por exemplo, velocidades.</p>
+<p>Suponha que um carro viaje 10 km a 40 km/h, e em seguida viaje mais 10 km a 60 km/h. Qual é a velocidade média?</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>harmonic_mean([<span class="k-num">40</span>, <span class="k-num">60</span>])
+48.0
+</pre></div>
+</div>
+<p>Suponha que um carro viaja a 40 km/h por 5 km e, quando o trânsito melhora, acelera para 60 km/h pelos 30 km restantes da viagem. Qual é a velocidade média?</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>harmonic_mean([<span class="k-num">40</span>, <span class="k-num">60</span>], weights=[<span class="k-num">5</span>, <span class="k-num">30</span>])
+56.0
+</pre></div>
+</div>
+<p><a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> é levantada se <em>data</em> for vazio, qualquer elemento for menor que zero, ou se a soma ponderada não for positiva.</p>
+<p>O algoritmo atual tem uma saída antecipada quando encontra um zero na entrada. Isso significa que as entradas subsequentes não tem a validade testada. (Esse comportamento pode mudar no futuro.)</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.6.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado suporte a <em>weights</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.kde">
+statistics.kde(<em>data</em>, <em>h</em>, <em>kernel='normal'</em>, <em><abbr>*</abbr></em>, <em>cumulative=False</em>)</dt>
+<dd><p>Estimativa de densidade por Kernel (KDE): Cria uma função de densidade de probabilidade contínua ou uma função de distribuição cumulativa a partir de amostras discretas.</p>
+<p>A ideia básica é suavizar os dados usando uma função kernel. para ajudar a tirar inferências sobre uma população a partir de uma amostra.</p>
+<p>O grau de suavização é controlado pelo parâmetro de escala <em>h</em>, que é chamado de largura de banda. Valores menores enfatizam características locais, enquanto valores maiores dão resultados mais suaves.</p>
+<p>O <em>kernel</em> determina os pesos relativos dos pontos de dados da amostra. Geralmente, a escolha do formato de kernel não importa tanto quanto o parâmetro de suavização de largura de banda mais influente.</p>
+<p>Os kernels que dão algum peso a cada ponto de amostra incluem <em>normal</em> (<em>gauss</em>), <em>logistic</em> e <em>sigmoid</em>.</p>
+<p>Os kernels que apenas dão peso aos pontos de amostra dentro da largura de banda incluem <em>rectangular</em> (<em>uniform</em>), <em>triangular</em>, <em>parabolic</em> (<em>epanechnikov</em>), <em>quartic</em> (<em>biweight</em>), <em>triweight</em> e <em>cosine</em>.</p>
+<p>Se <em>cumulative</em> for verdadeiro, retornará uma função de distribuição cumulativa.</p>
+<p>Uma <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> será levantada se a sequência de dados em <em>data</em> estiver vazia.</p>
+<p>A Wikipédia tem um exemplo onde podemos usar <a href="#library/statistics#statistics.kde"><code class="docutils">kde()</code></a> para gerar e plotar uma função de densidade de probabilidade estimada a partir de uma pequena amostra:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>sample = [-<span class="k-num">2.1</span>, -<span class="k-num">1.3</span>, -<span class="k-num">0.4</span>, <span class="k-num">1.9</span>, <span class="k-num">5.1</span>, <span class="k-num">6.2</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>f_hat = kde(sample, h=<span class="k-num">1.5</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>xarr = [i/<span class="k-num">100</span> <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(-<span class="k-num">750</span>, <span class="k-num">1100</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span>yarr = [f_hat(x) <span class="k-chave">for</span> x <span class="k-chave">in</span> xarr]
+</pre></div>
+</div>
+<p>Os pontos em <code class="docutils">xarr</code> e <code class="docutils">yarr</code> podem ser usados para fazer um gráfico PDF:</p>
+
+<p>Como a função <code class="docutils">f_hat</code> retornada é geralmente chamada muitas vezes, ela armazena os dados (<em>datas</em>) em cache para garantir bom desempenho. Para oferecer suporte a conjuntos de dados dinâmicos, esse cache é atualizado automaticamente sempre que o comprimento dos dados é alterado. Isso permite que novas amostras sejam adicionadas à medida que se tornam disponíveis.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.kde_random">
+statistics.kde_random(<em>data</em>, <em>h</em>, <em>kernel='normal'</em>, <em><abbr>*</abbr></em>, <em>seed=None</em>)</dt>
+<dd><p>Retorna uma função que faz uma seleção aleatória da função de densidade de probabilidade estimada produzida por <code class="docutils">kde(data, h, kernel)</code>.</p>
+<p>Fornecer uma <em>seed</em> permite seleções reproduzíveis. No futuro, os valores podem mudar um pouco conforme estimativas de funções de distribuição acumulada (CDF) inversas de kernel mais precisas forem implementadas. <em>seed</em> pode ser um inteiro, float, str ou bytes.</p>
+<p>Uma <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> será levantada se a sequência de dados em <em>data</em> estiver vazia.</p>
+<p>Continuando o exemplo de <a href="#library/statistics#statistics.kde"><code class="docutils">kde()</code></a>, podemos usar <a href="#library/statistics#statistics.kde_random"><code class="docutils">kde_random()</code></a> para gerar novas seleções aleatórias a partir de uma função de densidade de probabilidade estimada:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [-<span class="k-num">2.1</span>, -<span class="k-num">1.3</span>, -<span class="k-num">0.4</span>, <span class="k-num">1.9</span>, <span class="k-num">5.1</span>, <span class="k-num">6.2</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>rand = kde_random(data, h=<span class="k-num">1.5</span>, seed=<span class="k-num">8675309</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>new_selections = [rand() <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">10</span>)]
+<span class="k-pr">&gt;&gt;&gt; </span>[<span class="k-func">round</span>(x, <span class="k-num">1</span>) <span class="k-chave">for</span> x <span class="k-chave">in</span> new_selections]
+[0.7, 6.2, 1.2, 6.9, 7.0, 1.8, 2.5, -0.5, -1.8, 5.6]
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.median">
+statistics.median(<em>data</em>)</dt>
+<dd><p>Retorna a mediana (o valor do meio) de dados numéricos, usando o método comum de “média entre os dois do meio”. Se <em>data</em> for vazio, é levantada uma exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a>. <em>data</em> pode ser uma sequência ou um iterável.</p>
+<p>A mediana é uma medida robusta de localização central e é menos afetada por valores discrepantes. Quando a quantidade de pontos de dados for ímpar, o valor de meio é retornado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>median([<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>])
+3
+</pre></div>
+</div>
+<p>Quando o número de elementos for par, a mediana é calculada tomando-se a média entre os dois valores no meio:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>median([<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>, <span class="k-num">7</span>])
+4.0
+</pre></div>
+</div>
+<p>Isso serve quando seus dados forem discretos e você não se importa que a média possa não ser um valor que de fato ocorre nos seus dados.</p>
+<p>Caso os dados sejam ordinais (oferecem suporte para operações de ordenação) mas não são numéricos (não oferecem suporte para adição), considere usar a função <a href="#library/statistics#statistics.median_low"><code class="docutils">median_low()</code></a> ou <a href="#library/statistics#statistics.median_high"><code class="docutils">median_high()</code></a> no lugar.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.median_low">
+statistics.median_low(<em>data</em>)</dt>
+<dd><p>Retorna a mediana inferior de dados numéricos. Se <em>data</em> for vazio, a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> é levantada. <em>data</em> pode ser uma sequência ou um iterável.</p>
+<p>A mediana inferior sempre é um membro do conjunto de dados. Quando o número de elementos for ímpar, o valor intermediário é retornado. Se houver um número par de elementos, o menor entre os dois valores centrais é retornado.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>median_low([<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>])
+3
+<span class="k-pr">&gt;&gt;&gt; </span>median_low([<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>, <span class="k-num">7</span>])
+3
+</pre></div>
+</div>
+<p>Use a mediana inferior caso seus dados forem discretos e você prefira que a mediana seja um valor que de fato existe nos seus dados ao invés de um valor interpolado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.median_high">
+statistics.median_high(<em>data</em>)</dt>
+<dd><p>Retorna a mediana superior de dados numéricos. Se <em>data</em> for vazio, a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> é levantada. <em>data</em> pode ser uma sequência ou um iterável.</p>
+<p>A mediana superior sempre é um membro do conjunto de dados. Quando o número de elementos for ímpar, o valor intermediário é retornado. Se houver um número par de elementos, o maior entre os dois valores centrais é retornado.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>median_high([<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>])
+3
+<span class="k-pr">&gt;&gt;&gt; </span>median_high([<span class="k-num">1</span>, <span class="k-num">3</span>, <span class="k-num">5</span>, <span class="k-num">7</span>])
+5
+</pre></div>
+</div>
+<p>Use a mediana superior caso seus dados forem discretos e você prefira que a mediana seja um valor que de fato existe nos seus dados ao invés de um valor interpolado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.median_grouped">
+statistics.median_grouped(<em>data</em>, <em>interval=1.0</em>)</dt>
+<dd><p>Estima a mediana para dados numéricos que foram agrupados ou “binned” em torno dos pontos médios de intervalos consecutivos de largura fixa.</p>
+<p><em>data</em> pode ser qualquer iterável de dados numéricos com cada valor sendo exatamente o ponto médio de um bin. Pelo menos um valor deve estar presente.</p>
+<p><em>interval</em> é a largura de cada compartimento.</p>
+<p>Por exemplo, as informações demográficas podem ter sido resumidas em grupos etários consecutivos de dez anos, com cada grupo sendo representado pelos pontos médios de cinco anos dos intervalos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> collections <span class="k-chave">import</span> Counter
+<span class="k-pr">&gt;&gt;&gt; </span>demographics = Counter({
+<span class="k-pr">... </span>   <span class="k-num">25</span>: <span class="k-num">172</span>,   <span class="k-coment"># 20 to 30 years old</span>
+<span class="k-pr">... </span>   <span class="k-num">35</span>: <span class="k-num">484</span>,   <span class="k-coment"># 30 to 40 years old</span>
+<span class="k-pr">... </span>   <span class="k-num">45</span>: <span class="k-num">387</span>,   <span class="k-coment"># 40 to 50 years old</span>
+<span class="k-pr">... </span>   <span class="k-num">55</span>:  <span class="k-num">22</span>,   <span class="k-coment"># 50 to 60 years old</span>
+<span class="k-pr">... </span>   <span class="k-num">65</span>:   <span class="k-num">6</span>,   <span class="k-coment"># 60 to 70 years old</span>
+<span class="k-pr">... </span>})
+<span class="k-pr">...</span>
+</pre></div>
+</div>
+<p>O 50º percentil (mediana) é a 536ª pessoa de 1071 membros. Essa pessoa está na faixa etária de 30 a 40 anos.</p>
+<p>A função regular <a href="#library/statistics#statistics.median"><code class="docutils">median()</code></a> iria presumir que todos na faixa etária tricenariana tinham exatamente 35 anos. Uma suposição mais sustentável é que os 484 membros dessa faixa etária estão distribuídos uniformemente entre 30 e 40. Para isso, usamos <a href="#library/statistics#statistics.median_grouped"><code class="docutils">median_grouped()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = <span class="k-func">list</span>(demographics.elements())
+<span class="k-pr">&gt;&gt;&gt; </span>median(data)
+35
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(median_grouped(data, interval=<span class="k-num">10</span>), <span class="k-num">1</span>)
+37.5
+</pre></div>
+</div>
+<p>O chamador é responsável por garantir que os pontos de dados sejam separados por múltiplos exatos de <em>intervalo</em>. Isso é essencial para obter um resultado correto. A função não verifica essa pré-condição.</p>
+<p>As entradas podem ser qualquer tipo numérico que possa ser convertido para um ponto flutuante durante a etapa de interpolação.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.mode">
+statistics.mode(<em>data</em>)</dt>
+<dd><p>Retorna o valor mais comum dos dados discretos ou nominais em <em>data</em>. A moda (quando existe) é o valor mais típico e serve como uma medida de localização central.</p>
+<p>Se existirem múltiplas modas com a mesma frequência, retorna a primeira encontrada em <em>data</em>. Se ao invés disso se desejar a menor ou a maior dentre elas, use <code class="docutils">min(multimode(data))</code> ou <code class="docutils">max(multimode(data))</code>. Se a entrada <em>data</em> é vazia, a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> é levantada.</p>
+<p><code class="docutils">mode</code> presume que os dados são discretos e retorna um único valor. Esse é o tratamento padrão do conceito de moda normalmente ensinado nas escolas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>mode([<span class="k-num">1</span>, <span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">3</span>, <span class="k-num">3</span>, <span class="k-num">3</span>, <span class="k-num">4</span>])
+3
+</pre></div>
+</div>
+<p>A moda é única no sentido que é a única medida estatística nesse módulo que também se aplica a dados nominais (não-numéricos):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>mode([<span class="k-txt">"red"</span>, <span class="k-txt">"blue"</span>, <span class="k-txt">"blue"</span>, <span class="k-txt">"red"</span>, <span class="k-txt">"green"</span>, <span class="k-txt">"red"</span>, <span class="k-txt">"red"</span>])
+'red'
+</pre></div>
+</div>
+<p>Somente entradas hasheáveis são suportadas. Para manipular o tipo <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a>, considere fazer a conversão para <a href="#builtins/stdtypes#frozenset"><code class="docutils">frozenset</code></a>. Para manipular o tipo <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>, considere fazer a conversão para <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple</code></a>. Para entradas mistas ou aninhadas, considere usar este algoritmo quadrático mais lento que depende apenas de testes de igualdade: <code class="docutils">max(data, key=data.count)</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Agora lida com conjunto de dados multimodais retornando a primeira moda encontrada. Anteriormente, ela levantava a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> quando mais do que uma moda era encontrada.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.multimode">
+statistics.multimode(<em>data</em>)</dt>
+<dd><p>Retorna uma lista dos valores mais frequentes na ordem em que eles foram encontrados em <em>data</em>. Irá retornar mais do que um resultado se houver múltiplas modas ou uma lista vazia se <em>data</em> for vazio.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>multimode(<span class="k-txt">'aabbbbccddddeeffffgg'</span>)
+['b', 'd', 'f']
+<span class="k-pr">&gt;&gt;&gt; </span>multimode(<span class="k-txt">''</span>)
+[]
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.pstdev">
+statistics.pstdev(<em>data</em>, <em>mu=None</em>)</dt>
+<dd><p>Retorna o desvio padrão populacional (a raiz quadrada da variância populacional). Veja os argumentos e outros detalhes em <a href="#library/statistics#statistics.pvariance"><code class="docutils">pvariance()</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>pstdev([<span class="k-num">1.5</span>, <span class="k-num">2.5</span>, <span class="k-num">2.5</span>, <span class="k-num">2.75</span>, <span class="k-num">3.25</span>, <span class="k-num">4.75</span>])
+0.986893273527251
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.pvariance">
+statistics.pvariance(<em>data</em>, <em>mu=None</em>)</dt>
+<dd><p>Retorna a variância populacional de <em>data</em>, que deve ser uma sequência ou iterável não-vazio de números reais. A variância, o segundo momento estatístico a partir da média, é uma medida da variabilidade (espalhamento ou dispersão) dos dados. Uma variância grande indica que os dados são espalhados; uma variância menor indica que os dados estão agrupado em volta da média.</p>
+<p>Se o segundo argumento opcional <em>mu</em> for fornecido, ele deve ser a média da <em>população</em> dos dados em <em>data</em>. Ele também pode ser usado para calcular o segundo momento em torno de um ponto que não é a média. Se estiver faltando ou for <code class="docutils">None</code> (o padrão), a média aritmética é calculada automaticamente.</p>
+<p>Use essa função para calcular a variância de toda a população. Para estimar a variância de uma amostra, a função <a href="#library/statistics#statistics.variance"><code class="docutils">variance()</code></a> costuma ser uma escolha melhor.</p>
+<p>Levanta <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> se <em>data</em> for vazio.</p>
+<p>Exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-num">0.0</span>, <span class="k-num">0.25</span>, <span class="k-num">0.25</span>, <span class="k-num">1.25</span>, <span class="k-num">1.5</span>, <span class="k-num">1.75</span>, <span class="k-num">2.75</span>, <span class="k-num">3.25</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>pvariance(data)
+1.25
+</pre></div>
+</div>
+<p>Se você já calculou a média dos seus dados, você pode passar o valor no segundo argumento opcional <em>mu</em> para evitar recálculos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>mu = mean(data)
+<span class="k-pr">&gt;&gt;&gt; </span>pvariance(data, mu)
+1.25
+</pre></div>
+</div>
+<p>Decimais e frações são suportadas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> Decimal <span class="k-chave">as</span> D
+<span class="k-pr">&gt;&gt;&gt; </span>pvariance([D(<span class="k-txt">"27.5"</span>), D(<span class="k-txt">"30.25"</span>), D(<span class="k-txt">"30.25"</span>), D(<span class="k-txt">"34.5"</span>), D(<span class="k-txt">"41.75"</span>)])
+Decimal('24.815')
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fractions <span class="k-chave">import</span> Fraction <span class="k-chave">as</span> F
+<span class="k-pr">&gt;&gt;&gt; </span>pvariance([F(<span class="k-num">1</span>, <span class="k-num">4</span>), F(<span class="k-num">5</span>, <span class="k-num">4</span>), F(<span class="k-num">1</span>, <span class="k-num">2</span>)])
+Fraction(13, 72)
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Quando os dados de entrada representarem toda a população, ele retorna a variância populacional σ². Se em vez disso, amostras forem usadas, então a variância amostral enviesada s², também conhecida como variância com N graus de liberdade é retornada.</p>
+<p>Se de alguma forma você souber a verdadeira média populacional μ, você pode usar essa função para calcular a variância de uma amostra, fornecendo a média populacional conhecida como segundo argumento. Caso seja fornecido um conjunto de amostras aleatórias da população, o resultado será um estimador não enviesado da variância populacional.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.stdev">
+statistics.stdev(<em>data</em>, <em>xbar=None</em>)</dt>
+<dd><p>Retorna o desvio padrão amostral (a raiz quadrada da variância amostral). Veja <a href="#library/statistics#statistics.variance"><code class="docutils">variance()</code></a> para argumentos e outros detalhes.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>stdev([<span class="k-num">1.5</span>, <span class="k-num">2.5</span>, <span class="k-num">2.5</span>, <span class="k-num">2.75</span>, <span class="k-num">3.25</span>, <span class="k-num">4.75</span>])
+1.0810874155219827
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.variance">
+statistics.variance(<em>data</em>, <em>xbar=None</em>)</dt>
+<dd><p>Retorna a variância amostral de <em>data</em>, que deve ser um iterável com pelo menos dois números reais. Variância, ou o segundo momento estatístico a partir da média, é uma medida de variabilidade (espalhamento ou dispersão) dos dados. Uma variância grande indica que os dados são espalhados, uma variância menor indica que os dados estão agrupados em volta da média.</p>
+<p>Se o segundo argumento opcional <em>xbar</em> for dado, ele deve a média <em>sample</em> de <em>data</em>. Se ele não estiver presente ou for <code class="docutils">None</code> (valor padrão), a média é automaticamente calculada.</p>
+<p>Use essa função quando seus dados representarem uma amostra da população. Para calcular a variância de toda população veja <a href="#library/statistics#statistics.pvariance"><code class="docutils">pvariance()</code></a>.</p>
+<p>Levanta a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> se <em>data</em> tiver menos do que dois valores.</p>
+<p>Exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-num">2.75</span>, <span class="k-num">1.75</span>, <span class="k-num">1.25</span>, <span class="k-num">0.25</span>, <span class="k-num">0.5</span>, <span class="k-num">1.25</span>, <span class="k-num">3.5</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>variance(data)
+1.3720238095238095
+</pre></div>
+</div>
+<p>Se você já calculou a média amostral dos seus dados, você pode passar o valor no segundo argumento opcional <em>xbar</em> para evitar recálculos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>m = mean(data)
+<span class="k-pr">&gt;&gt;&gt; </span>variance(data, m)
+1.3720238095238095
+</pre></div>
+</div>
+<p>Essa função não verifica se você passou a média verdadeira como <em>xbar</em>. Usar valores arbitrários para <em>xbar</em> pode levar a resultados inválidos ou impossíveis.</p>
+<p>Decimais e frações são suportados.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> decimal <span class="k-chave">import</span> Decimal <span class="k-chave">as</span> D
+<span class="k-pr">&gt;&gt;&gt; </span>variance([D(<span class="k-txt">"27.5"</span>), D(<span class="k-txt">"30.25"</span>), D(<span class="k-txt">"30.25"</span>), D(<span class="k-txt">"34.5"</span>), D(<span class="k-txt">"41.75"</span>)])
+Decimal('31.01875')
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fractions <span class="k-chave">import</span> Fraction <span class="k-chave">as</span> F
+<span class="k-pr">&gt;&gt;&gt; </span>variance([F(<span class="k-num">1</span>, <span class="k-num">6</span>), F(<span class="k-num">1</span>, <span class="k-num">2</span>), F(<span class="k-num">5</span>, <span class="k-num">3</span>)])
+Fraction(67, 108)
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Essa é a variância amostral s² com a correção de Bessel, também conhecida como variância com N-1 graus de liberdade. Desde que os pontos de dados sejam representativos (por exemplo, independentes e distribuídos de forma idêntica), o resultado deve ser uma estimativa não enviesada da verdadeira variação populacional.</p>
+<p>Caso você de alguma forma saiba a verdadeira média populacional μ você deveria passar para a função <a href="#library/statistics#statistics.pvariance"><code class="docutils">pvariance()</code></a> como o parâmetro <em>mu</em> para obter a variância da amostra.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.quantiles">
+statistics.quantiles(<em>data</em>, <em><abbr>*</abbr></em>, <em>n=4</em>, <em>method='exclusive'</em>)</dt>
+<dd><p>Divide <em>data</em> em <em>n</em> intervalos contínuos com igual probabilidade. Retorna uma lista de <code class="docutils">n - 1</code> pontos de corte separando os intervalos.</p>
+<p>Defina <em>n</em> como 4 para quartis (o padrão). Defina <em>n</em> como 10 para decis. Defina <em>n</em> como 100 para percentis, o que fornece os 99 pontos de corte que separam <em>data</em> em 100 grupos de tamanhos iguais. Levanta a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> se <em>n</em> não for pelo menos 1.</p>
+<p><em>data</em> pode ser qualquer iterável contendo dados amostrais. Para resultados significativos, a quantidade de dados em <em>data</em> deve ser maior do que <em>n</em>. Levanta a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> se não houver pelo menos um ponto de dados.</p>
+<p>Os pontos de corte são linearmente interpolados a partir dos dois pontos mais próximos. Por exemplo, se um ponto de corte cair em um terço da distância entre dois valores, <code class="docutils">100</code> e <code class="docutils">112</code>, o ponto de corte será avaliado como <code class="docutils">104</code>.</p>
+<p>O <em>method</em> para computar quantis pode variar dependendo se <em>data</em> incluir ou excluir os menores e maiores valores possíveis da população.</p>
+<p>O valor padrão do parâmetro <em>method</em> é “exclusive” e é usado para dados amostrados de uma população que pode ter valores mais extremos do que os encontrados nas amostras. A porção da população que fica abaixo do <em>i-ésimo</em> item de <em>m</em> pontos ordenados é calculada como <code class="docutils">i / (m + 1)</code>. Dados nove valores, o método os ordena e atribui a eles os seguintes percentis: 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%.</p>
+<p>Definimos o parâmetro <em>method</em> para “inclusive” para descrever dados da população ou para amostras que são conhecidas por incluir os valores mais extremos da população. O mínimo valor em <em>data</em> é tratado como o percentil 0 e o máximo valor é tratado como percentil 100. A porção da população que fica abaixo do <em>i-ésimo</em> item de <em>m</em> pontos ordenados é calculada como <code class="docutils">(i - 1) / (m - 1)</code>. Dados 11 valores, o método os ordena e atribui a eles os seguintes percentis: 0%, 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 100%.</p>
+<div class="py"><div><pre># Pontos de corte de decil para dados amostrados empiricamente
+<span class="k-pr">&gt;&gt;&gt; </span>data = [<span class="k-num">105</span>, <span class="k-num">129</span>, <span class="k-num">87</span>, <span class="k-num">86</span>, <span class="k-num">111</span>, <span class="k-num">111</span>, <span class="k-num">89</span>, <span class="k-num">81</span>, <span class="k-num">108</span>, <span class="k-num">92</span>, <span class="k-num">110</span>,
+<span class="k-pr">... </span>        <span class="k-num">100</span>, <span class="k-num">75</span>, <span class="k-num">105</span>, <span class="k-num">103</span>, <span class="k-num">109</span>, <span class="k-num">76</span>, <span class="k-num">119</span>, <span class="k-num">99</span>, <span class="k-num">91</span>, <span class="k-num">103</span>, <span class="k-num">129</span>,
+<span class="k-pr">... </span>        <span class="k-num">106</span>, <span class="k-num">101</span>, <span class="k-num">84</span>, <span class="k-num">111</span>, <span class="k-num">74</span>, <span class="k-num">87</span>, <span class="k-num">86</span>, <span class="k-num">103</span>, <span class="k-num">103</span>, <span class="k-num">106</span>, <span class="k-num">86</span>,
+<span class="k-pr">... </span>        <span class="k-num">111</span>, <span class="k-num">75</span>, <span class="k-num">87</span>, <span class="k-num">102</span>, <span class="k-num">121</span>, <span class="k-num">111</span>, <span class="k-num">88</span>, <span class="k-num">89</span>, <span class="k-num">101</span>, <span class="k-num">106</span>, <span class="k-num">95</span>,
+<span class="k-pr">... </span>        <span class="k-num">103</span>, <span class="k-num">107</span>, <span class="k-num">101</span>, <span class="k-num">81</span>, <span class="k-num">109</span>, <span class="k-num">104</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>[<span class="k-func">round</span>(q, <span class="k-num">1</span>) <span class="k-chave">for</span> q <span class="k-chave">in</span> quantiles(data, n=<span class="k-num">10</span>)]
+[81.0, 86.2, 89.0, 99.4, 102.5, 103.6, 106.0, 109.8, 111.0]
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Não levanta mais uma exceção para uma entrada com apenas um único ponto de dados. Isso permite que estimativas de quantil sejam construídas um ponto de amostra por vez, tornando-se gradualmente mais refinadas com cada novo ponto de dados.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.covariance">
+statistics.covariance(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna a covariância da amostra de duas entradas <em>x</em> e <em>y</em>. Covariância é uma medida da variabilidade conjunta de duas entradas.</p>
+<p>Ambas as entradas devem ter o mesmo comprimento (não menos que dois), caso contrário, <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> será levantada.</p>
+<p>Exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">5</span>, <span class="k-num">6</span>, <span class="k-num">7</span>, <span class="k-num">8</span>, <span class="k-num">9</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>y = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>covariance(x, y)
+0.75
+<span class="k-pr">&gt;&gt;&gt; </span>z = [<span class="k-num">9</span>, <span class="k-num">8</span>, <span class="k-num">7</span>, <span class="k-num">6</span>, <span class="k-num">5</span>, <span class="k-num">4</span>, <span class="k-num">3</span>, <span class="k-num">2</span>, <span class="k-num">1</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>covariance(x, z)
+-7.5
+<span class="k-pr">&gt;&gt;&gt; </span>covariance(z, x)
+-7.5
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.correlation">
+statistics.correlation(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>method='linear'</em>)</dt>
+<dd><p>Retorna o coeficiente de correlação de Pearson para duas entradas. O coeficiente de correlação de Pearson <em>r</em> assume valores entre -1 e +1. Ele mede a força e a direção de uma relação linear.</p>
+<p>Se <em>method</em> for “ranked”, calcula coeficiente de correlação de classificação de Spearman para duas entradas. Os dados são substituídos por classificações. Os empates são calculados em média para que valores iguais recebam a mesma classificação. O coeficiente resultante mede a força de um relacionamento monotônico.</p>
+<p>O coeficiente de correlação de Spearman é apropriado para dados ordinais ou para dados contínuos que não atendem ao requisito de proporção linear para o coeficiente de correlação de Pearson.</p>
+<p>Ambas as entradas devem ter o mesmo comprimento (não menos que dois) e não precisam ser constantes, caso contrário, <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> será levantada.</p>
+<p>Exemplo com leis de Kepler do movimento planetário:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Mercúrio, Venus, Terra, Marte, Jupiter, Saturno, Urano e Netuno</span>
+<span class="k-pr">&gt;&gt;&gt; </span>orbital_period = [<span class="k-num">88</span>, <span class="k-num">225</span>, <span class="k-num">365</span>, <span class="k-num">687</span>, <span class="k-num">4331</span>, <span class="k-num">10_756</span>, <span class="k-num">30_687</span>, <span class="k-num">60_190</span>]    <span class="k-coment"># dias</span>
+<span class="k-pr">&gt;&gt;&gt; </span>dist_from_sun = [<span class="k-num">58</span>, <span class="k-num">108</span>, <span class="k-num">150</span>, <span class="k-num">228</span>, <span class="k-num">778</span>, <span class="k-num">1_400</span>, <span class="k-num">2_900</span>, <span class="k-num">4_500</span>] <span class="k-coment"># milhões de km</span>
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Mostra que existe uma perfeita relação monótona</span>
+<span class="k-pr">&gt;&gt;&gt; </span>correlation(orbital_period, dist_from_sun, method=<span class="k-txt">'ranked'</span>)
+1.0
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Observe que uma relação linear é imperfeita</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(correlation(orbital_period, dist_from_sun), <span class="k-num">4</span>)
+0.9882
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Demonstra a terceira lei de Kepler: Há uma correlação linear</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># entre o quadrado do período orbital e o cubo da</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># distância a partir do sol.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>period_squared = [p * p <span class="k-chave">for</span> p <span class="k-chave">in</span> orbital_period]
+<span class="k-pr">&gt;&gt;&gt; </span>dist_cubed = [d * d * d <span class="k-chave">for</span> d <span class="k-chave">in</span> dist_from_sun]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(correlation(period_squared, dist_cubed), <span class="k-num">4</span>)
+1.0
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: Adicionado suporte para o coeficiente de correlação de classificação de Spearman.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.linear_regression">
+statistics.linear_regression(<em>x</em>, <em>y</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>proportional=False</em>)</dt>
+<dd><p>Retorna a inclinação e a interceptação dos parâmetros de regressão linear simples estimados usando mínimos quadrados ordinários. A regressão linear simples descreve a relação entre uma variável independente <em>x</em> e uma variável dependente <em>y</em> em termos desta função linear:</p>
+<blockquote>
+<div><p><em>y = slope * x + intercept + noise</em></p>
+</div></blockquote>
+<p>onde <code class="docutils">slope</code> e <code class="docutils">intercept</code> são os parâmetros de regressão que são estimados, e <code class="docutils">noise</code> representa a variabilidade dos dados que não foi explicada pela regressão linear (é igual à diferença entre os valores previstos e reais da variável dependente).</p>
+<p>Ambas as entradas devem ter o mesmo comprimento (não menos que dois) e a variável independente <em>x</em> não pode ser constante; caso contrário, um <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> será levantada.</p>
+<p>Por exemplo, podemos usar as datas de lançamento dos filmes do Monty Python para prever o número cumulativo de filmes do Monty Python que teriam sido produzidos até 2019, supondo que eles tivessem mantido o ritmo.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>year = [<span class="k-num">1971</span>, <span class="k-num">1975</span>, <span class="k-num">1979</span>, <span class="k-num">1982</span>, <span class="k-num">1983</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>films_total = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">5</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>slope, intercept = linear_regression(year, films_total)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(slope * <span class="k-num">2019</span> + intercept)
+16
+</pre></div>
+</div>
+<p>Se <em>proportional</em> for verdadeiro, a variável independente <em>x</em> e a variável dependente <em>y</em> são assumidas como diretamente proporcionais. Os dados são ajustados a uma linha que passa pela origem. Como o <em>intercept</em> sempre será 0,0, a função linear subjacente simplifica para:</p>
+<blockquote>
+<div><p><em>y = slope * x + noise</em></p>
+</div></blockquote>
+<p>Continuando o exemplo de <a href="#library/statistics#statistics.correlation"><code class="docutils">correlation()</code></a>, vamos ver o quão bem um modelo baseado em planetas principais pode prever as distâncias orbitais de planetas anões:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>model = linear_regression(period_squared, dist_cubed, proportional=<span class="k-chave">True</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>slope = model.slope
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Planetas anões:   Pluto,  Eris,    Makemake, Haumea, Ceres</span>
+<span class="k-pr">&gt;&gt;&gt; </span>orbital_periods = [<span class="k-num">90_560</span>, <span class="k-num">204_199</span>, <span class="k-num">111_845</span>, <span class="k-num">103_410</span>, <span class="k-num">1_680</span>]  <span class="k-coment"># dias</span>
+<span class="k-pr">&gt;&gt;&gt; </span>predicted_dist = [math.cbrt(slope * (p * p)) <span class="k-chave">for</span> p <span class="k-chave">in</span> orbital_periods]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">map</span>(<span class="k-func">round</span>, predicted_dist))
+[5912, 10166, 6806, 6459, 414]
+
+<span class="k-pr">&gt;&gt;&gt; </span>[<span class="k-num">5_906</span>, <span class="k-num">10_152</span>, <span class="k-num">6_796</span>, <span class="k-num">6_450</span>, <span class="k-num">414</span>]  <span class="k-coment"># distância real em milhões de km</span>
+[5906, 10152, 6796, 6450, 414]
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionado suporte a <em>proportional</em>.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="exceptions">
+<h2>Exceções</h2>
+<p>Uma única exceção é definida:</p>
+<dl>
+<dt class="sig" id="statistics.StatisticsError">
+<span class="k-chave">exception</span> statistics.StatisticsError</dt>
+<dd><p>Subclasse de <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> para exceções relacionadas a estatísticas.</p>
+</dd></dl>
+
+</section>
+<section id="normaldist-objects">
+<h2>Objetos <code class="docutils">NormalDist</code></h2>
+<p><a href="#library/statistics#statistics.NormalDist"><code class="docutils">NormalDist</code></a> é uma ferramenta para criar e manipular distribuições normais de uma variável aleatória. É uma classe que trata a média e o desvio padrão das medições de dados como uma entidade única.</p>
+<p>Distribuições normais surgem do Teorema Central do Limite e possuem uma gama de aplicações em estatísticas.</p>
+<dl>
+<dt class="sig" id="statistics.NormalDist">
+<span class="k-chave">class</span> statistics.NormalDist(<em>mu=0.0</em>, <em>sigma=1.0</em>)</dt>
+<dd><p>Retorna um novo objeto <em>NormalDist</em> onde <em>mu</em> representa a média aritmética e <em>sigma</em> representa o desvio padrão.</p>
+<p>Se <em>sigma</em> for negativo, levanta a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a>.</p>
+<dl>
+<dt class="sig" id="statistics.NormalDist.mean">
+mean</dt>
+<dd><p>Uma propriedade somente leitura para a média aritmética de uma distribuição normal.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.median">
+median</dt>
+<dd><p>Uma propriedade somente leitura para a mediana de uma distribuição normal.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.mode">
+mode</dt>
+<dd><p>Uma propriedade somente leitura para a moda de uma distribuição normal.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.stdev">
+stdev</dt>
+<dd><p>Uma propriedade somente leitura para o desvio padrão de uma distribuição normal.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.variance">
+variance</dt>
+<dd><p>Uma propriedade somente leitura para a variância de uma distribuição normal. Igual ao quadrado do desvio padrão.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.from_samples">
+<span class="k-chave">classmethod</span> from_samples(<em>data</em>)</dt>
+<dd><p>Faz uma instância da distribuição normal com os parâmetros <em>mu</em> e <em>sigma</em> estimados a partir de <em>data</em> usando <a href="#library/statistics#statistics.fmean"><code class="docutils">fmean()</code></a> e <a href="#library/statistics#statistics.stdev"><code class="docutils">stdev()</code></a>.</p>
+<p><em>data</em> pode ser qualquer <a href="#glossary#term-iterable">iterável</a> e deve consistir de valores que pode ser convertidos para o tipo <a href="#builtins/functions#float"><code class="docutils">float</code></a>. Se <em>data</em> não contém pelo menos dois elementos, levanta a exceção <a href="#library/statistics#statistics.StatisticsError"><code class="docutils">StatisticsError</code></a> porque é preciso pelo menos um ponto para estimar um valor central e pelo menos dois pontos para estimar a dispersão.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.samples">
+samples(<em>n</em>, <em><abbr>*</abbr></em>, <em>seed=None</em>)</dt>
+<dd><p>Gera <em>n</em> amostras aleatórias para uma dada média e desvio padrão. Retorna uma <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> de valores <a href="#builtins/functions#float"><code class="docutils">float</code></a>.</p>
+<p>Se o parâmetro <em>seed</em> for fornecido, cria uma nova instância do gerador de número aleatório subjacente. Isso é útil para criar resultados reproduzíveis, mesmo em um contexto multithreading.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.13.</p>
+</div>
+<p>Alterado para um algoritmo mais rápido. Para reproduzir amostras de versões anteriores, use <a href="#library/random#random.seed"><code class="docutils">random.seed()</code></a> e <a href="#library/random#random.gauss"><code class="docutils">random.gauss()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.pdf">
+pdf(<em>x</em>)</dt>
+<dd><p>Usando uma função densidade de probabilidade (fdp), calcula a probabilidade relativa que uma variável aleatória <em>X</em> estará perto do valor dado <em>x</em>. Matematicamente, é o limite da razão <code class="docutils">P(x &lt;= X &lt; x+dx) / dx</code> quando <em>dx</em> se aproxima de zero.</p>
+<p>A probabilidade relativa é calculada como a probabilidade de uma amostra ocorrer em um intervalo estreito dividida pela largura do intervalo (daí a palavra “densidade”). Como a probabilidade é relativa a outros pontos, seu valor pode ser maior que <code class="docutils">1.0</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.cdf">
+cdf(<em>x</em>)</dt>
+<dd><p>Usando uma função distribuição acumulada (fda), calcula a probabilidade de que uma variável aleatória <em>X</em> seja menor ou igual a <em>x</em>. Matematicamente, é representada da seguinte maneira: <code class="docutils">P(X &lt;= x)</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.inv_cdf">
+inv_cdf(<em>p</em>)</dt>
+<dd><p>Calcula a função distribuição acumulada inversa, também conhecida como função quantil ou o função ponto percentual. Matematicamente, é representada como <code class="docutils">x : P(X &lt;= x) = p</code>.</p>
+<p>Encontra o valor <em>x</em> da variável aleatória <em>X</em> de tal forma que a probabilidade da variável ser menor ou igual a esse valor seja igual à probabilidade dada <em>p</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.overlap">
+overlap(<em>other</em>)</dt>
+<dd><p>Mede a concordância entre duas distribuições de probabilidade normais. Retorna um valor entre 0,0 e 1,0 fornecendo a área de sobreposição para as duas funções de densidade de probabilidade.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.quantiles">
+quantiles(<em>n=4</em>)</dt>
+<dd><p>Divide a distribuição normal em <em>n</em> intervalos contínuos com probabilidade igual. Retorna uma lista de (n - 1) pontos de corte separando os intervalos.</p>
+<p>Defina <em>n</em> como 4 para quartis (o padrão). Defina <em>n</em> como 10 para decis. Defina <em>n</em> como 100 para percentis, o que dá os 99 pontos de corte que separam a distribuição normal em 100 grupos de tamanhos iguais.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="statistics.NormalDist.zscore">
+zscore(<em>x</em>)</dt>
+<dd><p>Calcula a Pontuação Padrão (z-score) descrevendo <em>x</em> em termos do número de desvios padrão acima ou abaixo da média da distribuição normal: <code class="docutils">(x - mean) / stdev</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.9.</p>
+</div>
+</dd></dl>
+
+<p>Instâncias de <a href="#library/statistics#statistics.NormalDist"><code class="docutils">NormalDist</code></a> suportam adição, subtração, multiplicação e divisão por uma constante. Essas operações são usadas para translação e dimensionamento. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>temperature_february = NormalDist(<span class="k-num">5</span>, <span class="k-num">2.5</span>)             <span class="k-coment"># Celsius</span>
+<span class="k-pr">&gt;&gt;&gt; </span>temperature_february * (<span class="k-num">9</span>/<span class="k-num">5</span>) + <span class="k-num">32</span>                     <span class="k-coment"># Fahrenheit</span>
+NormalDist(mu=41.0, sigma=4.5)
+</pre></div>
+</div>
+<p>A divisão de uma constante por uma instância de <a href="#library/statistics#statistics.NormalDist"><code class="docutils">NormalDist</code></a> não é suportada porque o resultado não seria distribuído normalmente.</p>
+<p>Uma vez que distribuições normais surgem de efeitos aditivos de variáveis independentes, é possível adicionar e subtrair duas variáveis aleatórias independentes normalmente distribuídas representadas como instâncias de <a href="#library/statistics#statistics.NormalDist"><code class="docutils">NormalDist</code></a>. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>birth_weights = NormalDist.from_samples([<span class="k-num">2.5</span>, <span class="k-num">3.1</span>, <span class="k-num">2.1</span>, <span class="k-num">2.4</span>, <span class="k-num">2.7</span>, <span class="k-num">3.5</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>drug_effects = NormalDist(<span class="k-num">0.4</span>, <span class="k-num">0.15</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>combined = birth_weights + drug_effects
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(combined.mean, <span class="k-num">1</span>)
+3.1
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(combined.stdev, <span class="k-num">1</span>)
+0.5
+</pre></div>
+</div>
+<div class="versionadded">
+<p>Adicionado na versão 3.8.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="examples-and-recipes">
+<h2>Exemplos e receitas</h2>
+<section id="classic-probability-problems">
+<h3>Problemas clássicos de probabilidade</h3>
+<p><a href="#library/statistics#statistics.NormalDist"><code class="docutils">NormalDist</code></a> facilmente resolve problemas de probabilidade clássicos.</p>
+<p>Por exemplo, considerando os dados históricos para exames SAT mostrando que as pontuações são normalmente distribuídas com média de 1060 e desvio padrão de 195, determine o percentual de alunos com pontuações de teste entre 1100 e 1200, após arredondar para o número inteiro mais próximo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>sat = NormalDist(<span class="k-num">1060</span>, <span class="k-num">195</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>fraction = sat.cdf(<span class="k-num">1200</span> + <span class="k-num">0.5</span>) - sat.cdf(<span class="k-num">1100</span> - <span class="k-num">0.5</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(fraction * <span class="k-num">100.0</span>, <span class="k-num">1</span>)
+18.4
+</pre></div>
+</div>
+<p>Encontrar os quartis e decis para as pontuações SAT:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">map</span>(<span class="k-func">round</span>, sat.quantiles()))
+[928, 1060, 1192]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">map</span>(<span class="k-func">round</span>, sat.quantiles(n=<span class="k-num">10</span>)))
+[810, 896, 958, 1011, 1060, 1109, 1162, 1224, 1310]
+</pre></div>
+</div>
+</section>
+<section id="monte-carlo-inputs-for-simulations">
+<h3>Entradas de Monte Carlo para simulações</h3>
+<p>Para estimar a distribuição de um modelo que não seja fácil de resolver analiticamente, <a href="#library/statistics#statistics.NormalDist"><code class="docutils">NormalDist</code></a> pode gerar amostras de entrada para uma simulação Monte Carlo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">model</span>(x, y, z):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> (<span class="k-num">3</span>*x + <span class="k-num">7</span>*x*y - <span class="k-num">5</span>*y) / (<span class="k-num">11</span> * z)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>n = <span class="k-num">100_000</span>
+<span class="k-pr">&gt;&gt;&gt; </span>X = NormalDist(<span class="k-num">10</span>, <span class="k-num">2.5</span>).samples(n, seed=<span class="k-num">3652260728</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>Y = NormalDist(<span class="k-num">15</span>, <span class="k-num">1.75</span>).samples(n, seed=<span class="k-num">4582495471</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>Z = NormalDist(<span class="k-num">50</span>, <span class="k-num">1.25</span>).samples(n, seed=<span class="k-num">6582483453</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>quantiles(<span class="k-func">map</span>(model, X, Y, Z))
+[1.4591308524824727, 1.8035946855390597, 2.175091447274739]
+</pre></div>
+</div>
+</section>
+<section id="approximating-binomial-distributions">
+<h3>Aproximação de distribuições binomiais</h3>
+<p>As distribuições normais podem ser usadas para aproximar distribuições binomiais quando o tamanho da amostra é grande e quando a probabilidade de um teste bem-sucedido é próximo a 50%.</p>
+<p>Por exemplo, uma conferência de código aberto tem 750 participantes e duas salas com capacidade para 500 pessoas. Há uma palestra sobre Python e outra sobre Ruby. Em conferências anteriores, 65% dos participantes preferiram ouvir palestras sobre Python. Supondo que as preferências da população não tenham mudado, qual é a probabilidade da sala de Python permanecer dentro de seus limites de capacidade?</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>n = <span class="k-num">750</span>             <span class="k-coment"># Tamanho da amostra</span>
+<span class="k-pr">&gt;&gt;&gt; </span>p = <span class="k-num">0.65</span>            <span class="k-coment"># Preferência para Python</span>
+<span class="k-pr">&gt;&gt;&gt; </span>q = <span class="k-num">1.0</span> - p         <span class="k-coment"># Preferência para Ruby</span>
+<span class="k-pr">&gt;&gt;&gt; </span>k = <span class="k-num">500</span>             <span class="k-coment"># Capacidade</span>
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Aproximação usando a distribuição normal cumulativa</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> math <span class="k-chave">import</span> sqrt
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(NormalDist(mu=n*p, sigma=sqrt(n*p*q)).cdf(k + <span class="k-num">0.5</span>), <span class="k-num">4</span>)
+0.8402
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Solução exata usando a distribuição binomial cumulativa</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> math <span class="k-chave">import</span> comb, fsum
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">round</span>(fsum(comb(n, r) * p**r * q**(n-r) <span class="k-chave">for</span> r <span class="k-chave">in</span> <span class="k-func">range</span>(k+<span class="k-num">1</span>)), <span class="k-num">4</span>)
+0.8402
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Aproximação usando uma simulação</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> random <span class="k-chave">import</span> seed, binomialvariate
+<span class="k-pr">&gt;&gt;&gt; </span>seed(<span class="k-num">8675309</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>mean(binomialvariate(n, p) &lt;= k <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">10_000</span>))
+0.8406
+</pre></div>
+</div>
+</section>
+<section id="naive-bayesian-classifier">
+<h3>Classificador bayesiano ingênuo</h3>
+<p>Distribuições normais geralmente surgem em problemas de aprendizado de máquina.</p>
+<p>A Wikipedia tem um bom exemplo de um Classificador Bayesiano Ingênuo. O desafio é prever o sexo de uma pessoa a partir de medidas de características normalmente distribuídas, incluindo altura, peso e tamanho do pé.</p>
+<p>Recebemos um conjunto de dados de treinamento com medições para oito pessoas. As medidas são consideradas normalmente distribuídas, então resumimos os dados com <a href="#library/statistics#statistics.NormalDist"><code class="docutils">NormalDist</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>height_male = NormalDist.from_samples([<span class="k-num">6</span>, <span class="k-num">5.92</span>, <span class="k-num">5.58</span>, <span class="k-num">5.92</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>height_female = NormalDist.from_samples([<span class="k-num">5</span>, <span class="k-num">5.5</span>, <span class="k-num">5.42</span>, <span class="k-num">5.75</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>weight_male = NormalDist.from_samples([<span class="k-num">180</span>, <span class="k-num">190</span>, <span class="k-num">170</span>, <span class="k-num">165</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>weight_female = NormalDist.from_samples([<span class="k-num">100</span>, <span class="k-num">150</span>, <span class="k-num">130</span>, <span class="k-num">150</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>foot_size_male = NormalDist.from_samples([<span class="k-num">12</span>, <span class="k-num">11</span>, <span class="k-num">12</span>, <span class="k-num">10</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>foot_size_female = NormalDist.from_samples([<span class="k-num">6</span>, <span class="k-num">8</span>, <span class="k-num">7</span>, <span class="k-num">9</span>])
+</pre></div>
+</div>
+<p>Em seguida, encontramos uma nova pessoa cujas características de medidas são conhecidas, mas cujo gênero é desconhecido:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>ht = <span class="k-num">6.0</span>        <span class="k-coment"># altura</span>
+<span class="k-pr">&gt;&gt;&gt; </span>wt = <span class="k-num">130</span>        <span class="k-coment"># peso</span>
+<span class="k-pr">&gt;&gt;&gt; </span>fs = <span class="k-num">8</span>          <span class="k-coment"># tamanho do pé</span>
+</pre></div>
+</div>
+<p>Começando com uma probabilidade a priori de 50% de ser homem ou mulher, calculamos a posteriori como a priori vezes o produto das probabilidade para as características de medidas dado o gênero:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>prior_male = <span class="k-num">0.5</span>
+<span class="k-pr">&gt;&gt;&gt; </span>prior_female = <span class="k-num">0.5</span>
+<span class="k-pr">&gt;&gt;&gt; </span>posterior_male = (prior_male * height_male.pdf(ht) *
+<span class="k-pr">... </span>                  weight_male.pdf(wt) * foot_size_male.pdf(fs))
+
+<span class="k-pr">&gt;&gt;&gt; </span>posterior_female = (prior_female * height_female.pdf(ht) *
+<span class="k-pr">... </span>                    weight_female.pdf(wt) * foot_size_female.pdf(fs))
+</pre></div>
+</div>
+<p>A previsão final vai para a probabilidade posterior maior. Isso é conhecido como máximo a posteriori  ou MAP:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'male'</span> <span class="k-chave">if</span> posterior_male &gt; posterior_female <span class="k-chave">else</span> <span class="k-txt">'female'</span>
+'female'
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+            <div></div>

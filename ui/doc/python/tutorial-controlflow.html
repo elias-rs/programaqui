@@ -1,0 +1,761 @@
+<section id="more-control-flow-tools">
+<span id="tut-morecontrol"></span><h1>4. Mais ferramentas de controle de fluxo</h1>
+<p>Assim como a instrução <code class="docutils">while</code> que acabou de ser apresentada, o Python usa mais algumas que encontraremos neste capítulo.</p>
+<section id="if-statements">
+<span id="tut-if"></span><h2>4.1. Instruções <code class="docutils">if</code></h2>
+<p>Provavelmente a mais conhecida instrução de controle de fluxo é o <code class="docutils">if</code>. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-func">int</span>(<span class="k-func">input</span>(<span class="k-txt">"Insira um número inteiro: "</span>))
+Insira um número inteiro: 42
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">if</span> x &lt; <span class="k-num">0</span>:
+<span class="k-pr">... </span>    x = <span class="k-num">0</span>
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Negativo alterado para zero'</span>)
+<span class="k-pr">... </span><span class="k-chave">elif</span> x == <span class="k-num">0</span>:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Zero'</span>)
+<span class="k-pr">... </span><span class="k-chave">elif</span> x == <span class="k-num">1</span>:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Um'</span>)
+<span class="k-pr">... </span><span class="k-chave">else</span>:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Mais'</span>)
+<span class="k-pr">...</span>
+Mais
+</pre></div>
+</div>
+<p>Pode haver zero ou mais partes <code class="docutils">elif</code>, e a parte <code class="docutils">else</code> é opcional. A palavra-chave ‘<code class="docutils">elif</code>’ é uma abreviação para ‘else if’, e é útil para evitar indentação excessiva. Uma sequência <code class="docutils">if</code> … <code class="docutils">elif</code> … <code class="docutils">elif</code> … substitui as instruções <code class="docutils">switch</code> ou <code class="docutils">case</code>, encontrados em outras linguagens.</p>
+<p>Se você está comparando o mesmo valor com várias constantes, ou verificando por tipos ou atributos específicos, você também pode achar a instrução <code class="docutils">match</code> útil. Para mais detalhes veja <a href="#tutorial/controlflow#tut-match">Instruções match</a>.</p>
+</section>
+<section id="for-statements">
+<span id="tut-for"></span><h2>4.2. Instruções <code class="docutils">for</code></h2>
+<p id="index-0">A instrução <code class="docutils">for</code> em Python é um pouco diferente do que costuma ser em C ou Pascal. Ao invés de sempre iterar sobre uma progressão aritmética de números (como no Pascal), ou permitir ao usuário definir o passo de iteração e a condição de parada (como C), a instrução <code class="docutils">for</code> do Python itera sobre os itens de qualquer sequência (seja uma lista ou uma string), na ordem que aparecem na sequência. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Mede algumas strings:</span>
+<span class="k-pr">&gt;&gt;&gt; </span>palavras = [<span class="k-txt">'gato'</span>, <span class="k-txt">'janela'</span>, <span class="k-txt">'defenestrar'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> p <span class="k-chave">in</span> palavras:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(p, <span class="k-func">len</span>(p))
+<span class="k-pr">...</span>
+gato 4
+janela 6
+defenestrar 11
+</pre></div>
+</div>
+<p>Código que modifica uma coleção sobre a qual está iterando pode ser inseguro. No lugar disso, usualmente você deve iterar sobre uma cópia da coleção ou criar uma nova coleção:</p>
+<div class="py"><div><pre><span class="k-coment"># Cria uma amostra de coleção</span>
+users = {<span class="k-txt">'Hans'</span>: <span class="k-txt">'active'</span>, <span class="k-txt">'Éléonore'</span>: <span class="k-txt">'inactive'</span>, <span class="k-txt">'景太郎'</span>: <span class="k-txt">'active'</span>}
+
+<span class="k-coment"># Estratégia: iterar por uma cópia</span>
+<span class="k-chave">for</span> user, status <span class="k-chave">in</span> users.copy().items():
+    <span class="k-chave">if</span> status == <span class="k-txt">'inactive'</span>:
+        <span class="k-chave">del</span> users[user]
+
+<span class="k-coment"># Estratégia: criar uma nova coleção</span>
+active_users = {}
+<span class="k-chave">for</span> user, status <span class="k-chave">in</span> users.items():
+    <span class="k-chave">if</span> status == <span class="k-txt">'active'</span>:
+        active_users[user] = status
+</pre></div>
+</div>
+</section>
+<section id="the-range-function">
+<span id="tut-range"></span><h2>4.3. A função <code class="docutils">range()</code></h2>
+<p>Se você precisa iterar sobre sequências numéricas, a função embutida <a href="#builtins/stdtypes#range"><code class="docutils">range()</code></a> é a resposta. Ela gera progressões aritméticas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">5</span>):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(i)
+<span class="k-pr">...</span>
+0
+1
+2
+3
+4
+</pre></div>
+</div>
+<p>O ponto de parada fornecido nunca é incluído na lista; <code class="docutils">range(10)</code> gera uma lista com 10 valores, exatamente os índices válidos para uma sequência de comprimento 10. É possível iniciar o intervalo com outro número, ou alterar a razão da progressão (inclusive com passo negativo):</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">range</span>(<span class="k-num">5</span>, <span class="k-num">10</span>))
+[5, 6, 7, 8, 9]
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">range</span>(<span class="k-num">0</span>, <span class="k-num">10</span>, <span class="k-num">3</span>))
+[0, 3, 6, 9]
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">range</span>(-<span class="k-num">10</span>, -<span class="k-num">100</span>, -<span class="k-num">30</span>))
+[-10, -40, -70]
+</pre></div>
+</div>
+<p>Para iterar sobre os índices de uma sequência, combine <a href="#builtins/stdtypes#range"><code class="docutils">range()</code></a> e <a href="#builtins/functions#len"><code class="docutils">len()</code></a> da seguinte forma:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = [<span class="k-txt">'Maria'</span>, <span class="k-txt">'tinha'</span>, <span class="k-txt">'um'</span>, <span class="k-txt">'carneirinho'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-func">len</span>(a)):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(i, a[i])
+<span class="k-pr">...</span>
+0 Maria
+1 tinha
+2 um
+3 carneirinho
+</pre></div>
+</div>
+<p>Na maioria dos casos, porém, é mais conveniente usar a função <a href="#builtins/functions#enumerate"><code class="docutils">enumerate()</code></a>, veja <a href="#tutorial/datastructures#tut-loopidioms">Técnicas de iteração</a>.</p>
+<p>Uma coisa estranha acontece se você imprime um intervalo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">range</span>(<span class="k-num">10</span>)
+range(0, 10)
+</pre></div>
+</div>
+<p>Em muitos aspectos, o objeto retornado pela função <a href="#builtins/stdtypes#range"><code class="docutils">range()</code></a> se comporta como se fosse uma lista, mas na verdade não é. É um objeto que retorna os itens sucessivos da sequência desejada quando você itera sobre a mesma, mas na verdade ele não gera a lista, economizando espaço.</p>
+<p>Dizemos que um objeto é <a href="#glossary#term-iterable">iterável</a>, isso é, candidato a ser alvo de uma função ou construção que espera alguma coisa capaz de retornar sucessivamente seus elementos um de cada vez até ser <a href="#glossary#term-exhausted">esgotado</a>. Nós vimos que a instrução <code class="docutils">for</code> é um exemplo de construção, enquanto que um exemplo de função que recebe um iterável é <a href="#builtins/functions#sum"><code class="docutils">sum()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>(<span class="k-func">range</span>(<span class="k-num">4</span>))  <span class="k-coment"># 0 + 1 + 2 + 3</span>
+6
+</pre></div>
+</div>
+<p>Mais tarde, veremos mais funções que retornam iteráveis e tomam iteráveis como argumentos. No capítulo <a href="#tutorial/datastructures#tut-structures">Estruturas de dados</a>, iremos discutir <a href="#builtins/stdtypes#list"><code class="docutils">list()</code></a> em mais detalhes.</p>
+</section>
+<section id="break-and-continue-statements">
+<span id="tut-break"></span><h2>4.4. Instruções <code class="docutils">break</code> e <code class="docutils">continue</code></h2>
+<p>A instrução <code class="docutils">break</code> sai imediatamente do laço de repetição mais interno, seja <code class="docutils">for</code> ou <code class="docutils">while</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> n <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">2</span>, <span class="k-num">10</span>):
+<span class="k-pr">... </span>    <span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">2</span>, n):
+<span class="k-pr">... </span>        <span class="k-chave">if</span> n % x == <span class="k-num">0</span>:
+<span class="k-pr">... </span>            <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"</span><span class="k-txt">{</span>n<span class="k-txt">}</span><span class="k-txt"> igual a </span><span class="k-txt">{</span>x<span class="k-txt">}</span><span class="k-txt"> * </span><span class="k-txt">{</span>n//x<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-pr">... </span>            <span class="k-chave">break</span>
+<span class="k-pr">...</span>
+4 igual a 2 * 2
+6 igual a 2 * 3
+8 igual a 2 * 4
+9 equals 3 * 3
+</pre></div>
+</div>
+<p>A instrução <code class="docutils">continue</code> continua com a próxima iteração do laço:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> num <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">2</span>, <span class="k-num">10</span>):
+<span class="k-pr">... </span>    <span class="k-chave">if</span> num % <span class="k-num">2</span> == <span class="k-num">0</span>:
+<span class="k-pr">... </span>        <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Encontrado um número par </span><span class="k-txt">{</span>num<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-pr">... </span>        <span class="k-chave">continue</span>
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Encontrado um número ímpar </span><span class="k-txt">{</span>num<span class="k-txt">}</span><span class="k-txt">"</span>)
+<span class="k-pr">...</span>
+Encontrado um número par 2
+Encontrado um número ímpar 3
+Encontrado um número par 4
+Encontrado um número ímpar 5
+Encontrado um número par 6
+Encontrado um número ímpar 7
+Encontrado um número par 8
+Encontrado um número ímpar 9
+</pre></div>
+</div>
+</section>
+<section id="else-clauses-on-loops">
+<span id="break-and-continue-statements-and-else-clauses-on-loops"></span><span id="tut-for-else"></span><h2>4.5. Cláusulas <code class="docutils">else</code> em laços</h2>
+<p>Em um laço <code class="docutils">for</code> ou <code class="docutils">while</code> a instrução <code class="docutils">break</code> pode ser pareada com uma cláusula <code class="docutils">else</code>. Se o laço terminar sem executar o <code class="docutils">break</code>, a cláusula <code class="docutils">else</code> será executada.</p>
+<p>Em um laço <code class="docutils">for</code>, a cláusula <code class="docutils">else</code> é executada após o laço finalizar sua iteração final, ou seja, se não ocorrer nenhuma interrupção.</p>
+<p>Em um laço <code class="docutils">while</code>, ele é executado após a condição do laço se tornar falsa.</p>
+<p>Em qualquer tipo de laço, a cláusula <code class="docutils">else</code> <strong>não</strong> é executada se o laço foi encerrado por um <code class="docutils">break</code>. Claro, outras maneiras de encerrar o laço mais cedo, como um <code class="docutils">return</code> ou uma exceção levantada, também pularão a execução da cláusula <code class="docutils">else</code>.</p>
+<p>Isso é exemplificado no seguinte laço <code class="docutils">for</code>, que procura por números primos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> n <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">2</span>, <span class="k-num">10</span>):
+<span class="k-pr">... </span>    <span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">2</span>, n):
+<span class="k-pr">... </span>        <span class="k-chave">if</span> n % x == <span class="k-num">0</span>:
+<span class="k-pr">... </span>            <span class="k-func">print</span>(n, <span class="k-txt">'igual a'</span>, x, <span class="k-txt">'*'</span>, n//x)
+<span class="k-pr">... </span>            <span class="k-chave">break</span>
+<span class="k-pr">... </span>    <span class="k-chave">else</span>:
+<span class="k-pr">... </span>        <span class="k-coment"># a iteração passou direto sem encontrar um fator</span>
+<span class="k-pr">... </span>        <span class="k-func">print</span>(n, <span class="k-txt">'é um número primo'</span>)
+<span class="k-pr">...</span>
+2 é um número primo
+3 é um número primo
+4 igual a 2 * 2
+5 é um número primo
+6 igual a 2 * 3
+7 é um número primo
+8 igual a 2 * 4
+9 igual a 3 * 3
+</pre></div>
+</div>
+<p>(Sim, este é o código correto. Observe atentamente: a cláusula <code class="docutils">else</code> pertence ao laço <code class="docutils">for</code>, <strong>não</strong> à instrução <code class="docutils">if</code>.)</p>
+<p>Uma maneira de pensar na cláusula else é imaginá-la pareada com o <code class="docutils">if</code> dentro do laço. Conforme o laço é executado, ele executará uma sequência como if/if/if/else. O <code class="docutils">if</code> está dentro do laço, encontrado várias vezes. Se a condição for verdadeira, um <code class="docutils">break</code> acontecerá. Se a condição nunca for verdadeira, a cláusula <code class="docutils">else</code> fora do laço será executada.</p>
+<p>Quando usado em um laço, a cláusula <code class="docutils">else</code> tem mais em comum com a cláusula <code class="docutils">else</code> de uma instrução <code class="docutils">try</code> do que com a de instruções <code class="docutils">if</code>: a cláusula <code class="docutils">else</code> de uma instrução <code class="docutils">try</code> é executada quando não ocorre exceção, e a cláusula <code class="docutils">else</code> de um laço é executada quando não ocorre um <code class="docutils">break</code>. Para mais informações sobre instrução <code class="docutils">try</code> e exceções, veja <a href="#tutorial/errors#tut-handling">Tratamento de exceções</a>.</p>
+</section>
+<section id="pass-statements">
+<span id="tut-pass"></span><span id="index-1"></span><h2>4.6. Instruções <code class="docutils">pass</code></h2>
+<p>A instrução <code class="docutils">pass</code> não faz nada. Pode ser usada quando a sintaxe exige uma instrução, mas a semântica do programa não requer nenhuma ação. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">while</span> <span class="k-chave">True</span>:
+<span class="k-pr">... </span>    <span class="k-chave">pass</span>  <span class="k-coment"># Ocupado, aguardando interrupção por teclado (Ctrl+C)</span>
+<span class="k-pr">...</span>
+</pre></div>
+</div>
+<p>Isto é usado muitas vezes para se definir classes mínimas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> MinhaClasseVazia:
+<span class="k-pr">... </span>    <span class="k-chave">pass</span>
+<span class="k-pr">...</span>
+</pre></div>
+</div>
+<p>Outra ocasião em que o <code class="docutils">pass</code> pode ser usado é como um substituto temporário para uma função ou bloco condicional, quando se está trabalhando com código novo, ainda indefinido, permitindo que mantenha-se o pensamento num nível mais abstrato. O <code class="docutils">pass</code> é silenciosamente ignorado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">initlog</span>(*args):
+<span class="k-pr">... </span>    <span class="k-chave">pass</span>   <span class="k-coment"># Lembre-se de implementar isso!</span>
+<span class="k-pr">...</span>
+</pre></div>
+</div>
+<p>Para este último caso, muitas pessoas usam o literal de reticências <code class="docutils">...</code> em vez de <code class="docutils">pass</code>. Este uso não tem significado especial para Python e não faz parte da definição da linguagem (você pode usar qualquer expressão constante aqui), mas <code class="docutils">...</code> também é usado convencionalmente como um espaço reservado. Consulte <a href="#builtins/stdtypes#bltin-ellipsis-object">O Objeto Ellipsis</a>.</p>
+</section>
+<section id="match-statements">
+<span id="tut-match"></span><h2>4.7. Instruções <code class="docutils">match</code></h2>
+<p>Uma instrução <code class="docutils">match</code> pega uma expressão e compara seu valor com padrões sucessivos fornecidos como um ou mais blocos de case. Isso é superficialmente semelhante a uma instrução switch em C, Java ou JavaScript (e muitas outras linguagens), mas muito mais parecido com a correspondência de padrões em linguages como Rust ou Haskell. Apenas o primeiro padrão que corresponder será executado, podendo também extrair componentes (elementos de sequência ou atributos de objetos) do valor para variáveis. Se nenhum caso corresponder, nenhuma das ramificações será executada.</p>
+<p>A forma mais simples compara um valor de assunto com um ou mais literais:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">http_error</span>(status):
+    <span class="k-chave">match</span> status:
+        <span class="k-chave">case</span> <span class="k-num">400</span>:
+            <span class="k-chave">return</span> <span class="k-txt">"Bad request"</span>
+        <span class="k-chave">case</span> <span class="k-num">404</span>:
+            <span class="k-chave">return</span> <span class="k-txt">"Not found"</span>
+        <span class="k-chave">case</span> <span class="k-num">418</span>:
+            <span class="k-chave">return</span> <span class="k-txt">"I'm a teapot"</span>
+        <span class="k-chave">case</span> <span class="k-chave">_</span>:
+            <span class="k-chave">return</span> <span class="k-txt">"Something's wrong with the internet"</span>
+</pre></div>
+</div>
+<p>Observe o último bloco: o “nome da variável” <code class="docutils">_</code> atua como um <em>curinga</em> e nunca falha em corresponder.</p>
+<p>Você pode combinar vários literais em um único padrão usando <code class="docutils">|</code> (“ou”):</p>
+<div class="py"><div><pre><span class="k-chave">case</span> <span class="k-num">401</span> | <span class="k-num">403</span> | <span class="k-num">404</span>:
+    <span class="k-chave">return</span> <span class="k-txt">"Não permitido"</span>
+</pre></div>
+</div>
+<p>Os padrões podem se parecer com atribuições de desempacotamento e podem ser usados para vincular variáveis:</p>
+<div class="py"><div><pre><span class="k-coment"># ponto é uma tupla (x, y)</span>
+<span class="k-chave">match</span> ponto:
+    <span class="k-chave">case</span> (<span class="k-num">0</span>, <span class="k-num">0</span>):
+        <span class="k-func">print</span>(<span class="k-txt">"Origem"</span>)
+    <span class="k-chave">case</span> (<span class="k-num">0</span>, y):
+        <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Y=</span><span class="k-txt">{</span>y<span class="k-txt">}</span><span class="k-txt">"</span>)
+    <span class="k-chave">case</span> (x, <span class="k-num">0</span>):
+        <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"X=</span><span class="k-txt">{</span>x<span class="k-txt">}</span><span class="k-txt">"</span>)
+    <span class="k-chave">case</span> (x, y):
+        <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"X=</span><span class="k-txt">{</span>x<span class="k-txt">}</span><span class="k-txt">, Y=</span><span class="k-txt">{</span>y<span class="k-txt">}</span><span class="k-txt">"</span>)
+    <span class="k-chave">case</span> <span class="k-chave">_</span>:
+        <span class="k-chave">raise</span> <span class="k-func">ValueError</span>(<span class="k-txt">"Não é um ponto"</span>)
+</pre></div>
+</div>
+<p>Estude isso com cuidado! O primeiro padrão tem dois literais e pode ser considerado uma extensão do padrão literal mostrado acima. Mas os próximos dois padrões combinam um literal e uma variável, e a variável <em>vincula</em> um valor do assunto (<code class="docutils">ponto</code>). O quarto padrão captura dois valores, o que o torna conceitualmente semelhante à atribuição de desempacotamento <code class="docutils">(x, y) = ponto</code>.</p>
+<p>Se você estiver usando classes para estruturar seus dados, você pode usar o nome da classe seguido por uma lista de argumentos semelhante a um construtor, mas com a capacidade de capturar atributos em variáveis:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Ponto:
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, x, y):
+        <span class="k-func">self</span>.x = x
+        <span class="k-func">self</span>.y = y
+
+<span class="k-chave">def</span> <span class="k-func">onde_está</span>(ponto):
+    <span class="k-chave">match</span> ponto:
+        <span class="k-chave">case</span> Ponto(x=<span class="k-num">0</span>, y=<span class="k-num">0</span>):
+            <span class="k-func">print</span>(<span class="k-txt">"Origem"</span>)
+        <span class="k-chave">case</span> Ponto(x=<span class="k-num">0</span>, y=y):
+            <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Y=</span><span class="k-txt">{</span>y<span class="k-txt">}</span><span class="k-txt">"</span>)
+        <span class="k-chave">case</span> Ponto(x=x, y=<span class="k-num">0</span>):
+            <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"X=</span><span class="k-txt">{</span>x<span class="k-txt">}</span><span class="k-txt">"</span>)
+        <span class="k-chave">case</span> Ponto():
+            <span class="k-func">print</span>(<span class="k-txt">"Em outro lugar"</span>)
+        <span class="k-chave">case</span> <span class="k-chave">_</span>:
+            <span class="k-func">print</span>(<span class="k-txt">"Não é um ponto"</span>)
+</pre></div>
+</div>
+<p>Você pode usar parâmetros posicionais com algumas classes embutidas que fornecem uma ordem para seus atributos (por exemplo, classes de dados). Você também pode definir uma posição específica para atributos em padrões configurando o atributo especial <code class="docutils">__match_args__</code> em suas classes. Se for definido como (“x”, “y”), os seguintes padrões são todos equivalentes (e todos ligam o atributo <code class="docutils">y</code> à variável <code class="docutils">var</code>):</p>
+<div class="py"><div><pre>Ponto(<span class="k-num">1</span>, var)
+Ponto(<span class="k-num">1</span>, y=var)
+Ponto(x=<span class="k-num">1</span>, y=var)
+Ponto(y=var, x=<span class="k-num">1</span>)
+</pre></div>
+</div>
+<p>Uma maneira recomendada de ler padrões é vê-los como uma forma estendida do que você colocaria à esquerda de uma atribuição, para entender quais variáveis seriam definidas para quê. Apenas os nomes autônomos (como <code class="docutils">var</code> acima) são atribuídos por uma instrução de correspondência. Nomes pontilhados (como <code class="docutils">foo.bar</code>), nomes de atributos (o <code class="docutils">x=</code> e <code class="docutils">y=</code> acima) ou nomes de classes (reconhecidos pelo “(…)” próximo a eles, como <code class="docutils">Ponto</code> acima) nunca são atribuídos.</p>
+<p>Os padrões podem ser aninhados arbitrariamente. Por exemplo, se tivermos uma pequena lista de Pontos, com <code class="docutils">__match_args__</code> adicionado, poderíamos correspondê-la assim:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Ponto:
+    __match_args__ = (<span class="k-txt">'x'</span>, <span class="k-txt">'y'</span>)
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, x, y):
+        <span class="k-func">self</span>.x = x
+        <span class="k-func">self</span>.y = y
+
+<span class="k-chave">match</span> pontos:
+    <span class="k-chave">case</span> []:
+        <span class="k-func">print</span>(<span class="k-txt">"Sem pontos"</span>)
+    <span class="k-chave">case</span> [Ponto(<span class="k-num">0</span>, <span class="k-num">0</span>)]:
+        <span class="k-func">print</span>(<span class="k-txt">"A origem"</span>)
+    <span class="k-chave">case</span> [Ponto(x, y)]:
+        <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Ponto único </span><span class="k-txt">{</span>x<span class="k-txt">}</span><span class="k-txt">, </span><span class="k-txt">{</span>y<span class="k-txt">}</span><span class="k-txt">"</span>)
+    <span class="k-chave">case</span> [Ponto(<span class="k-num">0</span>, y1), Ponto(<span class="k-num">0</span>, y2)]:
+        <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Dois do eixo Y em </span><span class="k-txt">{</span>y1<span class="k-txt">}</span><span class="k-txt">, </span><span class="k-txt">{</span>y2<span class="k-txt">}</span><span class="k-txt">"</span>)
+    <span class="k-chave">case</span> <span class="k-chave">_</span>:
+        <span class="k-func">print</span>(<span class="k-txt">"Outra coisa"</span>)
+</pre></div>
+</div>
+<p>Podemos adicionar uma cláusula <code class="docutils">if</code> a um padrão, conhecido como “guarda”. Se a guarda for falsa, <code class="docutils">match</code> tenta o próximo bloco de caso. Observe que a captura de valor ocorre antes que a guarda seja avaliada:</p>
+<div class="py"><div><pre><span class="k-chave">match</span> ponto:
+    <span class="k-chave">case</span> Ponto(x, y) <span class="k-chave">if</span> x == y:
+        <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Y=X at </span><span class="k-txt">{</span>x<span class="k-txt">}</span><span class="k-txt">"</span>)
+    <span class="k-chave">case</span> Ponto(x, y):
+        <span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">"Não está na diagonal"</span>)
+</pre></div>
+</div>
+<p>Vários outros recursos importantes desta instrução:</p>
+<ul>
+<li><p>Assim como desempacotar atribuições, os padrões de tupla e lista têm exatamente o mesmo significado e realmente correspondem a sequências arbitrárias. Uma exceção importante é que eles não correspondem a iteradores ou strings.</p></li>
+<li><p>Os padrões de sequência têm suporte ao desempacotamento estendido: <code class="docutils">[x, y, *rest]</code> e <code class="docutils">(x, y, *rest)</code> funcionam de forma semelhante ao desempacotamento de atribuições. O nome depois de <code class="docutils">*</code> também pode ser <code class="docutils">_</code>, então <code class="docutils">(x, y, *_)</code> corresponde a uma sequência de pelo menos dois itens sem ligar os itens restantes.</p></li>
+<li><p>Padrões de mapeamento: <code class="docutils">{"bandwidth": b, "latency": l}</code> captura os valores <code class="docutils">"bandwidth"</code> e <code class="docutils">"latency"</code> de um dicionário. Diferente dos padrões de sequência, chaves extra são ignoradas.  Um desempacotamento como <code class="docutils">**rest</code> também é permitido.  (Mas <code class="docutils">**_</code> seria redundante, então não é permitido.)</p></li>
+<li><p>Subpadrões podem ser capturados usando a palavra reservada <code class="docutils">as</code></p>
+<div class="py"><div><pre><span class="k-chave">case</span> (Ponto(x1, y1), Ponto(x2, y2) <span class="k-chave">as</span> p2): ...
+</pre></div>
+</div>
+<p>Vai capturar o segundo elemento da entrada como <code class="docutils">p2</code> (se a entrada for uma sequência de dois pontos)</p>
+</li>
+<li><p>A maioria dos literais são comparados por igualdade, no entanto os singletons <code class="docutils">True</code>, <code class="docutils">False</code> e <code class="docutils">None</code> são comparados por identidade.</p></li>
+<li><p>Padrões podem usar constantes nomeadas. Estas devem ser nomes pontilhados para prevenir que sejam interpretadas como variáveis de captura:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> enum <span class="k-chave">import</span> Enum
+<span class="k-chave">class</span> Cor(Enum):
+    VERMELHO = <span class="k-txt">'vermelho'</span>
+    VERDE = <span class="k-txt">'verde'</span>
+    AZUL = <span class="k-txt">'azul'</span>
+
+cor = Cor(<span class="k-func">input</span>(<span class="k-txt">"Insira sua escolha de 'vermelho, 'azul' ou 'verde': "</span>))
+
+<span class="k-chave">match</span> color:
+    <span class="k-chave">case</span> Cor.VERMELHO:
+        <span class="k-func">print</span>(<span class="k-txt">"Eu vejo vermelho!"</span>)
+    <span class="k-chave">case</span> Cor.VERDE:
+        <span class="k-func">print</span>(<span class="k-txt">"Grama é verde"</span>)
+    <span class="k-chave">case</span> Cor.AZUL:
+        <span class="k-func">print</span>(<span class="k-txt">"O céu é azul :)"</span>)
+</pre></div>
+</div>
+</li>
+</ul>
+<p>Para uma explicação mais detalhada e exemplos adicionais, você pode olhar <span id="index-16"></span><strong>PEP 636</strong> que foi escrita em formato de tutorial.</p>
+</section>
+<section id="defining-functions">
+<span id="tut-functions"></span><h2>4.8. Definindo funções</h2>
+<p>Podemos criar uma função que escreve a série de Fibonacci até um limite arbitrário:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">fib</span>(n):    <span class="k-coment"># escreve série de Fibonacci menor que n</span>
+<span class="k-pr">... </span>    <span class="k-txt">"""Imprime uma série de Fibonacci menor que n."""</span>
+<span class="k-pr">... </span>    a, b = <span class="k-num">0</span>, <span class="k-num">1</span>
+<span class="k-pr">... </span>    <span class="k-chave">while</span> a &lt; n:
+<span class="k-pr">... </span>        <span class="k-func">print</span>(a, end=<span class="k-txt">' '</span>)
+<span class="k-pr">... </span>        a, b = b, a+b
+<span class="k-pr">... </span>    <span class="k-func">print</span>()
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Agora chamamos a função que acabamos de definir:</span>
+<span class="k-pr">&gt;&gt;&gt; </span>fib(<span class="k-num">2000</span>)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597
+</pre></div>
+</div>
+<p id="index-3">A palavra reservada <code class="docutils">def</code> inicia a <em>definição</em> de uma função. Ela deve ser seguida do nome da função e da lista de parâmetros formais entre parênteses. As instruções que formam o corpo da função começam na linha seguinte e devem ser indentados.</p>
+<p>Opcionalmente, a primeira linha do corpo da função pode ser uma literal string, cujo propósito é documentar a função. Se presente, essa string chama-se <em>docstring</em>. (Há mais informação sobre docstrings na seção <a href="#tutorial/controlflow#tut-docstrings">Strings de documentação</a>.) Existem ferramentas que utilizam docstrings para produzir automaticamente documentação online ou para imprimir, ou ainda, permitir que o usuário navegue interativamente pelo código. É uma boa prática incluir sempre docstrings em suas funções, portanto, tente fazer disso um hábito.</p>
+<p>A <em>execução</em> de uma função cria uma nova tabela de símbolos para as variáveis locais da função. Mais precisamente, todas as atribuições de variáveis numa função são armazenadas na tabela de símbolos local; referências a variáveis são buscadas primeiro na tabela de símbolos local, em seguida na tabela de símbolos locais de funções delimitadoras ou circundantes, depois na tabela de símbolos global e, finalmente, na tabela de nomes da própria linguagem. Embora possam ser referenciadas, variáveis globais e de funções externas não podem ter atribuições (a menos que seja utilizada a instrução <code class="docutils">global</code>, para variáveis globais, ou <code class="docutils">nonlocal</code>, para variáveis de funções externas).</p>
+<p>Os parâmetros reais (argumentos) de uma chamada de função são introduzidos na tabela de símbolos local da função no momento da chamada; portanto, argumentos são passados <em>por valor</em> (onde o <em>valor</em> é sempre uma <em>referência</em> para objeto, não o valor do objeto). <a href="#tutorial/controlflow#id2">[1]</a> Quando uma função chama outra função, ou chama a si mesma recursivamente, uma nova tabela de símbolos é criada para tal chamada.</p>
+<p>Uma definição de função associa o nome da função com o objeto função na tabela de símbolos atual. O interpretador reconhece o objeto apontado pelo nome como uma função definida pelo usuário. Outros nomes também podem apontar para o mesmo objeto função e também pode ser usados pra acessar a função:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>fib
+&lt;function fib at 10042ed0&gt;
+<span class="k-pr">&gt;&gt;&gt; </span>f = fib
+<span class="k-pr">&gt;&gt;&gt; </span>f(<span class="k-num">100</span>)
+0 1 1 2 3 5 8 13 21 34 55 89
+</pre></div>
+</div>
+<p>Conhecendo outras linguagens, pode-se questionar que <code class="docutils">fib</code> não é uma função, mas um procedimento, pois ela não devolve um valor. Na verdade, mesmo funções que não usam a instrução <code class="docutils">return</code> devolvem um valor, ainda que pouco interessante. Esse valor é chamado <code class="docutils">None</code> (é um nome embutido). O interpretador interativo evita escrever <code class="docutils">None</code> quando ele é o único resultado de uma expressão. Mas se quiser vê-lo pode usar a função <a href="#builtins/functions#print"><code class="docutils">print()</code></a>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>fib(<span class="k-num">0</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(fib(<span class="k-num">0</span>))
+None
+</pre></div>
+</div>
+<p>É fácil escrever uma função que retorna uma lista de números da série de Fibonacci, ao invés de exibi-los:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">fib2</span>(n):  <span class="k-coment"># retorna série de  Fibonacci até n</span>
+<span class="k-pr">... </span>    <span class="k-txt">"""Retorna uma lista contendo a série de Fibonacci até n."""</span>
+<span class="k-pr">... </span>    resultado = []
+<span class="k-pr">... </span>    a, b = <span class="k-num">0</span>, <span class="k-num">1</span>
+<span class="k-pr">... </span>    <span class="k-chave">while</span> a &lt; n:
+<span class="k-pr">... </span>        resultado.append(a)    <span class="k-coment"># veja abaixo</span>
+<span class="k-pr">... </span>        a, b = b, a+b
+<span class="k-pr">... </span>    <span class="k-chave">return</span> resultado
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>f100 = fib2(<span class="k-num">100</span>)    <span class="k-coment"># chama-o</span>
+<span class="k-pr">&gt;&gt;&gt; </span>f100                <span class="k-coment"># escreve o resultado</span>
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+</pre></div>
+</div>
+<p>Este exemplo demonstra novos recursos de Python:</p>
+<ul>
+<li><p>A instrução <code class="docutils">return</code> finaliza a execução e retorna um valor da função. <code class="docutils">return</code> sem qualquer expressão como argumento retorna <code class="docutils">None</code>. Atingir o final da função também retorna <code class="docutils">None</code>.</p></li>
+<li><p>A instrução <code class="docutils">result.append(a)</code> chama um <em>método</em> do objeto lista <code class="docutils">result</code>. Um método é uma função que ‘pertence’ a um objeto, e é chamada <code class="docutils">obj.nomemetodo</code>, onde <code class="docutils">obj</code> é um objeto qualquer (pode ser uma expressão), e <code class="docutils">nomemetodo</code> é o nome de um método que foi definido pelo tipo do objeto. Tipos diferentes definem métodos diferentes. Métodos de diferentes tipos podem ter o mesmo nome sem ambiguidade. (É possível definir seus próprios tipos de objetos e métodos, utilizando <em>classes</em>, veja em <a href="#tutorial/classes#tut-classes">Classes</a>) O método <a href="#builtins/stdtypes#list.append"><code class="docutils">append()</code></a>, mostrado no exemplo é definido para objetos do tipo lista; adiciona um novo elemento ao final da lista. Neste exemplo, ele equivale a <code class="docutils">result = result + [a]</code>, só que mais eficiente.</p></li>
+</ul>
+</section>
+<section id="more-on-defining-functions">
+<span id="tut-defining"></span><h2>4.9. Mais sobre definição de funções</h2>
+<p>É possível definir funções com um número variável de argumentos. Existem três formas, que podem ser combinadas.</p>
+<section id="default-argument-values">
+<span id="tut-defaultargs"></span><h3>4.9.1. Argumentos com valor padrão</h3>
+<p>A mais útil das três é especificar um valor padrão para um ou mais argumentos. Isso cria uma função que pode ser invocada com menos argumentos do que os que foram definidos. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">pergunta_ok</span>(mensagem, tentativas=<span class="k-num">4</span>, lembrete=<span class="k-txt">'Por favor, tente novamente!'</span>):
+    <span class="k-chave">while</span> <span class="k-chave">True</span>:
+        resposta = <span class="k-func">input</span>(mensagem)
+        <span class="k-chave">if</span> resposta <span class="k-chave">in</span> {<span class="k-txt">'s'</span>, <span class="k-txt">'sim'</span>, <span class="k-txt">'é'</span>}:
+            <span class="k-chave">return</span> <span class="k-chave">True</span>
+        <span class="k-chave">if</span> resposta <span class="k-chave">in</span> {<span class="k-txt">'n'</span>, <span class="k-txt">'não'</span>, <span class="k-txt">'nah'</span>}:
+            <span class="k-chave">return</span> <span class="k-chave">False</span>
+        tentativas = tentativas - <span class="k-num">1</span>
+        <span class="k-chave">if</span> tentativas &lt; <span class="k-num">0</span>:
+            <span class="k-chave">raise</span> <span class="k-func">ValueError</span>(<span class="k-txt">'resposta inválida de usuário'</span>)
+        <span class="k-func">print</span>(lembrete)
+</pre></div>
+</div>
+<p>Essa função pode ser chamada de várias formas:</p>
+<ul>
+<li><p>fornecendo apenas o argumento obrigatório: <code class="docutils">ask_ok('Do you really want to quit?')</code></p></li>
+<li><p>fornecendo um dos argumentos opcionais: <code class="docutils">ask_ok('OK to overwrite the file?', 2)</code></p></li>
+<li><p>ou fornecendo todos os argumentos: <code class="docutils">ask_ok('OK to overwrite the file?', 2, 'Come on, only yes or no!')</code></p></li>
+</ul>
+<p>Este exemplo também introduz a palavra-chave <code class="docutils">in</code>, que verifica se uma sequência contém ou não um determinado valor.</p>
+<p>Os valores padrões são avaliados no momento da definição da função, e no escopo em que a função foi <em>definida</em>, portanto:</p>
+<div class="py"><div><pre>i = <span class="k-num">5</span>
+
+<span class="k-chave">def</span> <span class="k-func">f</span>(arg=i):
+    <span class="k-func">print</span>(arg)
+
+i = <span class="k-num">6</span>
+f()
+</pre></div>
+</div>
+<p>irá exibir <code class="docutils">5</code>.</p>
+<p><strong>Aviso importante:</strong> Valores padrões são avaliados apenas uma vez. Isso faz diferença quando o valor é um objeto mutável, como uma lista, dicionário, ou instâncias de classes. Por exemplo, a função a seguir acumula os argumentos passados, nas chamadas subsequentes:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">f</span>(a, L=[]):
+    L.append(a)
+    <span class="k-chave">return</span> L
+
+<span class="k-func">print</span>(f(<span class="k-num">1</span>))
+<span class="k-func">print</span>(f(<span class="k-num">2</span>))
+<span class="k-func">print</span>(f(<span class="k-num">3</span>))
+</pre></div>
+</div>
+<p>Isso exibirá:</p>
+<div class="py"><div><pre>[<span class="k-num">1</span>]
+[<span class="k-num">1</span>, <span class="k-num">2</span>]
+[<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>]
+</pre></div>
+</div>
+<p>Se não quiser que o valor padrão seja compartilhado entre chamadas subsequentes, pode reescrever a função assim:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">f</span>(a, L=<span class="k-chave">None</span>):
+    <span class="k-chave">if</span> L <span class="k-chave">is</span> <span class="k-chave">None</span>:
+        L = []
+    L.append(a)
+    <span class="k-chave">return</span> L
+</pre></div>
+</div>
+</section>
+<section id="keyword-arguments">
+<span id="tut-keywordargs"></span><h3>4.9.2. Argumentos nomeados</h3>
+<p>Funções também podem ser chamadas usando <a href="#glossary#term-keyword-argument">argumentos nomeados</a> da forma <code class="docutils">chave=valor</code>. Por exemplo, a função a seguir:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">papagaio</span>(voltagem, estado=<span class="k-txt">'é um cadáver'</span>, ação=<span class="k-txt">'voar'</span>, tipo=<span class="k-txt">'Azul Norueguês'</span>):
+    <span class="k-func">print</span>(<span class="k-txt">"-- Este papagaio não conseguiria"</span>, ação, end=<span class="k-txt">' '</span>)
+    <span class="k-func">print</span>(<span class="k-txt">"nem se você desse um choque de"</span>, voltagem, <span class="k-txt">"de volts nele."</span>)
+    <span class="k-func">print</span>(<span class="k-txt">"-- Plumagem formosa, o"</span>, tipo)
+    <span class="k-func">print</span>(<span class="k-txt">"-- Ele"</span>, estado, <span class="k-txt">"!"</span>)
+</pre></div>
+</div>
+<p>aceita um argumento obrigatório (<code class="docutils">voltagem</code>) e três argumentos opcionais (<code class="docutils">estado</code>, <code class="docutils">ação</code>, e <code class="docutils">tipo</code>). Esta função pode ser chamada de qualquer uma dessas formas:</p>
+<div class="py"><div><pre>papagaio(<span class="k-num">1000</span>)                                        <span class="k-coment"># 1 argumento posicional</span>
+papagaio(voltagem=<span class="k-num">1000</span>)                               <span class="k-coment"># 1 argumento nomeado</span>
+papagaio(voltagem=<span class="k-num">1000000</span>, ação=<span class="k-txt">'fazer VOOOOOM'</span>)      <span class="k-coment"># 2 argumentos nomeados</span>
+papagaio(ação=<span class="k-txt">'fazer VOOOOOM'</span>, voltagem=<span class="k-num">1000000</span>)      <span class="k-coment"># 2 argumentos nomeados</span>
+papagaio(<span class="k-txt">'um milhão'</span>, <span class="k-txt">'sem vida'</span>, <span class="k-txt">'pular'</span>)            <span class="k-coment"># 3 argumentos posicionais</span>
+papagaio(<span class="k-txt">'mil'</span>, estado=<span class="k-txt">'estaria no céu'</span>)              <span class="k-coment"># 1 posicional, 1 argumento</span>
+</pre></div>
+</div>
+<p>mas todas as formas a seguir seriam inválidas:</p>
+<div class="py"><div><pre>papagaio()                       <span class="k-coment"># faltando argumento obrigatório</span>
+papagaio(voltagem=<span class="k-num">5.0</span>, <span class="k-txt">'morto'</span>)  <span class="k-coment"># argumento não nomeado após um argumento nomeado</span>
+papagaio(<span class="k-num">110</span>, voltagem=<span class="k-num">220</span>)      <span class="k-coment"># valor duplicado para o mesmo argumento</span>
+papagaio(ator=<span class="k-txt">'John Cleese'</span>)     <span class="k-coment"># argumento nomeado desconhecido</span>
+</pre></div>
+</div>
+<p>Em uma chamada de função, argumentos nomeados devem vir depois dos argumentos posicionais. Todos os argumentos nomeados passados devem corresponder com argumentos aceitos pela função (ex. <code class="docutils">ator</code> não é um argumento nomeado válido para a função <code class="docutils">papagaio</code>), mas sua ordem é irrelevante. Isto também inclui argumentos obrigatórios (ex.: <code class="docutils">papagaio(voltagem=1000)</code> funciona). Nenhum argumento pode receber mais de um valor. Eis um exemplo que não funciona devido a esta restrição:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">função</span>(a):
+<span class="k-pr">... </span>    <span class="k-chave">pass</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>função(<span class="k-num">0</span>, a=<span class="k-num">0</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">TypeError</span>: função() got multiple values for argument 'a'
+</pre></div>
+</div>
+<p>Quando um último parâmetro formal no formato <code class="docutils">**nome</code> está presente, ele recebe um dicionário (veja <a href="#builtins/stdtypes#typesmapping">Tipo mapeamento — dict</a>) contendo todos os argumentos nomeados, exceto aqueles que correspondem a um parâmetro formal. Isto pode ser combinado com um parâmetro formal no formato <code class="docutils">*nome</code> (descrito na próxima subseção) que recebe uma <a href="#tutorial/datastructures#tut-tuples">tupla</a> contendo os argumentos posicionais, além da lista de parâmetros formais. (<code class="docutils">*nome</code> deve ocorrer antes de <code class="docutils">**nome</code>.) Por exemplo, se definirmos uma função assim:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">loja_de_queijos</span>(tipo, *argumentos, **argumentos_nomeados):
+    <span class="k-func">print</span>(<span class="k-txt">"-- Você tem algum"</span>, tipo, <span class="k-txt">"?"</span>)
+    <span class="k-func">print</span>(<span class="k-txt">"-- Lamento, acabou o"</span>, tipo)
+    <span class="k-chave">for</span> arg <span class="k-chave">in</span> argumentos:
+        <span class="k-func">print</span>(arg)
+    <span class="k-func">print</span>(<span class="k-txt">"-"</span> * <span class="k-num">40</span>)
+    <span class="k-chave">for</span> kw <span class="k-chave">in</span> argumentos_nomeados:
+        <span class="k-func">print</span>(kw, <span class="k-txt">":"</span>, argumentos_nomeados[kw])
+</pre></div>
+</div>
+<p>Pode ser chamada assim:</p>
+<div class="py"><div><pre>loja_de_queijos(<span class="k-txt">"Limburger"</span>, <span class="k-txt">"Está muito mole, senhor"</span>,
+           <span class="k-txt">"Está realmente muito, MUITO mole, senhor."</span>,
+           vendedor=<span class="k-txt">"Michael Palin"</span>,
+           cliente=<span class="k-txt">"John Cleese"</span>,
+           sketch=<span class="k-txt">"Sketch da Loja de Queijos"</span>)
+</pre></div>
+</div>
+<p>e, claro, exibiria:</p>
+<div><div><pre>-- Você tem algum Limburger ?
+-- Lamento, acabou o Limburger
+Está muito mole, senhor.
+Está realmente muito, MUITO mole, senhor.
+----------------------------------------
+vendedor : Michael Palin
+cliente : John Cleese
+sketch : Cheese Shop Sketch
+</pre></div>
+</div>
+<p>Observe que a ordem em que os argumentos nomeados são exibidos é garantida para corresponder à ordem em que foram fornecidos na chamada da função.</p>
+</section>
+<section id="special-parameters">
+<h3>4.9.3. Parâmetros especiais</h3>
+<p>Por padrão, argumentos podem ser passadas para uma função Python tanto por posição quanto explicitamente pelo nome. Para uma melhor legibilidade e desempenho, faz sentido restringir a maneira pelo qual argumentos possam ser passados, assim um desenvolvedor precisa apenas olhar para a definição da função para determinar se os itens são passados por posição, por posição e nome, ou por nome.</p>
+<p>A definição de uma função pode parecer com:</p>
+<div><div><pre>def f(pos1, pos2, /, pos_ou_kwd, *, kwd1, kwd2):
+      -----------    ----------     ----------
+        |             |                  |
+        |        Posicional ou nomeado   |
+        |                                - Somente nomeado
+         -- Somente posicional
+</pre></div>
+</div>
+<p>onde <code class="docutils">/</code> e <code class="docutils">*</code> são opcionais. Se usados, esses símbolos indicam o tipo de parâmetro pelo qual os argumentos podem ser passados para as funções: somente-posicional, posicional-ou-nomeado, e somente-nomeado. Parâmetros nomeados são também conhecidos como parâmetros palavra-chave.</p>
+<section id="positional-or-keyword-arguments">
+<h4>4.9.3.1. Argumentos posicional-ou-nomeados</h4>
+<p>Se <code class="docutils">/</code> e <code class="docutils">*</code> não estão presentes na definição da função, argumentos podem ser passados para uma função por posição ou por nome.</p>
+</section>
+<section id="positional-only-parameters">
+<h4>4.9.3.2. Parâmetros somente-posicionais</h4>
+<p>Olhando com um pouco mais de detalhes, é possível definir certos parâmetros como <em>somente-posicional</em>. Se <em>somente-posicional</em>, a ordem do parâmetro importa, e os parâmetros não podem ser passados por nome. Parâmetros somente-posicional são colocados antes de <code class="docutils">/</code> (barra). A <code class="docutils">/</code> é usada para logicamente separar os argumentos somente-posicional dos demais parâmetros. Se não existe uma <code class="docutils">/</code> na definição da função, não existe parâmetros somente-posicionais.</p>
+<p>Parâmetros após a <code class="docutils">/</code> podem ser <em>posicional-ou-nomeado</em> ou <em>somente-nomeado</em>.</p>
+</section>
+<section id="keyword-only-arguments">
+<h4>4.9.3.3. Argumentos somente-nomeados</h4>
+<p>Para definir parâmetros como <em>somente-nomeado</em>, indicando que o parâmetro deve ser passado por argumento nomeado, colocamos um <code class="docutils">*</code> na lista de argumentos imediatamente antes do primeiro parâmetro <em>somente-nomeado</em>.</p>
+</section>
+<section id="function-examples">
+<h4>4.9.3.4. Exemplos de funções</h4>
+<p>Considere o seguinte exemplo de definição de função com atenção redobrada para os marcadores <code class="docutils">/</code> e <code class="docutils">*</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">arg_padrão</span>(arg):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(arg)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">arg_somente_pos</span>(arg, /):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(arg)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">arg_somente_nom</span>(*, arg):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(arg)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">exemplo_combinado</span>(somente_pos, /, padrão, *, somente_nom):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(somente_pos, padrão, somente_nom)
+</pre></div>
+</div>
+<p>A definição da primeira função, <code class="docutils">arg_padrão</code>, a forma mais familiar, não coloca nenhuma restrição para a chamada da função e argumentos podem ser passados por posição ou nome:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>arg_padrão(<span class="k-num">2</span>)
+2
+
+<span class="k-pr">&gt;&gt;&gt; </span>arg_padrão(arg=<span class="k-num">2</span>)
+2
+</pre></div>
+</div>
+<p>A segunda função <code class="docutils">arg_somente_pos</code> está restrita ao uso de parâmetros somente posicionais, uma vez que existe uma <code class="docutils">/</code> na definição da função:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>arg_somente_pos(<span class="k-num">1</span>)
+1
+
+<span class="k-pr">&gt;&gt;&gt; </span>arg_somente_pos(arg=<span class="k-num">1</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">TypeError</span>: arg_somente_pos() got some positional-only arguments passed as keyword arguments: 'arg'
+</pre></div>
+</div>
+<p>A terceira função <code class="docutils">arg_somente_nom</code> permite somente argumentos nomeados como indicado pelo <code class="docutils">*</code> na definição da função:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>arg_somente_nom(<span class="k-num">3</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">TypeError</span>: arg_somente_nom() takes 0 positional arguments but 1 was given
+
+<span class="k-pr">&gt;&gt;&gt; </span>arg_somente_nom(arg=<span class="k-num">3</span>)
+3
+</pre></div>
+</div>
+<p>E a última usa as três convenções de chamada na mesma definição de função:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>exemplo_combinado(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">TypeError</span>: exemplo_combinado() takes 2 positional arguments but 3 were given
+
+<span class="k-pr">&gt;&gt;&gt; </span>exemplo_combinado(<span class="k-num">1</span>, <span class="k-num">2</span>, somente_nom=<span class="k-num">3</span>)
+1 2 3
+
+<span class="k-pr">&gt;&gt;&gt; </span>exemplo_combinado(<span class="k-num">1</span>, padrão=<span class="k-num">2</span>, somente_nom=<span class="k-num">3</span>)
+1 2 3
+
+<span class="k-pr">&gt;&gt;&gt; </span>exemplo_combinado(somente_pos=<span class="k-num">1</span>, padrão=<span class="k-num">2</span>, somente_nom=<span class="k-num">3</span>)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">TypeError</span>: exemplo_combinado() got some positional-only arguments passed as keyword arguments: 'somente_pos'
+</pre></div>
+</div>
+<p>Finalmente, considere essa definição de função que possui uma potencial colisão entre o argumento posicional <code class="docutils">nome</code> e <code class="docutils">**kwds</code> que possui <code class="docutils">nome</code> como uma chave:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">foo</span>(nome, **kwds):
+    <span class="k-chave">return</span> <span class="k-txt">'nome'</span> <span class="k-chave">in</span> kwds
+</pre></div>
+</div>
+<p>Não é possível essa chamada devolver <code class="docutils">True</code>, uma vez que o argumento nomeado <code class="docutils">'nome'</code> sempre será aplicado para o primeiro parâmetro. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>foo(<span class="k-num">1</span>, **{<span class="k-txt">'nome'</span>: <span class="k-num">2</span>})
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">TypeError</span>: foo() got multiple values for argument 'nome'
+<span class="k-pr">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p>Mas usando <code class="docutils">/</code> (argumentos somente-posicionais), isso é possível já que permite <code class="docutils">nome</code> como um argumento posicional e <code class="docutils">'nome'</code> como uma chave nos argumentos nomeados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">foo</span>(nome, /, **kwds):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> <span class="k-txt">'nome'</span> <span class="k-chave">in</span> kwds
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>foo(<span class="k-num">1</span>, **{<span class="k-txt">'nome'</span>: <span class="k-num">2</span>})
+True
+</pre></div>
+</div>
+<p>Em outras palavras, o nome de parâmetros somente-posicional podem ser usados em <code class="docutils">**kwds</code> sem ambiguidade.</p>
+</section>
+<section id="recap">
+<h4>4.9.3.5. Recapitulando</h4>
+<p>A situação irá determinar quais parâmetros usar na definição da função:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">f</span>(pos1, pos2, /, pos_ou_nom *, nom1, nom2):
+</pre></div>
+</div>
+<p>Como guia:</p>
+<ul>
+<li><p>Use somente-posicional se você não quer que o nome do parâmetro esteja disponível para o usuário. Isso é útil quando nomes de parâmetros não tem um significado real, se você quer forçar a ordem dos argumentos da função quando ela é chamada ou se você precisa ter alguns parâmetros posicionais e alguns nomeados.</p></li>
+<li><p>Use somente-nomeado quando os nomes tem significado e a definição da função fica mais clara deixando esses nomes explícitos ou se você quer evitar que usuários confiem na posição dos argumentos que estão sendo passados.</p></li>
+<li><p>Para uma API, use somente-posicional para evitar quebras na mudança da API se os nomes dos parâmetros forem alterados no futuro.</p></li>
+</ul>
+</section>
+</section>
+<section id="arbitrary-argument-lists">
+<span id="tut-arbitraryargs"></span><h3>4.9.4. Listas de argumentos arbitrárias</h3>
+<p id="index-4">Finalmente, a opção menos usada é especificar que a função pode ser chamada com um número arbitrário de argumentos. Esses argumentos serão empacotados em uma tupla (ver <a href="#tutorial/datastructures#tut-tuples">Tuplas e Sequências</a>). Antes dos argumentos em número variável, zero ou mais argumentos normais podem estar presentes.</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">escreve_vários_itens</span>(arquivo, separador, *args):
+    file.write(separador.join(args))
+</pre></div>
+</div>
+<p>Normalmente, esses argumentos <em>variádicos</em> estarão no final da lista de parâmetros formais, porque eles englobam todos os argumentos de entrada restantes, que são passados para a função. Quaisquer parâmetros formais que ocorrem após o parâmetro <code class="docutils">*args</code> são argumentos ‘somente-nomeados’ , o que significa que eles só podem ser usados como chave-valor, em vez de argumentos posicionais:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">concat</span>(*args, sep=<span class="k-txt">"/"</span>):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> sep.join(args)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>concat(<span class="k-txt">"terra"</span>, <span class="k-txt">"marte"</span>, <span class="k-txt">"vênus"</span>)
+'terra/marte/vênus'
+<span class="k-pr">&gt;&gt;&gt; </span>concat(<span class="k-txt">"terra"</span>, <span class="k-txt">"marte"</span>, <span class="k-txt">"vênus"</span>, sep=<span class="k-txt">"."</span>)
+'terra.marte.vênus'
+</pre></div>
+</div>
+</section>
+<section id="unpacking-argument-lists">
+<span id="tut-unpacking-arguments"></span><h3>4.9.5. Desempacotando listas de argumentos</h3>
+<p>A situação inversa ocorre quando os argumentos já estão numa lista ou tupla mas ela precisa ser explodida para invocarmos uma função que requer argumentos posicionais separados. Por exemplo, a função <a href="#builtins/stdtypes#range"><code class="docutils">range()</code></a> espera argumentos separados, <em>start</em> e <em>stop</em>. Se os valores já estiverem juntos em uma lista ou tupla, escreva a chamada de função com o operador <code class="docutils">*</code> para desempacotá-los da sequência:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">range</span>(<span class="k-num">3</span>, <span class="k-num">6</span>))            <span class="k-coment"># chamada normal com argumentos separados</span>
+[3, 4, 5]
+<span class="k-pr">&gt;&gt;&gt; </span>args = [<span class="k-num">3</span>, <span class="k-num">6</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">range</span>(*args))           <span class="k-coment"># chamada com argumentos desempacotados a partir de uma lista</span>
+[3, 4, 5]
+</pre></div>
+</div>
+<p id="index-5">Da mesma forma, dicionários podem produzir argumentos nomeados com o operador <code class="docutils">**</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">papagaio</span>(voltagem, estado=<span class="k-txt">'um cadáver'</span>, ação=<span class="k-txt">'voar'</span>):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">"-- Este papagaio não conseguiria"</span>, ação, end=<span class="k-txt">' '</span>)
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">"nem se você desse um choque de"</span>, voltagem, <span class="k-txt">"de volts nele."</span>, end=<span class="k-txt">' '</span>)
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">"Ele"</span>, estado, <span class="k-txt">"!"</span>)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>d = {<span class="k-txt">"voltagem"</span>: <span class="k-txt">"quatro milhões"</span>, <span class="k-txt">"estado"</span>: <span class="k-txt">"está realmente morto"</span>, <span class="k-txt">"ação"</span>: <span class="k-txt">"voar"</span>}
+<span class="k-pr">&gt;&gt;&gt; </span>papagaio(**d)
+-- Este papagaio não conseguiria voar nem se você desse um choque de quatro milhões de volts nele. Ele está realmente morto !
+</pre></div>
+</div>
+</section>
+<section id="lambda-expressions">
+<span id="tut-lambda"></span><h3>4.9.6. Expressões lambda</h3>
+<p>Pequenas funções anônimas podem ser criadas com a palavra-chave <code class="docutils">lambda</code>. Esta função retorna a soma de seus dois argumentos: <code class="docutils">lambda a, b: a+b</code>. As funções lambda podem ser usadas sempre que objetos função forem necessários. Eles são sintaticamente restritos a uma única expressão. Semanticamente, eles são apenas açúcar sintático para uma definição de função normal. Como definições de funções aninhadas, as funções lambda podem referenciar variáveis contidas no escopo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">cria_incrementador</span>(n):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> <span class="k-chave">lambda</span> x: x + n
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>f = cria_incrementador(<span class="k-num">42</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>f(<span class="k-num">0</span>)
+42
+<span class="k-pr">&gt;&gt;&gt; </span>f(<span class="k-num">1</span>)
+43
+</pre></div>
+</div>
+<p>O exemplo acima usa uma expressão lambda para retornar uma função. Outro uso é passar uma pequena função como um argumento. Por exemplo, <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a> recebe uma função chave de ordenação <em>key</em> que pode ser uma função lambda:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>pairs = [(<span class="k-num">1</span>, <span class="k-txt">'um'</span>), (<span class="k-num">2</span>, <span class="k-txt">'dois'</span>), (<span class="k-num">3</span>, <span class="k-txt">'três), (4, '</span>quatro<span class="k-txt">')]</span>
+<span class="k-pr">&gt;&gt;&gt; </span>pairs.sort(key=<span class="k-chave">lambda</span> pair: pair[<span class="k-num">1</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>pairs
+[(4, 'quatro'), (1, 'um'), (3, 'três'), (2, 'dois')]
+</pre></div>
+</div>
+</section>
+<section id="documentation-strings">
+<span id="tut-docstrings"></span><h3>4.9.7. Strings de documentação</h3>
+<p id="index-6">Aqui estão algumas convenções sobre o conteúdo e formatação de strings de documentação, também conhecidas como docstrings.</p>
+<p>A primeira linha deve sempre ser curta, um resumo conciso do propósito do objeto. Por brevidade, não deve explicitamente se referir ao nome ou tipo do objeto, uma vez que estas informações estão disponíveis por outros meios (exceto se o nome da função for o próprio verbo que descreve a finalidade da função). Essa linha deve começar com letra maiúscula e terminar com ponto.</p>
+<p>Se existem mais linhas na string de documentação, a segunda linha deve estar em branco, separando visualmente o resumo do resto da descrição. As linhas seguintes devem conter um ou mais parágrafos descrevendo as convenções de chamada ao objeto, seus efeitos colaterais, etc.</p>
+<p>A analisador sintático do Python remove a indentação de literais de string multilinha quando estas servem como docstrings de módulos, classes ou funções.</p>
+<p>Eis um exemplo de uma string de documentação multilinha:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">minha_função</span>():
+<span class="k-pr">... </span>    <span class="k-txt">"""Faz nada, mas documentemos-a.</span>
+<span class="k-pr">...</span>
+<span class="k-pr">... </span><span class="k-txt">    Falando sério, ele faz nada:</span>
+<span class="k-pr">...</span>
+<span class="k-pr">... </span><span class="k-txt">        &gt;&gt;&gt; minha_função()</span>
+<span class="k-pr">... </span><span class="k-txt">        &gt;&gt;&gt;</span>
+<span class="k-pr">... </span><span class="k-txt">    """</span>
+<span class="k-pr">... </span>    <span class="k-chave">pass</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(minha_função.__doc__)
+Faz nada, mas documentemos-a.
+
+Falando sério, ele faz nada:
+
+    &gt;&gt;&gt; minha_função()
+    &gt;&gt;&gt;
+</pre></div>
+</div>
+</section>
+<section id="function-annotations">
+<span id="tut-annotations"></span><h3>4.9.8. Anotações de função</h3>
+<p id="index-7">Anotações de função são informações de metadados completamente opcionais sobre os tipos usados pelas funções definidas pelo usuário (veja <span id="index-17"></span><strong>PEP 3107</strong> e <span id="index-18"></span><strong>PEP 484</strong> para mais informações).</p>
+<p><a href="#glossary#term-function-annotation">Anotações</a> são armazenadas no atributo <code class="docutils">__annotations__</code> da função como um dicionário e não tem nenhum efeito em qualquer outra parte da função. Anotações de parâmetro são definidas por dois-pontos (“:”) após o nome do parâmetro, seguida por uma expressão que quando avaliada determina o valor da anotação. Anotações do tipo do retorno são definidas por um literal <code class="docutils">-&gt;</code>, seguida por uma expressão, entre a lista de parâmetro e os dois-pontos que marcam o fim da instrução <code class="docutils">def</code> . O exemplo a seguir possui um argumento obrigatório, um argumento opcional e o valor de retorno anotados:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">f</span>(ham: <span class="k-func">str</span>, ovos: <span class="k-func">str</span> = <span class="k-txt">'ovos'</span>) -&gt; <span class="k-func">str</span>:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">"Anotações:"</span>, f.__annotations__)
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">"Argumentos:"</span>, ham, ovos)
+<span class="k-pr">... </span>    <span class="k-chave">return</span> ham + <span class="k-txt">' e '</span> + ovos
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>f(<span class="k-txt">'spam'</span>)
+Anotações: {'ham': &lt;class 'str'&gt;, 'return': &lt;class 'str'&gt;, 'ovos': &lt;class 'str'&gt;}
+Argumentos: spam ovos
+'spam e ovos'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="intermezzo-coding-style">
+<span id="tut-codingstyle"></span><h2>4.10. Intermezzo: estilo de codificação</h2>
+<p id="index-10">Agora que está prestes a escrever códigos mais longos e complexos em Python, é um bom momento para falar sobre <em>estilo de codificação</em>. A maioria das linguagens podem ser escritas (ou <em>formatadas</em>) em diferentes estilos; alguns são mais legíveis do que outros. Tornar o seu código mais fácil de ler, para os outros, é sempre uma boa ideia, e adotar um estilo de codificação agradável ajuda bastante.</p>
+<p>Em Python, a <span id="index-19"></span><strong>PEP 8</strong> tornou-se o guia de estilo adotado pela maioria dos projetos; promove um estilo de codificação muito legível e visualmente agradável. Todo desenvolvedor Python deve lê-lo em algum momento; eis os pontos mais importantes, selecionados para você:</p>
+<ul>
+<li><p>Use indentação com 4 espaços, e não use tabulações.</p>
+<p>4 espaços são um bom meio termo entre indentação estreita (permite maior profundidade de aninhamento) e indentação larga (mais fácil de ler). Tabulações trazem complicações, e o melhor é não usar.</p>
+</li>
+<li><p>Quebre as linhas de modo que não excedam 79 caracteres.</p>
+<p>Isso ajuda os usuários com telas pequenas e torna possível abrir vários arquivos de código lado a lado em telas maiores.</p>
+</li>
+<li><p>Deixe linhas em branco para separar funções e classes, e blocos de código dentro de funções.</p></li>
+<li><p>Quando possível, coloque comentários em uma linha própria.</p></li>
+<li><p>Escreva strings de documentação.</p></li>
+<li><p>Use espaços ao redor de operadores e após vírgulas, mas não diretamente dentro de parênteses, colchetes e chaves: <code class="docutils">a = f(1, 2) + g(3, 4)</code>.</p></li>
+<li><p>Nomeie suas classes e funções de forma consistente; a convenção é usar <code class="docutils">MaiusculoCamelCase</code> para classes e <code class="docutils">minusculo_com_sublinhado</code> para funções e métodos. Sempre use <code class="docutils">self</code> como o nome para o primeiro argumento dos métodos (veja <a href="#tutorial/classes#tut-firstclasses">Uma primeira olhada nas classes</a> para mais informações sobre classes e métodos).</p></li>
+<li><p>Não use codificações exóticas se o seu código é feito para ser usado em um contexto internacional. O padrão do Python, UTF-8, ou mesmo ASCII puro funciona bem em qualquer caso.</p></li>
+<li><p>Da mesma forma, não use caracteres não-ASCII em identificadores se houver apenas a menor chance de pessoas falando um idioma diferente ler ou manter o código.</p></li>
+</ul>
+<p>Notas de rodapé</p>
+<aside>
+<aside id="id2">
+[1]
+<p>Na verdade, <em>passagem por referência para objeto</em> seria uma descrição melhor, pois, se um objeto mutável for passado, quem chamou verá as alterações feitas por quem foi chamado (por exemplo, a inclusão de itens em uma lista).</p>
+</aside>
+</aside>
+</section>
+</section>
+
+            <div></div>

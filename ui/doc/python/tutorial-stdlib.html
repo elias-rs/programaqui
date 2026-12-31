@@ -1,0 +1,247 @@
+<section id="brief-tour-of-the-standard-library">
+<span id="tut-brieftour"></span><h1>10. Um breve passeio pela biblioteca padrão</h1>
+<section id="operating-system-interface">
+<span id="tut-os-interface"></span><h2>10.1. Interface com o sistema operacional</h2>
+<p>O módulo <code class="docutils">os</code> fornece dúzias de funções para interagir com o sistema operacional:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> os
+<span class="k-pr">&gt;&gt;&gt; </span>os.getcwd()      <span class="k-coment"># Retorna o diretório de trabalho atual</span>
+'C:\\Python314'
+<span class="k-pr">&gt;&gt;&gt; </span>os.chdir(<span class="k-txt">'/server/accesslogs'</span>)   <span class="k-coment"># Altera o diretório de trabalho atual</span>
+<span class="k-pr">&gt;&gt;&gt; </span>os.system(<span class="k-txt">'mkdir hoje'</span>)   <span class="k-coment"># Executa o comando mkdir no shell do sistema</span>
+0
+</pre></div>
+</div>
+<p>Certifique-se de usar a forma <code class="docutils">import os</code> ao invés de <code class="docutils">from os import *</code>. Isso evitará que <code class="docutils">os.open()</code> oculte a função <a href="#builtins/functions#open"><code class="docutils">open()</code></a> que opera de forma muito diferente.</p>
+<p id="index-0">As funções embutidas <a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> e <a href="#builtins/functions#help"><code class="docutils">help()</code></a> são úteis como um sistema de ajuda interativa para lidar com módulos grandes como <code class="docutils">os</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> os
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>(os)
+&lt;retorna uma lista de todas as funções do módulo&gt;
+<span class="k-pr">&gt;&gt;&gt; </span>help(os)
+&lt;retorna uma página de manual extensa criada a partir das docstrings do módulo&gt;
+</pre></div>
+</div>
+<p>Para tarefas de gerenciamento cotidiano de arquivos e diretórios, o módulo <code class="docutils">shutil</code> fornece uma interface de nível mais alto que é mais simples de usar:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> shutil
+<span class="k-pr">&gt;&gt;&gt; </span>shutil.copyfile(<span class="k-txt">'dados.db'</span>, <span class="k-txt">'arquivo.db'</span>)
+'arquivo.db'
+<span class="k-pr">&gt;&gt;&gt; </span>shutil.move(<span class="k-txt">'/build/executáveis'</span>, <span class="k-txt">'dir_instal'</span>)
+'dir_instal'
+</pre></div>
+</div>
+</section>
+<section id="file-wildcards">
+<span id="tut-file-wildcards"></span><h2>10.2. Caracteres curinga</h2>
+<p>O módulo <code class="docutils">glob</code> fornece uma função para criar listas de arquivos a partir de buscas em diretórios usando caracteres curinga:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> glob
+<span class="k-pr">&gt;&gt;&gt; </span>glob.glob(<span class="k-txt">'*.py'</span>)
+['primos.py', 'aleatorizar.py', 'aspas.py']
+</pre></div>
+</div>
+</section>
+<section id="command-line-arguments">
+<span id="tut-command-line-arguments"></span><h2>10.3. Argumentos de linha de comando</h2>
+<p>Scripts geralmente precisam processar argumentos passados na linha de comando. Esses argumentos são armazenados como uma lista no atributo <em>argv</em> do módulo <code class="docutils">sys</code>. Por exemplo, consideremos o arquivo <code class="docutils">demo.py</code> a seguir:</p>
+<div class="py"><div><pre><span class="k-coment"># Arquivo demo.py</span>
+<span class="k-chave">import</span> sys
+<span class="k-func">print</span>(sys.argv)
+</pre></div>
+</div>
+<p>Aqui está a saída da execução <code class="docutils">python demo.py um dois três</code> na linha de comando:</p>
+<div class="py"><div><pre>[<span class="k-txt">'demo.py'</span>, <span class="k-txt">'um'</span>, <span class="k-txt">'dois, '</span>três<span class="k-txt">']</span>
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">argparse</code> fornece um mecanismo mais sofisticado para processar argumentos de linha de comando. O script seguinte extrai e exibe um ou mais nomes de arquivos e um número de linhas opcional:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> argparse
+
+parser = argparse.ArgumentParser(
+    prog=<span class="k-txt">'topo'</span>,
+    description=<span class="k-txt">'Mostra as primeiras linhas de cada arquivo'</span>)
+parser.add_argument(<span class="k-txt">'arquivos, nargs='</span>+<span class="k-txt">')</span>
+parser.add_argument(<span class="k-txt">'-l'</span>, <span class="k-txt">'--linhas'</span>, <span class="k-func">type</span>=<span class="k-func">int</span>, default=<span class="k-num">10</span>)
+args = parser.parse_args()
+<span class="k-func">print</span>(args)
+</pre></div>
+</div>
+<p>Quando executada na linha de comando <code class="docutils">python topo.py --linhas=5 alfa.txt beta.txt</code>, o script define <code class="docutils">args.linhas</code> para <code class="docutils">5</code> e <code class="docutils">args.arquivos</code> para <code class="docutils">['alfa.txt', 'beta.txt']</code>.</p>
+</section>
+<section id="error-output-redirection-and-program-termination">
+<span id="tut-stderr"></span><h2>10.4. Redirecionamento de erros e encerramento do programa</h2>
+<p>O módulo <code class="docutils">sys</code> também possui atributos para <em>stdin</em>, <em>stdout</em> e <em>stderr</em>. O último é usado para emitir avisos e mensagens de erros visíveis mesmo quando <em>stdout</em> foi redirecionado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>sys.stderr.write(<span class="k-txt">'Aviso, arquivo log não encontrado, iniciando um novo</span><span class="k-txt">\n</span><span class="k-txt">'</span>)
+Aviso, arquivo log não encontrado, iniciando um novo
+</pre></div>
+</div>
+<p>A forma mais direta de encerrar um script é usando <code class="docutils">sys.exit()</code>.</p>
+</section>
+<section id="string-pattern-matching">
+<span id="tut-string-pattern-matching"></span><h2>10.5. Reconhecimento de padrões em strings</h2>
+<p>O módulo <code class="docutils">re</code> fornece ferramentas para lidar com processamento de strings através de expressões regulares. Para reconhecimento de padrões complexos, expressões regulares oferecem uma solução sucinta e eficiente:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> re
+<span class="k-pr">&gt;&gt;&gt; </span>re.findall(<span class="k-txt">r</span><span class="k-txt">'\br[a-z]*'</span>, <span class="k-txt">'o rato roeu a roupa do rei de roma'</span>)
+['rato', 'roeu', 'roupa', 'rei', 'roma']
+<span class="k-pr">&gt;&gt;&gt; </span>re.sub(<span class="k-txt">r</span><span class="k-txt">'(\b[a-z]+) \1'</span>, <span class="k-txt">r</span><span class="k-txt">'\1'</span>, <span class="k-txt">'o gato de de chapéu'</span>)
+'o gato de chapéu'
+</pre></div>
+</div>
+<p>Quando as exigências são simples, métodos de strings são preferíveis por serem mais fáceis de ler e depurar:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'xá para dois'</span>.replace(<span class="k-txt">'xá'</span>, <span class="k-txt">'chá'</span>)
+'chá para dois'
+</pre></div>
+</div>
+</section>
+<section id="mathematics">
+<span id="tut-mathematics"></span><h2>10.6. Matemática</h2>
+<p>O módulo <a href="#library/math#module-math"><code class="docutils">math</code></a> oferece acesso às funções da biblioteca C para matemática de ponto flutuante:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> math
+<span class="k-pr">&gt;&gt;&gt; </span>math.cos(math.pi / <span class="k-num">4</span>)
+0.70710678118654757
+<span class="k-pr">&gt;&gt;&gt; </span>math.log(<span class="k-num">1024</span>, <span class="k-num">2</span>)
+10.0
+</pre></div>
+</div>
+<p>O módulo <a href="#library/random#module-random"><code class="docutils">random</code></a> fornece ferramentas para gerar seleções aleatórias:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> random
+<span class="k-pr">&gt;&gt;&gt; </span>random.choice([<span class="k-txt">'maçã'</span>, <span class="k-txt">'pera'</span>, <span class="k-txt">'banana'</span>])
+'maçã'
+<span class="k-pr">&gt;&gt;&gt; </span>random.sample(<span class="k-func">range</span>(<span class="k-num">100</span>), <span class="k-num">10</span>)   <span class="k-coment"># amostragem sem reposição</span>
+[30, 83, 16, 4, 8, 81, 41, 50, 18, 33]
+<span class="k-pr">&gt;&gt;&gt; </span>random.random()    <span class="k-coment"># ponto flutuante aleatório do intervalo [0.0, 1.0)</span>
+0.17970987693706186
+<span class="k-pr">&gt;&gt;&gt; </span>random.randrange(<span class="k-num">6</span>)    <span class="k-coment"># inteiro aleatório escolhido de range(6)</span>
+4
+</pre></div>
+</div>
+<p>O módulo <a href="#library/statistics#module-statistics"><code class="docutils">statistics</code></a> calcula as propriedades estatísticas básicas (a média, a mediana, a variação, etc.) de dados numéricos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> statistics
+<span class="k-pr">&gt;&gt;&gt; </span>dados = [<span class="k-num">2.75</span>, <span class="k-num">1.75</span>, <span class="k-num">1.25</span>, <span class="k-num">0.25</span>, <span class="k-num">0.5</span>, <span class="k-num">1.25</span>, <span class="k-num">3.5</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>statistics.mean(dados)
+1.6071428571428572
+<span class="k-pr">&gt;&gt;&gt; </span>statistics.median(dados)
+1.25
+<span class="k-pr">&gt;&gt;&gt; </span>statistics.variance(dados)
+1.3720238095238095
+</pre></div>
+</div>
+<p>O projeto SciPy &lt;https://scipy.org&gt; tem muitos outros módulos para cálculos numéricos.</p>
+</section>
+<section id="internet-access">
+<span id="tut-internet-access"></span><h2>10.7. Acesso à internet</h2>
+<p>Há diversos módulos para acesso e processamento de protocolos da internet. Dois dos mais simples são <code class="docutils">urllib.request</code> para efetuar download de dados a partir de URLs e <code class="docutils">smtplib</code> para enviar mensagens de correio eletrônico:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> urllib.request <span class="k-chave">import</span> urlopen
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">with</span> urlopen(<span class="k-txt">'https://docs.python.org/3/'</span>) <span class="k-chave">as</span> response:
+<span class="k-pr">... </span>    <span class="k-chave">for</span> line <span class="k-chave">in</span> response:
+<span class="k-pr">... </span>        line = line.decode()             <span class="k-coment"># Converte bytes para um str</span>
+<span class="k-pr">... </span>        <span class="k-chave">if</span> <span class="k-txt">'updated'</span> <span class="k-chave">in</span> line:
+<span class="k-pr">... </span>            <span class="k-func">print</span>(line.rstrip())         <span class="k-coment"># Remove nova linha ao final</span>
+<span class="k-pr">...</span>
+      Last updated on Nov 11, 2025 (20:11 UTC).
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> smtplib
+<span class="k-pr">&gt;&gt;&gt; </span>server = smtplib.SMTP(<span class="k-txt">'localhost'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>server.sendmail(<span class="k-txt">'soothsayer@example.org'</span>, <span class="k-txt">'jcaesar@example.org'</span>,
+<span class="k-pr">... </span><span class="k-txt">"""To: jcaesar@example.org</span>
+<span class="k-pr">... </span><span class="k-txt">From: soothsayer@example.org</span>
+<span class="k-pr">...</span>
+<span class="k-pr">... </span><span class="k-txt">Cuidado com os Idos de Março.</span>
+<span class="k-pr">... </span><span class="k-txt">"""</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>server.quit()
+</pre></div>
+</div>
+<p>(Note que o segundo exemplo precisa de um servidor de email rodando em localhost.)</p>
+</section>
+<section id="dates-and-times">
+<span id="tut-dates-and-times"></span><h2>10.8. Data e hora</h2>
+<p>O módulo <a href="#library/datetime#module-datetime"><code class="docutils">datetime</code></a> fornece classes para manipulação de datas e horas nas mais variadas formas. Apesar da disponibilidade de aritmética com data e hora, o foco da implementação é na extração eficiente dos membros para formatação e manipulação. O módulo também oferece objetos que levam os fusos horários em consideração.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># datas são facilmente construídas e formatadas</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> datetime <span class="k-chave">as</span> dt
+<span class="k-pr">&gt;&gt;&gt; </span>now = dt.date.today()
+<span class="k-pr">&gt;&gt;&gt; </span>now
+datetime.date(2003, 12, 2)
+<span class="k-pr">&gt;&gt;&gt; </span>now.strftime(<span class="k-txt">"%m-</span><span class="k-txt">%d</span><span class="k-txt">-%y. </span><span class="k-txt">%d</span><span class="k-txt"> %b %Y is a %A on the </span><span class="k-txt">%d</span><span class="k-txt"> day of %B."</span>)
+'12-02-03. 02 Dec 2003 is a Tuesday on the 02 day of December.'
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># datas têm suporte a matemática de calendário</span>
+<span class="k-pr">&gt;&gt;&gt; </span>birthday = date(<span class="k-num">1964</span>, <span class="k-num">7</span>, <span class="k-num">31</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>age = now - birthday
+<span class="k-pr">&gt;&gt;&gt; </span>age.days
+14368
+</pre></div>
+</div>
+</section>
+<section id="data-compression">
+<span id="tut-data-compression"></span><h2>10.9. Compressão de dados</h2>
+<p>Formatos comuns de arquivamento e compressão de dados estão disponíveis diretamente através de alguns módulos, entre eles: <code class="docutils">zlib</code>, <code class="docutils">gzip</code>, <code class="docutils">bz2</code>, <code class="docutils">lzma</code>, <code class="docutils">zipfile</code> and <code class="docutils">tarfile</code>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> zlib
+<span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">b</span><span class="k-txt">'A vaca malhada foi molhada por outra vaca molhada e malhada.'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">len</span>(s)
+60
+<span class="k-pr">&gt;&gt;&gt; </span>t = zlib.compress(s)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">len</span>(t)
+47
+<span class="k-pr">&gt;&gt;&gt; </span>zlib.decompress(t)
+b'A vaca malhada foi molhada por outra vaca molhada e malhada.'
+<span class="k-pr">&gt;&gt;&gt; </span>zlib.crc32(s)
+2444551089
+</pre></div>
+</div>
+</section>
+<section id="performance-measurement">
+<span id="tut-performance-measurement"></span><h2>10.10. Medição de desempenho</h2>
+<p>Alguns usuários de Python desenvolvem um interesse profundo pelo desempenho relativo de diferentes abordagens para o mesmo problema. Python oferece uma ferramenta de medição que esclarece essas dúvidas rapidamente.</p>
+<p>Por exemplo, pode ser tentador usar o empacotamento e desempacotamento de tuplas ao invés da abordagem tradicional de permutar os argumentos. O módulo <code class="docutils">timeit</code> rapidamente mostra uma modesta vantagem de desempenho:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> timeit <span class="k-chave">import</span> Timer
+<span class="k-pr">&gt;&gt;&gt; </span>Timer(<span class="k-txt">'t=a; a=b; b=t'</span>, <span class="k-txt">'a=1; b=2'</span>).timeit()
+0.57535828626024577
+<span class="k-pr">&gt;&gt;&gt; </span>Timer(<span class="k-txt">'a,b = b,a'</span>, <span class="k-txt">'a=1; b=2'</span>).timeit()
+0.54962537085770791
+</pre></div>
+</div>
+<p>Em contraste com a granularidade fina do módulo <code class="docutils">timeit</code>, os módulos <code class="docutils">profile</code> e <code class="docutils">pstats</code> oferecem ferramentas para identificar os trechos mais críticos em grandes blocos de código.</p>
+</section>
+<section id="quality-control">
+<span id="tut-quality-control"></span><h2>10.11. Controle de qualidade</h2>
+<p>Uma das abordagens usadas no desenvolvimento de software de alta qualidade é escrever testes para cada função à medida que é desenvolvida e executar esses testes frequentemente durante o processo de desenvolvimento.</p>
+<p>O módulo <code class="docutils">doctest</code> oferece uma ferramenta para realizar um trabalho de varredura e validação de testes escritos nas strings de documentação (docstrings) de um programa. A construção dos testes é tão simples quanto copiar uma chamada típica juntamente com seus resultados e colá-los na docstring. Isto aprimora a documentação, fornecendo ao usuário um exemplo real, e permite que o módulo doctest verifique se o código continua fiel à documentação:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">average</span>(values):
+    <span class="k-txt">"""Calcula a média aritmética da lista de números.</span>
+
+<span class="k-txt">    &gt;&gt;&gt; print(average([20, 30, 70]))</span>
+<span class="k-txt">    40.0</span>
+<span class="k-txt">    """</span>
+    <span class="k-chave">return</span> <span class="k-func">sum</span>(values) / <span class="k-func">len</span>(values)
+
+<span class="k-chave">import</span> doctest
+doctest.testmod()   <span class="k-coment"># valida automaticamente os testes incorporados</span>
+</pre></div>
+</div>
+<p>O módulo <code class="docutils">unittest</code> não é tão simples de usar quanto o módulo <code class="docutils">doctest</code>, mas permite que um conjunto muito maior de testes seja mantido em um arquivo separado:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> unittest
+
+<span class="k-chave">class</span> TestStatisticalFunctions(unittest.TestCase):
+
+    <span class="k-chave">def</span> <span class="k-func">test_average</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>.assertEqual(average([<span class="k-num">20</span>, <span class="k-num">30</span>, <span class="k-num">70</span>]), <span class="k-num">40.0</span>)
+        <span class="k-func">self</span>.assertEqual(<span class="k-func">round</span>(average([<span class="k-num">1</span>, <span class="k-num">5</span>, <span class="k-num">7</span>]), <span class="k-num">1</span>), <span class="k-num">4.3</span>)
+        <span class="k-chave">with</span> <span class="k-func">self</span>.assertRaises(<span class="k-func">ZeroDivisionError</span>):
+            average([])
+        <span class="k-chave">with</span> <span class="k-func">self</span>.assertRaises(<span class="k-func">TypeError</span>):
+            average(<span class="k-num">20</span>, <span class="k-num">30</span>, <span class="k-num">70</span>)
+
+unittest.main()  <span class="k-coment"># Chamar a partir da linha de comando invoca todos os testes</span>
+</pre></div>
+</div>
+</section>
+<section id="batteries-included">
+<span id="tut-batteries-included"></span><h2>10.12. Baterias incluídas</h2>
+<p>Python tem uma filosofia de “baterias incluídas”. Isso fica mais evidente através da sofisticação e robustez dos seus maiores pacotes. Por exemplo:</p>
+<ul>
+<li><p>Os módulos <code class="docutils">xmlrpc.client</code> e <code class="docutils">xmlrpc.server</code> tornam a implementação de chamadas remotas (remote procedure calls) em uma tarefa quase trivial. Apesar dos nomes dos módulos, nenhum conhecimento direto ou manipulação de XML é necessário.</p></li>
+<li><p>O pacote <code class="docutils">email</code> é uma biblioteca para gerenciamento de mensagens de correio eletrônico, incluindo MIME e outros baseados no <span id="index-3"></span><strong>RFC 5322</strong>. Diferente dos módulos <code class="docutils">smtplib</code> e <code class="docutils">poplib</code> que apenas enviam e recebem mensagens, o pacote de email tem um conjunto completo de ferramentas para construir ou decodificar a estrutura de mensagens complexas (incluindo anexos) e para implementação de protocolos de codificação e cabeçalhos.</p></li>
+<li><p>O pacote <a href="#library/json#module-json"><code class="docutils">json</code></a> oferece um suporte robusto para analisar este popular formato para troca de dados. O módulo <a href="#library/csv#module-csv"><code class="docutils">csv</code></a> oferece suporte para leitura e escrita direta em arquivos no formato Comma-Separated Value, comumente suportado por bancos de dados e planilhas. O processamento XML é fornecido pelos pacotes <code class="docutils">xml.etree.ElementTree</code>, <code class="docutils">xml.dom</code> e <code class="docutils">xml.sax</code>. Juntos, esses módulos e pacotes simplificam muito a troca de informações entre aplicativos Python e outras ferramentas.</p></li>
+<li><p>O módulo <code class="docutils">sqlite3</code> é um wrapper para a biblioteca de banco de dados SQLite, fornecendo um banco de dados persistente que pode ser atualizado e acessado usando sintaxe SQL ligeiramente fora do padrão.</p></li>
+<li><p>Internacionalização está disponível através de diversos módulos, como <code class="docutils">gettext</code>, <code class="docutils">locale</code>, e o pacote <code class="docutils">codecs</code>.</p></li>
+</ul>
+</section>
+</section>
+
+            <div></div>

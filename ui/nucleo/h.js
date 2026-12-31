@@ -32,5 +32,9 @@ export function desenho(s) {
 }
 export const ic = (n, s = 20, w = 1.8) =>
   desenho(`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TRACO[n]}"/></svg>`);
-export const ling = (l, s = 18) => desenho(`<svg class="ling" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${LING[l].d}</svg>`);
+// Se a linguagem tiver `arq` em temas.js, vale o arquivo; senão, o desenho próprio
+export const ling = (l, s = 18) =>
+  LING[l].arq
+    ? h('img.ling', { src: LING[l].arq, width: s, height: s, alt: '' })
+    : desenho(`<svg class="ling" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${LING[l].d}</svg>`);
 export const bt = (txt, f, cls = '', icone, extra = {}) => h('button.bt', { cls, onclick: f, ...extra }, icone && ic(icone, 17, 2), txt);

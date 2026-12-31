@@ -1,0 +1,529 @@
+<section id="data-structures">
+<span id="tut-structures"></span><h1>5. Estruturas de dados</h1>
+<p>Esse capítulo descreve algumas coisas que você já aprendeu em detalhes e adiciona algumas coisas novas também.</p>
+<section id="more-on-lists">
+<span id="tut-morelists"></span><h2>5.1. Mais sobre listas</h2>
+<p>O tipo de dado <a href="#builtins/stdtypes#typesseq-list">lista</a> tem ainda mais métodos. Aqui estão apresentados todos os métodos de objetos do tipo lista:</p>
+<dl>
+<dt class="sig">
+list.append(<em>value</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Adiciona um item ao fim da lista. Similar a <code class="docutils">a[len(a):] = [x]</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.extend(<em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Estende a lista, adicionando no fim todos os elementos do argumento iterável passado como parâmetro. Similar a <code class="docutils">a[len(a):] = iterable</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.insert(<em>index</em>, <em>value</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Insere um item em uma dada posição. O primeiro argumento é o índice do elemento antes do qual será feita a inserção, assim <code class="docutils">a.insert(0, x)</code> insere um elemento na frente da lista e <code class="docutils">a.insert(len(a), x)</code> e equivale a <code class="docutils">a.append(x)</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.remove(<em>value</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Remove o primeiro item encontrado na lista cujo valor é igual a <em>value</em>. Se não existir valor igual, uma exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.pop(<em>index=-1</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Remove o item na posição fornecida na lista e retorna. Se nenhum índice for especificado, <code class="docutils">a.pop()</code> remove e retorna o último item da lista. Levanta um <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a> se a lista estiver vazia ou o índice estiver fora do intervalo da lista.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.clear()</dt>
+<dd><p>Remove todos os itens de uma lista. Similar a <code class="docutils">del a[:]</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.index(<em>value</em>[, <em>start</em>[, <em>stop</em>]])</dt>
+<dd><p>Retorna o índice de base zero da primeira ocorrência de <em>value</em> na lista. Levanta <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se não houver tal item.</p>
+<p>Os argumentos opcionais <em>start</em> e <em>end</em> são interpretados como nas notações de fatiamento e são usados para limitar a busca para uma subsequência específica da lista. O índice retornado é calculado relativo ao começo da sequência inteira e não referente ao argumento <em>start</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.count(<em>value</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Devolve o número de vezes em que <em>value</em> aparece na lista.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.sort(<em><abbr>*</abbr></em>, <em>key=None</em>, <em>reverse=False</em>)</dt>
+<dd><p>Ordena os itens na lista (os argumentos podem ser usados para personalizar a ordenação, veja a função <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> para maiores explicações).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.reverse()</dt>
+<dd><p>Inverte a ordem dos elementos na lista.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig">
+list.copy()</dt>
+<dd><p>Devolve uma cópia rasa da lista. Similar a <code class="docutils">a[:]</code>.</p>
+</dd></dl>
+
+<p>Um exemplo que usa a maior parte dos métodos das listas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>frutas = [<span class="k-txt">'laranja'</span>, <span class="k-txt">'maçã'</span>, <span class="k-txt">'pera'</span>, <span class="k-txt">'banana'</span>, <span class="k-txt">'kiwi'</span>, <span class="k-txt">'maçã'</span>, <span class="k-txt">'banana'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>frutas.count(<span class="k-txt">'maçã'</span>)
+2
+<span class="k-pr">&gt;&gt;&gt; </span>frutas.count(<span class="k-txt">'tangerina'</span>)
+0
+<span class="k-pr">&gt;&gt;&gt; </span>frutas.index(<span class="k-txt">'banana'</span>)
+3
+<span class="k-pr">&gt;&gt;&gt; </span>frutas.index(<span class="k-txt">'banana'</span>, <span class="k-num">4</span>) <span class="k-coment"># Encontra a próxima banana iniciando da posição 4</span>
+6
+<span class="k-pr">&gt;&gt;&gt; </span>frutas.reverse()
+<span class="k-pr">&gt;&gt;&gt; </span>frutas
+['banana', 'maçã', 'kiwi', 'banana', 'pera', 'maçã', 'laranja']
+<span class="k-pr">&gt;&gt;&gt; </span>frutas.append(<span class="k-txt">'uva'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>frutas
+['banana', 'maçã', 'kiwi', 'banana', 'pera', 'maçã', 'laranja', 'uva']
+<span class="k-pr">&gt;&gt;&gt; </span>frutas.sort()
+<span class="k-pr">&gt;&gt;&gt; </span>frutas
+['maçã', 'maçã', 'banana', 'banana', 'uva', 'kiwi', 'laranja', 'pera']
+<span class="k-pr">&gt;&gt;&gt; </span>frutas.pop()
+'pera'
+</pre></div>
+</div>
+<p>Você pode ter percebido que métodos como <code class="docutils">insert</code>, <code class="docutils">remove</code> ou <code class="docutils">sort</code>, que apenas modificam a lista, não têm valor de retorno impresso – eles retornam o <code class="docutils">None</code> padrão. <a href="#tutorial/datastructures#id2">[1]</a> Isto é um princípio de design para todas as estruturas de dados mutáveis em Python.</p>
+<p>Outro aspecto que você pode notar é que nem todos os dados podem ser classificados ou comparados.  Por exemplo, <code class="docutils">[None, 'hello', 10]</code> não é ordenável porque os inteiros não podem ser comparados a strings e <code class="docutils">None</code> não pode ser comparado a outros tipos.  Além disso, há alguns tipos que não têm uma relação de ordenação definida.  Por exemplo, <code class="docutils">3+4j &lt; 5+7j</code> não é uma comparação válida.</p>
+<section id="using-lists-as-stacks">
+<span id="tut-lists-as-stacks"></span><h3>5.1.1. Usando listas como pilhas</h3>
+<p>Os métodos de lista tornam muito fácil utilizar listas como pilhas, onde o item adicionado por último é o primeiro a ser recuperado (política “último a entrar, primeiro a sair”). Para adicionar um item ao topo da pilha, use <a href="#builtins/stdtypes#list.append"><code class="docutils">append()</code></a>. Para recuperar um item do topo da pilha use <a href="#builtins/stdtypes#list.pop"><code class="docutils">pop()</code></a> sem nenhum índice. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>pilha = [<span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">5</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>pilha.append(<span class="k-num">6</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>pilha.append(<span class="k-num">7</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>pilha
+[3, 4, 5, 6, 7]
+<span class="k-pr">&gt;&gt;&gt; </span>pilha.pop()
+7
+<span class="k-pr">&gt;&gt;&gt; </span>pilha
+[3, 4, 5, 6]
+<span class="k-pr">&gt;&gt;&gt; </span>pilha.pop()
+6
+<span class="k-pr">&gt;&gt;&gt; </span>pilha.pop()
+5
+<span class="k-pr">&gt;&gt;&gt; </span>pilha
+[3, 4]
+</pre></div>
+</div>
+</section>
+<section id="using-lists-as-queues">
+<span id="tut-lists-as-queues"></span><h3>5.1.2. Usando listas como filas</h3>
+<p>Você também pode usar uma lista como uma fila, onde o primeiro item adicionado é o primeiro a ser recuperado (política “primeiro a entrar, primeiro a sair”); porém, listas não são eficientes para esta finalidade. Embora <em>appends</em> e <em>pops</em> no final da lista sejam rápidos, fazer <em>inserts</em> ou <em>pops</em> no início da lista é lento (porque todos os demais elementos têm que ser deslocados). Consulte Complexidade de tempo de operações em tipos embutidos para mais informações</p>
+<p>Para implementar uma fila, use a classe <a href="#library/collections#collections.deque"><code class="docutils">collections.deque</code></a> que foi projetada para permitir <em>appends</em> e <em>pops</em> eficientes nas duas extremidades. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> collections <span class="k-chave">import</span> deque
+<span class="k-pr">&gt;&gt;&gt; </span>fila = deque([<span class="k-txt">"Erik"</span>, <span class="k-txt">"João"</span>, <span class="k-txt">"Miguel"</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>fila.append(<span class="k-txt">"Tiago"</span>)            <span class="k-coment"># Tiago chega</span>
+<span class="k-pr">&gt;&gt;&gt; </span>fila.append(<span class="k-txt">"George"</span>)           <span class="k-coment"># George chega</span>
+<span class="k-pr">&gt;&gt;&gt; </span>fila.popleft()                  <span class="k-coment"># O primeiro a chegar agora sai</span>
+'Erik'
+<span class="k-pr">&gt;&gt;&gt; </span>fila.popleft()                  <span class="k-coment"># O segundo a chegar agora sai</span>
+'João'
+<span class="k-pr">&gt;&gt;&gt; </span>fila                            <span class="k-coment"># A fila restante na ordem de chegada</span>
+deque(['Miguel', 'Tiago', 'George'])
+</pre></div>
+</div>
+</section>
+<section id="list-comprehensions">
+<span id="tut-listcomps"></span><h3>5.1.3. Compreensões de lista</h3>
+<p>Compreensões de lista fornece uma maneira concisa de criar uma lista. Aplicações comuns são criar novas listas onde cada elemento é o resultado de alguma operação aplicada a cada elemento de outra sequência ou iterável, ou criar uma subsequência de elementos que satisfaçam uma certa condição. (N.d.T. o termo original em inglês é <em>list comprehensions</em>, muito utilizado no Brasil; também se usa a abreviação <em>listcomp</em>).</p>
+<p>Por exemplo, suponha que queremos criar uma lista de quadrados, assim:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>quadrados = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">10</span>):
+<span class="k-pr">... </span>    quadrados.append(x**<span class="k-num">2</span>)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>quadrados
+[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+</pre></div>
+</div>
+<p>Note que isto cria (ou sobrescreve) uma variável chamada <code class="docutils">x</code> que ainda existe após o término do laço. Podemos calcular a lista dos quadrados sem qualquer efeito colateral usando:</p>
+<div class="py"><div><pre>quadrados = <span class="k-func">list</span>(<span class="k-func">map</span>(<span class="k-chave">lambda</span> x: x**<span class="k-num">2</span>, <span class="k-func">range</span>(<span class="k-num">10</span>)))
+</pre></div>
+</div>
+<p>ou, de maneira equivalente:</p>
+<div class="py"><div><pre>quadrados = [x**<span class="k-num">2</span> <span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">10</span>)]
+</pre></div>
+</div>
+<p>que é mais conciso e legível.</p>
+<p>Um compreensão de lista consiste de um par de colchetes contendo uma expressão seguida de uma cláusula <code class="docutils">for</code>, e então zero ou mais cláusulas <code class="docutils">for</code> ou <code class="docutils">if</code>. O resultado será uma nova lista resultante da avaliação da expressão no contexto das cláusulas <code class="docutils">for</code> e <code class="docutils">if</code>. Por exemplo, essa compreensão combina os elementos de duas listas se eles forem diferentes:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>[(x, y) <span class="k-chave">for</span> x <span class="k-chave">in</span> [<span class="k-num">1</span>,<span class="k-num">2</span>,<span class="k-num">3</span>] <span class="k-chave">for</span> y <span class="k-chave">in</span> [<span class="k-num">3</span>,<span class="k-num">1</span>,<span class="k-num">4</span>] <span class="k-chave">if</span> x != y]
+[(1, 3), (1, 4), (2, 3), (2, 1), (2, 4), (3, 1), (3, 4)]
+</pre></div>
+</div>
+<p>e é equivalente a:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>combos = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> x <span class="k-chave">in</span> [<span class="k-num">1</span>,<span class="k-num">2</span>,<span class="k-num">3</span>]:
+<span class="k-pr">... </span>    <span class="k-chave">for</span> y <span class="k-chave">in</span> [<span class="k-num">3</span>,<span class="k-num">1</span>,<span class="k-num">4</span>]:
+<span class="k-pr">... </span>        <span class="k-chave">if</span> x != y:
+<span class="k-pr">... </span>            combos.append((x, y))
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>combos
+[(1, 3), (1, 4), (2, 3), (2, 1), (2, 4), (3, 1), (3, 4)]
+</pre></div>
+</div>
+<p>Note como a ordem das instruções <code class="docutils">for</code> e <code class="docutils">if</code> é a mesma em ambos os trechos.</p>
+<p>Se a expressão é uma tupla (ex., <code class="docutils">(x, y)</code> no exemplo anterior), ela deve ser inserida entre parênteses.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>vec = [-<span class="k-num">4</span>, -<span class="k-num">2</span>, <span class="k-num">0</span>, <span class="k-num">2</span>, <span class="k-num">4</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># cria uma nova lista com os valores dobrados</span>
+<span class="k-pr">&gt;&gt;&gt; </span>[x*<span class="k-num">2</span> <span class="k-chave">for</span> x <span class="k-chave">in</span> vec]
+[-8, -4, 0, 4, 8]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># filtra a lista para excluir números negativos</span>
+<span class="k-pr">&gt;&gt;&gt; </span>[x <span class="k-chave">for</span> x <span class="k-chave">in</span> vec <span class="k-chave">if</span> x &gt;= <span class="k-num">0</span>]
+[0, 2, 4]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># aplica uma função para todos os elementos</span>
+<span class="k-pr">&gt;&gt;&gt; </span>[<span class="k-func">abs</span>(x) <span class="k-chave">for</span> x <span class="k-chave">in</span> vec]
+[4, 2, 0, 2, 4]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># chama um método em cada elemento</span>
+<span class="k-pr">&gt;&gt;&gt; </span>frutafresca = [<span class="k-txt">'  banana'</span>, <span class="k-txt">'  baga-de-logan '</span>, <span class="k-txt">'maracujá  '</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>[arma.strip() <span class="k-chave">for</span> arma <span class="k-chave">in</span> frutafresca]
+['banana', 'baga-de-logan', 'maracujá']
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># cria uma lista de tuplas de 2 elementos como (número, quadrado)</span>
+<span class="k-pr">&gt;&gt;&gt; </span>[(x, x**<span class="k-num">2</span>) <span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">6</span>)]
+[(0, 0), (1, 1), (2, 4), (3, 9), (4, 16), (5, 25)]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># a tupla deve estar entre parênteses, do contrário um erro é levantado</span>
+<span class="k-pr">&gt;&gt;&gt; </span>[x, x**<span class="k-num">2</span> <span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">6</span>)]
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1
+    [x, x**<span class="k-num">2</span> <span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">6</span>)]
+     ^^^^^^^
+<span class="k-erro">SyntaxError</span>: did you forget parentheses around the comprehension target?
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># achatamento de uma lista usando uma compreensão de lista com dois 'for'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>vec = [[<span class="k-num">1</span>,<span class="k-num">2</span>,<span class="k-num">3</span>], [<span class="k-num">4</span>,<span class="k-num">5</span>,<span class="k-num">6</span>], [<span class="k-num">7</span>,<span class="k-num">8</span>,<span class="k-num">9</span>]]
+<span class="k-pr">&gt;&gt;&gt; </span>[num <span class="k-chave">for</span> elem <span class="k-chave">in</span> vec <span class="k-chave">for</span> num <span class="k-chave">in</span> elem]
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+</pre></div>
+</div>
+<p>Compreensões de lista podem conter expressões complexas e funções aninhadas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> math <span class="k-chave">import</span> pi
+<span class="k-pr">&gt;&gt;&gt; </span>[<span class="k-func">str</span>(<span class="k-func">round</span>(pi, i)) <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">1</span>, <span class="k-num">6</span>)]
+['3.1', '3.14', '3.142', '3.1416', '3.14159']
+</pre></div>
+</div>
+</section>
+<section id="nested-list-comprehensions">
+<h3>5.1.4. Compreensões de lista aninhadas</h3>
+<p>A expressão inicial em uma compreensão de lista pode ser qualquer expressão arbitrária, incluindo outra compreensão de lista.</p>
+<p>Observe este exemplo de uma matriz 3x4 implementada como uma lista de 3 listas de comprimento 4:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>matriz = [
+<span class="k-pr">... </span>    [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>],
+<span class="k-pr">... </span>    [<span class="k-num">5</span>, <span class="k-num">6</span>, <span class="k-num">7</span>, <span class="k-num">8</span>],
+<span class="k-pr">... </span>    [<span class="k-num">9</span>, <span class="k-num">10</span>, <span class="k-num">11</span>, <span class="k-num">12</span>],
+<span class="k-pr">... </span>]
+</pre></div>
+</div>
+<p>A compreensão de lista abaixo transpõe as linhas e colunas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>[[linha[i] <span class="k-chave">for</span> linha <span class="k-chave">in</span> matriz] <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">4</span>)]
+[[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
+</pre></div>
+</div>
+<p>Como vimos na seção anterior, a compreensão de lista interna é computada no contexto da cláusula <code class="docutils">for</code> seguinte, portanto o exemplo acima equivale a:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>transposta = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">4</span>):
+<span class="k-pr">... </span>    transposta.append([row[i] <span class="k-chave">for</span> linha <span class="k-chave">in</span> matriz])
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>transposta
+[[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
+</pre></div>
+</div>
+<p>e isso, por sua vez, faz o mesmo que isto:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>transposta = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">4</span>):
+<span class="k-pr">... </span>    <span class="k-coment"># as 3 linhas a seguir implementam uma compreensão de lista aninhada</span>
+<span class="k-pr">... </span>    linha_transposta = []
+<span class="k-pr">... </span>    <span class="k-chave">for</span> linha <span class="k-chave">in</span> matriz:
+<span class="k-pr">... </span>        linha_transposta.append(linha[i])
+<span class="k-pr">... </span>    transposta.append(linha_transposta)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>transposta
+[[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
+</pre></div>
+</div>
+<p>Na prática, você deve dar preferência a funções embutidas em vez de instruções complexas. A função <a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> resolve muito bem este caso de uso:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">zip</span>(*matriz))
+[(1, 5, 9), (2, 6, 10), (3, 7, 11), (4, 8, 12)]
+</pre></div>
+</div>
+<p>Veja <a href="#tutorial/controlflow#tut-unpacking-arguments">Desempacotando listas de argumentos</a> para entender o uso do asterisco neste exemplo.</p>
+</section>
+</section>
+<section id="the-del-statement">
+<span id="tut-del"></span><h2>5.2. A instrução <code class="docutils">del</code></h2>
+<p>Existe uma maneira de remover um item de uma lista usando seu índice no lugar do seu valor: a instrução <code class="docutils">del</code>. Ela difere do método <a href="#builtins/stdtypes#list.pop"><code class="docutils">pop()</code></a> que devolve um valor. A instrução <code class="docutils">del</code> pode também ser utilizada para remover fatias de uma lista ou limpar a lista inteira (que fizemos antes atribuindo uma lista vazia à fatia <code class="docutils">a[:]</code>). Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = [-<span class="k-num">1</span>, <span class="k-num">1</span>, <span class="k-num">66.25</span>, <span class="k-num">333</span>, <span class="k-num">333</span>, <span class="k-num">1234.5</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">del</span> a[<span class="k-num">0</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>a
+[1, 66.25, 333, 333, 1234.5]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">del</span> a[<span class="k-num">2</span>:<span class="k-num">4</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>a
+[1, 66.25, 1234.5]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">del</span> a[:]
+<span class="k-pr">&gt;&gt;&gt; </span>a
+[]
+</pre></div>
+</div>
+<p><code class="docutils">del</code> também pode ser usado para remover totalmente uma variável:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">del</span> a
+</pre></div>
+</div>
+<p>Referenciar a variável <code class="docutils">a</code> depois de sua remoção constitui erro (pelo menos até que seja feita uma nova atribuição para ela). Encontraremos outros usos para a instrução <code class="docutils">del</code> mais tarde.</p>
+</section>
+<section id="tuples-and-sequences">
+<span id="tut-tuples"></span><h2>5.3. Tuplas e Sequências</h2>
+<p>Vimos que listas e strings têm muitas propriedades em comum, como indexação e operações de fatiamento. Elas são dois exemplos de <em>sequências</em> (veja <a href="#builtins/stdtypes#typesseq">Tipos sequências — list, tuple, range</a>). Como Python é uma linguagem em evolução, outros tipos de sequências podem ser adicionados. Existe ainda um outro tipo de sequência padrão na linguagem: a <em>tupla</em>.</p>
+<p>Uma tupla consiste em uma sequência de valores separados por vírgulas, por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>t = <span class="k-num">12345</span>, <span class="k-num">54321</span>, <span class="k-txt">'olá!'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>t[<span class="k-num">0</span>]
+12345
+<span class="k-pr">&gt;&gt;&gt; </span>t
+(12345, 54321, 'olá!')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Tuplas pode ser aninhadas:</span>
+<span class="k-pr">&gt;&gt;&gt; </span>u = t, (<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">5</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>u
+((12345, 54321, 'olá!'), (1, 2, 3, 4, 5))
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Tuplas são imutáveis:</span>
+<span class="k-pr">&gt;&gt;&gt; </span>t[<span class="k-num">0</span>] = <span class="k-num">88888</span>
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">TypeError</span>: 'tuple' object does not support item assignment
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># mas elas podem conter objetos mutáveis:</span>
+<span class="k-pr">&gt;&gt;&gt; </span>v = ([<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>], [<span class="k-num">3</span>, <span class="k-num">2</span>, <span class="k-num">1</span>])
+<span class="k-pr">&gt;&gt;&gt; </span>v
+([1, 2, 3], [3, 2, 1])
+</pre></div>
+</div>
+<p>Como você pode ver no trecho acima, na saída do console as tuplas são sempre envolvidas por parênteses, assim tuplas aninhadas podem ser lidas corretamente. Na criação, tuplas podem ser envolvidas ou não por parênteses, desde que o contexto não exija os parênteses (como no caso da tupla dentro de uma expressão maior). Não é possível atribuir itens individuais de uma tupla, contudo é possível criar tuplas que contenham objetos mutáveis, como listas.</p>
+<p>Apesar de tuplas serem similares a listas, elas são frequentemente utilizadas em situações diferentes e com propósitos distintos. Tuplas são <a href="#glossary#term-immutable">imutáveis</a>, e usualmente contém uma sequência heterogênea de elementos que são acessados via desempacotamento (ver a seguir nessa seção) ou índice (ou mesmo por um atributo no caso de <a href="#library/collections#collections.namedtuple"><code class="docutils">namedtuples</code></a>). Listas são <a href="#glossary#term-mutable">mutáveis</a>, e seus elementos geralmente são homogêneos e são acessados iterando sobre a lista.</p>
+<p>Um problema especial é a criação de tuplas contendo 0 ou 1 itens: a sintaxe usa certos truques para acomodar estes casos. Tuplas vazias são construídas por um par de parênteses vazios; uma tupla unitária é construída por um único valor seguido de uma vírgula (não basta colocar um único valor entre parênteses). Feio, mas funciona. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>vazio = ()
+<span class="k-pr">&gt;&gt;&gt; </span>unitário = <span class="k-txt">'olá'</span>, <span class="k-coment"># &lt;!- note a vírgula ao final</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">len</span>(vazio)
+0
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">len</span>(unitário)
+1
+<span class="k-pr">&gt;&gt;&gt; </span>unitário
+('olá',)
+</pre></div>
+</div>
+<p>A instrução <code class="docutils">t = 12345, 54321, 'bom dia!'</code> é um exemplo de <em>empacotamento de tupla</em>: os valores <code class="docutils">12345</code>, <code class="docutils">54321</code> e <code class="docutils">'bom dia!'</code> são empacotados em uma tupla. A operação inversa também é possível:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x, y, z = t
+</pre></div>
+</div>
+<p>Isso é chamado, apropriadamente, de <em>desempacotamento de sequência</em> e funciona para qualquer sequência no lado direito. O desempacotamento de sequência requer que haja tantas variáveis no lado esquerdo do sinal de igual, quanto existem de elementos na sequência. Observe que a atribuição múltipla é, na verdade, apenas uma combinação de empacotamento de tupla e desempacotamento de sequência.</p>
+</section>
+<section id="sets">
+<span id="tut-sets"></span><h2>5.4. Conjuntos</h2>
+<p>Python também inclui um tipo de dados para <a href="#builtins/stdtypes#types-set">conjuntos</a>, chamado <code class="docutils">set</code>. Um conjunto é uma coleção desordenada de elementos, sem elementos repetidos. Usos comuns para conjuntos incluem a verificação eficiente da existência de objetos e a eliminação de itens duplicados. Conjuntos também suportam operações matemáticas como união, interseção, diferença e diferença simétrica.</p>
+<p>Chaves ou a função <a href="#builtins/stdtypes#set"><code class="docutils">set()</code></a> podem ser usados para criar conjuntos. Note: para criar um conjunto vazio você precisa usar <code class="docutils">set()</code>, não <code class="docutils">{}</code>; este último cria um dicionário vazio, uma estrutura de dados que discutiremos na próxima seção.</p>
+<p>Como os conjuntos não são ordenados, iterá-los ou imprimi-los pode produzir os elementos em uma ordem diferente da esperada.</p>
+<p>Uma pequena demonstração:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>cesta = {<span class="k-txt">'maçã'</span>, <span class="k-txt">'laranja'</span>, <span class="k-txt">'maçã'</span>, <span class="k-txt">'pera'</span>, <span class="k-txt">'laranja'</span>, <span class="k-txt">'banana'</span>}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(cesta)                       <span class="k-coment"># mostra que itens duplicados foram removidos</span>
+{'laranja', 'banana', 'pera', 'maçã'}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'laranja'</span> <span class="k-chave">in</span> cesta                 <span class="k-coment"># teste de pertinência rápido</span>
+True
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'crabgrass'</span> <span class="k-chave">in</span> cesta
+False
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Demonstra operações de conjunto em letras únicas de duas palavras</span>
+<span class="k-pr">&gt;&gt;&gt;</span>
+<span class="k-pr">&gt;&gt;&gt; </span>a = <span class="k-func">set</span>(<span class="k-txt">'abracadabra'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>b = <span class="k-func">set</span>(<span class="k-txt">'alacazam'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>a                                  <span class="k-coment"># letras únicas em a</span>
+{'a', 'r', 'b', 'c', 'd'}
+<span class="k-pr">&gt;&gt;&gt; </span>a - b                              <span class="k-coment"># letras em a, mas não em b</span>
+{'r', 'd', 'b'}
+<span class="k-pr">&gt;&gt;&gt; </span>a | b                              <span class="k-coment"># letras em a ou em b ou ambos</span>
+{'a', 'c', 'r', 'd', 'b', 'm', 'z', 'l'}
+<span class="k-pr">&gt;&gt;&gt; </span>a &amp; b                              <span class="k-coment"># letras em ambos a e b</span>
+{'a', 'c'}
+<span class="k-pr">&gt;&gt;&gt; </span>a ^ b                              <span class="k-coment"># letras em a ou b, mas não em ambos</span>
+{'r', 'd', 'b', 'm', 'z', 'l'}
+</pre></div>
+</div>
+<p>Da mesma forma que <a href="#tutorial/datastructures#tut-listcomps">compreensão de listas</a>, compreensões de conjunto também são suportadas:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = {x <span class="k-chave">for</span> x <span class="k-chave">in</span> <span class="k-txt">'abracadabra'</span> <span class="k-chave">if</span> x <span class="k-chave">not</span> <span class="k-chave">in</span> <span class="k-txt">'abc'</span>}
+<span class="k-pr">&gt;&gt;&gt; </span>a
+{'r', 'd'}
+</pre></div>
+</div>
+</section>
+<section id="dictionaries">
+<span id="tut-dictionaries"></span><h2>5.5. Dicionários</h2>
+<p>Outra estrutura de dados embutida muito útil em Python é o <em>dicionário</em>, cujo tipo é <code class="docutils">dict</code> (ver <a href="#builtins/stdtypes#typesmapping">Tipo mapeamento — dict</a>). Dicionários são também chamados de “memória associativa” ou “vetor associativo” em outras linguagens. Diferente de sequências que são indexadas por inteiros, dicionários são indexados por chaves (<em>keys</em>), que podem ser de qualquer tipo imutável (como strings e inteiros). Tuplas também podem ser chaves se contiverem apenas strings, inteiros ou outras tuplas. Se a tupla contiver, direta ou indiretamente, qualquer valor mutável, não poderá ser chave. Listas não podem ser usadas como chaves porque podem ser modificadas <em>internamente</em> pela atribuição em índices ou fatias, e por métodos como <a href="#builtins/stdtypes#list.append"><code class="docutils">append()</code></a> e <a href="#builtins/stdtypes#list.extend"><code class="docutils">extend()</code></a>.</p>
+<p>Um bom modelo mental é imaginar um dicionário como um conjunto não-ordenado de pares <em>chave:valor</em>, onde as chaves são únicas em uma dada instância do dicionário. Dicionários são delimitados por chaves: <code class="docutils">{}</code>, e contém uma lista de pares chave:valor separada por vírgulas. Dessa forma também será exibido o conteúdo de um dicionário no console do Python. O dicionário vazio é <code class="docutils">{}</code>.</p>
+<p>As principais operações em um dicionário são armazenar e recuperar valores a partir de chaves. Também é possível remover um par <em>chave:valor</em> com o comando <code class="docutils">del</code>. Se você armazenar um valor utilizando uma chave já presente, o antigo valor será substituído pelo novo.</p>
+<p>Extrair um valor para uma chave inexistente por meio de um índice (<code class="docutils">d[key]</code>) levanta <a href="#builtins/exceptions#KeyError"><code class="docutils">KeyError</code></a>. Para evitar esse erro ao tentar acessar uma chave possivelmente inexistente, use o método <a href="#builtins/stdtypes#dict.get"><code class="docutils">get()</code></a>, que retorna <code class="docutils">None</code> (ou um valor padrão especificado) se a chave não estiver no dicionário.</p>
+<p>Executar <code class="docutils">list(d)</code> em um dicionário devolve a lista de todas as chaves presentes no dicionário, na ordem de inserção (se desejar ordená-las basta usar a função <code class="docutils">sorted(d)</code>). Para verificar a existência de uma chave, use o operador <code class="docutils">in</code>.</p>
+<p>A seguir, um exemplo de uso do dicionário:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>tel = {<span class="k-txt">'jack'</span>: <span class="k-num">4098</span>, <span class="k-txt">'sape'</span>: <span class="k-num">4139</span>}
+<span class="k-pr">&gt;&gt;&gt; </span>tel[<span class="k-txt">'guido'</span>] = <span class="k-num">4127</span>
+<span class="k-pr">&gt;&gt;&gt; </span>tel
+{'jack': 4098, 'sape': 4139, 'guido': 4127}
+<span class="k-pr">&gt;&gt;&gt; </span>tel[<span class="k-txt">'jack'</span>]
+4098
+<span class="k-pr">&gt;&gt;&gt; </span>tel[<span class="k-txt">'irv'</span>]
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+<span class="k-erro">KeyError</span>: 'irv'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(tel.get(<span class="k-txt">'irv'</span>))
+None
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">del</span> tel[<span class="k-txt">'sape'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>tel[<span class="k-txt">'irv'</span>] = <span class="k-num">4127</span>
+<span class="k-pr">&gt;&gt;&gt; </span>tel
+{'jack': 4098, 'guido': 4127, 'irv': 4127}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(tel)
+['jack', 'guido', 'irv']
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sorted</span>(tel)
+['guido', 'irv', 'jack']
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'guido'</span> <span class="k-chave">in</span> tel
+True
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'jack'</span> <span class="k-chave">not</span> <span class="k-chave">in</span> tel
+False
+</pre></div>
+</div>
+<p>O construtor <a href="#builtins/stdtypes#dict"><code class="docutils">dict()</code></a> produz dicionários diretamente de sequências de pares chave-valor:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dict</span>([(<span class="k-txt">'sape'</span>, <span class="k-num">4139</span>), (<span class="k-txt">'guido'</span>, <span class="k-num">4127</span>), (<span class="k-txt">'jack'</span>, <span class="k-num">4098</span>)])
+{'sape': 4139, 'guido': 4127, 'jack': 4098}
+</pre></div>
+</div>
+<p>Além disso, as compreensões de dicionários podem ser usadas para criar dicionários a partir de expressões arbitrárias de chave e valor:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>{x: x**<span class="k-num">2</span> <span class="k-chave">for</span> x <span class="k-chave">in</span> (<span class="k-num">2</span>, <span class="k-num">4</span>, <span class="k-num">6</span>)}
+{2: 4, 4: 16, 6: 36}
+</pre></div>
+</div>
+<p>Quando chaves são strings simples, é mais fácil especificar os pares usando argumentos nomeados no construtor:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dict</span>(sape=<span class="k-num">4139</span>, guido=<span class="k-num">4127</span>, jack=<span class="k-num">4098</span>)
+{'sape': 4139, 'guido': 4127, 'jack': 4098}
+</pre></div>
+</div>
+</section>
+<section id="looping-techniques">
+<span id="tut-loopidioms"></span><h2>5.6. Técnicas de iteração</h2>
+<p>Ao iterar sobre dicionários, a chave e o valor correspondente podem ser obtidos simultaneamente usando o método <a href="#builtins/stdtypes#dict.items"><code class="docutils">items()</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>cavaleiros = {<span class="k-txt">'gallahad'</span>: <span class="k-txt">'o puro'</span>, <span class="k-txt">'robin'</span>: <span class="k-txt">'o bravo'</span>}
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> k, v <span class="k-chave">in</span> cavaleiros.items():
+<span class="k-pr">... </span>    <span class="k-func">print</span>(k, v)
+<span class="k-pr">...</span>
+gallahad o puro
+robin o bravo
+</pre></div>
+</div>
+<p>Ao iterar sobre sequências, a posição e o valor correspondente podem ser obtidos simultaneamente usando a função <a href="#builtins/functions#enumerate"><code class="docutils">enumerate()</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i, v <span class="k-chave">in</span> <span class="k-func">enumerate</span>([<span class="k-txt">'jogo'</span>, <span class="k-txt">'da'</span>, <span class="k-txt">'velha'</span>]):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(i, v)
+<span class="k-pr">...</span>
+0 jogo
+1 da
+2 velha
+</pre></div>
+</div>
+<p>Para percorrer duas ou mais sequências ao mesmo tempo, as entradas podem ser pareadas com a função <a href="#builtins/functions#zip"><code class="docutils">zip()</code></a>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>perguntas = [<span class="k-txt">'Nome'</span>, <span class="k-txt">'Missão'</span>, <span class="k-txt">'Cor favorita'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>respostas = [<span class="k-txt">'Lancelot'</span>, <span class="k-txt">'o santo graal'</span>, <span class="k-txt">'azul'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> q, a <span class="k-chave">in</span> <span class="k-func">zip</span>(perguntas, respostas):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'</span><span class="k-txt">{0}</span><span class="k-txt">? É </span><span class="k-txt">{1}</span><span class="k-txt">.'</span>.format(q, a))
+<span class="k-pr">...</span>
+Nome? É Lancelot.
+Missão? É o santo graal.
+Cor favorita? É azul.
+</pre></div>
+</div>
+<p>Para percorrer uma sequência em ordem inversa, chame a função <a href="#builtins/functions#reversed"><code class="docutils">reversed()</code></a> com a sequência na ordem original.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">reversed</span>(<span class="k-func">range</span>(<span class="k-num">1</span>, <span class="k-num">10</span>, <span class="k-num">2</span>)):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(i)
+<span class="k-pr">...</span>
+9
+7
+5
+3
+1
+</pre></div>
+</div>
+<p>Para percorrer uma sequência de maneira ordenada, use a função <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a>, que retorna uma lista ordenada com os itens, mantendo a sequência original inalterada.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>cesta = [<span class="k-txt">'maçã'</span>, <span class="k-txt">'laranja'</span>, <span class="k-txt">'maçã'</span>, <span class="k-txt">'pera'</span>, <span class="k-txt">'laranja'</span>, <span class="k-txt">'banana'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">sorted</span>(cesta):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(i)
+<span class="k-pr">...</span>
+maçã
+maçã
+banana
+laranja
+laranja
+pera
+</pre></div>
+</div>
+<p>Usar <a href="#builtins/stdtypes#set"><code class="docutils">set()</code></a> em uma sequência elimina elementos duplicados. O uso de <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> em combinação com <code class="docutils">set()</code> sobre uma sequência é uma maneira idiomática de fazer um loop sobre elementos exclusivos da sequência na ordem de classificação.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>cesta = [<span class="k-txt">'maçã'</span>, <span class="k-txt">'laranja'</span>, <span class="k-txt">'maçã'</span>, <span class="k-txt">'pera'</span>, <span class="k-txt">'laranja'</span>, <span class="k-txt">'banana'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">sorted</span>(cesta):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(i)
+<span class="k-pr">...</span>
+maçã
+maçã
+banana
+laranja
+laranja
+pera
+</pre></div>
+</div>
+<p>Às vezes é tentador alterar uma lista enquanto você itera sobre ela; porém, costuma ser mais simples e seguro criar uma nova lista.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> math
+<span class="k-pr">&gt;&gt;&gt; </span>dados_brutos = [<span class="k-num">56.2</span>, <span class="k-func">float</span>(<span class="k-txt">'NaN'</span>), <span class="k-num">51.7</span>, <span class="k-num">55.3</span>, <span class="k-num">52.5</span>, <span class="k-func">float</span>(<span class="k-txt">'NaN'</span>), <span class="k-num">47.8</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>dados_filtrados = []
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> valor <span class="k-chave">in</span> dados_brutos:
+<span class="k-pr">... </span>    <span class="k-chave">if</span> <span class="k-chave">not</span> math.isnan(value):
+<span class="k-pr">... </span>        dados_filtrados.append(valor)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>dados_filtrados
+[56.2, 51.7, 55.3, 52.5, 47.8]
+</pre></div>
+</div>
+</section>
+<section id="more-on-conditions">
+<span id="tut-conditions"></span><h2>5.7. Mais sobre condições</h2>
+<p>As condições de controle usadas nas instruções <code class="docutils">while</code> e <code class="docutils">if</code> podem conter quaisquer operadores, não apenas comparações.</p>
+<p>Os operadores de comparação <code class="docutils">in</code> e <code class="docutils">not in</code> fazem testes de inclusão que determinam se um valor está (ou não está) em um contêiner. Os operadores <code class="docutils">is</code> e <code class="docutils">is not</code> comparam se dois objetos são realmente o mesmo objeto.  Todos os operadores de comparação possuem a mesma prioridade, que é menor que a prioridade de todos os operadores numéricos.</p>
+<p>Comparações podem ser encadeadas: Por exemplo <code class="docutils">a &lt; b == c</code> testa se <code class="docutils">a</code> é menor que <code class="docutils">b</code> e também se <code class="docutils">b</code> é igual a <code class="docutils">c</code>.</p>
+<p>Comparações podem ser combinadas através de operadores booleanos <code class="docutils">and</code> e <code class="docutils">or</code>, e o resultado de uma comparação (ou de qualquer outra expressão), pode ter seu valor booleano negado através de <code class="docutils">not</code>. Estes possuem menor prioridade que os demais operadores de comparação. Entre eles, <code class="docutils">not</code> é o de maior prioridade e <code class="docutils">or</code> o de menor. Dessa forma, a condição <code class="docutils">A and not B or C</code> é equivalente a <code class="docutils">(A and (not B)) or C</code>. Naturalmente, parênteses podem ser usados para expressar o agrupamento desejado.</p>
+<p>Os operadores booleanos <code class="docutils">and</code> e <code class="docutils">or</code> são operadores <em>curto-circuito</em>: seus argumentos são avaliados da esquerda para a direita, e a avaliação encerra quando o resultado é determinado. Por exemplo, se <code class="docutils">A</code> e <code class="docutils">C</code> são expressões verdadeiras, mas <code class="docutils">B</code> é falsa, então <code class="docutils">A and B and C</code> não chega a avaliar a expressão <code class="docutils">C</code>. Em geral, quando usado sobre valores genéricos e não como booleanos, o valor do resultado de um operador curto-circuito é o último valor avaliado na expressão.</p>
+<p>É possível atribuir o resultado de uma comparação ou outra expressão booleana para uma variável. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>string1, string2, string3 = <span class="k-txt">''</span>, <span class="k-txt">'Trondheim'</span>, <span class="k-txt">'Hammer Dance'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>non_null = string1 <span class="k-chave">or</span> string2 <span class="k-chave">or</span> string3
+<span class="k-pr">&gt;&gt;&gt; </span>non_null
+'Trondheim'
+</pre></div>
+</div>
+<p>Observe que no Python, ao contrário de C, a atribuição dentro de expressões deve ser feita explicitamente com o operador morsa <code class="docutils">:=</code>. Isso evita uma classe comum de problemas encontrados nos programas C: digitar <code class="docutils">=</code> em uma expressão quando <code class="docutils">==</code> era o planejado.</p>
+</section>
+<section id="comparing-sequences-and-other-types">
+<span id="tut-comparing"></span><h2>5.8. Comparando sequências e outros tipos</h2>
+<p>Objetos sequência podem ser comparados com outros objetos sequência, desde que o tipo das sequências seja o mesmo. A comparação utiliza a ordem lexicográfica: primeiramente os dois primeiros itens são comparados, e se diferirem isto determinará o resultado da comparação, caso contrário os próximos dois itens serão comparados, e assim por diante até que se tenha exaurido alguma das sequências. Se em uma comparação de itens, os mesmos forem também sequências (aninhadas), então é disparada recursivamente outra comparação lexicográfica. Se todos os itens da sequência forem iguais, então as sequências são ditas iguais. Se uma das sequências é uma subsequência da outra, então a subsequência é a menor. A comparação lexicográfica de strings utiliza codificação Unicode para definir a ordenação. Alguns exemplos de comparações entre sequências do mesmo tipo:</p>
+<div class="py"><div><pre>(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>)              &lt; (<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">4</span>)
+[<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>]              &lt; [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">4</span>]
+<span class="k-txt">'ABC'</span> &lt; <span class="k-txt">'C'</span> &lt; <span class="k-txt">'Pascal'</span> &lt; <span class="k-txt">'Python'</span>
+(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>)           &lt; (<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">4</span>)
+(<span class="k-num">1</span>, <span class="k-num">2</span>)                 &lt; (<span class="k-num">1</span>, <span class="k-num">2</span>, -<span class="k-num">1</span>)
+(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>)             == (<span class="k-num">1.0</span>, <span class="k-num">2.0</span>, <span class="k-num">3.0</span>)
+(<span class="k-num">1</span>, <span class="k-num">2</span>, (<span class="k-txt">'aa'</span>, <span class="k-txt">'ab'</span>))   &lt; (<span class="k-num">1</span>, <span class="k-num">2</span>, (<span class="k-txt">'abc'</span>, <span class="k-txt">'a'</span>), <span class="k-num">4</span>)
+</pre></div>
+</div>
+<p>Note que comparar objetos de tipos diferentes com <code class="docutils">&lt;</code> ou <code class="docutils">&gt;</code> é permitido desde que os objetos possuam os métodos de comparação apropriados. Por exemplo, tipos numéricos mistos são comparados de acordo com os seus valores numéricos, portanto 0 é igual a 0.0, etc. Em caso contrário, ao invés de fornecer uma ordenação arbitrária, o interpretador levantará um <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>.</p>
+<p>Notas de rodapé</p>
+<aside>
+<aside id="id2">
+[1]
+<p>Outras linguagens podem retornar o objeto modificado, o que permite encadeamento de métodos, como <code class="docutils">d-&gt;insert("a")-&gt;remove("b")-&gt;sort();</code>.</p>
+</aside>
+</aside>
+</section>
+</section>
+
+            <div></div>

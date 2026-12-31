@@ -14,6 +14,7 @@ Feito em Rust, sem anúncios, sem conta na internet e com Python de verdade embu
 - **Jornada de Python, 60 lições:** 40 de Lógica, sem código, e as 20 primeiras de Programação imperativa, já no editor.
 - **Aulas com voz e desenho:** cada lição começa com uma explicação animada, com legenda. São duas vozes, Dora e Alex.
 - **Python 3.14 embutido:** nada para instalar. Os erros aparecem em português, com o que fazer.
+- **Documentação dentro do programa:** o tutorial oficial do Python 3.14 em português e mais 16 páginas de consulta, com busca e exemplos que abrem no editor. Cada lição de código leva à página certa.
 - **Digitar junto:** as letras cinza mostram o código, e a pessoa digita por cima.
 - **Editor livre:** crie seus próprios arquivos e execute.
 - **Infantil:** 15 fases com um robô, para começar antes de ler código.
@@ -25,7 +26,7 @@ Feito em Rust, sem anúncios, sem conta na internet e com Python de verdade embu
 
 ## O que vem depois
 
-O resto da jornada de Python (até 320 lições), Git e GitHub, documentação em português dentro do programa e as jornadas de Web, Swift, Kotlin, Java, C# e Rust.
+O resto da jornada de Python (até 320 lições), Git e GitHub e as jornadas de Web, Swift, Kotlin, Java, C# e Rust.
 
 ## Privacidade e segurança
 
@@ -39,6 +40,8 @@ Mais detalhes em [PRIVACIDADE.md](PRIVACIDADE.md) e [SECURITY.md](SECURITY.md).
 ## Limites desta versão
 
 - Foi testado principalmente em um Linux virtual e por um robô que faz as 60 lições e as 15 fases. Falta testar em mais computadores e com alunos.
+- No Linux, a voz das aulas precisa dos pacotes `gstreamer1.0-plugins-base` e `gstreamer1.0-plugins-good`.
+- Uma pequena parte da documentação ainda não foi traduzida pela comunidade e aparece em inglês.
 - O Python embutido não abre janelas (tkinter) e não instala pacotes com pip.
 - O executável do Windows não tem assinatura digital, e o sistema pode avisar que ele é desconhecido.
 
@@ -69,6 +72,7 @@ Quer ajudar? Veja [CONTRIBUTING.md](CONTRIBUTING.md).
 [MIT](LICENSE). O que vem de outros projetos mantém a própria licença:
 
 - Python, pelo [Pyodide](https://pyodide.org): PSF e MPL 2.0, em `ui/py/LICENCA.txt`.
+- Documentação do Python e sua tradução: licença PSF, em `ui/doc/LICENCA.txt`.
 - Vozes geradas com o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M): Apache 2.0.
 - Fontes Inter e JetBrains Mono: OFL, em `ui/fontes`.
 

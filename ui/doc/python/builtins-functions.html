@@ -1,0 +1,1507 @@
+<section id="built-in-functions">
+<span id="built-in-funcs"></span><h1>Funções embutidas</h1>
+<p>O interpretador do Python possui várias funções e tipos embutidos que sempre estão disponíveis. A seguir listamos todas as funções em ordem alfabética.</p>
+<table class="docutils">
+<thead>
+<tr><th colspan="4"><p>Funções embutidas</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><div>
+<div><strong>A</strong></div>
+<div><a href="#builtins/functions#abs"><code class="docutils">abs()</code></a></div>
+<div><a href="#builtins/functions#aiter"><code class="docutils">aiter()</code></a></div>
+<div><a href="#builtins/functions#all"><code class="docutils">all()</code></a></div>
+<div><a href="#builtins/functions#anext"><code class="docutils">anext()</code></a></div>
+<div><a href="#builtins/functions#any"><code class="docutils">any()</code></a></div>
+<div><a href="#builtins/functions#ascii"><code class="docutils">ascii()</code></a></div>
+<div><br></div>
+<div><strong>B</strong></div>
+<div><a href="#builtins/functions#bin"><code class="docutils">bin()</code></a></div>
+<div><a href="#builtins/functions#bool"><code class="docutils">bool()</code></a></div>
+<div><a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a></div>
+<div><a href="#builtins/functions#func-bytearray"><code class="docutils">bytearray()</code></a></div>
+<div><a href="#builtins/functions#func-bytes"><code class="docutils">bytes()</code></a></div>
+<div><br></div>
+<div><strong>C</strong></div>
+<div><a href="#builtins/functions#callable"><code class="docutils">callable()</code></a></div>
+<div><a href="#builtins/functions#chr"><code class="docutils">chr()</code></a></div>
+<div><a href="#builtins/functions#classmethod"><code class="docutils">classmethod()</code></a></div>
+<div><a href="#builtins/functions#compile"><code class="docutils">compile()</code></a></div>
+<div><a href="#builtins/functions#complex"><code class="docutils">complex()</code></a></div>
+<div><br></div>
+<div><strong>D</strong></div>
+<div><a href="#builtins/functions#delattr"><code class="docutils">delattr()</code></a></div>
+<div><a href="#builtins/functions#func-dict"><code class="docutils">dict()</code></a></div>
+<div><a href="#builtins/functions#dir"><code class="docutils">dir()</code></a></div>
+<div><a href="#builtins/functions#divmod"><code class="docutils">divmod()</code></a></div>
+<div><br></div>
+</div>
+</td>
+<td><div>
+<div><strong>E</strong></div>
+<div><a href="#builtins/functions#enumerate"><code class="docutils">enumerate()</code></a></div>
+<div><a href="#builtins/functions#eval"><code class="docutils">eval()</code></a></div>
+<div><a href="#builtins/functions#exec"><code class="docutils">exec()</code></a></div>
+<div><br></div>
+<div><strong>F</strong></div>
+<div><a href="#builtins/functions#filter"><code class="docutils">filter()</code></a></div>
+<div><a href="#builtins/functions#float"><code class="docutils">float()</code></a></div>
+<div><a href="#builtins/functions#format"><code class="docutils">format()</code></a></div>
+<div><a href="#builtins/functions#func-frozenset"><code class="docutils">frozenset()</code></a></div>
+<div><br></div>
+<div><strong>G</strong></div>
+<div><a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a></div>
+<div><a href="#builtins/functions#globals"><code class="docutils">globals()</code></a></div>
+<div><br></div>
+<div><strong>H</strong></div>
+<div><a href="#builtins/functions#hasattr"><code class="docutils">hasattr()</code></a></div>
+<div><a href="#builtins/functions#hash"><code class="docutils">hash()</code></a></div>
+<div><a href="#builtins/functions#help"><code class="docutils">help()</code></a></div>
+<div><a href="#builtins/functions#hex"><code class="docutils">hex()</code></a></div>
+<div><br></div>
+<div><strong>I</strong></div>
+<div><a href="#builtins/functions#id"><code class="docutils">id()</code></a></div>
+<div><a href="#builtins/functions#input"><code class="docutils">input()</code></a></div>
+<div><a href="#builtins/functions#int"><code class="docutils">int()</code></a></div>
+<div><a href="#builtins/functions#isinstance"><code class="docutils">isinstance()</code></a></div>
+<div><a href="#builtins/functions#issubclass"><code class="docutils">issubclass()</code></a></div>
+<div><a href="#builtins/functions#iter"><code class="docutils">iter()</code></a></div>
+</div>
+</td>
+<td><div>
+<div><strong>L</strong></div>
+<div><a href="#builtins/functions#len"><code class="docutils">len()</code></a></div>
+<div><a href="#builtins/functions#func-list"><code class="docutils">list()</code></a></div>
+<div><a href="#builtins/functions#locals"><code class="docutils">locals()</code></a></div>
+<div><br></div>
+<div><strong>M</strong></div>
+<div><a href="#builtins/functions#map"><code class="docutils">map()</code></a></div>
+<div><a href="#builtins/functions#max"><code class="docutils">max()</code></a></div>
+<div><a href="#builtins/functions#func-memoryview"><code class="docutils">memoryview()</code></a></div>
+<div><a href="#builtins/functions#min"><code class="docutils">min()</code></a></div>
+<div><br></div>
+<div><strong>N</strong></div>
+<div><a href="#builtins/functions#next"><code class="docutils">next()</code></a></div>
+<div><br></div>
+<div><strong>O</strong></div>
+<div><a href="#builtins/functions#object"><code class="docutils">object()</code></a></div>
+<div><a href="#builtins/functions#oct"><code class="docutils">oct()</code></a></div>
+<div><a href="#builtins/functions#open"><code class="docutils">open()</code></a></div>
+<div><a href="#builtins/functions#ord"><code class="docutils">ord()</code></a></div>
+<div><br></div>
+<div><strong>P</strong></div>
+<div><a href="#builtins/functions#pow"><code class="docutils">pow()</code></a></div>
+<div><a href="#builtins/functions#print"><code class="docutils">print()</code></a></div>
+<div><a href="#builtins/functions#property"><code class="docutils">property()</code></a></div>
+<div><br></div>
+<div><br></div>
+<div><br></div>
+<div><br></div>
+</div>
+</td>
+<td><div>
+<div><strong>R</strong></div>
+<div><a href="#builtins/functions#func-range"><code class="docutils">range()</code></a></div>
+<div><a href="#builtins/functions#repr"><code class="docutils">repr()</code></a></div>
+<div><a href="#builtins/functions#reversed"><code class="docutils">reversed()</code></a></div>
+<div><a href="#builtins/functions#round"><code class="docutils">round()</code></a></div>
+<div><br></div>
+<div><strong>S</strong></div>
+<div><a href="#builtins/functions#func-set"><code class="docutils">set()</code></a></div>
+<div><a href="#builtins/functions#setattr"><code class="docutils">setattr()</code></a></div>
+<div><a href="#builtins/functions#slice"><code class="docutils">slice()</code></a></div>
+<div><a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a></div>
+<div><a href="#builtins/functions#staticmethod"><code class="docutils">staticmethod()</code></a></div>
+<div><a href="#builtins/functions#func-str"><code class="docutils">str()</code></a></div>
+<div><a href="#builtins/functions#sum"><code class="docutils">sum()</code></a></div>
+<div><a href="#builtins/functions#super"><code class="docutils">super()</code></a></div>
+<div><br></div>
+<div><strong>T</strong></div>
+<div><a href="#builtins/functions#func-tuple"><code class="docutils">tuple()</code></a></div>
+<div><a href="#builtins/functions#type"><code class="docutils">type()</code></a></div>
+<div><br></div>
+<div><strong>V</strong></div>
+<div><a href="#builtins/functions#vars"><code class="docutils">vars()</code></a></div>
+<div><br></div>
+<div><strong>Z</strong></div>
+<div><a href="#builtins/functions#zip"><code class="docutils">zip()</code></a></div>
+<div><br></div>
+<div><strong>_</strong></div>
+<div><a href="#builtins/functions#import__"><code class="docutils">__import__()</code></a></div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<dl>
+<dt class="sig" id="abs">
+abs(<em>number</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o valor absoluto de um número. O argumento pode ser um inteiro, um número de ponto flutuante ou um objeto implementando <code class="docutils">__abs__()</code>. Se o argumento é um número complexo, sua magnitude é retornada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="aiter">
+aiter(<em>async_iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um <a href="#glossary#term-asynchronous-iterator">iterador assíncrono</a> para um <a href="#glossary#term-asynchronous-iterable">iterável assíncrono</a>. Equivalente a chamar <code class="docutils">x.__aiter__()</code>.</p>
+<p>Nota: Ao contrário de <a href="#builtins/functions#iter"><code class="docutils">iter()</code></a>, <a href="#builtins/functions#aiter"><code class="docutils">aiter()</code></a> não tem uma variante de 2 argumentos.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="all">
+all(<em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se todos os elementos de <em>iterable</em> são verdadeiros (ou se <em>iterable</em> estiver vazio). Equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">all</span>(iterable):
+    <span class="k-chave">for</span> elemento <span class="k-chave">in</span> iterable:
+        <span class="k-chave">if</span> <span class="k-chave">not</span> elemento:
+            <span class="k-chave">return</span> <span class="k-chave">False</span>
+    <span class="k-chave">return</span> <span class="k-chave">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="anext">
+awaitable anext(<em>async_iterator</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+awaitable anext(<em>async_iterator</em>, <em>default</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Quando aguardado, retorna o próximo item do <a href="#glossary#term-asynchronous-iterator">iterador assíncrono</a> fornecido, ou <em>default</em> se fornecido e o iterador for <a href="#glossary#term-exhausted">esgotado</a>.</p>
+<p>Esta é a variante assíncrona do <a href="#builtins/functions#next"><code class="docutils">next()</code></a> embutido, e se comporta de forma semelhante.</p>
+<p>Isso chama o método <code class="docutils">__anext__()</code> de <em>async_iterator</em>, retornando um <a href="#glossary#term-awaitable">aguardável</a>. Ao aguardar isso, retorna o próximo valor do iterador. Se <em>default</em> for fornecido, ele será retornado se o iterador for esgotado, caso contrário, a exceção <a href="#builtins/exceptions#StopAsyncIteration"><code class="docutils">StopAsyncIteration</code></a> será levantada.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.10.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="any">
+any(<em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se algum elemento de <em>iterable</em> for verdadeiro. Se <em>iterable</em> estiver vazio, retorna <code class="docutils">False</code>. Equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">any</span>(iterable):
+    <span class="k-chave">for</span> elemento <span class="k-chave">in</span> iterable:
+        <span class="k-chave">if</span> elemento:
+            <span class="k-chave">return</span> <span class="k-chave">True</span>
+    <span class="k-chave">return</span> <span class="k-chave">False</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ascii">
+ascii(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Como <a href="#builtins/functions#repr"><code class="docutils">repr()</code></a>, retorna uma string contendo uma representação imprimível de um objeto, mas faz escape de caracteres não-ASCII na string retornada por <code class="docutils">repr()</code> usando sequências de escapes <code class="docutils">\x</code>, <code class="docutils">\u</code> ou <code class="docutils">\U</code>. Isto gera uma string similar ao que é retornado por <code class="docutils">repr()</code> no Python 2.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="bin">
+bin(<em>integer</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Converte um número inteiro para uma string de binários prefixada com “0b”. O resultado é uma expressão Python válida. Se <em>integer</em> não é um objeto Python <a href="#builtins/functions#int"><code class="docutils">int</code></a>, ele tem que definir um método <code class="docutils">__index__()</code> que devolve um inteiro. Alguns exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">bin</span>(<span class="k-num">3</span>)
+'0b11'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">bin</span>(-<span class="k-num">10</span>)
+'-0b1010'
+</pre></div>
+</div>
+<p>Se o prefixo “0b” é desejado ou não, você pode usar uma das seguintes maneiras.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(<span class="k-num">14</span>, <span class="k-txt">'#b'</span>), <span class="k-func">format</span>(<span class="k-num">14</span>, <span class="k-txt">'b'</span>)
+('0b1110', '1110')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span><span class="k-num">14</span><span class="k-txt">:</span><span class="k-txt">#b</span><span class="k-txt">}</span><span class="k-txt">'</span>, <span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span><span class="k-num">14</span><span class="k-txt">:</span><span class="k-txt">b</span><span class="k-txt">}</span><span class="k-txt">'</span>
+('0b1110', '1110')
+</pre></div>
+</div>
+<p>Veja também <code class="docutils">enum.bin()</code> para representar valores negativos como complemento de dois.</p>
+<p>Veja também <a href="#builtins/functions#format"><code class="docutils">format()</code></a> para mais informações.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="bool">
+<span class="k-chave">class</span> bool(<em>object=False</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um valor Booleano, isto é, <code class="docutils">True</code> ou <code class="docutils">False</code>. O argumento é convertido usando o <a href="#builtins/stdtypes#truth">procedimento de teste de verdade</a> padrão. Se o argumento for falso ou foi omitido, isso retorna <code class="docutils">False</code>; senão <code class="docutils">True</code>. A classe <a href="#builtins/functions#bool"><code class="docutils">bool</code></a> é uma subclasse de <a href="#builtins/functions#int"><code class="docutils">int</code></a> (veja <a href="#builtins/stdtypes#typesnumeric">Tipos numéricos — int, float, complex</a>). Ela não pode ser usada para criar outra subclasse. Suas únicas instâncias são <code class="docutils">False</code> e <code class="docutils">True</code> (veja <a href="#builtins/stdtypes#typebool">Tipo booleano - bool</a>).</p>
+<div class="versionchanged" id="index-0">
+<p>Alterado na versão 3.7: O parâmetro agora é somente-posicional</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="breakpoint">
+breakpoint(<em>*args</em>, <em>**kws</em>)</dt>
+<dd><p>Esta função coloca você no depurador no local da chamada. Especificamente, ela chama <code class="docutils">sys.breakpointhook()</code>, passando <code class="docutils">args</code> e <code class="docutils">kws</code> diretamente. Por padrão, <code class="docutils">sys.breakpointhook()</code> chama <code class="docutils">pdb.set_trace()</code> não esperando nenhum argumento. Neste caso, isso é puramente uma função de conveniência para você não precisar importar <code class="docutils">pdb</code> explicitamente ou digitar mais código para entrar no depurador. Contudo, <code class="docutils">sys.breakpointhook()</code> pode ser configurado para alguma outra função e <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a> irá automaticamente chamá-la, permitindo você ir para o depurador de sua escolha. Se <code class="docutils">sys.breakpointhook()</code> não estiver acessível, esta função vai levantar <a href="#builtins/exceptions#RuntimeError"><code class="docutils">RuntimeError</code></a>.</p>
+<p>Por padrão, o comportamento de <a href="#builtins/functions#breakpoint"><code class="docutils">breakpoint()</code></a> pode ser alterado com a variável de ambiente <span id="index-27"></span><code class="docutils">PYTHONBREAKPOINT</code>. Veja <code class="docutils">sys.breakpointhook()</code> para detalhes de uso.</p>
+<p>Observe que isso não é garantido se <code class="docutils">sys.breakpointhook()</code> tiver sido substituído.</p>
+<p>Levanta um evento de auditoria <code class="docutils">builtins.breakpoint</code> com o argumento <code class="docutils">breakpointhook</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.7.</p>
+</div>
+</dd></dl>
+
+<dl id="func-bytearray">
+<dt class="sig">
+<span class="k-chave">class</span> bytearray(<em>source=b''</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> bytearray(<em>source</em>, <em>encoding</em>, <em>errors='strict'</em>)</dt>
+<dd><p>Retorna um novo vetor de bytes. A classe <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a> é uma sequência mutável de inteiros no intervalo 0 &lt;= x &lt; 256. Ela tem a maior parte dos métodos mais comuns de sequências mutáveis, descritas em <a href="#builtins/stdtypes#typesseq-mutable">Tipos sequências mutáveis</a>, assim como a maior parte dos métodos que o tipo <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> tem, veja <a href="#builtins/stdtypes#bytes-methods">Operações com Bytes e Bytearray</a>.</p>
+<p>O parâmetro opcional <em>source</em> pode ser usado para inicializar o vetor de algumas maneiras diferentes:</p>
+<ul>
+<li><p>Se é uma <em>string</em>, você deve informar o parâmetro <em>encoding</em> (e opcionalmente, <em>errors</em>); <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray()</code></a> então converte a string para bytes usando <a href="#builtins/stdtypes#str.encode"><code class="docutils">str.encode()</code></a>.</p></li>
+<li><p>Se é um <em>inteiro</em>, o vetor terá esse tamanho e será inicializado com bytes nulos.</p></li>
+<li><p>Se é um objeto em conformidade com a interface de buffer, um buffer somente leitura do objeto será usado para inicializar o vetor de bytes.</p></li>
+<li><p>Se é um <em>iterável</em>, deve ser um iterável de inteiros no intervalo <code class="docutils">0 &lt;= x &lt; 256</code>, que serão usados como o conteúdo inicial do vetor.</p></li>
+</ul>
+<p>Sem nenhum argumento, um vetor de tamanho 0 é criado.</p>
+<p>Veja também <a href="#builtins/stdtypes#binaryseq">Tipos de sequência binária — bytes, bytearray, memoryview</a> e <a href="#builtins/stdtypes#typebytearray">Objetos Bytearray</a>.</p>
+</dd></dl>
+
+<dl id="func-bytes">
+<dt class="sig">
+<span class="k-chave">class</span> bytes(<em>source=b''</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> bytes(<em>source</em>, <em>encoding</em>, <em>errors='strict'</em>)</dt>
+<dd><p>Retorna um novo objeto “bytes” que é uma sequência imutável de inteiros no intervalo <code class="docutils">0 &lt;= x &lt; 256</code>. <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> é uma versão imutável de <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a> – tem os mesmos métodos de objetos imutáveis e o mesmo comportamento de índices e fatiamento.</p>
+<p>Consequentemente, argumentos do construtor são interpretados como os de <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray()</code></a>.</p>
+<p>Objetos bytes também podem ser criados com literais, veja Literais de string e bytes.</p>
+<p>Veja também <a href="#builtins/stdtypes#binaryseq">Tipos de sequência binária — bytes, bytearray, memoryview</a>, <a href="#builtins/stdtypes#typebytes">Objetos Bytes</a>, e <a href="#builtins/stdtypes#bytes-methods">Operações com Bytes e Bytearray</a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="callable">
+callable(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento <em>object</em> parece ser chamável, <code class="docutils">False</code> caso contrário. Se retorna <code class="docutils">True</code>, ainda é possível que a chamada falhe, mas se é <code class="docutils">False</code>, chamar <em>object</em> nunca será bem sucedido. Note que classes são chamáveis (chamar uma classe devolve uma nova instância); instâncias são chamáveis se suas classes possuem um método <code class="docutils">__call__()</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.2: Esta função foi removida na versão 3.0, mas retornou no Python 3.2.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="chr">
+chr(<em>codepoint</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna a string representando um caractere com o ponto de código Unicode especificado. Por exemplo, <code class="docutils">chr(97)</code> retorna a string <code class="docutils">'a'</code>, enquanto <code class="docutils">chr(8364)</code> retorna a string <code class="docutils">'€'</code>. É o inverso de <a href="#builtins/functions#ord"><code class="docutils">ord()</code></a>.</p>
+<p>O intervalo válido para o argumento vai de 0 até 1.114.111 (0x10FFFF na base 16). Será lançada uma exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se ele estiver fora desse intervalo.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="classmethod">
+@classmethod</dt>
+<dd><p>Transforma um método em um método de classe.</p>
+<p>Um método de classe recebe a classe como um primeiro argumento implícito, exatamente como um método de instância recebe a instância. Para declarar um método de classe, faça dessa forma:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C:
+    <span class="k-func">@classmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">f</span>(<span class="k-func">cls</span>, arg1, arg2): ...
+</pre></div>
+</div>
+<p>O termo <code class="docutils">@classmethod</code> é uma função <a href="#glossary#term-decorator">decoradora</a> – veja Definições de função para detalhes.</p>
+<p>Um método de classe pode ser chamado tanto da classe (como em <code class="docutils">C.f()</code>) quanto da instância (como em <code class="docutils">C().f()</code>). A instância é ignorada, exceto por sua classe. Se um método de classe é chamado por uma classe derivada, o objeto da classe derivada é passado como primeiro argumento implícito.</p>
+<p>Métodos de classe são diferentes de métodos estáticos em C++ ou Java. Se você quer saber desses, veja <a href="#builtins/functions#staticmethod"><code class="docutils">staticmethod()</code></a> nesta seção. Para mais informações sobre métodos de classe, consulte A hierarquia de tipos padrão.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Métodos de classe agora podem envolver outros <a href="#glossary#term-descriptor">descritores</a> tal como <a href="#builtins/functions#property"><code class="docutils">property()</code></a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Métodos de classe agora herdam os atributos do método (<code class="docutils">__module__</code>, <code class="docutils">__name__</code>, <code class="docutils">__qualname__</code>, <code class="docutils">__doc__</code> e <code class="docutils">__annotations__</code>) e têm um novo atributo <code class="docutils">__wrapped__</code>.</p>
+</div>
+<div>
+<p>Descontinuado desde a versão 3.11, removido na versão 3.13: Métodos de classe não podem mais envolver outros <a href="#glossary#term-descriptor">descritores</a> tal como <a href="#builtins/functions#property"><code class="docutils">property()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="compile">
+compile(<em>source</em>, <em>filename</em>, <em>mode</em>, <em>flags=0</em>, <em>dont_inherit=False</em>, <em>optimize=-1</em>)</dt>
+<dd><p>Compila o argumento <em>source</em> em código ou objeto AST. Objetos código podem ser executados por <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a> ou <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a>. <em>source</em> pode ser uma string normal, uma string byte, ou um objeto AST. Consulte a documentação do módulo <code class="docutils">ast</code> para saber como trabalhar com objetos AST.</p>
+<p>O argumento <em>filename</em> deve ser o arquivo de onde o código será lido; passe algum valor reconhecível se isso não foi lido de um arquivo (<code class="docutils">'&lt;string&gt;'</code> é comumente usado).</p>
+<p>O argumento <em>mode</em> especifica qual o tipo de código deve ser compilado; pode ser <code class="docutils">'exec'</code> se <em>source</em> consiste em uma sequência de instruções, <code class="docutils">'eval'</code> se consiste de uma única expressão, ou <code class="docutils">'single'</code> se consiste de uma única instrução interativa (neste último caso, instruções da expressão que são avaliadas para alguma coisa diferente de <code class="docutils">None</code> serão exibidas). Também pode ser <code class="docutils">'func_type'</code> se <em>source</em> consistir em uma assinatura de tipo de função, por exemplo <code class="docutils">(int) -&gt; str</code>; consulte <code class="docutils">ast.parse()</code> para mais informações. Este modo exige a passagem de <code class="docutils">ast.PyCF_ONLY_AST</code> em <em>flags</em>.</p>
+<p>Os argumentos opcionais <em>flags</em> e <em>dont_inherit</em> controlam quais opções do compilador devem ser ativadas e quais recursos futuros devem ser permitidos. Se nenhum estiver presente (ou ambos forem zero), o código é compilado com os mesmos sinalizadores que afetam o código que está chamando <a href="#builtins/functions#compile"><code class="docutils">compile()</code></a>. Se o argumento <em>flags</em> for fornecido e <em>dont_inherit</em> não for (ou for zero), as opções do compilador e as instruções futuras especificadas pelo argumento <em>flags</em> são usadas além daquelas que seriam usadas de qualquer maneira. Se <em>dont_inherit</em> for um inteiro diferente de zero, então o argumento <em>flags</em> é – os sinalizadores (recursos futuros e opções do compilador) no código circundante são ignorados.</p>
+<p>Opções de compilador e instruções futuras são especificadas por bits, assim pode ocorrer uma operação <em>OU</em> bit a bit para especificar múltiplas instruções. O sinalizador necessário para especificar um dado recurso futuro pode ser encontrado no atributo <code class="docutils">compiler_flag</code> na instância <code class="docutils">_Feature</code> do módulo <code class="docutils">__future__</code>. Sinalizadores de compilador podem ser encontrados no módulo <code class="docutils">ast</code>, com o prefixo <code class="docutils">PyCF_</code>.</p>
+<p>O argumento <em>optimize</em> especifica o nível de otimização do compilador; o valor padrão de <code class="docutils">-1</code> seleciona o nível de otimização do interpretador dado pela opção <code class="docutils">-O</code>. Níveis explícitos são <code class="docutils">0</code> (nenhuma otimização; <code class="docutils">__debug__</code> é verdadeiro), <code class="docutils">1</code> (instruções <code class="docutils">assert</code> são removidas, <code class="docutils">__debug__</code> é falso) ou <code class="docutils">2</code> (strings de documentação também são removidas).</p>
+<p>Esta função levanta <a href="#builtins/exceptions#SyntaxError"><code class="docutils">SyntaxError</code></a> se o código-fonte compilado for inválido, incluindo um <em>source</em> que contenha um caractere nulo ou que não possa ser decodificado; <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se o <em>mode</em> ou <em>flags</em> forem inválidos, ou se uma string <em>source</em> contiver caracteres substitutos; <a href="#builtins/exceptions#MemoryError"><code class="docutils">MemoryError</code></a> ou <a href="#builtins/exceptions#RecursionError"><code class="docutils">RecursionError</code></a> se <em>source</em> for complexo demais para analisar ou compilar, por exemplo, uma expressão com muitos milhares de operadores alinhados e <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a> se <em>source</em> for muito grande.</p>
+<p>Se você quer analisar código Python em sua representação AST, veja <code class="docutils">ast.parse()</code>.</p>
+<p>Levanta um evento de auditoria <code class="docutils">compile</code> com os argumentos <code class="docutils">source</code>, <code class="docutils">filename</code>. Esse evento pode também ser levantando por uma compilação implícita.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Quando compilando uma string com código multi-linhas em modo <code class="docutils">'single'</code> ou <code class="docutils">'eval'</code>, entrada deve ser terminada por ao menos um caractere de nova linhas. Isso é para facilitar a detecção de instruções completas e incompletas no módulo <code class="docutils">code</code>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>É possível quebrar o interpretador Python com uma string suficientemente grande/complexa ao compilar para um objeto AST, devido limitações do tamanho da pilha no compilador AST do Python.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Permitido o uso de marcadores de novas linhas no estilo Windows e Mac. Além disso, em modo <code class="docutils">'exec'</code> a entrada não precisa mais terminar com uma nova linha. Também foi adicionado o parâmetro <em>optimize</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Anteriormente, <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> era levantada quando havia bytes nulos em <em>source</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: <code class="docutils">ast.PyCF_ALLOW_TOP_LEVEL_AWAIT</code> agora pode ser passado em <em>flags</em> para habilitar o suporte em nível superior a <code class="docutils">await</code>, <code class="docutils">async for</code>, e <code class="docutils">async with</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Adicionado suporte para <code class="docutils">mode='func_type'</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: <a href="#builtins/exceptions#SyntaxError"><code class="docutils">SyntaxError</code></a> é levantada, em vez de <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>, quando bytes nulos são encontrados em <em>source</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="complex">
+<span class="k-chave">class</span> complex(<em>number=0</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> complex(<em>string</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> complex(<em>real=0</em>, <em>imag=0</em>)</dt>
+<dd><p>Converte uma única string ou número para um número complexo, ou cria um número complexo a partir de partes real e imaginária.</p>
+<p>Exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">complex</span>(<span class="k-txt">'+1.23'</span>)
+(1.23+0j)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">complex</span>(<span class="k-txt">'-4.5j'</span>)
+-4.5j
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">complex</span>(<span class="k-txt">'-1.23+4.5j'</span>)
+(-1.23+4.5j)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">complex</span>(<span class="k-txt">'</span><span class="k-txt">\t</span><span class="k-txt">( -1.23+4.5J )</span><span class="k-txt">\n</span><span class="k-txt">'</span>)
+(-1.23+4.5j)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">complex</span>(<span class="k-txt">'-Infinity+NaNj'</span>)
+(-inf+nanj)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">complex</span>(<span class="k-num">1.23</span>)
+(1.23+0j)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">complex</span>(imag=-<span class="k-num">4.5</span>)
+-4.5j
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">complex</span>(-<span class="k-num">1.23</span>, <span class="k-num">4.5</span>)
+(-1.23+4.5j)
+</pre></div>
+</div>
+<p>Se o argumento for uma string, ele deve conter ou a parte real (com o mesmo formato usado em <a href="#builtins/functions#float"><code class="docutils">float()</code></a>) ou uma parte imaginária (com o mesmo formato, mas com um sufixo <code class="docutils">'j'</code> ou <code class="docutils">'J'</code>), ou então ambas as partes real e imaginária (caso no qual o sinal da parte imaginária é obrigatório). A string pode opcionalmente ser cercada por espaços em branco e parênteses <code class="docutils">'('</code> e <code class="docutils">')'</code>, que são ignorados. A string não deve conter espaços em branco entre os símbolos <code class="docutils">'+'</code>, <code class="docutils">'-'</code>, o sufixo <code class="docutils">'j'</code> ou <code class="docutils">'J'</code>, e o número decimal. Por exemplo, <code class="docutils">complex('1+2j')</code> é ok, mas <code class="docutils">complex('1 + 2j')</code> levanta <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a>. Mais precisamente, após descartar os parênteses e os espaços em branco do início e do final, a entrada deve ser conforme a regra de produção <a href="#builtins/functions#grammar-token-float-complexvalue"><code class="docutils">complexvalue</code></a> da gramática a seguir:</p>
+<pre>
+<strong id="grammar-token-float-complexvalue">complexvalue</strong>: <a href="#builtins/functions#grammar-token-float-floatvalue"><code class="docutils">floatvalue</code></a> |
+              <a href="#builtins/functions#grammar-token-float-floatvalue"><code class="docutils">floatvalue</code></a> ("j" | "J") |
+              <a href="#builtins/functions#grammar-token-float-floatvalue"><code class="docutils">floatvalue</code></a> <a href="#builtins/functions#grammar-token-float-sign"><code class="docutils">sign</code></a> <a href="#builtins/functions#grammar-token-float-absfloatvalue"><code class="docutils">absfloatvalue</code></a> ("j" | "J")
+</pre>
+<p>Se o argumento for um número, o construtor serve como uma conversão numérica tal qual <a href="#builtins/functions#int"><code class="docutils">int</code></a> e <a href="#builtins/functions#float"><code class="docutils">float</code></a>. Para um objeto Python <code class="docutils">x</code> qualquer, <code class="docutils">complex(x)</code> delega para <code class="docutils">x.__complex__()</code>. Se <code class="docutils">__complex__()</code> não está definido então a chamada é repassada para <code class="docutils">__float__()</code>. Se <code class="docutils">__float__()</code> não está definido então a chamada é, novamente, repassada para <code class="docutils">__index__()</code>.</p>
+<p>Se dois argumentos forem passados ou argumentos nomeados forem usados, cada argumento pode ser de qualquer tipo numérico (incluindo complexo). Se ambos argumentos forem números reais, é retornado um número complexo com <em>real</em> como parte real e <em>imag</em> como parte imaginária. Se ambos os argumentos forem números complexos, é retornado um número complexo com parte real <code class="docutils">real.real-imag.imag</code> e parte imaginária <code class="docutils">real.imag+imag.real</code>. Se um dos argumentos for um número real, somente a sua parte real é usada nas expressões anteriores.</p>
+<p>Veja também <a href="#builtins/stdtypes#complex.from_number"><code class="docutils">complex.from_number()</code></a> que aceita apenas um único argumento numérico.</p>
+<p>Se todos os argumentos forem omitidos, retorna <code class="docutils">0j</code>.</p>
+<p>O tipo complexo está descrito em <a href="#builtins/stdtypes#typesnumeric">Tipos numéricos — int, float, complex</a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Agrupar dígitos com sublinhados como em literais de código é permitido.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Chamadas para <code class="docutils">__index__()</code> se <code class="docutils">__complex__()</code> e <code class="docutils">__float__()</code> não estão definidas.</p>
+</div>
+<div class="deprecated">
+<p><span class="deprecated">Descontinuado desde a versão 3.14: </span>Passar um número complexo como argumento <em>real</em> ou <em>imag</em> agora está descontinuado; deve ser passado apenas como um único argumento posicional.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="delattr">
+delattr(<em>object</em>, <em>name</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Essa função está relacionada com <a href="#builtins/functions#setattr"><code class="docutils">setattr()</code></a>. Os argumentos são um objeto e uma string. A string deve ser o nome de um dos atributos do objeto. A função remove o atributo indicado, desde que o objeto permita. Por exemplo, <code class="docutils">delattr(x, 'foobar')</code> é equivalente a <code class="docutils">del x.foobar</code>. <em>name</em> não precisa ser um identificador Python  (veja <code class="docutils">setattr()</code>).</p>
+</dd></dl>
+
+<dl id="func-dict">
+<dt class="sig">
+<span class="k-chave">class</span> dict(<em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> dict(<em>mapping</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> dict(<em>iterable</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dd><p>Cria um novo dicionário. O objeto <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> é a classe do dicionário. Veja também  <a href="#builtins/stdtypes#typesmapping">Tipo mapeamento — dict</a> para documentação sobre esta classe.</p>
+<p>Para outros contêineres, consulte as classes embutidas <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>, <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a> e <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple</code></a>, bem como o módulo <a href="#library/collections#module-collections"><code class="docutils">collections</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="dir">
+dir()</dt>
+<dt class="sig">
+dir(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Sem argumentos, devolve a lista de nomes no escopo local atual. Com um argumento, tentará devolver uma lista de atributos válidos para esse objeto.</p>
+<p>Se o objeto tiver um método chamado <code class="docutils">__dir__()</code>, esse método será chamado e deve devolver a lista de atributos. Isso permite que objetos que implementam uma função personalizada <code class="docutils">__getattr__()</code> ou <code class="docutils">__getattribute__()</code> personalizem a maneira como <a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> relata seus atributos.</p>
+<p>Se o objeto não fornecer <code class="docutils">__dir__()</code>, a função tentará o melhor possível para coletar informações do atributo <code class="docutils">__dict__</code> do objeto, se definido, e do seu objeto de tipo. A lista resultante não está necessariamente completa e pode ser imprecisa quando o objeto possui um <code class="docutils">__getattr__()</code> personalizado.</p>
+<p>O mecanismo padrão <a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> se comporta de maneira diferente com diferentes tipos de objetos, pois tenta produzir as informações mais relevantes e não completas:</p>
+<ul>
+<li><p>Se o objeto for um objeto de módulo, a lista conterá os nomes dos atributos do módulo.</p></li>
+<li><p>Se o objeto for um objeto de tipo ou classe, a lista conterá os nomes de seus atributos e recursivamente os atributos de suas bases.</p></li>
+<li><p>Caso contrário, a lista conterá os nomes dos atributos do objeto, os nomes dos atributos da classe e recursivamente os atributos das classes base da classe.</p></li>
+</ul>
+<p>A lista resultante é alfabeticamente ordenada. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> struct
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>()   <span class="k-coment"># show the names in the module namespace</span>
+['__builtins__', '__name__', 'struct']
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>(struct)   <span class="k-coment"># show the names in the struct module</span>
+['Struct', '__all__', '__builtins__', '__cached__', '__doc__', '__file__',
+ '__initializing__', '__loader__', '__name__', '__package__',
+ '_clearcache', 'calcsize', 'error', 'pack', 'pack_into',
+ 'unpack', 'unpack_from']
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> Shape:
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__dir__</span>(<span class="k-func">self</span>):
+<span class="k-pr">... </span>        <span class="k-chave">return</span> [<span class="k-txt">'area'</span>, <span class="k-txt">'perimeter'</span>, <span class="k-txt">'location'</span>]
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>s = Shape()
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>(s)
+['area', 'location', 'perimeter']
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Como <a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> é fornecido principalmente como uma conveniência para uso em um prompt interativo, ele tenta fornecer um conjunto interessante de nomes mais do que tenta fornecer um conjunto de nomes definido de forma rigorosa ou consistente, e seu comportamento detalhado pode mudar nos lançamentos. Por exemplo, os atributos de metaclasse não estão na lista de resultados quando o argumento é uma classe.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="divmod">
+divmod(<em>a</em>, <em>b</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Recebe dois números (não complexos) como argumentos e retorna um par de números que consiste em seu quociente e resto ao usar a divisão inteira. Com tipos de operandos mistos, as regras para operadores aritméticos binários se aplicam. Para números inteiros, o resultado é o mesmo que <code class="docutils">(a // b, a % b)</code>. Para números de ponto flutuante, o resultado é <code class="docutils">(q, a % b)</code>, onde <em>q</em> geralmente é <code class="docutils">math.floor(a / b)</code>, mas pode ser 1 a menos que isso. Em qualquer caso, <code class="docutils">q * b + a % b</code> está muito próximo de <em>a</em>, se <code class="docutils">a % b</code> é diferente de zero, tem o mesmo sinal que <em>b</em> e <code class="docutils">0 &lt;= abs(a % b) &lt; abs(b)</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="enumerate">
+enumerate(<em>iterable</em>, <em>start=0</em>)</dt>
+<dd><p>Devolve um objeto enumerado. <em>iterable</em> deve ser uma sequência, um <a href="#glossary#term-iterator">iterador</a> ou algum outro objeto que suporte a iteração. O método <a href="#builtins/stdtypes#iterator.__next__"><code class="docutils">__next__()</code></a> do iterador retornado por <a href="#builtins/functions#enumerate"><code class="docutils">enumerate()</code></a> devolve uma tupla contendo uma contagem (a partir de <em>start</em>, cujo padrão é 0) e os valores obtidos na iteração sobre <em>iterable</em>.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>seasons = [<span class="k-txt">'Spring'</span>, <span class="k-txt">'Summer'</span>, <span class="k-txt">'Fall'</span>, <span class="k-txt">'Winter'</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">enumerate</span>(seasons))
+[(0, 'Spring'), (1, 'Summer'), (2, 'Fall'), (3, 'Winter')]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">enumerate</span>(seasons, start=<span class="k-num">1</span>))
+[(1, 'Spring'), (2, 'Summer'), (3, 'Fall'), (4, 'Winter')]
+</pre></div>
+</div>
+<p>Equivalente a:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">enumerate</span>(iterable, start=<span class="k-num">0</span>):
+    n = start
+    <span class="k-chave">for</span> elem <span class="k-chave">in</span> iterable:
+        <span class="k-chave">yield</span> n, elem
+        n += <span class="k-num">1</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl id="func-eval">
+<dt class="sig" id="eval">
+eval(<em>source</em>, <em><abbr>/</abbr></em>, <em>globals=None</em>, <em>locals=None</em>)</dt>
+<dd><dl>
+<dt>Parâmetros:</dt>
+<dd><ul>
+<li><p><strong>source</strong> (<a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> | code object) – Uma expressão Python.</p></li>
+<li><p><strong>globals</strong> (<a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a> | <code class="docutils">None</code>) – O espaço de nomes global (por padrão, <code class="docutils">None</code>).</p></li>
+<li><p><strong>locals</strong> (<a href="#glossary#term-mapping">mapping</a> | <code class="docutils">None</code>) – O espaço de nomes local (por padrão, <code class="docutils">None</code>).</p></li>
+</ul>
+</dd>
+<dt>Retorna:</dt>
+<dd><p>O resultado da expressão avaliada.</p>
+</dd>
+<dt>levanta:</dt>
+<dd><p>Erros de sintaxe são reportados como exceções.</p>
+</dd>
+</dl>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>Esta função executa código arbitrário. Chamá-la com entrada fornecida pelo usuário não confiável levará a vulnerabilidades de segurança.</p>
+</div>
+<p>O argumento <em>source</em> é analisado e avaliado como uma expressão Python (tecnicamente, uma lista de expressões), usando os dicionários <em>globals</em> e <em>locals</em> como espaços de nomes global e local. Se o dicionário <em>globals</em> estiver presente e não contiver um valor para a chave <code class="docutils">__builtins__</code>, uma referência ao dicionário do módulo <code class="docutils">builtins</code> é inserida sob essa chave antes de <em>source</em> ser analisado. A sobrescrita de <code class="docutils">__builtins__</code> pode ser usada para controlar ou alterar os nomes disponíveis, mas isso <strong>não</strong> é um mecanismo de segurança: o código executado ainda pode acessar todos os embutidos. Se o dicionário <em>locals</em> for omitido, o valor predefinido é o dicionário <em>globals</em>. Se ambos os mapeamentos forem omitidos, <em>source</em> é executado com os <em>globals</em> e <em>locals</em> do ambiente em que <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a> é chamada. Note que <em>eval()</em> só terá acesso aos <a href="#glossary#term-nested-scope">escopos aninhados</a> (<em>non-locals</em>) no ambiente que a contém se eles já estiverem referenciados no escopo que chama <code class="docutils">eval()</code> (por exemplo, através de uma instrução <code class="docutils">nonlocal</code>).</p>
+<p>Exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = <span class="k-num">1</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">eval</span>(<span class="k-txt">'x+1'</span>)
+2
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">eval</span>(<span class="k-txt">"1, 2"</span>)
+(1, 2)
+</pre></div>
+</div>
+<p>Esta função também pode ser usada para executar objetos código arbitrários (como os criados por <a href="#builtins/functions#compile"><code class="docutils">compile()</code></a>). Nesse caso, passe um objeto código em vez de uma string. Se o objeto código foi compilado com <code class="docutils">'exec'</code> como o argumento <em>mode</em>, o valor de retorno de <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a> será <code class="docutils">None</code>.</p>
+<p>Dicas: a execução dinâmica de instruções é implementada pela função <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a>. As funções <a href="#builtins/functions#globals"><code class="docutils">globals()</code></a> e <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a> retornam os dicionários global e local atuais, respectivamente, o que pode ser útil para serem usados por <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a> ou <code class="docutils">exec()</code>.</p>
+<p>Se a fonte fornecida for uma string, os espaços e tabulações à esquerda ou à direita serão removidos.</p>
+<p>Veja <code class="docutils">ast.literal_eval()</code> para uma função para avaliar strings com expressões que contêm apenas literais.</p>
+<p>Levanta um evento de auditoria <code class="docutils">exec</code> com o código objeto como argumento. Eventos de compilação de código também podem ser levantados.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Os argumentos <em>globals</em> e <em>locals</em> podem agora ser passados como argumentos nomeados.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: A forma de uso do espaço de nomes <em>locals</em> padrão foi ajustada conforme descrito na função embutida <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl id="index-2">
+<dt class="sig" id="exec">
+exec(<em>source</em>, <em><abbr>/</abbr></em>, <em>globals=None</em>, <em>locals=None</em>, <em><abbr>*</abbr></em>, <em>closure=None</em>)</dt>
+<dd><div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>Esta função executa código arbitrário. Chamá-la com entrada fornecida pelo usuário não confiável levará a vulnerabilidades de segurança.</p>
+</div>
+<p>Esta função permite a execução dinâmica de código Python. O parâmetro <em>source</em> deve ser ou uma string ou um objeto código. Se for uma string, a mesma é analisada como um conjunto de instruções Python, o qual é então executado (exceto caso um erro de sintaxe ocorra). Se for um objeto código, ele é simplesmente executado. Em todos os casos, espera-se que o código a ser executado seja válido como um arquivo de entrada (veja a seção Entrada de arquivo no Manual de Referência). Tenha cuidado, pois as instruções <code class="docutils">nonlocal</code>, <code class="docutils">yield</code> e <code class="docutils">return</code> não podem ser usadas fora das definições de funções mesmo dentro do contexto do código passado para a função <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a>. O valor de retorno é sempre <code class="docutils">None</code>.</p>
+<p>Em todos os casos, se os parâmetros opcionais são omitidos, o código é executado no escopo atual. Se somente <em>globals</em> é fornecido, deve ser um dicionário (e não uma subclasse de dicionário), que será usado tanto para as variáveis globais quanto para locais. Se <em>globals</em> e <em>locals</em> são fornecidos, eles são usados para as variáveis globais e locais, respectivamente. Se fornecido, <em>locals</em> pode ser qualquer objeto de mapeamento. Lembre que no nível de módulo, globals e locals são o mesmo dicionário.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Quando <code class="docutils">exec</code> recebe dois objetos separados como <em>globals</em> e <em>locals</em>, o código será executado como se estivesse embutido em uma definição de classe. Isso significa que funções e classes definidas no código executado não poderão acessar variáveis que sofreram atribuições no escopo mais externo (pois, em uma definição de classe, tais variáveis seriam tratadas como variáveis de classe).</p>
+</div>
+<p>Se o dicionário <em>globals</em> não contiver um valor para a chave <code class="docutils">__builtins__</code>, a referência ao dicionário do módulo embutido <code class="docutils">builtins</code> é inserida com essa chave. A sobrescrita de <code class="docutils">__builtins__</code> pode ser usada para controlar ou alterar os nomes disponíveis, mas isso <strong>não</strong> é um mecanismo de segurança: o código executado ainda pode acessar todos os embutidos.</p>
+<p>O argumento <em>closure</em> especifica uma clausura – uma tupla de cellvars. Só é válido quando o <em>source</em> é um objeto código contendo <a href="#glossary#term-closure-variable">variáveis livres (de clausura)</a>. O comprimento da tupla deve corresponder exatamente ao comprimento do atributo <code class="docutils">co_freevars</code> do objeto código.</p>
+<p>Levanta um evento de auditoria <code class="docutils">exec</code> com o código objeto como argumento. Eventos de compilação de código também podem ser levantados.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>As funções embutidas <a href="#builtins/functions#globals"><code class="docutils">globals()</code></a> e <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a> devolvem os espaços de nomes global e local, respectivamente, o que pode ser útil para passar adiante e usá-los como segundo ou terceiro argumento para <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p><em>locals</em> padrão atua como descrito na função <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a> abaixo. Se você precisa ver os efeitos do código em <em>locals</em> após a função <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a> retornar, passe um dicionário <em>locals</em> explícito.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Adicionado o parâmetro <em>closure</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Os argumentos <em>globals</em> e <em>locals</em> podem agora ser passados como argumentos nomeados.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: A forma de uso do espaço de nomes <em>locals</em> padrão foi ajustada conforme descrito na função embutida <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="filter">
+filter(<em>function</em>, <em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Constrói um iterador a partir dos elementos de <em>iterable</em> para os quais <em>function</em> é verdadeiro. <em>iterable</em> pode ser uma sequência, um contêiner que com suporte a iteração, ou um iterador. Se <em>function</em> for <code class="docutils">None</code>, a função identidade será usada, isto é, todos os elementos de <em>iterable</em> que são falsos são removidos.</p>
+<p>Note que <code class="docutils">filter(function, iterable)</code> é equivalente a expressão geradora <code class="docutils">(item for item in iterable if function(item))</code> se <em>function</em> não for <code class="docutils">None</code> e <code class="docutils">(item for item in iterable if item)</code> se <em>function</em> for <code class="docutils">None</code>.</p>
+<p>Veja <a href="#library/itertools#itertools.filterfalse"><code class="docutils">itertools.filterfalse()</code></a> para a função complementar que devolve elementos de <em>iterable</em> para os quais <em>function</em> é falso.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="float">
+<span class="k-chave">class</span> float(<em>number=0.0</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> float(<em>string</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p id="index-3">Retorna um número de ponto flutuante construído a partir de um número ou string.</p>
+<p>Exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">float</span>(<span class="k-txt">'+1.23'</span>)
+1.23
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">float</span>(<span class="k-txt">'   -12345</span><span class="k-txt">\n</span><span class="k-txt">'</span>)
+-12345.0
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">float</span>(<span class="k-txt">'1e-003'</span>)
+0.001
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">float</span>(<span class="k-txt">'+1E6'</span>)
+1000000.0
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">float</span>(<span class="k-txt">'-Infinity'</span>)
+-inf
+</pre></div>
+</div>
+<p>Se o argumento for uma string, ele deve conter um número decimal, opcionalmente precedido por um sinal e opcionalmente embutido em um espaço em branco. O sinal opcional pode ser <code class="docutils">'+'</code> ou <code class="docutils">'-'</code>; um sinal <code class="docutils">'+'</code> não tem efeito no valor produzido. O argumento também pode ser uma string representando um NaN (não um número) ou infinito positivo ou negativo. Mais precisamente, a entrada deve estar de acordo com a regra de produção <a href="#builtins/functions#grammar-token-float-floatvalue"><code class="docutils">floatvalue</code></a> na seguinte gramática, depois que os espaços em branco iniciais e finais forem removidos:</p>
+<pre>
+<strong id="grammar-token-float-sign">sign</strong>:          "+" | "-"
+<strong id="grammar-token-float-infinity">infinity</strong>:      "Infinity" | "inf"
+<strong id="grammar-token-float-nan">nan</strong>:           "nan"
+<strong id="grammar-token-float-digit">digit</strong>:         &lt;a Unicode decimal digit, i.e. characters in Unicode general category Nd&gt;
+<strong id="grammar-token-float-digitpart">digitpart</strong>:     <a href="#builtins/functions#grammar-token-float-digit"><code class="docutils">digit</code></a> (["_"] <a href="#builtins/functions#grammar-token-float-digit"><code class="docutils">digit</code></a>)*
+<strong id="grammar-token-float-number">number</strong>:        [<a href="#builtins/functions#grammar-token-float-digitpart"><code class="docutils">digitpart</code></a>] "." <a href="#builtins/functions#grammar-token-float-digitpart"><code class="docutils">digitpart</code></a> | <a href="#builtins/functions#grammar-token-float-digitpart"><code class="docutils">digitpart</code></a> ["."]
+<strong id="grammar-token-float-exponent">exponent</strong>:      ("e" | "E") [<a href="#builtins/functions#grammar-token-float-sign"><code class="docutils">sign</code></a>] <a href="#builtins/functions#grammar-token-float-digitpart"><code class="docutils">digitpart</code></a>
+<strong id="grammar-token-float-floatnumber">floatnumber</strong>:   <a href="#builtins/functions#grammar-token-float-number"><code class="docutils">number</code></a> [<a href="#builtins/functions#grammar-token-float-exponent"><code class="docutils">exponent</code></a>]
+<strong id="grammar-token-float-absfloatvalue">absfloatvalue</strong>: <a href="#builtins/functions#grammar-token-float-floatnumber"><code class="docutils">floatnumber</code></a> | <a href="#builtins/functions#grammar-token-float-infinity"><code class="docutils">infinity</code></a> | <a href="#builtins/functions#grammar-token-float-nan"><code class="docutils">nan</code></a>
+<strong id="grammar-token-float-floatvalue">floatvalue</strong>:    [<a href="#builtins/functions#grammar-token-float-sign"><code class="docutils">sign</code></a>] <a href="#builtins/functions#grammar-token-float-absfloatvalue"><code class="docutils">absfloatvalue</code></a>
+</pre>
+<p>O caso não é significativo, então, por exemplo, “inf”, “Inf”, “INFINITY” e “iNfINity” são todas grafias aceitáveis para o infinito positivo.</p>
+<p>Caso contrário, se o argumento é um inteiro ou um número de ponto flutuante, um número de ponto flutuante com o mesmo valor (com a precisão de ponto flutuante de Python) é retornado. Se o argumento está fora do intervalo de um ponto flutuante Python, uma exceção <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a> será lançada.</p>
+<p>Para um objeto Python genérico <code class="docutils">x</code>, <code class="docutils">float(x)</code> delega para o método <code class="docutils">x.__float__()</code>. Se <code class="docutils">__float__()</code> não estiver definido, então ele delega para o método <code class="docutils">__index__()</code>.</p>
+<p>Veja também <a href="#builtins/stdtypes#float.from_number"><code class="docutils">float.from_number()</code></a> que aceita apenas um argumento numérico.</p>
+<p>Se nenhum argumento for fornecido, será retornado <code class="docutils">0.0</code>.</p>
+<p>O tipo float é descrito em <a href="#builtins/stdtypes#typesnumeric">Tipos numéricos — int, float, complex</a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Agrupar dígitos com sublinhados como em literais de código é permitido.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: O parâmetro agora é somente-posicional</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Chamada para <code class="docutils">__index__()</code> se <code class="docutils">__float__()</code> não está definido.</p>
+</div>
+</dd></dl>
+
+<dl id="index-4">
+<dt class="sig" id="format">
+format(<em>value</em>, <em>format_spec=''</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Converte um valor <em>value</em> em uma representação “formatada”, controlado por <em>format_spec</em>. A interpretação de <em>format_spec</em> dependerá do tipo do argumento <em>value</em>; no entanto há uma sintaxe de formatação padrão usada pela maioria dos tipos embutidos: Minilinguagem de especificação de formato.</p>
+<p>O <em>format_spec</em> padrão é uma string vazia que geralmente produz o mesmo efeito que chamar <a href="#builtins/stdtypes#str"><code class="docutils">str(value)</code></a>.</p>
+<p>Uma chamada de <code class="docutils">format(value, format_spec)</code> é convertida em <code class="docutils">type(value).__format__(value, format_spec)</code>, que ignora o dicionário da instância ao pesquisar o método <code class="docutils">__format__()</code> de <code class="docutils">value</code>. Uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> é levantada se a pesquisa do método atingir <a href="#builtins/functions#object"><code class="docutils">object</code></a> e o <em>format_spec</em> não estiver vazio, ou se o <em>format_spec</em> ou o valor de retorno não forem strings.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: <code class="docutils">object().__format__(format_spec)</code> levanta um <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> se <em>format_spec</em> não for uma string vazia.</p>
+</div>
+</dd></dl>
+
+<dl id="func-frozenset">
+<dt class="sig">
+<span class="k-chave">class</span> frozenset(<em>iterable=()</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um novo objeto <a href="#builtins/stdtypes#frozenset"><code class="docutils">frozenset</code></a>, opcionalmente com elementos obtidos de <em>iteráveis</em>. <code class="docutils">frozenset</code> é uma classe embutida. Veja também <a href="#builtins/stdtypes#types-set">Tipo conjuntos — set, frozenset</a> para documentação sobre essa classe.</p>
+<p>Para outros contêineres veja as classes embutidas <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a>, <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>, <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple</code></a>, e <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>, assim como o módulo <a href="#library/collections#module-collections"><code class="docutils">collections</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="getattr">
+getattr(<em>object</em>, <em>name</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+getattr(<em>object</em>, <em>name</em>, <em>default</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Devolve o valor do atributo <em>name</em> de <em>object</em>. <em>name</em> deve ser uma string. Se a string é o nome de um dos atributos do objeto, o resultado é o valor de tal atributo. Por exemplo, <code class="docutils">getattr(x, 'foobar')</code> é equivalente a <code class="docutils">x.foobar</code>. Se o atributo não existir, <em>default</em> é devolvido se tiver sido fornecido, caso contrário a exceção <a href="#builtins/exceptions#AttributeError"><code class="docutils">AttributeError</code></a> é levantada. <em>name</em> não precisa ser um identificador Python (veja <a href="#builtins/functions#setattr"><code class="docutils">setattr()</code></a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Uma vez que desfiguração de nome privado acontece em tempo de compilação, deve-se manualmente mutilar o nome de um atributo privado (atributos com dois sublinhados à esquerda) para recuperá-lo com <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="globals">
+globals()</dt>
+<dd><p>Retorna o dicionário implementando o espaço de nomes do módulo atual. Para código dentro de funções, isso é definido quando a função é definida e permanece o mesmo, independentemente de onde a função é chamada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="hasattr">
+hasattr(<em>object</em>, <em>name</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Os argumentos são um objeto e uma string. O resultado é <code class="docutils">True</code> se a string é o nome de um dos atributos do objeto, e <code class="docutils">False</code> se ela não for. (Isto é implementado chamando <code class="docutils">getattr(object, name)</code> e vendo se levanta um <a href="#builtins/exceptions#AttributeError"><code class="docutils">AttributeError</code></a> ou não.)</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="hash">
+hash(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o valor hash de um objeto (se houver um). Valores hash são números inteiros. Eles são usados para rapidamente comparar chaves de dicionários durante uma pesquisa em um dicionário. Valores numéricos que ao serem comparados são iguais, possuem o mesmo valor hash (mesmo que eles sejam de tipos diferentes, como é o caso de 1 e 1.0).</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Para objetos com métodos <code class="docutils">__hash__()</code> personalizados, fique atento que <a href="#builtins/functions#hash"><code class="docutils">hash()</code></a> trunca o valor devolvido baseado no comprimento de bits da máquina hospedeira.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="help">
+help()</dt>
+<dt class="sig">
+help(<em>request</em>)</dt>
+<dd><p>Invoca o sistema de ajuda embutido. (Esta função é destinada para uso interativo.) Se nenhum argumento é passado, o sistema interativo de ajuda inicia no interpretador do console. Se o argumento é uma string, então a string é pesquisada como o nome de um módulo, função, classe, método, palavra-chave, ou tópico de documentação, e a página de ajuda é exibida no console. Se o argumento é qualquer outro tipo de objeto, uma página de ajuda para o objeto é gerada.</p>
+<p>Note que se uma barra(/) aparecer na lista de parâmetros de uma função, quando invocando <a href="#builtins/functions#help"><code class="docutils">help()</code></a>, significa que os parâmetros anteriores a barra são apenas posicionais. Para mais informações, veja <a href="#faq/programming#faq-positional-only-arguments">a entrada no FAQ sobre parâmetros somente-posicionais</a>.</p>
+<p>Esta função é adicionada ao espaço de nomes embutido pelo módulo <code class="docutils">site</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Mudanças em <code class="docutils">pydoc</code> e <code class="docutils">inspect</code> significam que as assinaturas reportadas para chamáveis agora são mais compreensíveis e consistentes.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="hex">
+hex(<em>integer</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Converte um número inteiro para uma string hexadecimal em letras minúsculas prefixada com “0x”. Se <em>integer</em> não é um objeto <a href="#builtins/functions#int"><code class="docutils">int</code></a> do Python, ele tem que definir um método <code class="docutils">__index__()</code> que retorne um inteiro. Alguns exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">hex</span>(<span class="k-num">255</span>)
+'0xff'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">hex</span>(-<span class="k-num">42</span>)
+'-0x2a'
+</pre></div>
+</div>
+<p>Se você quer converter um número inteiro para uma string hexadecimal em letras maiúsculas ou minúsculas, com prefixo ou sem, você pode usar qualquer uma das seguintes maneiras:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">%#x</span><span class="k-txt">'</span> % <span class="k-num">255</span>, <span class="k-txt">'</span><span class="k-txt">%x</span><span class="k-txt">'</span> % <span class="k-num">255</span>, <span class="k-txt">'</span><span class="k-txt">%X</span><span class="k-txt">'</span> % <span class="k-num">255</span>
+('0xff', 'ff', 'FF')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(<span class="k-num">255</span>, <span class="k-txt">'#x'</span>), <span class="k-func">format</span>(<span class="k-num">255</span>, <span class="k-txt">'x'</span>), <span class="k-func">format</span>(<span class="k-num">255</span>, <span class="k-txt">'X'</span>)
+('0xff', 'ff', 'FF')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span><span class="k-num">255</span><span class="k-txt">:</span><span class="k-txt">#x</span><span class="k-txt">}</span><span class="k-txt">'</span>, <span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span><span class="k-num">255</span><span class="k-txt">:</span><span class="k-txt">x</span><span class="k-txt">}</span><span class="k-txt">'</span>, <span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span><span class="k-num">255</span><span class="k-txt">:</span><span class="k-txt">X</span><span class="k-txt">}</span><span class="k-txt">'</span>
+('0xff', 'ff', 'FF')
+</pre></div>
+</div>
+<p>Veja também <a href="#builtins/functions#format"><code class="docutils">format()</code></a> para mais informações.</p>
+<p>Veja também <a href="#builtins/functions#int"><code class="docutils">int()</code></a> para converter uma string hexadecimal para um inteiro usando a base 16.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Para obter uma string hexadecimal de um ponto flutuante, use o método <a href="#builtins/stdtypes#float.hex"><code class="docutils">float.hex()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="id">
+id(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Devolve a “identidade” de um objeto. Ele é um inteiro, o qual é garantido que será único e constante para este objeto durante todo o seu ciclo de vida. Dois objetos com ciclos de vida não sobrepostos podem ter o mesmo valor para <a href="#builtins/functions#id"><code class="docutils">id()</code></a>.</p>
+<div>
+<p>Este é o endereço do objeto na memória.</p>
+</div>
+<p>Levanta um evento de auditoria <code class="docutils">builtins.id</code> com o argumento <code class="docutils">id</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="input">
+input()</dt>
+<dt class="sig">
+input(<em>prompt</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Se o argumento <em>prompt</em> estiver presente, escreve na saída padrão sem uma nova linha ao final. A função então lê uma linha da fonte de entrada, converte a mesma para uma string (removendo o caractere de nova linha ao final), e devolve isso. Quando o final do arquivo (EOF / end-of-file) é encontrado, um erro <a href="#builtins/exceptions#EOFError"><code class="docutils">EOFError</code></a> é levantado. Exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-func">input</span>(<span class="k-txt">'--&gt; '</span>)
+--&gt; Monty Python's Flying Circus
+<span class="k-pr">&gt;&gt;&gt; </span>s
+"Monty Python's Flying Circus"
+</pre></div>
+</div>
+<p>Se o módulo <code class="docutils">readline</code> foi carregado, então <a href="#builtins/functions#input"><code class="docutils">input()</code></a> usará ele para prover edição de linhas elaboradas e funcionalidades de histórico.</p>
+<p>Levanta um evento de auditoria <code class="docutils">builtins.input</code> com argumento <code class="docutils">prompt</code> antes de ler a entrada.</p>
+<p>Levanta um evento de auditoria <code class="docutils">builtins.input/result</code> com o resultado depois de ler a entrada com sucesso.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="int">
+<span class="k-chave">class</span> int(<em>number=0</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> int(<em>string</em>, <em><abbr>/</abbr></em>, <em>base=10</em>)</dt>
+<dd><p>Retorna um objeto do tipo inteiro construído a partir de um número ou string, ou retorna <code class="docutils">0</code> caso nenhum argumento seja passado.</p>
+<p>Exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">int</span>(<span class="k-num">123.45</span>)
+123
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">int</span>(<span class="k-txt">'123'</span>)
+123
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">int</span>(<span class="k-txt">'   -12_345</span><span class="k-txt">\n</span><span class="k-txt">'</span>)
+-12345
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">int</span>(<span class="k-txt">'FACE'</span>, <span class="k-num">16</span>)
+64206
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">int</span>(<span class="k-txt">'0xface'</span>, <span class="k-num">0</span>)
+64206
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">int</span>(<span class="k-txt">'01110011'</span>, base=<span class="k-num">2</span>)
+115
+</pre></div>
+</div>
+<p>Se o argumento definir um método <code class="docutils">__int__()</code>, então <code class="docutils">int(x)</code> retorna <code class="docutils">x.__int__()</code>. Se <em>x</em> definir um método <code class="docutils">__index__()</code>, então ele retorna <code class="docutils">x.__index__()</code>. Para números de ponto flutuante, isto trunca o número na direção do zero.</p>
+<p>Se o argumento não for um número ou se <em>base</em> for fornecido, então o argumento deve ser uma instância de string, <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> ou <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a> representando um inteiro na base <em>base</em>. Opcionalmente, a string pode ser precedida por <code class="docutils">+</code> ou <code class="docutils">-</code> (sem espaço entre eles), ter zeros à esquerda, estar entre espaços em branco e ter sublinhados simples intercalados entre os dígitos.</p>
+<p>Uma string de inteiro de base n contém dígitos, cada um representando um valor de 0 a n-1. Os valores 0–9 podem ser representados por qualquer dígito decimal Unicode. Os valores 10–35 podem ser representados por <code class="docutils">a</code> a <code class="docutils">z</code> (ou <code class="docutils">A</code> a <code class="docutils">Z</code>). A <em>base</em> padrão é 10. As bases permitidas são 0 e 2–36. As strings base-2, -8 e -16 podem ser opcionalmente prefixadas com <code class="docutils">0b</code>/<code class="docutils">0B</code>, <code class="docutils">0o</code>/<code class="docutils">0O</code> ou <code class="docutils">0x</code>/<code class="docutils">0X</code>, como acontece com literais inteiros no código. Para a base 0, a string é interpretada de maneira semelhante a um literal inteiro no código, em que a base real é 2, 8, 10 ou 16 conforme determinado pelo prefixo. A base 0 também não permite zeros à esquerda: <code class="docutils">int('010', 0)</code> não é válido, enquanto <code class="docutils">int('010')</code> e <code class="docutils">int('010', 8)</code> são.</p>
+<p>O tipo inteiro está descrito em <a href="#builtins/stdtypes#typesnumeric">Tipos numéricos — int, float, complex</a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Se <em>base</em> não é uma instância de <a href="#builtins/functions#int"><code class="docutils">int</code></a> e o objeto <em>base</em> tem um método <code class="docutils">base.__index__</code>, então esse método é chamado para obter um inteiro para a base. Versões anteriores usavam <code class="docutils">base.__int__</code> ao invés de <code class="docutils">base.__index__</code>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Agrupar dígitos com sublinhados como em literais de código é permitido.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.7: O primeiro parâmetro agora é somente-posicional.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Chamada para <code class="docutils">__index__()</code> se <code class="docutils">__int__()</code> não está definido.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Entradas de strings para <a href="#builtins/functions#int"><code class="docutils">int</code></a> e representações em strings podem ser limitadas para ajudar a evitar ataques de negação de serviço. Uma exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantada quando o limite é excedido durante a conversão de uma string em um <code class="docutils">int</code> ou quando a conversão de um <code class="docutils">int</code> em uma string excede o limite. Consulte a documentação sobre <a href="#builtins/stdtypes#int-max-str-digits">limitação de comprimento de conversão de string em inteiro</a>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: <a href="#builtins/functions#int"><code class="docutils">int()</code></a> não delega mais ao método <code class="docutils">__trunc__()</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="isinstance">
+isinstance(<em>object</em>, <em>classinfo</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se o argumento <em>object</em> é uma instância do argumento <em>classinfo</em>, ou de uma subclasse dele (direta, indireta ou <a href="#glossary#term-abstract-base-class">virtual</a>). Se <em>object</em> não é um objeto do tipo dado, a função sempre devolve <code class="docutils">False</code>. Se <em>classinfo</em> é uma tupla de tipos de objetos (ou recursivamente, como outras tuplas) ou um <a href="#builtins/stdtypes#types-union">Tipo União</a> de vários tipos, retorna <code class="docutils">True</code> se <em>object</em> é uma instância de qualquer um dos tipos. Se <em>classinfo</em> não é um tipo ou tupla de tipos ou outras tuplas, é levantada uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>. <code class="docutils">TypeError</code> pode não ser levantada por um tipo inválido se uma verificação anterior for bem-sucedida.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: <em>classinfo</em> pode ser um <a href="#builtins/stdtypes#types-union">Tipo União</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="issubclass">
+issubclass(<em>class</em>, <em>classinfo</em>, <em>/</em>)</dt>
+<dd><p>Retorna <code class="docutils">True</code> se <em>class</em> for uma subclasse (direta, indireta ou <a href="#glossary#term-abstract-base-class">virtual</a>) de <em>classinfo</em>. Uma classe é considerada uma subclasse de si mesma. <em>classinfo</em> pode ser uma tupla de objetos de classe (ou recursivamente, outras tuplas) ou um <a href="#builtins/stdtypes#types-union">Tipo União</a>, caso em que retorna <code class="docutils">True</code> se <em>class</em> for uma subclasse de qualquer entrada em <em>classinfo</em>. Em qualquer outro caso, é levantada uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: <em>classinfo</em> pode ser um <a href="#builtins/stdtypes#types-union">Tipo União</a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="iter">
+iter(<em>iterable</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+iter(<em>callable</em>, <em>sentinel</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um objeto <a href="#glossary#term-iterator">iterador</a>. O primeiro argumento é interpretado muito diferentemente dependendo da presença do segundo argumento. Sem um segundo argumento, o primeiro argumento deve ser uma coleção de objetos com suporte ao protocolo <a href="#glossary#term-iterable">iterável</a> (o método <code class="docutils">__iter__()</code>), ou ele deve ter suporte ao protocolo de sequência (o método <code class="docutils">__getitem__()</code> com argumentos inteiros começando em <code class="docutils">0</code>). Se ele não tem suporte nenhum desses protocolos, uma <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> é levantada. Se o segundo argumento, <em>sentinel</em>, é fornecido, então o primeiro argumento deve ser um objeto chamável. O iterador criado neste caso irá chamar <em>callable</em> sem nenhum argumento para cada chamada para o seu método <a href="#builtins/stdtypes#iterator.__next__"><code class="docutils">__next__()</code></a>; se o valor devolvido é igual a <em>sentinel</em>, então <a href="#builtins/exceptions#StopIteration"><code class="docutils">StopIteration</code></a> será levantado, caso contrário o valor será devolvido.</p>
+<p>Veja também <a href="#builtins/stdtypes#typeiter">Tipos iteradores</a>.</p>
+<p>Uma aplicação útil da segunda forma de <a href="#builtins/functions#iter"><code class="docutils">iter()</code></a> é para construir um bloco de leitura. Por exemplo, ler blocos de comprimento fixo de um arquivo binário de banco de dados até que o final do arquivo seja atingido:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> functools <span class="k-chave">import</span> partial
+<span class="k-chave">with</span> <span class="k-func">open</span>(<span class="k-txt">'meusdados.db'</span>, <span class="k-txt">'rb'</span>) <span class="k-chave">as</span> f:
+    <span class="k-chave">for</span> bloco <span class="k-chave">in</span> <span class="k-func">iter</span>(partial(f.read, <span class="k-num">64</span>), <span class="k-txt">b</span><span class="k-txt">''</span>):
+        process_block(bloco)
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="len">
+len(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Devolve o comprimento (o número de itens) de um objeto. O argumento pode ser uma sequência (tal como uma string, bytes, tupla, lista, ou um intervalo) ou uma coleção (tal como um dicionário, conjunto, ou conjunto imutável).</p>
+<div>
+<p><code class="docutils">len</code> levanta <a href="#builtins/exceptions#OverflowError"><code class="docutils">OverflowError</code></a> em tamanhos maiores que <code class="docutils">sys.maxsize</code>, tal como <a href="#builtins/stdtypes#range"><code class="docutils">range(2 ** 100)</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl id="func-list">
+<dt class="sig">
+<span class="k-chave">class</span> list(<em>iterable=()</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Ao invés de ser uma função, <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a> é na verdade um tipo de sequência mutável, conforme documentado em <a href="#builtins/stdtypes#typesseq-list">Listas</a> e <a href="#builtins/stdtypes#typesseq">Tipos sequências — list, tuple, range</a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="locals">
+locals()</dt>
+<dd><p>Retorna um objeto de mapeamento representando a tabela de símbolos atual, com nomes de variáveis como as chaves, e as referências às quais cada variável está atrelada no momento como os valores.</p>
+<p>Em um escopo de módulo, assim como quando usando <a href="#builtins/functions#exec"><code class="docutils">exec()</code></a> ou <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a> com um único espaço de nomes, esta função retorna o mesmo espaço de nomes que <a href="#builtins/functions#globals"><code class="docutils">globals()</code></a>.</p>
+<p>Em um escopo de classe, ela retorna o espaço de nomes que será passado para o construtor da metaclasse.</p>
+<p>Quando usando <code class="docutils">exec()</code> ou <code class="docutils">eval()</code> com argumentos de espaço local e global distintos, ela retorna o espaço de nomes local passado na chamada.</p>
+<p>Em todos os casos acima, cada chamada a <code class="docutils">locals()</code> em um dado quadro de execução vai retornar o <em>mesmo</em> objeto de mapeamento. Mudanças feitas através do objeto de mapeamento retornado por <code class="docutils">locals()</code> serão visíveis tal qual variáveis locais atribuídas, reatribuídas ou deletadas, e atribuir, reatribuir ou deletar variáveis locais afetará imediatamente o conteúdo do objeto de mapeamento retornado.</p>
+<p>Em contraste aos casos acima, em um <a href="#glossary#term-optimized-scope">escopo otimizado</a> (incluindo funções, geradores e corrotinas), cada chamada a <code class="docutils">locals()</code> retorna um dicionário novo contendo as ligações atuais das variáveis locais da função e de quaisquer células com referências não-locais. Nesse caso, mudanças em ligações de nomes feitas através do dicionário retornado <em>não</em> são escritas de volta nas variáveis locais correspondentes nem nas células com referências não-locais, e atribuir, reatribuir ou deletar variáveis locais e células com referências não-locais <em>não</em> afeta o conteúdo dos dicionários que já foram retornados.</p>
+<p>Chamar a função <code class="docutils">locals()</code> como parte de uma compreensão em uma função, gerador ou corrotina é equivalente a chamá-la no escopo que contém a compreensão, exceto que as variáveis de iteração inicializadas da compreensão serão incluídas. Em outros escopos, essa função se comporta como se a compreensão estivesse executando como uma função aninhada.</p>
+<p>Chamar a função <code class="docutils">locals()</code> como parte de uma expressão geradora é equivalente a chamá-la em uma função geradora aninhada.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: O comportamento de <code class="docutils">locals()</code> em uma compreensão foi atualizado conforme descrito na <span id="index-28"></span><strong>PEP 709</strong>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: Como parte da <span id="index-29"></span><strong>PEP 667</strong>, o que acontece após a mutação de objetos de mapeamento retornados desta função está agora definido. O comportamento em <a href="#glossary#term-optimized-scope">escopos otimizados</a> agora é o descrito acima. Além de estar definido, o comportamento em outros escopos não foi modificado em relação aos comportamentos em versões passadas.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="map">
+map(<em>function</em>, <em>iterable</em>, <em><abbr>/</abbr></em>, <em>*iterables</em>, <em>strict=False</em>)</dt>
+<dd><p>Devolve um iterador que aplica <em>function</em> para cada item de <em>iterable</em>, gerando os resultados. Se argumentos <em>iterables</em> adicionais são passados, <em>function</em> deve ter a mesma quantidade de argumentos e ela é aplicada aos itens de todos os iteráveis em paralelo. Com múltiplos iteráveis, o iterador para quando o iterador mais curto é <a href="#glossary#term-exhausted">esgotado</a>. Se <em>strict</em> for <code class="docutils">True</code> e um dos iteráveis for esgotado antes dos outros, um <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> será levanta. Para casos onde os parâmetros de entrada da função já estão organizados em tuplas, veja <a href="#library/itertools#itertools.starmap"><code class="docutils">itertools.starmap()</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Adicionado o parâmetro <em>track</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="max">
+max(<em>iterable</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>key=None</em>)</dt>
+<dt class="sig">
+max(<em>iterable</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>default</em>, <em>key=None</em>)</dt>
+<dt class="sig">
+max(<em>arg1</em>, <em>arg2</em>, <em><abbr>/</abbr></em>, <em>*args</em>, <em>key=None</em>)</dt>
+<dd><p>Devolve o maior item em um iterável ou o maior de dois ou mais argumentos.</p>
+<p>Se um argumento posicional é fornecido, ele deve ser um <a href="#glossary#term-iterable">iterável</a>. O maior item no iterável é retornado. Se dois ou mais argumentos posicionais são fornecidos, o maior dos argumentos posicionais é devolvido.</p>
+<p>Existem dois parâmetros somente-nomeados opcionais. O parâmetro <em>key</em> especifica uma função de ordenamento de um argumento, como aquelas usadas por <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a>. O parâmetro <em>default</em> especifica um objeto a ser devolvido se o iterável fornecido estiver vazio. Se o iterável estiver vazio, e <em>default</em> não foi fornecido, uma exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantada.</p>
+<p>Se múltiplos itens são máximos, a função devolve o primeiro encontrado. Isto é consistente com outras ferramentas de ordenamento que preservam a estabilidade, tais como <code class="docutils">sorted(iterable, key=keyfunc, reverse=True)[0]</code> e <code class="docutils">heapq.nlargest(1, iterable, key=keyfunc)</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Adicionado o parâmetro <em>default</em> somente-nomeado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: O valor de <em>key</em> pode ser <code class="docutils">None</code>.</p>
+</div>
+</dd></dl>
+
+<dl id="func-memoryview">
+<dt class="sig">
+<span class="k-chave">class</span> memoryview(<em>object</em>)</dt>
+<dd><p>Devolve um objeto de “visão da memória” criado a partir do argumento fornecido. Veja <a href="#builtins/stdtypes#typememoryview">Visões de memória</a> para mais informações.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="min">
+min(<em>iterable</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>key=None</em>)</dt>
+<dt class="sig">
+min(<em>iterable</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>default</em>, <em>key=None</em>)</dt>
+<dt class="sig">
+min(<em>arg1</em>, <em>arg2</em>, <em><abbr>/</abbr></em>, <em>*args</em>, <em>key=None</em>)</dt>
+<dd><p>Devolve o menor item de um iterável ou o menor de dois ou mais argumentos.</p>
+<p>Se um argumento posicional é fornecido, ele deve ser um <a href="#glossary#term-iterable">iterável</a>. O menor item no iterável é devolvido. Se dois ou mais argumentos posicionais são fornecidos, o menor dos argumentos posicionais é devolvido.</p>
+<p>Existem dois parâmetros somente-nomeados opcionais. O parâmetro <em>key</em> especifica uma função de ordenamento de um argumento, como aquelas usadas por <a href="#builtins/stdtypes#list.sort"><code class="docutils">list.sort()</code></a>. O parâmetro <em>default</em> especifica um objeto a ser devolvido se o iterável fornecido estiver vazio. Se o iterável estiver vazio, e <em>default</em> não foi fornecido, uma exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantada.</p>
+<p>Se múltiplos itens são mínimos, a função devolve o primeiro encontrado. Isto é consistente com outras ferramentas de ordenamento que preservam a estabilidade, tais como <code class="docutils">sorted(iterable, key=keyfunc)[0]</code> e <code class="docutils">heapq.nsmallest(1, iterable, key=keyfunc)</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: Adicionado o parâmetro <em>default</em> somente-nomeado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: O valor de <em>key</em> pode ser <code class="docutils">None</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="next">
+next(<em>iterator</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+next(<em>iterator</em>, <em>default</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Recupera o próximo item do <a href="#glossary#term-iterator">iterador</a> chamando o seu método <a href="#builtins/stdtypes#iterator.__next__"><code class="docutils">__next__()</code></a>. Se <em>default</em> foi fornecido, ele é devolvido caso o iterador tenha sido <a href="#glossary#term-exhausted">esgotado</a>, caso contrário <a href="#builtins/exceptions#StopIteration"><code class="docutils">StopIteration</code></a> é levantada.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="object">
+<span class="k-chave">class</span> object</dt>
+<dd><p>Esta é a classe base definitiva de todas as outras classes. Ela tem métodos que são comuns a todas as instâncias de classes Python. Quando o construtor é chamado, ele retorna um novo objeto sem características. O construtor não aceita nenhum argumento.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Instâncias de <a href="#builtins/functions#object"><code class="docutils">object</code></a> <em>não</em> têm atributos <code class="docutils">__dict__</code>, então você não pode atribuir atributos arbitrários a uma instância de <code class="docutils">object</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="oct">
+oct(<em>integer</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Converte um número inteiro para uma string em base octal, prefixada com “0o”. O resultado é uma expressão Python válida. Se <em>integer</em> não for um objeto <a href="#builtins/functions#int"><code class="docutils">int</code></a> Python, ele tem que definir um método <code class="docutils">__index__()</code> que devolve um inteiro. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">oct</span>(<span class="k-num">8</span>)
+'0o10'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">oct</span>(-<span class="k-num">56</span>)
+'-0o70'
+</pre></div>
+</div>
+<p>Se você quiser converter um número inteiro para uma string octal, com o prefixo “0o” ou não, você pode usar qualquer uma das formas a seguir.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">'</span><span class="k-txt">%#o</span><span class="k-txt">'</span> % <span class="k-num">10</span>, <span class="k-txt">'</span><span class="k-txt">%o</span><span class="k-txt">'</span> % <span class="k-num">10</span>
+('0o12', '12')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">format</span>(<span class="k-num">10</span>, <span class="k-txt">'#o'</span>), <span class="k-func">format</span>(<span class="k-num">10</span>, <span class="k-txt">'o'</span>)
+('0o12', '12')
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span><span class="k-num">10</span><span class="k-txt">:</span><span class="k-txt">#o</span><span class="k-txt">}</span><span class="k-txt">'</span>, <span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span><span class="k-num">10</span><span class="k-txt">:</span><span class="k-txt">o</span><span class="k-txt">}</span><span class="k-txt">'</span>
+('0o12', '12')
+</pre></div>
+</div>
+<p>Veja também <a href="#builtins/functions#format"><code class="docutils">format()</code></a> para mais informações.</p>
+</dd></dl>
+
+<dl id="index-7">
+<dt class="sig" id="open">
+open(<em>file</em>, <em>mode='r'</em>, <em>buffering=-1</em>, <em>encoding=None</em>, <em>errors=None</em>, <em>newline=None</em>, <em>closefd=True</em>, <em>opener=None</em>)</dt>
+<dd><p>Abre <em>file</em> e retorna um <a href="#glossary#term-file-object">objeto arquivo</a> correspondente. Se o arquivo não puder ser aberto, uma <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a> é levantada. Veja <a href="#tutorial/inputoutput#tut-files">Leitura e escrita de arquivos</a> para mais exemplos de como usar esta função.</p>
+<p><em>file</em> é um <a href="#glossary#term-path-like-object">objeto caminho ou similar</a> fornecendo o caminho (absoluto ou relativo ao diretório de trabalho atual) do arquivo que será aberto, ou de um inteiro descritor de arquivo a ser manipulado (Se um descritor de arquivo é fornecido, ele é fechado quando o objeto de I/O retornado é fechado, a não ser que <em>closefd</em> esteja marcado como <code class="docutils">False</code>).</p>
+<p><em>mode</em> é uma string opcional que especifica o modo no qual o arquivo é aberto. O valor padrão é <code class="docutils">'r'</code>, o qual significa abrir para leitura em modo texto. Outros valores comuns são <code class="docutils">'w'</code> para escrever (truncando o arquivo se ele já existe), <code class="docutils">'x'</code> para criação exclusiva e <code class="docutils">'a'</code> para anexar (o qual em <em>alguns</em> sistemas Unix, significa que <em>todas</em> as escritas anexam ao final do arquivo independentemente da posição de busca atual). No modo texto, se <em>encoding</em> não for especificada, a codificação usada depende da plataforma: <code class="docutils">locale.getencoding()</code> é chamada para obter a codificação da localidade atual (Para ler e escrever bytes diretamente, use o modo binário e não especifique <em>encoding</em>). Os modos disponíveis são:</p>
+<span id="filemodes"></span><table class="docutils" id="index-8">
+<thead>
+<tr><th><p>Caractere</p></th>
+<th><p>Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td><p><code class="docutils">'r'</code></p></td>
+<td><p>abre para leitura (padrão)</p></td>
+</tr>
+<tr><td><p><code class="docutils">'w'</code></p></td>
+<td><p>abre para escrita, truncando o arquivo primeiro (removendo tudo o que estiver contido no mesmo)</p></td>
+</tr>
+<tr><td><p><code class="docutils">'x'</code></p></td>
+<td><p>abre para criação exclusiva, falhando caso o arquivo exista</p></td>
+</tr>
+<tr><td><p><code class="docutils">'a'</code></p></td>
+<td><p>abre para escrita, anexando ao final do arquivo caso o mesmo exista</p></td>
+</tr>
+<tr><td><p><code class="docutils">'b'</code></p></td>
+<td><p>modo binário</p></td>
+</tr>
+<tr><td><p><code class="docutils">'t'</code></p></td>
+<td><p>modo texto (padrão)</p></td>
+</tr>
+<tr><td><p><code class="docutils">'+'</code></p></td>
+<td><p>aberto para atualização (leitura e escrita)</p></td>
+</tr>
+</tbody>
+</table>
+<p>O modo padrão é <code class="docutils">'r'</code> (abre para leitura de texto, um sinônimo de <code class="docutils">'rt'</code>). Modos <code class="docutils">'w+'</code> e <code class="docutils">'w+b'</code> abrem e truncam o arquivo. Modos <code class="docutils">'r+'</code> e <code class="docutils">'r+b'</code> abrem o arquivo sem truncar o mesmo.</p>
+<p>Conforme mencionado em Visão Geral, Python diferencia entre entrada/saída binária e de texto. Arquivos abertos em modo binário (incluindo <code class="docutils">'b'</code> no parâmetro <em>mode</em>) retornam o conteúdo como objetos <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> sem usar nenhuma decodificação. No modo texto (o padrão, ou quando <code class="docutils">'t'</code> é incluído no parâmetro <em>mode</em>), o conteúdo do arquivo é retornado como <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, sendo os bytes primeiramente decodificados usando uma codificação dependente da plataforma, ou usando a codificação definida em <em>encoding</em> se fornecida.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Python não depende da noção básica do sistema operacional sobre arquivos de texto; todo processamento é feito pelo próprio Python, e é então independente de plataforma.</p>
+</div>
+<p><em>buffering</em> é um número inteiro opcional usado para definir a política de buffering. Passe 0 para desativar o buffer (permitido apenas no modo binário), 1 para selecionar o buffer de linha (usável apenas ao gravar no modo de texto) e um inteiro &gt; 1 para indicar o tamanho em bytes de um buffer de bloco de tamanho fixo. Observe que especificar um tamanho de buffer dessa maneira se aplica a E/S com buffer binário, mas <code class="docutils">TextIOWrapper</code> (ou seja, arquivos abertos com <code class="docutils">mode='r+'</code>) teriam outro buffer. Para desabilitar o buffer em <code class="docutils">TextIOWrapper</code>, considere usar o sinalizador <code class="docutils">write_through</code> para <code class="docutils">io.TextIOWrapper.reconfigure()</code>. Quando nenhum argumento <em>buffering</em> é fornecido, a política de buffering padrão funciona da seguinte forma:</p>
+<ul>
+<li><p>Arquivos binários são armazenados em buffer em blocos de tamanho fixo; o tamanho do buffer é <code class="docutils">max(min(blocksize, 8 MiB), DEFAULT_BUFFER_SIZE)</code> quando o tamanho do bloco do dispositivo está disponível. Na maioria dos sistemas, o buffer normalmente tem 128 quilobytes de comprimento.</p></li>
+<li><p>Arquivos de texto “interativos” (arquivos para os quais <code class="docutils">isatty()</code> retornam <code class="docutils">True</code>) usam buffering de linha. Outros arquivos de texto usam a política descrita acima para arquivos binários.</p></li>
+</ul>
+<p><em>encoding</em> é o nome da codificação usada para codificar ou decodificar o arquivo. Isto deve ser usado apenas no modo texto. A codificação padrão depende da plataforma (seja qual valor <code class="docutils">locale.getencoding()</code> retornar), mas qualquer <a href="#glossary#term-text-encoding">codificação do texto</a> suportado pelo Python pode ser usada. Veja o módulo <code class="docutils">codecs</code> para a lista de codificações suportadas.</p>
+<p><em>errors</em> é uma string opcional que especifica como erros de codificação e de decodificação devem ser tratados — isso não pode ser utilizado no modo binário. Uma variedade de tratadores de erro padrão estão disponíveis (listados em Error Handlers), apesar que qualquer nome para tratamento de erro registrado com <code class="docutils">codecs.register_error()</code> também é válido. Os nomes padrões incluem:</p>
+<ul>
+<li><p><code class="docutils">'strict'</code> para levantar uma exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se existir um erro de codificação. O valor padrão <code class="docutils">None</code> tem o mesmo efeito.</p></li>
+<li><p><code class="docutils">'ignore'</code> ignora erros. Note que ignorar erros de código pode levar à perda de dados.</p></li>
+<li><p><code class="docutils">'replace'</code> faz um marcador de substituição (tal como <code class="docutils">'?'</code>) ser inserido onde existem dados malformados.</p></li>
+<li><p>representará quaisquer bytes incorretos como unidades de código substituto baixo variando de U + DC80 a U + DCFF. Essas unidades de código substituto serão então transformadas de volta nos mesmos bytes quando o manipulador de erros for usado ao gravar dados. Isso é útil para processar arquivos em uma codificação desconhecida.</p></li>
+<li><p><code class="docutils">'xmlcharrefreplace'</code> é suportado apenas ao gravar em um arquivo. Os caracteres não suportados pela codificação são substituídos pela referência de caracteres XML apropriada <code class="docutils">&amp;#<em>nnn</em>;</code>.</p></li>
+<li><p><code class="docutils">'backslashreplace'</code> substitui dados malformados pela sequência de escape utilizando contrabarra do Python.</p></li>
+<li><p><code class="docutils">'namereplace'</code> (também é suportado somente quando estiver escrevendo) substitui caractere não suportados com sequências de escape <code class="docutils">\N{...}</code>.</p></li>
+</ul>
+<p id="open-newline-parameter"><span id="index-9"></span><em>newline</em> determina como analisar caracteres de nova linha do fluxo. Ele pode ser <code class="docutils">None</code>, <code class="docutils">''</code>, <code class="docutils">'\n'</code>, <code class="docutils">'\r'</code> e <code class="docutils">'\r\n'</code>. Ele funciona da seguinte forma:</p>
+<ul>
+<li><p>Ao ler a entrada do fluxo, se <em>newline</em> for <code class="docutils">None</code>, o modo universal de novas linhas será ativado. As linhas na entrada podem terminar em <code class="docutils">'\n'</code>, <code class="docutils">'\r'</code> ou <code class="docutils">'\r\n'</code>, e são traduzidas para <code class="docutils">'\n'</code> antes de retornar ao chamador. Se for <code class="docutils">''</code>, o modo de novas linhas universais será ativado, mas as terminações de linha serão retornadas ao chamador sem tradução. Se houver algum dos outros valores legais, as linhas de entrada são finalizadas apenas pela string especificada e a finalização da linha é retornada ao chamador sem tradução.</p></li>
+<li><p>Ao gravar a saída no fluxo, se <em>newline</em> for <code class="docutils">None</code>, quaisquer caracteres <code class="docutils">'\n'</code> gravados serão traduzidos para o separador de linhas padrão do sistema, <code class="docutils">os.linesep</code>. Se <em>newline</em> for <code class="docutils">''</code> ou <code class="docutils">'\n'</code>, nenhuma tradução ocorrerá. Se <em>newline</em> for um dos outros valores legais, qualquer caractere <code class="docutils">'\n'</code> escrito será traduzido para a string especificada.</p></li>
+</ul>
+<p>Se <em>closefd</em> for <code class="docutils">False</code> e um descritor de arquivo em vez de um nome de arquivo for fornecido, o descritor de arquivo subjacente será mantido aberto quando o arquivo for fechado. Se um nome de arquivo for fornecido <em>closefd</em> deve ser <code class="docutils">True</code> (o padrão), caso contrário, um erro será levantado.</p>
+<p>Um abridor personalizado pode ser usado passando um chamável como <em>opener</em>. O descritor de arquivo subjacente para o objeto arquivo é obtido chamando <em>opener</em> com (<em>file</em>, <em>flags</em>). <em>opener</em> deve retornar um descritor de arquivo aberto (passando <code class="docutils">os.open</code> como <em>opener</em> resulta em funcionalidade semelhante à passagem de <code class="docutils">None</code>).</p>
+<p>O arquivo recém-criado é non-inheritable.</p>
+<p>O exemplo a seguir usa o parâmetro dir_fd da função <code class="docutils">os.open()</code> para abrir um arquivo relativo a um determinado diretório:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> os
+<span class="k-pr">&gt;&gt;&gt; </span>dir_fd = os.open(<span class="k-txt">'algum_dir'</span>, os.O_RDONLY)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">opener</span>(path, flags):
+<span class="k-pr">... </span>    <span class="k-chave">return</span> os.open(path, flags, dir_fd=dir_fd)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">with</span> <span class="k-func">open</span>(<span class="k-txt">'spamspam.txt'</span>, <span class="k-txt">'w'</span>, opener=opener) <span class="k-chave">as</span> f:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(<span class="k-txt">'Isso será escrito para algum_dir/spamspam.txt'</span>, file=f)
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>os.close(dir_fd)  <span class="k-coment"># não deixe vazar um descritor de arquivo</span>
+</pre></div>
+</div>
+<p>O tipo de <a href="#glossary#term-file-object">objeto arquivo</a> retornado pela função <a href="#builtins/functions#open"><code class="docutils">open()</code></a> depende do modo. Quando <code class="docutils">open()</code> é usado para abrir um arquivo no modo texto (<code class="docutils">'w'</code>, <code class="docutils">'r'</code>, <code class="docutils">'wt'</code>, <code class="docutils">'rt'</code>, etc.), retorna uma subclasse de <code class="docutils">io.TextIOBase</code> (especificamente <code class="docutils">io.TextIOWrapper</code>). Quando usada para abrir um arquivo em modo binário com buffer, a classe retornada é uma subclasse de <code class="docutils">io.BufferedIOBase</code>. A classe exata varia: no modo binário de leitura, ele retorna uma <code class="docutils">io.BufferedReader</code>; nos modos binário de gravação e binário anexado, ele retorna um <code class="docutils">io.BufferedWriter</code> e, no modo leitura/gravação, retorna um <code class="docutils">io.BufferedRandom</code>. Quando o buffer está desativado, o fluxo bruto, uma subclasse de <code class="docutils">io.RawIOBase</code>, <code class="docutils">io.FileIO</code>, é retornado.</p>
+<p id="index-10">Veja também os módulos de para lidar com arquivos, tais como <code class="docutils">fileinput</code>, <code class="docutils">io</code> (onde <a href="#builtins/functions#open"><code class="docutils">open()</code></a> é declarado), <code class="docutils">os</code>, <code class="docutils">os.path</code>, <code class="docutils">tempfile</code> e <code class="docutils">shutil</code>.</p>
+<p>Levanta um evento de auditoria <code class="docutils">open</code> com os argumentos <code class="docutils">path</code>, <code class="docutils">mode</code>, <code class="docutils">flags</code>.</p>
+<p>Os argumentos <code class="docutils">mode</code> e <code class="docutils">flags</code> podem ter sido modificados ou inferidos a partir da chamada original.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: </p>
+<ul>
+<li><p>O parâmetro <em>opener</em> foi adicionado.</p></li>
+<li><p>O modo <code class="docutils">'x'</code> foi adicionado.</p></li>
+<li><p><a href="#builtins/exceptions#IOError"><code class="docutils">IOError</code></a> costumava ser levantada, agora ela é um apelido para <a href="#builtins/exceptions#OSError"><code class="docutils">OSError</code></a>.</p></li>
+<li><p><a href="#builtins/exceptions#FileExistsError"><code class="docutils">FileExistsError</code></a> agora é levantado se o arquivo aberto no modo de criação exclusivo (<code class="docutils">'x'</code>) já existir.</p></li>
+</ul>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.4: </p>
+<ul>
+<li><p>O arquivo agora é não herdável.</p></li>
+</ul>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.5: </p>
+<ul>
+<li><p>Se a chamada de sistema é interrompida e o tratador de sinal não levanta uma exceção, a função agora tenta novamente a chamada de sistema em vez de levantar uma exceção <a href="#builtins/exceptions#InterruptedError"><code class="docutils">InterruptedError</code></a> (consulte <span id="index-30"></span><strong>PEP 475</strong> para entender a justificativa).</p></li>
+<li><p>O tratador de erros <code class="docutils">'namereplace'</code> foi adicionado.</p></li>
+</ul>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: </p>
+<ul>
+<li><p>Suporte adicionado para aceitar objetos implementados <code class="docutils">os.PathLike</code>.</p></li>
+<li><p>No Windows, a abertura de um buffer do console pode retornar uma subclasse de <code class="docutils">io.RawIOBase</code> que não seja <code class="docutils">io.FileIO</code>.</p></li>
+</ul>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: O modo <code class="docutils">'U'</code> foi removido.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="ord">
+ord(<em>character</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o valor ordinal de um caractere.</p>
+<p>Se o argumento for uma string de um caractere, retorna o ponto de código Unicode desse caractere.. Por exemplo, <code class="docutils">ord('a')</code> retorna o número inteiro <code class="docutils">97</code> e <code class="docutils">ord('€')</code> (sinal do Euro) retorna <code class="docutils">8364</code>. Este é o inverso de <a href="#builtins/functions#chr"><code class="docutils">chr()</code></a>.</p>
+<p>Se o argumento for um objeto <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> ou <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a> de comprimento 1, retorna seu valor de byte único. Por exemplo, <code class="docutils">ord(b'a')</code> retorna o inteiro <code class="docutils">97</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="pow">
+pow(<em>base</em>, <em>exp</em>, <em>mod=None</em>)</dt>
+<dd><p>Retorna <em>base</em> à potência de <em>exp</em>; se <em>mod</em> estiver presente, retorna <em>base</em> à potência <em>exp</em>, módulo <em>mod</em> (calculado com mais eficiência do que <code class="docutils">pow(base, exp) % mod</code>). A forma de dois argumentos <code class="docutils">pow(base, exp)</code> é equivalente a usar o operador de potência: <code class="docutils">base**exp</code>.</p>
+<p>Quando argumentos são tipos numéricos embutidos com tipos de operandos mistos, aplicam-se as regras de coerção para operadores aritméticos binários. Para operandos <a href="#builtins/functions#int"><code class="docutils">int</code></a>, o resultado tem o mesmo tipo que os operandos (após coerção), a menos que o segundo argumento seja negativo; nesse caso, todos os argumentos são convertidos em ponto flutuante e um resultado ponto flutuante é entregue. Por exemplo, <code class="docutils">pow(10, 2)</code> retorna <code class="docutils">100</code>, mas <code class="docutils">pow(10, -2)</code> retorna <code class="docutils">0.01</code>. Para uma base negativa do tipo <code class="docutils">int</code> ou <a href="#builtins/functions#float"><code class="docutils">float</code></a> e um expoente não integral, um resultado complexo é entregue. Por exemplo, <code class="docutils">pow(-9, 0.5)</code> retorna um valor próximo a <code class="docutils">3j</code>. Enquanto isso, para uma base negativa do tipo <code class="docutils">int</code> ou <code class="docutils">float</code> com um expoente integral, um resultado de ponto flutuante é retornado. Por exemplo, <code class="docutils">pow(-9, 2.0)</code> retorna <code class="docutils">81.0</code>.</p>
+<p>Para operandos <a href="#builtins/functions#int"><code class="docutils">int</code></a> <em>base</em> e <em>exp</em>, se <em>mod</em> estiver presente, <em>mod</em> também deve ser do tipo inteiro e <em>mod</em> deve ser diferente de zero. Se <em>mod</em> estiver presente e <em>exp</em> for negativo, <em>base</em> deve ser relativamente primo para <em>mod</em>. Nesse caso, <code class="docutils">pow(inv_base, -exp, mod)</code> é retornado, onde <em>inv_base</em> é um inverso ao <em>base</em> módulo <em>mod</em>.</p>
+<p>Aqui está um exemplo de computação de um inverso para <code class="docutils">38</code> módulo <code class="docutils">97</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">pow</span>(<span class="k-num">38</span>, -<span class="k-num">1</span>, mod=<span class="k-num">97</span>)
+23
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-num">23</span> * <span class="k-num">38</span> % <span class="k-num">97</span> == <span class="k-num">1</span>
+True
+</pre></div>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Para operandos <a href="#builtins/functions#int"><code class="docutils">int</code></a>, a forma de três argumentos de <code class="docutils">pow</code> agora permite que o segundo argumento seja negativo, permitindo o cálculo de inversos modulares.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: Permite argumentos de palavra reservada. Anteriormente, apenas argumentos posicionais eram suportados.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="print">
+print(<em>*objects</em>, <em>sep=' '</em>, <em>end='\n'</em>, <em>file=None</em>, <em>flush=False</em>)</dt>
+<dd><p>Exibe <em>objects</em> no fluxo de texto <em>arquivo</em>, separado por <em>sep</em> e seguido por <em>end</em>. <em>sep</em>, <em>end</em>, <em>file</em> e <em>flush</em>, se houver, devem ser fornecidos como argumentos nomeados.</p>
+<p>Todos os argumentos que não são nomeados são convertidos em strings como <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> faz e gravados no fluxo, separados por <em>sep</em> e seguidos por <em>end</em>. <em>sep</em> e <em>end</em> devem ser strings; eles também podem ser <code class="docutils">None</code>, o que significa usar os valores padrão. Se nenhum <em>object</em> for fornecido, <a href="#builtins/functions#print"><code class="docutils">print()</code></a> escreverá apenas <em>end</em>.</p>
+<p>O argumento <em>file</em> deve ser um objeto com um método <code class="docutils">write(string)</code>; se ele não estiver presente ou <code class="docutils">None</code>, então <code class="docutils">sys.stdout</code> será usado. Como argumentos exibidos no console são convertidos para strings de texto, <a href="#builtins/functions#print"><code class="docutils">print()</code></a> não pode ser usado com objetos arquivo em modo binário. Para esses casos, use <code class="docutils">file.write(...)</code> ao invés.</p>
+<p>O buffer de saída geralmente é determinado por <em>arquivo</em>. No entanto, se <em>flush</em> for verdadeiro, o fluxo será descarregado à força.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Adicionado o argumento nomeado <em>flush</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="property">
+<span class="k-chave">class</span> property(<em>fget=None</em>, <em>fset=None</em>, <em>fdel=None</em>, <em>doc=None</em>)</dt>
+<dd><p>Retorna um atributo de propriedade.</p>
+<p><em>fget</em> é uma função para obter o valor de um atributo. <em>fset</em> é uma função para definir um valor para um atributo. <em>fdel</em> é uma função para deletar um valor de um atributo. E <em>doc</em> cria um docstring para um atributo.</p>
+<p>Um uso comum é para definir um atributo gerenciável <code class="docutils">x</code>:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C:
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>._x = <span class="k-chave">None</span>
+
+    <span class="k-chave">def</span> <span class="k-func">getx</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-func">self</span>._x
+
+    <span class="k-chave">def</span> <span class="k-func">setx</span>(<span class="k-func">self</span>, valor):
+        <span class="k-func">self</span>._x = valor
+
+    <span class="k-chave">def</span> <span class="k-func">delx</span>(<span class="k-func">self</span>):
+        <span class="k-chave">del</span> <span class="k-func">self</span>._x
+
+    x = <span class="k-func">property</span>(getx, setx, delx, <span class="k-txt">"Eu sou a propriedade de 'x'."</span>)
+</pre></div>
+</div>
+<p>Se <em>c</em> é uma instância de <em>C</em>, <code class="docutils">c.x</code> irá invocar o método getter, <code class="docutils">c.x = valor</code> irá invocar o método setter, e <code class="docutils">del c.x</code> o método deleter.</p>
+<p>Se fornecido, <em>doc</em> será a docstring do atributo definido por property. Caso contrário, a property copiará a docstring de <em>fget</em> (se ela existir). Isso torna possível criar facilmente propriedades apenas para leitura usando <a href="#builtins/functions#property"><code class="docutils">@property</code></a> como um <a href="#glossary#term-decorator">decorador</a>:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Parrot:
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>._voltagem = <span class="k-num">100000</span>
+
+    <span class="k-func">@property</span>
+    <span class="k-chave">def</span> <span class="k-func">voltagem</span>(<span class="k-func">self</span>):
+        <span class="k-txt">"""Obtém a voltagem atual."""</span>
+        <span class="k-chave">return</span> <span class="k-func">self</span>._voltagem
+</pre></div>
+</div>
+<p>O decorador <code class="docutils">@property</code> transforma o método <code class="docutils">voltage()</code> em um “getter” para um atributo somente leitura com o mesmo nome, e define a docstring de <em>voltage</em> para “Get the current voltage.”</p>
+<dl>
+<dt class="sig" id="property.getter">
+@getter</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="property.setter">
+@setter</dt>
+<dd></dd></dl>
+
+<dl>
+<dt class="sig" id="property.deleter">
+@deleter</dt>
+<dd><p>Um objeto property possui métodos <code class="docutils">getter</code>, <code class="docutils">setter</code> e <code class="docutils">deleter</code> usáveis como decoradores, que criam uma cópia da property com o assessor correspondente a função definida para a função com decorador. Isso é explicado melhor com um exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C:
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>._x = <span class="k-chave">None</span>
+
+    <span class="k-func">@property</span>
+    <span class="k-chave">def</span> <span class="k-func">x</span>(<span class="k-func">self</span>):
+        <span class="k-txt">"""Sou a propriedade de 'x'."""</span>
+        <span class="k-chave">return</span> <span class="k-func">self</span>._x
+
+    <span class="k-func">@x</span>.setter
+    <span class="k-chave">def</span> <span class="k-func">x</span>(<span class="k-func">self</span>, value):
+        <span class="k-func">self</span>._x = value
+
+    <span class="k-func">@x</span>.deleter
+    <span class="k-chave">def</span> <span class="k-func">x</span>(<span class="k-func">self</span>):
+        <span class="k-chave">del</span> <span class="k-func">self</span>._x
+</pre></div>
+</div>
+<p>Esse código é exatamente equivalente ao primeiro exemplo. Tenha certeza de nas funções adicionais usar o mesmo nome que a property original (<code class="docutils">x</code> neste caso).</p>
+<p>O objeto property retornado também tem os atributos <code class="docutils">fget</code>, <code class="docutils">fset</code>, e <code class="docutils">fdel</code> correspondendo aos argumentos do construtor.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.5: Agora é possível escrever nas docstrings de objetos property.</p>
+</div>
+<dl>
+<dt class="sig" id="property.__name__">
+__name__</dt>
+<dd><p>Atributo que contém o nome da propriedade. O nome da propriedade pode ser alterado em tempo de execução.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl id="func-range">
+<dt class="sig">
+<span class="k-chave">class</span> range(<em>stop</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> range(<em>start</em>, <em>stop</em>, <em>step=1</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Em vez de ser uma função, <a href="#builtins/stdtypes#range"><code class="docutils">range</code></a> é realmente um tipo de sequência imutável, conforme documentado em <a href="#builtins/stdtypes#typesseq-range">Intervalos</a> e <a href="#builtins/stdtypes#typesseq">Tipos sequências — list, tuple, range</a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="repr">
+repr(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna uma string contendo uma representação imprimível de um objeto. Para muitos tipos, essa função tenta retornar uma string que produziria um objeto com o mesmo valor quando passado para <a href="#builtins/functions#eval"><code class="docutils">eval()</code></a>, caso contrário, a representação é uma string entre colchetes angulares que contém o nome do tipo do objeto juntamente com informações adicionais, geralmente incluindo o nome e o endereço do objeto. Uma classe pode controlar o que essa função retorna para suas instâncias, definindo um método <code class="docutils">__repr__()</code>.</p>
+<p>Esta classe possui uma representação personalizada que pode ser executada:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Pessoa:   <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, nome, idade):      <span class="k-func">self</span>.nome = nome      <span class="k-func">self</span>.idade = idade   <span class="k-chave">def</span> <span class="k-func">__repr__</span>(<span class="k-func">self</span>):      <span class="k-chave">return</span> <span class="k-txt">f</span><span class="k-txt">"Pessoa('</span><span class="k-txt">{</span><span class="k-func">self</span>.nome<span class="k-txt">}</span><span class="k-txt">', </span><span class="k-txt">{</span><span class="k-func">self</span>.idade<span class="k-txt">}</span><span class="k-txt">)"</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="reversed">
+reversed(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um <a href="#glossary#term-iterator">iterador</a> reverso. <em>seq</em> deve ser um objeto que possui o método <code class="docutils">__reversed__()</code> ou suporta o protocolo de sequência (o método <code class="docutils">__len__()</code> e o método <code class="docutils">__getitem__()</code> com argumentos inteiros começando em <code class="docutils">0</code>).</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="round">
+round(<em>number</em>, <em>ndigits=None</em>)</dt>
+<dd><p>Retorna <em>number</em> arredondado para <em>ndigits</em> precisão após o ponto decimal. Se <em>ndigits</em> for omitido ou for <code class="docutils">None</code>, ele retornará o número inteiro mais próximo de sua entrada.</p>
+<p>Para os tipos embutidos com suporte a <a href="#builtins/functions#round"><code class="docutils">round()</code></a>, os valores são arredondados para o múltiplo mais próximo de 10 para a potência de menos <em>ndigit</em>; se dois múltiplos são igualmente próximos, o arredondamento é feito para a opção par (por exemplo, <code class="docutils">round(0.5)</code> e <code class="docutils">round(-0.5)</code> são <code class="docutils">0</code> e <code class="docutils">round(1.5)</code> é <code class="docutils">2</code>). Qualquer valor inteiro é válido para <em>ndigits</em> (positivo, zero ou negativo). O valor de retorno é um número inteiro se <em>ndigits</em> for omitido ou <code class="docutils">None</code>. Caso contrário, o valor de retorno tem o mesmo tipo que <em>number</em>.</p>
+<p>Para um objeto Python geral <code class="docutils">number</code>, <code class="docutils">round</code> delega para <code class="docutils">number.__round__</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O comportamento de <a href="#builtins/functions#round"><code class="docutils">round()</code></a> para pontos flutuantes pode ser surpreendente: por exemplo, <code class="docutils">round(2.675, 2)</code> fornece <code class="docutils">2.67</code> em vez do esperado <code class="docutils">2.68</code>. Isso não é um bug: é resultado do fato de que a maioria das frações decimais não pode ser representada exatamente como um ponto flutuante. Veja <a href="#tutorial/floatingpoint#tut-fp-issues">Aritmética de ponto flutuante: problemas e limitações</a> para mais informações.</p>
+</div>
+</dd></dl>
+
+<dl id="func-set">
+<dt class="sig">
+<span class="k-chave">class</span> set(<em>iterable=()</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um novo objeto <a href="#builtins/stdtypes#set"><code class="docutils">set</code></a>, opcionalmente com elementos obtidos de <em>iteráveis</em>. <code class="docutils">set</code> é uma classe embutida. Veja também <a href="#builtins/stdtypes#types-set">Tipo conjuntos — set, frozenset</a> para documentação sobre essa classe.</p>
+<p>Para outros contêineres, consulte as classes embutidas <a href="#builtins/stdtypes#frozenset"><code class="docutils">frozenset</code></a>, <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>, <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple</code></a> e <a href="#builtins/stdtypes#dict"><code class="docutils">dict</code></a>, bem como o módulo <a href="#library/collections#module-collections"><code class="docutils">collections</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="setattr">
+setattr(<em>object</em>, <em>name</em>, <em>value</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Esta é a contrapartida de <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a>. Os argumentos são um objeto, uma string e um valor arbitrário. A string pode nomear um atributo existente ou um novo atributo. A função atribui o valor ao atributo, desde que o objeto permita. Por exemplo, <code class="docutils">setattr(x, 'foobar', 123)</code> é equivalente a <code class="docutils">x.foobar = 123</code>.</p>
+<p><em>name</em> não precisa ser um identificador do Python conforme definido em Nomes (identificadores e palavras reservadas) a menos que o objeto opte por impor isso, por exemplo, em um <code class="docutils">__getattribute__()</code> personalizado ou via <code class="docutils">__slots__</code>. Um atributo cujo nome não é um identificador não será acessível usando a notação de ponto, mas pode ser acessado através de <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a> etc.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Uma vez que desfiguração de nome privado acontece em tempo de compilação, deve-se manualmente mutilar o nome de um atributo privado (atributos com dois sublinhados à esquerda) para defini-lo com <a href="#builtins/functions#setattr"><code class="docutils">setattr()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="slice">
+<span class="k-chave">class</span> slice(<em>stop</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> slice(<em>start</em>, <em>stop</em>, <em>step=None</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um objeto <a href="#glossary#term-slice">fatia</a> representando o conjunto de índices especificados por <code class="docutils">range(start, stop, step)</code>. Os argumentos <em>start</em> e <em>step</em> têm o padrão <code class="docutils">None</code>.</p>
+<p>Objetos fatia também são gerados quando a sintaxe de fatiamento é usada. Por exemplo: <code class="docutils">a[start:stop:step]</code> ou <code class="docutils">a[start:stop, i]</code>.</p>
+<p>Veja <a href="#library/itertools#itertools.islice"><code class="docutils">itertools.islice()</code></a> para uma versão alternativa que retorna um <a href="#glossary#term-iterator">iterador</a>.</p>
+<dl>
+<dt class="sig" id="slice.start">
+start</dt>
+<dt class="sig" id="slice.stop">
+stop</dt>
+<dt class="sig" id="slice.step">
+step</dt>
+<dd><p>Esses atributos somente leitura são definidos para os valores dos argumentos (ou seus valores padrão). Eles não possuem outra funcionalidade explícita; no entanto, eles são usados pelo NumPy e outros pacotes de terceiros.</p>
+</dd></dl>
+
+<div class="versionchanged">
+<p>Alterado na versão 3.12: Os objetos slice agora são <a href="#glossary#term-hashable">hasheáveis</a> (desde que <a href="#builtins/functions#slice.start"><code class="docutils">start</code></a>, <a href="#builtins/functions#slice.stop"><code class="docutils">stop</code></a> e <a href="#builtins/functions#slice.step"><code class="docutils">step</code></a> sejam hasheáveis).</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sorted">
+sorted(<em>iterable</em>, <em><abbr>/</abbr></em>, <em><abbr>*</abbr></em>, <em>key=None</em>, <em>reverse=False</em>)</dt>
+<dd><p>Retorna uma nova lista classificada dos itens em <em>iterable</em>.</p>
+<p>Possui dois argumentos opcionais que devem ser especificados como argumentos nomeados.</p>
+<p><em>key</em> especifica a função de um argumento usado para extrair uma chave de comparação de cada elemento em <em>iterable</em> (por exemplo, <code class="docutils">key=str.lower</code>). O valor padrão é <code class="docutils">None</code> (compara os elementos diretamente).</p>
+<p><em>reverse</em> é um valor booleano. Se definido igual a <code class="docutils">True</code>, então os elementos da lista são classificados como se cada comparação estivesse invertida.</p>
+<p>Usa <code class="docutils">functools.cmp_to_key()</code> para converter a função das antigas <em>cmp</em> para uma função <em>key</em>.</p>
+<p>A função embutida <a href="#builtins/functions#sorted"><code class="docutils">sorted()</code></a> é garantida como estável. Uma ordenação é estável se garantir não alterar a ordem relativa dos elementos que se comparam da mesma forma — isso é útil para ordenar em várias passagens (por exemplo, ordenar por departamento e depois por nível de salário).</p>
+<p>O algoritmo de classificação usa apenas comparações <code class="docutils">&lt;</code> entre itens. Embora definir um método <code class="docutils">__lt__()</code> seja suficiente para ordenação, <span id="index-31"></span><strong>PEP 8</strong> recomenda que todas as seis comparações ricas sejam implementadas. Isso ajudará a evitar erros ao usar os mesmos dados com outras ferramentas de ordenação, como <a href="#builtins/functions#max"><code class="docutils">max()</code></a>, que dependem de um método subjacente diferente. Implementar todas as seis comparações também ajuda a evitar confusão para comparações de tipo misto que podem chamar o método espelhado <code class="docutils">__gt__()</code>.</p>
+<p>Para exemplos de classificação e um breve tutorial de classificação, veja Sorting techniques.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="staticmethod">
+@staticmethod</dt>
+<dd><p>Transforma um método em método estático.</p>
+<p>Um método estático não recebe um primeiro argumento implícito. Para declarar um método estático, use este idioma:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C:
+    <span class="k-func">@staticmethod</span>
+    <span class="k-chave">def</span> <span class="k-func">f</span>(arg1, arg2, argN): ...
+</pre></div>
+</div>
+<p>A forma <code class="docutils">@staticmethod</code> é uma função de <a href="#glossary#term-decorator">decorador</a> – veja Definições de função para detalhes.</p>
+<p>Um método estático pode ser chamado na classe (tal como <code class="docutils">C.f()</code>) ou em uma instância (tal como <code class="docutils">C().f()</code>). Além disso, o <a href="#glossary#term-descriptor">descritor</a> de método estático também é um chamável, então ele pode ser usado na definição de classe (como <code class="docutils">f()</code>).</p>
+<p>Métodos estáticos em Python são similares àqueles encontrados em Java ou C++. Veja também <a href="#builtins/functions#classmethod"><code class="docutils">@classmethod</code></a> para uma variante útil na criação de construtores de classe alternativos.</p>
+<p>Como todos os decoradores, também é possível chamar <code class="docutils">staticmethod</code> como uma função regular e fazer algo com seu resultado. Isso é necessário em alguns casos em que você precisa de uma referência para uma função de um corpo de classe e deseja evitar a transformação automática em método de instância. Para esses casos, use este idioma:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">função_comum</span>():
+    ...
+
+<span class="k-chave">class</span> C:
+    método = <span class="k-func">staticmethod</span>(função_comum)
+</pre></div>
+</div>
+<p>Para mais informações sobre métodos estáticos, consulte A hierarquia de tipos padrão.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Métodos estáticos agora herdam os atributos do método (<code class="docutils">__module__</code>, <code class="docutils">__name__</code>, <code class="docutils">__qualname__</code>, <code class="docutils">__doc__</code> e <code class="docutils">__annotations__</code>), têm um novo atributo <code class="docutils">__wrapped__</code> e são agora chamáveis como funções regulares.</p>
+</div>
+</dd></dl>
+
+<dl id="func-str">
+<span id="index-13"></span><dt class="sig">
+<span class="k-chave">class</span> str(<em><abbr>*</abbr></em>, <em>encoding='utf-8'</em>, <em>errors='strict'</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> str(<em>object</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> str(<em>object</em>, <em>encoding</em>, <em>errors='strict'</em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> str(<em>object</em>, <em><abbr>*</abbr></em>, <em>errors</em>)</dt>
+<dd><p>Retorna uma versão <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> de <em>object</em>. Consulte <a href="#builtins/stdtypes#str"><code class="docutils">str()</code></a> para detalhes.</p>
+<p><code class="docutils">str</code> é uma <a href="#glossary#term-class">classe</a> de string embutida. Para informações gerais sobre strings, consulte <a href="#builtins/stdtypes#textseq">Tipo sequência de texto — str</a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="sum">
+sum(<em>iterable</em>, <em><abbr>/</abbr></em>, <em>start=0</em>)</dt>
+<dd><p>Soma <em>start</em> e os itens de um <em>iterable</em> da esquerda para a direita e retornam o total. Os itens do <em>iterable</em> são normalmente números e o valor inicial não pode ser uma string.</p>
+<p>Para alguns casos de uso, existem boas alternativas para <a href="#builtins/functions#sum"><code class="docutils">sum()</code></a>. A maneira rápida e preferida de concatenar uma sequência de strings é chamando <code class="docutils">''.join(sequence)</code>. Para adicionar valores de ponto flutuante com precisão estendida, consulte <a href="#library/math#math.fsum"><code class="docutils">math.fsum()</code></a>. Para concatenar uma série de iteráveis, considere usar <a href="#library/itertools#itertools.chain"><code class="docutils">itertools.chain()</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.8: O parâmetro <em>start</em> pode ser especificado como um argumento nomeado.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: A soma dos pontos flutuantes foi alterada para um algoritmo que oferece maior precisão e melhor comutatividade na maioria das compilações.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Adicionada especialização para soma de complexos, usando o mesmo algoritmo para soma de flutuantes.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="super">
+<span class="k-chave">class</span> super</dt>
+<dt class="sig">
+<span class="k-chave">class</span> super(<em>type</em>, <em>object_or_type=None</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna um objeto proxy que delega chamadas de método a uma classe pai ou irmão do <em>type</em>. Isso é útil para acessar métodos herdados que foram substituídos em uma classe.</p>
+<p>O <em>object_or_type</em> determina a <a href="#glossary#term-method-resolution-order">ordem de resolução de métodos</a> a ser pesquisada. A pesquisa inicia a partir da classe logo após o <em>type</em>.</p>
+<p>Por exemplo, se <code class="docutils">__mro__</code> de <em>object_or_type</em> é <code class="docutils">D -&gt; B -&gt; C -&gt; A -&gt; object</code> e o valor de <em>type</em> é <code class="docutils">B</code>, então <a href="#builtins/functions#super"><code class="docutils">super()</code></a> procura por <code class="docutils">C -&gt; A -&gt; object</code>.</p>
+<p>O atributo <code class="docutils">__mro__</code> da classe correspondente ao <em>object_or_type</em> lista a ordem de pesquisa de resolução de método usada por <a href="#builtins/functions#getattr"><code class="docutils">getattr()</code></a> e <a href="#builtins/functions#super"><code class="docutils">super()</code></a>. O atributo é dinâmico e pode mudar sempre que a hierarquia da herança é atualizada.</p>
+<p>Se o segundo argumento for omitido, o objeto super retornado é desacoplado. Se o segundo argumento é um objeto, <code class="docutils">isinstance(obj, type)</code> deve ser verdadeiro. Se o segundo argumento é um tipo, <code class="docutils">issubclass(type2, type)</code> deve ser verdadeiro (isto é útil para classmethods).</p>
+<p>Quando chamado diretamente de dentro de um método comum de uma classe, pode-se omitir ambos os argumentos (”<code class="docutils">super()</code> de zero argumentos”). Neste caso, <em>type</em> será a classe em questão, e <em>object_or_type</em> será o primeiro argumento da função que imediatamente chamou a função (geralmente o <code class="docutils">self</code>). <code class="docutils">super()</code> de zero argumentos não vai funcionar como esperado em funções aninhadas, incluindo expressões geradoras, que criam funções aninhadas implicitamente.</p>
+<p>Existem dois casos de uso típicos para <em>super</em>. Em uma hierarquia de classes com herança única, <em>super</em> pode ser usado para se referir a classes base sem nomeá-las explicitamente, tornando o código mais sustentável. Esse uso é paralelo ao uso de <em>super</em> em outras linguagens de programação.</p>
+<p>O segundo caso de uso é oferecer suporte à herança múltipla cooperativa em um ambiente de execução dinâmica. Esse caso de uso é exclusivo do Python e não é encontrado em idiomas ou linguagens compiladas estaticamente que suportam apenas herança única. Isso torna possível implementar “diagramas em losango”, onde várias classes base implementam o mesmo método. Um bom design exige que tais implementações tenham a mesma assinatura de chamada em todos os casos (porque a ordem das chamadas é determinada em tempo de execução, porque essa ordem se adapta às alterações na hierarquia de classes e porque essa ordem pode incluir classes de irmãos desconhecidas antes do tempo de execução).</p>
+<p>Nos dois casos de uso, uma chamada típica de superclasse se parece com isso:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> C(B):
+    <span class="k-chave">def</span> <span class="k-func">método</span>(<span class="k-func">self</span>, arg):
+        <span class="k-func">super</span>().método(arg)    <span class="k-coment"># Isso faz o mesmo que:</span>
+                               <span class="k-coment"># super(C, self).método(arg)</span>
+</pre></div>
+</div>
+<p>Além das pesquisas de método, <a href="#builtins/functions#super"><code class="docutils">super()</code></a> também funciona para pesquisas de atributo. Um possível caso de uso para isso é chamar <a href="#glossary#term-descriptor">descritores</a> em uma classe pai ou irmã.</p>
+<p>Observe que <a href="#builtins/functions#super"><code class="docutils">super()</code></a> é implementada como parte do processo de vinculação para procura explícita de atributos com ponto, tal como <code class="docutils">super().__getitem__(nome)</code>. Ela faz isso implementando seu próprio método <code class="docutils">__getattribute__()</code> para pesquisar classes em uma ordem predizível que possui suporte a herança múltipla cooperativa. Logo, <code class="docutils">super()</code> não é definida para procuras implícitas usando instruções ou operadores como <code class="docutils">super()[name]</code>.</p>
+<p>Observe também que, além da forma de argumento zero, <a href="#builtins/functions#super"><code class="docutils">super()</code></a> não se limita ao uso de métodos internos. O formulário de dois argumentos especifica exatamente os argumentos e faz as referências apropriadas. O formulário de argumento zero funciona apenas dentro de uma definição de classe, pois o compilador preenche os detalhes necessários para recuperar corretamente a classe que está sendo definida, além de acessar a instância atual para métodos comuns.</p>
+<p>Para sugestões práticas sobre como projetar classes cooperativas usando <a href="#builtins/functions#super"><code class="docutils">super()</code></a>, consulte o guia para uso de super().</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.14: Os objetos <a href="#builtins/functions#super"><code class="docutils">super</code></a> agora são <code class="docutils">serializáveis</code> e <code class="docutils">copiáveis</code>.</p>
+</div>
+</dd></dl>
+
+<dl id="func-tuple">
+<dt class="sig">
+<span class="k-chave">class</span> tuple(<em>iterable=()</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Ao invés de ser uma função, <a href="#builtins/stdtypes#tuple"><code class="docutils">tuple</code></a> é na verdade um tipo de sequência imutável, conforme documentado em <a href="#builtins/stdtypes#typesseq-tuple">Tuplas</a> e <a href="#builtins/stdtypes#typesseq">Tipos sequências — list, tuple, range</a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="type">
+<span class="k-chave">class</span> type(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dt class="sig">
+<span class="k-chave">class</span> type(<em>name</em>, <em>bases</em>, <em>dict</em>, <em><abbr>/</abbr></em>, <em>**kwargs</em>)</dt>
+<dd><p id="index-14">Com um argumento, retorna o tipo de um <em>object</em>. O valor de retorno é um tipo de objeto e geralmente o mesmo objeto retornado por <code class="docutils">object.__class__</code>.</p>
+<p>A função embutida <a href="#builtins/functions#isinstance"><code class="docutils">isinstance()</code></a> é recomendada para testar o tipo de um objeto, porque ela leva sub-classes em consideração.</p>
+<p>Com três argumentos, retorna um novo objeto type. Esta é essencialmente a forma dinâmica da instrução <code class="docutils">class</code>. A string <em>name</em> é o nome da classe e se torna o atributo <code class="docutils">__name__</code>. A tupla <em>bases</em> contém as classes bases e se torna o atributo <code class="docutils">__bases__</code>; se vazio, <a href="#builtins/functions#object"><code class="docutils">object</code></a>, a base final de todas as classes é adicionada. O dicionário <em>dict</em> contém definições de atributo e método para o corpo da classe; ele pode ser copiado ou envolto antes de se tornar o atributo <code class="docutils">__dict__</code>. As duas instruções a seguir criam objetos <code class="docutils">type</code> idênticos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> X:
+<span class="k-pr">... </span>    a = <span class="k-num">1</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>X = <span class="k-func">type</span>(<span class="k-txt">'X'</span>, (), <span class="k-func">dict</span>(a=<span class="k-num">1</span>))
+</pre></div>
+</div>
+<p>Veja também:</p>
+<ul>
+<li><p>Documentação sobre atributos e métodos em classes.</p></li>
+<li><p><a href="#builtins/stdtypes#bltin-type-objects">Objetos tipo</a></p></li>
+</ul>
+<p>Argumentos nomeados fornecidos para a forma de três argumentos são passados para a máquina metaclasse apropriada (geralmente <code class="docutils">__init_subclass__()</code>) da mesma forma que palavras-chave em uma definição de classe (além de <em>metaclasse</em>) fariam.</p>
+<p>Diferentemente de uma instrução <code class="docutils">class</code>, a forma de três argumento não chama o método metaclasse <code class="docutils">__prepare__</code> (veja Preparando o espaço de nomes da classe). Ise <code class="docutils">types.new_class()</code> para criar dinamicamente uma classe usando a metaclasse apropriada.</p>
+<p>Veja também Personalizando a criação de classe.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.6: Subclasses de <code class="docutils">type</code> que não substituem <code class="docutils">type.__new__</code> não podem mais usar a forma com apenas um argumento para obter o tipo de um objeto.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="vars">
+vars()</dt>
+<dt class="sig">
+vars(<em>object</em>, <em><abbr>/</abbr></em>)</dt>
+<dd><p>Retorna o atributo <code class="docutils">__dict__</code> para um módulo, classe, instância, or qualquer outro objeto com um atributo <code class="docutils">__dict__</code>.</p>
+<p>Objetos como modelos e instâncias têm um atributo atualizável <code class="docutils">__dict__</code>; porém, outros projetos podem ter restrições de escrita em seus atributos <code class="docutils">__dict__</code> (por exemplo, classes usam um <code class="docutils">types.MappingProxyType</code> para prevenir atualizações diretas a dicionário).</p>
+<p>Sem nenhum argumento, <a href="#builtins/functions#vars"><code class="docutils">vars()</code></a> age como <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a>.</p>
+<p>Uma exceção <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> é levantada se um objeto é especificado, mas ela não tem um atributo <code class="docutils">__dict__</code> (por exemplo, se sua classe define o atributo <code class="docutils">__slots__</code>).</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.13: O resultado de chamar esta função sem um argumento foi atualizado conforme descrito na embutida <a href="#builtins/functions#locals"><code class="docutils">locals()</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="zip">
+zip(<em>*iterables</em>, <em>strict=False</em>)</dt>
+<dd><p>Itera sobre vários iteráveis em paralelo, produzindo tuplas com um item de cada um.</p>
+<p>Exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> item <span class="k-chave">in</span> <span class="k-func">zip</span>([<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>], [<span class="k-txt">'açúcar'</span>, <span class="k-txt">'tempero'</span>, <span class="k-txt">'tudo que há de bom'</span>]):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(item)
+<span class="k-pr">...</span>
+(1, 'açúcar')
+(2, 'tempero')
+(3, 'tudo que há de bom')
+</pre></div>
+</div>
+<p>Mais formalmente: <a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> retorna um iterador de tuplas, onde a <em>i</em>-ésima tupla contém o <em>i</em>-ésimo elemento de cada um dos iteráveis do argumento.</p>
+<p>Outra maneira de pensar em <a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> é que ela transforma linhas em colunas e colunas em linhas. Isso é semelhante a transpor uma matriz.</p>
+<p><a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> é preguiçoso: Os elementos não serão processados até que o iterável seja iterado. Por exemplo, por um loop <code class="docutils">for</code> ou por um <a href="#builtins/stdtypes#list"><code class="docutils">list</code></a>.</p>
+<p>Uma coisa a considerar é que os iteráveis passados para <a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> podem ter comprimentos diferentes; às vezes por design e às vezes por causa de um bug no código que preparou esses iteráveis. Python oferece três abordagens diferentes para lidar com esse problema:</p>
+<ul>
+<li><p>Por padrão, <a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> para quando o iterável mais curto tenha sido <a href="#glossary#term-exhausted">esgotado</a>. Ele irá ignorar os itens restantes nos iteráveis mais longos, cortando o resultado para o comprimento do iterável mais curto:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">zip</span>(<span class="k-func">range</span>(<span class="k-num">3</span>), [<span class="k-txt">'fi'</span>, <span class="k-txt">'fa'</span>, <span class="k-txt">'fo'</span>, <span class="k-txt">'fum'</span>]))
+[(0, 'fi'), (1, 'fa'), (2, 'fo')]
+</pre></div>
+</div>
+</li>
+<li><p><a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> é frequentemente usado em casos onde os iteráveis são considerados de tamanho igual. Nesses casos, é recomendado usar a opção <code class="docutils">strict=True</code>. Sua saída é a mesma do <code class="docutils">zip()</code>:: normal</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">zip</span>((<span class="k-txt">'a'</span>, <span class="k-txt">'b'</span>, <span class="k-txt">'c'</span>), (<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>), strict=<span class="k-chave">True</span>))
+[('a', 1), ('b', 2), ('c', 3)]
+</pre></div>
+</div>
+<p>Ao contrário do comportamento padrão, ele levanta uma exceção <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se um iterável for <a href="#glossary#term-exhausted">esgotado</a> antes dos outros:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> item <span class="k-chave">in</span> <span class="k-func">zip</span>(<span class="k-func">range</span>(<span class="k-num">3</span>), [<span class="k-txt">'fee'</span>, <span class="k-txt">'fi'</span>, <span class="k-txt">'fo'</span>, <span class="k-txt">'fum'</span>], strict=<span class="k-chave">True</span>):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(item)
+<span class="k-pr">...</span>
+(0, 'fee')
+(1, 'fi')
+(2, 'fo')
+<span class="k-erro">Traceback (most recent call last):</span>
+  <span class="k-coment">...</span>
+<span class="k-erro">ValueError</span>: zip() argument 2 is longer than argument 1
+</pre></div>
+</div>
+<p>Sem o argumento <code class="docutils">strict=True</code>, qualquer bug que resulte em iteráveis de diferentes comprimentos será silenciado, possivelmente se manifestando como um bug difícil de encontrar em outra parte do programa.</p>
+</li>
+<li><p>Iteráveis mais curtos podem ser preenchidos com um valor constante para fazer com que todos os iteráveis tenham o mesmo comprimento. Isso é feito por <a href="#library/itertools#itertools.zip_longest"><code class="docutils">itertools.zip_longest()</code></a>.</p></li>
+</ul>
+<p>Casos extremos: Com um único argumento iterável, <a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> retorna um iterador de tuplas de um elemento. Sem argumentos, retorna um iterador vazio.</p>
+<p>Dicas e truques:</p>
+<ul>
+<li><p>A ordem de avaliação da esquerda para a direita dos iteráveis é garantida. Isso torna possível um idioma para agrupar uma série de dados em grupos de comprimento n usando <code class="docutils">zip(*[iter(s)]*n, strict=True)</code>. Isso repete o <em>mesmo</em> iterador <code class="docutils">n</code> vezes para que cada tupla de saída tenha o resultado de chamadas <code class="docutils">n</code> para o iterador. Isso tem o efeito de dividir a entrada em pedaços de n comprimentos.</p></li>
+<li><p><a href="#builtins/functions#zip"><code class="docutils">zip()</code></a> em conjunto com o operador <code class="docutils">*</code> pode ser usado para descompactar uma lista:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>x = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>y = [<span class="k-num">4</span>, <span class="k-num">5</span>, <span class="k-num">6</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(<span class="k-func">zip</span>(x, y))
+[(1, 4), (2, 5), (3, 6)]
+<span class="k-pr">&gt;&gt;&gt; </span>x2, y2 = <span class="k-func">zip</span>(*<span class="k-func">zip</span>(x, y))
+<span class="k-pr">&gt;&gt;&gt; </span>x == <span class="k-func">list</span>(x2) <span class="k-chave">and</span> y == <span class="k-func">list</span>(y2)
+True
+</pre></div>
+</div>
+</li>
+</ul>
+<div class="versionchanged">
+<p>Alterado na versão 3.10: Adicionado o argumento <code class="docutils">strict</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="import__">
+__import__(<em>name</em>, <em>globals=None</em>, <em>locals=None</em>, <em>fromlist=()</em>, <em>level=0</em>)</dt>
+<dd><div class="admonition note" id="index-15">
+<p class="admonition-title">Nota</p>
+<p>Esta é uma função avançada que não é necessária na programação diária do Python, ao contrário de <code class="docutils">importlib.import_module()</code>.</p>
+</div>
+<p>Esta função é chamada pela instrução <code class="docutils">import</code>. Ela pode ser substituída (importando o módulo <code class="docutils">builtins</code> e atribuindo a <code class="docutils">builtins.__import__</code>) para alterar a semântica da instrução <code class="docutils">import</code>, mas isso é <strong>fortemente</strong> desencorajado, pois geralmente é mais simples usar ganchos de importação (consulte <span id="index-32"></span><strong>PEP 302</strong>) para atingir os mesmos objetivos e não causa problemas com o código que pressupõe que a implementação de importação padrão esteja em uso. O uso direto de <a href="#builtins/functions#import__"><code class="docutils">__import__()</code></a> também é desencorajado em favor de <code class="docutils">importlib.import_module()</code>.</p>
+<p>A função importa o módulo <em>name</em>, potencialmente usando os dados <em>globals</em> e <em>locals</em> para determinar como interpretar o nome em um contexto de pacote. O <em>fromlist</em> fornece os nomes de objetos ou submódulos que devem ser importados do módulo, fornecidos por <em>name</em>. A implementação padrão não usa seu argumento <em>locals</em> e usa seus <em>globals</em> apenas para determinar o contexto do pacote da instrução <code class="docutils">import</code>.</p>
+<p><em>level</em> especifica se devem ser usados importações absolutas ou relativos. <code class="docutils">0</code> (o padrão) significa realizar apenas importações absolutas. Para importações relativas, <code class="docutils">1</code> refere-se ao pacote atual, <code class="docutils">2</code> ao seu pacote pai, e assim por diante (consulte a <span id="index-33"></span><strong>PEP 328</strong> para obter detalhes).</p>
+<p>Quando a variável <em>name</em> está no formato <code class="docutils">pacote.módulo</code>, normalmente, o pacote de nível superior (o nome até o primeiro ponto) é retornado, <em>não</em> o módulo nomeado por <em>name</em>. No entanto, quando um argumento <em>fromlist</em> não vazio é fornecido, o módulo nomeado por <em>name</em> é retornado.</p>
+<p>Por exemplo, a instrução <code class="docutils">import spam</code> resulta em bytecode semelhante ao seguinte código:</p>
+<div class="py"><div><pre>spam = <span class="k-func">__import__</span>(<span class="k-txt">'spam'</span>, <span class="k-func">globals</span>(), <span class="k-func">locals</span>(), [], <span class="k-num">0</span>)
+</pre></div>
+</div>
+<p>A instrução <code class="docutils">import spam.presunto</code> resulta nesta chamada:</p>
+<div class="py"><div><pre>spam = <span class="k-func">__import__</span>(<span class="k-txt">'spam.presunto'</span>, <span class="k-func">globals</span>(), <span class="k-func">locals</span>(), [], <span class="k-num">0</span>)
+</pre></div>
+</div>
+<p>Observe como <a href="#builtins/functions#import__"><code class="docutils">__import__()</code></a> retorna o módulo de nível superior aqui, porque este é o objeto vinculado a um nome pela instrução <code class="docutils">import</code>.</p>
+<p>Por outro lado, a instrução <code class="docutils">from spam.presunto import ovos, salsicha as sals</code> resulta em</p>
+<div class="py"><div><pre>_temp = <span class="k-func">__import__</span>(<span class="k-txt">'spam.presunto'</span>, <span class="k-func">globals</span>(), <span class="k-func">locals</span>(), [<span class="k-txt">'ovos'</span>, <span class="k-txt">'salsicha'</span>], <span class="k-num">0</span>)
+ovos = _temp.ovos
+sals = _temp.salsicha
+</pre></div>
+</div>
+<p>Aqui, o módulo <code class="docutils">spam.ham</code> é retornado de <a href="#builtins/functions#import__"><code class="docutils">__import__()</code></a>. A partir desse objeto, os nomes a serem importados são recuperados e atribuídos aos seus respectivos nomes.</p>
+<p>Se você simplesmente deseja importar um módulo (potencialmente dentro de um pacote) pelo nome, use <code class="docutils">importlib.import_module()</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.3: Valores negativos para <em>level</em> não são mais suportados (o que também altera o valor padrão para 0).</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Quando as opções de linha de comando <code class="docutils">-E</code> ou <code class="docutils">-I</code> estão sendo usadas, a variável de ambiente <span id="index-34"></span><code class="docutils">PYTHONCASEOK</code> é agora ignorada.</p>
+</div>
+</dd></dl>
+
+</section>
+
+            <div></div>

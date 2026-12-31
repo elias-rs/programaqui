@@ -1,0 +1,621 @@
+<section id="module-random">
+<span id="random-generate-pseudo-random-numbers"></span><h1><code class="docutils">random</code> — Gera números pseudoaleatórios</h1>
+<p><strong>Código-fonte:</strong> Lib/random.py</p>
+<hr class="docutils">
+<p>Este módulo implementa geradores de números pseudoaleatórios para várias distribuições.</p>
+<p>Para números inteiros, há uma seleção uniforme de um intervalo. Para sequências, há uma seleção uniforme de um elemento aleatório, uma função para gerar uma permutação aleatória de uma lista localmente e uma função para amostragem aleatória sem substituição.</p>
+<p>Na linha real, existem funções para calcular distribuições uniforme, normal (gaussiana), log-normal, exponencial negativa, gama e beta. Para gerar distribuições de ângulos, a distribuição de von Mises está disponível.</p>
+<p>Quase todas as funções do módulo dependem da função básica <a href="#library/random#random.random"><code class="docutils">random()</code></a>, que gera um ponto flutuante aleatório uniformemente no intervalo semiaberto <code class="docutils">0.0 &lt;= X &lt; 1.0</code>. Python usa o Mersenne Twister como gerador de núcleo. Produz pontos flutuantes de precisão de 53 bits e possui um período de 2**19937-1. A implementação subjacente em C é rápida e segura para threads. O Mersenne Twister é um dos geradores de números aleatórios mais amplamente testados existentes. No entanto, sendo completamente determinístico, não é adequado para todos os fins e é totalmente inadequado para fins criptográficos.</p>
+<p>As funções fornecidas por este módulo são, na verdade, métodos vinculados de uma instância oculta da classe <a href="#library/random#random.Random"><code class="docutils">random.Random</code></a>. Você pode instanciar suas próprias instâncias de <a href="#library/random#random.Random"><code class="docutils">Random</code></a> para obter geradores que não compartilham estado.</p>
+<p>A classe <a href="#library/random#random.Random"><code class="docutils">Random</code></a> também pode ser subclassificada se você quiser usar um gerador básico diferente de sua própria criação: veja a documentação dessa classe para mais detalhes.</p>
+<p>O módulo <code class="docutils">random</code> também fornece a classe <a href="#library/random#random.SystemRandom"><code class="docutils">SystemRandom</code></a> que usa a função do sistema <code class="docutils">os.urandom()</code> para gerar números aleatórios a partir de fontes fornecidas pelo sistema operacional.</p>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p>Os geradores pseudoaleatórios deste módulo não devem ser usados para fins de segurança. Para segurança ou uso criptográfico, veja o módulo <code class="docutils">secrets</code>.</p>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>M. Matsumoto and T. Nishimura, “Mersenne Twister: A 623-dimensionally
+equidistributed uniform pseudorandom number generator”, ACM Transactions on
+Modeling and Computer Simulation Vol. 8, No. 1, January pp.3–30 1998.</p>
+<p>Receita de Complementary-Multiply-with-Carry para um gerador de números aleatórios alternativo compatível com um longo período e operações de atualização comparativamente simples.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>O gerador global de números aleatórios e as instâncias de <a href="#library/random#random.Random"><code class="docutils">Random</code></a> são seguros para thread. No entanto, na construção com threads livres, chamadas simultâneas ao gerador global ou à mesma instância de <code class="docutils">Random</code> podem encontrar contenção e baixo desempenho. Considere usar instâncias separadas de <code class="docutils">Random</code> por thread.</p>
+</div>
+<section id="bookkeeping-functions">
+<h2>Funções de contabilidade</h2>
+<dl>
+<dt class="sig" id="random.seed">
+random.seed(<em>a=None</em>, <em>version=2</em>)</dt>
+<dd><p>Inicializa o gerador de números aleatórios.</p>
+<p>Se <em>a</em> for omitido ou <code class="docutils">None</code>, a hora atual do sistema será usada. Se fontes de aleatoriedade são fornecidas pelo sistema operacional, elas são usadas no lugar da hora do sistema (consulte a função <code class="docutils">os.urandom()</code> para detalhes sobre disponibilidade).</p>
+<p>Se <em>a</em> é um int, seu valor absoluto é usado diretamente.</p>
+<p>Com a versão 2 (o padrão), o objeto a <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> ou <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a> é convertido em um objeto <a href="#builtins/functions#int"><code class="docutils">int</code></a> e todos os seus bits são usados.</p>
+<p>Com a versão 1 (fornecida para reproduzir sequências aleatórias de versões mais antigas do Python), o algoritmo para <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a> e <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> gera um intervalo mais restrito de sementes.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: Movido para o esquema da versão 2, que usa todos os bits em uma semente de strings.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: <em>seed</em> deve ser um dos seguintes tipos: <code class="docutils">None</code>, <a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> ou <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.getstate">
+random.getstate()</dt>
+<dd><p>Retorna um objeto capturando o estado interno atual do gerador. Este objeto pode ser passado para <a href="#library/random#random.setstate"><code class="docutils">setstate()</code></a> para restaurar o estado.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.setstate">
+random.setstate(<em>state</em>)</dt>
+<dd><p><em>state</em> deveria ter sido obtido de uma chamada anterior para <a href="#library/random#random.getstate"><code class="docutils">getstate()</code></a>, e <a href="#library/random#random.setstate"><code class="docutils">setstate()</code></a> restaura o estado interno do gerador para o que era no momento que <code class="docutils">getstate()</code> foi chamado.</p>
+</dd></dl>
+
+</section>
+<section id="functions-for-bytes">
+<h2>Funções para bytes</h2>
+<dl>
+<dt class="sig" id="random.randbytes">
+random.randbytes(<em>n</em>)</dt>
+<dd><p>Gera <em>n</em> bytes aleatórios.</p>
+<p>Este método não deve ser usado para gerar tokens de segurança. Use <code class="docutils">secrets.token_bytes()</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.9.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="functions-for-integers">
+<h2>Funções para inteiros</h2>
+<dl>
+<dt class="sig" id="random.randrange">
+random.randrange(<em>stop</em>)</dt>
+<dt class="sig">
+random.randrange(<em>start</em>, <em>stop</em>[, <em>step</em>])</dt>
+<dd><p>Retorna um elemento selecionado aleatoriamente de <code class="docutils">range(start, stop, step)</code>.</p>
+<p>Isso é aproximadamente equivalente a <code class="docutils">choice(range(start, stop, step))</code> mas provê suporte a intervalos arbitrariamente grandes e é otimizado para casos comuns.</p>
+<p>O padrão de argumento posicional corresponde à função <a href="#builtins/stdtypes#range"><code class="docutils">range()</code></a>.</p>
+<p>Argumentos nomeados não devem ser usados porque podem ser interpretados de maneiras inesperadas. Por exemplo <code class="docutils">randrange(start=100)</code> é interpretado como <code class="docutils">randrange(0, 100, 1)</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.2: <a href="#library/random#random.randrange"><code class="docutils">randrange()</code></a> é mais sofisticado em produzir valores igualmente distribuídos. Anteriormente, usava um estilo como <code class="docutils">int(random()*n)</code>, que poderia produzir distribuições ligeiramente desiguais.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: A conversão automática de tipos não inteiros não é mais suportada. Chamadas como <code class="docutils">randrange(10.0)</code> e <code class="docutils">randrange(Fraction(10, 1))</code> agora levantam uma <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.randint">
+random.randint(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna um inteiro aleatório <em>N</em> de forma que <code class="docutils">a &lt;= N &lt;= b</code>. Apelido para <code class="docutils">randrange(a, b+1)</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.getrandbits">
+random.getrandbits(<em>k</em>)</dt>
+<dd><p>Retorna um número inteiro Python não-negativo com bits aleatórios <em>k</em>. Este método é fornecido com o gerador Mersenne Twister e alguns outros geradores também podem fornecê-lo como uma parte opcional da API. Quando disponível, <a href="#library/random#random.getrandbits"><code class="docutils">getrandbits()</code></a> permite que <a href="#library/random#random.randrange"><code class="docutils">randrange()</code></a> manipule intervalos arbitrariamente grandes.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Este método agora aceita zero em <em>k</em>.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="functions-for-sequences">
+<h2>Funções para sequências</h2>
+<dl>
+<dt class="sig" id="random.choice">
+random.choice(<em>seq</em>)</dt>
+<dd><p>Retorna um elemento aleatório da sequência não vazia <em>seq</em>. Se <em>seq</em> estiver vazio, levanta <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.choices">
+random.choices(<em>population</em>, <em>weights=None</em>, <em><abbr>*</abbr></em>, <em>cum_weights=None</em>, <em>k=1</em>)</dt>
+<dd><p>Retorna uma lista do tamanho de <em>k</em> de elementos escolhidos da <em>population</em> com substituição. Se a <em>population</em> estiver vazio, levanta <a href="#builtins/exceptions#IndexError"><code class="docutils">IndexError</code></a>.</p>
+<p>Se uma sequência <em>weights</em> for especificada, as seleções serão feitas de acordo com os pesos relativos. Alternativamente, se uma sequência <em>cum_weights</em> for fornecida, as seleções serão feitas de acordo com os pesos cumulativos (talvez calculados usando <a href="#library/itertools#itertools.accumulate"><code class="docutils">itertools.accumulate()</code></a>). Por exemplo, os pesos relativos <code class="docutils">[10, 5, 30, 5]</code> são equivalentes aos pesos cumulativos <code class="docutils">[10, 15, 45, 50]</code>. Internamente, os pesos relativos são convertidos em pesos acumulados antes de fazer seleções, portanto, fornecer pesos cumulativos economiza trabalho.</p>
+<p>Se nem <em>weights</em> nem <em>cum_weights</em> forem especificados, as seleções serão feitas com igual probabilidade. Se uma sequência de pesos for fornecida, ela deverá ter o mesmo comprimento que a sequência <em>population</em>. É um <a href="#builtins/exceptions#TypeError"><code class="docutils">TypeError</code></a> para especificar ambos os <em>weights</em> e <em>cum_weights</em>.</p>
+<p>The <em>weights</em> or <em>cum_weights</em> can use any numeric type that interoperates
+with the <a href="#builtins/functions#float"><code class="docutils">float</code></a> values returned by <a href="#library/random#random.random"><code class="docutils">random()</code></a> (that
+includes integers, floats, and fractions but excludes decimals).  Weights are
+assumed to be non-negative and finite.  A <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> is raised if all
+weights are zero.</p>
+<p>Para uma dada semente, a função <a href="#library/random#random.choices"><code class="docutils">choices()</code></a> com igual peso normalmente produz uma sequência diferente das chamadas repetidas para <a href="#library/random#random.choice"><code class="docutils">choice()</code></a>. O algoritmo usado por <code class="docutils">choices()</code> usa aritmética de ponto flutuante para consistência e velocidade internas. O algoritmo usado por <code class="docutils">choice()</code> assume como padrão aritmética inteira com seleções repetidas para evitar pequenos vieses de erro de arredondamento.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.6.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Levanta uma <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> se todos os pesos forem zero.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.shuffle">
+random.shuffle(<em>x</em>)</dt>
+<dd><p>Embaralha a sequência <em>x</em> internamente.</p>
+<p>Para embaralhar uma sequência imutável e retornar uma nova lista embaralhada, use <code class="docutils">sample(x, k=len(x))</code>.</p>
+<p>Observe que, mesmo para pequenos <code class="docutils">len(x)</code>, o número total de permutações de <em>x</em> pode crescer rapidamente maior que o período da maioria dos geradores de números aleatórios. Isso implica que a maioria das permutações de uma longa sequência nunca pode ser gerada. Por exemplo, uma sequência de comprimento 2080 é a maior que pode caber no período do gerador de números aleatórios Mersenne Twister.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Removido o parâmetro opcional <em>random</em>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.sample">
+random.sample(<em>population</em>, <em>k</em>, <em><abbr>*</abbr></em>, <em>counts=None</em>)</dt>
+<dd><p>Retorna uma lista de comprimento <em>k</em> de elementos únicos escolhidos na sequência populacional. Usado para amostragem aleatória sem reposição.</p>
+<p>Retorna uma nova lista contendo elementos da população, mantendo a população original inalterada. A lista resultante está na ordem de seleção, para que todas as subfatias também sejam amostras aleatórias válidas. Isso permite que os vencedores do sorteio (a amostra) sejam divididos em grandes prêmios e vencedores de segundo lugar (as subfatias).</p>
+<p>Os membros da população não precisam ser <a href="#glossary#term-hashable">hasheáveis</a> ou únicos. Se a população contiver repetições, cada ocorrência é uma seleção possível na amostra.</p>
+<p>Elementos repetidos podem ser especificados um de cada vez ou com o parâmetro somente-nomeado opcional <em>count</em>. Por exemplo, <code class="docutils">sample(['red', 'blue'], counts=[4, 2], k=5)</code> é equivalente a <code class="docutils">sample(['red', 'red', 'red', 'red', 'blue', 'blue'], k=5)</code>.</p>
+<p>Para escolher uma amostra de um intervalo de números inteiros, use um objeto <a href="#builtins/stdtypes#range"><code class="docutils">range()</code></a> como argumento. Isso é especialmente rápido e com eficiência de espaço para amostragem de uma grande população: <code class="docutils">sample(range(10000000), k=60)</code>.</p>
+<p>Se o tamanho da amostra for maior que o tamanho da população, uma <a href="#builtins/exceptions#ValueError"><code class="docutils">ValueError</code></a> é levantada.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.9: Adicionado o parâmetro <em>counts</em>.</p>
+</div>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: <em>population</em> deve ser uma sequência. A conversão automática de conjuntos em listas não é mais suportada.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="discrete-distributions">
+<h2>Distribuições discretas</h2>
+<p>A função a seguir gera uma distribuição discreta.</p>
+<dl>
+<dt class="sig" id="random.binomialvariate">
+random.binomialvariate(<em>n=1</em>, <em>p=0.5</em>)</dt>
+<dd><p>Distribuição binomial. Retorna o número de sucessos para <em>n</em> tentativas independentes com a probabilidade de sucesso em cada tentativa sendo <em>p</em>:</p>
+<p>Matematicamente equivalente a:</p>
+<div class="py"><div><pre><span class="k-func">sum</span>(random() &lt; p <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(n))
+</pre></div>
+</div>
+<p>O número de tentativas <em>n</em> deve ser um número inteiro não negativo. A probabilidade de sucesso <em>p</em> deve estar entre <code class="docutils">0.0 &lt;= p &lt;= 1.0</code>. O resultado é um número inteiro no intervalo <code class="docutils">0 &lt;= X &lt;= n</code>.</p>
+<div class="versionadded">
+<p>Adicionado na versão 3.12.</p>
+</div>
+</dd></dl>
+
+</section>
+<section id="real-valued-distributions">
+<span id="id1"></span><h2>Distribuições com valor real</h2>
+<p>As funções a seguir geram distribuições específicas com valor real. Os parâmetros de função são nomeados após as variáveis correspondentes na equação da distribuição, conforme usadas na prática matemática comum; a maioria dessas equações pode ser encontrada em qualquer texto estatístico.</p>
+<dl>
+<dt class="sig" id="random.random">
+random.random()</dt>
+<dd><p>Retorna o próximo número aleatório de ponto flutuante no intervalo <code class="docutils">0.0 &lt;= X &lt; 1.0</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.uniform">
+random.uniform(<em>a</em>, <em>b</em>)</dt>
+<dd><p>Retorna um número de ponto flutuante aleatório <em>N</em> de forma que <code class="docutils">a &lt;= N &lt;= b</code> para <code class="docutils">a &lt;= b</code> e <code class="docutils">b &lt;= N &lt;= a</code> para <code class="docutils">b &lt; a</code>.</p>
+<p>O valor final <code class="docutils">b</code> pode ou não ser incluído no intervalo dependendo do arredondamento de ponto flutuante na expressão <code class="docutils">a + (b-a) * random()</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.triangular">
+random.triangular(<em>low</em>, <em>high</em>, <em>mode</em>)</dt>
+<dd><p>Retorna um número de ponto flutuante aleatório <em>N</em> de forma que <code class="docutils">low &lt;= N &lt;= high</code> e com o <em>mode</em> especificado entre esses limites. Os limites <em>low</em> e <em>high</em> são padronizados como zero e um. O argumento <em>mode</em> assume como padrão o ponto médio entre os limites, fornecendo uma distribuição simétrica.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.betavariate">
+random.betavariate(<em>alpha</em>, <em>beta</em>)</dt>
+<dd><p>Distribuição beta. As condições nos parâmetros são <code class="docutils">alpha &gt; 0</code> e <code class="docutils">beta &gt; 0</code>. Os valores retornados variam entre 0 e 1.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.expovariate">
+random.expovariate(<em>lambd=1.0</em>)</dt>
+<dd><p>Distribuição exponencial. <em>lambd</em> é 1.0 dividido pela média desejada. Deve ser diferente de zero. (O parâmetro seria chamado “lambda”, mas é uma palavra reservada em Python.) Os valores retornados variam de 0 a infinito positivo se <em>lambd</em> for positivo e de infinito negativo a 0 se <em>lambd</em> for negativo.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.12: Adicionado o valor padrão para <code class="docutils">lambd</code>.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.gammavariate">
+random.gammavariate(<em>alpha</em>, <em>beta</em>)</dt>
+<dd><p>Distribuição gama. (<em>Não</em> a função gama!) Os parâmetros de forma e escala, <em>alfa</em> e <em>beta</em>, devem ter valores positivos. (As convenções de chamada variam e algumas fontes definem ‘beta’ como o inverso da escala).</p>
+<p>A função de distribuição de probabilidade é:</p>
+<div class="py"><div><pre>          x ** (alpha - <span class="k-num">1</span>) * math.exp(-x / beta)
+pdf(x) =  --------------------------------------
+            math.gamma(alpha) * beta ** alpha
+</pre></div>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.gauss">
+random.gauss(<em>mu=0.0</em>, <em>sigma=1.0</em>)</dt>
+<dd><p>Distribuição normal, também chamada de distribuição gaussiana. <em>mu</em> é a média e <em>sigma</em> é o desvio padrão. Isto é um pouco mais rápido que a função <a href="#library/random#random.normalvariate"><code class="docutils">normalvariate()</code></a> definida abaixo.</p>
+<p>Nota sobre multithreading: quando duas threads chamam esta função simultaneamente, é possível que recebam o mesmo valor de retorno. Isso pode ser evitado de três maneiras. 1) Fazer com que cada thread use uma instância diferente do gerador de números aleatórios. 2) Colocar travas em todas as chamadas. 3) Usar a função mais lenta, mas segura para thread <a href="#library/random#random.normalvariate"><code class="docutils">normalvariate()</code></a>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: <em>mu</em> e <em>sigma</em> agora têm argumentos padrão.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.lognormvariate">
+random.lognormvariate(<em>mu</em>, <em>sigma</em>)</dt>
+<dd><p>Distribuição log normal. Se você usar o logaritmo natural dessa distribuição, obterá uma distribuição normal com média <em>mu</em> e desvio padrão <em>sigma</em>. <em>mu</em> pode ter qualquer valor e <em>sigma</em> deve ser maior que zero.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.normalvariate">
+random.normalvariate(<em>mu=0.0</em>, <em>sigma=1.0</em>)</dt>
+<dd><p>Distribuição normal. <em>mu</em> é a média e <em>sigma</em> é o desvio padrão.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: <em>mu</em> e <em>sigma</em> agora têm argumentos padrão.</p>
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.vonmisesvariate">
+random.vonmisesvariate(<em>mu</em>, <em>kappa</em>)</dt>
+<dd><p><em>mu</em> é o ângulo médio, expresso em radianos entre 0 e 2*<em>pi</em>, e <em>kappa</em> é o parâmetro de concentração, que deve ser maior ou igual a zero. Se <em>kappa</em> for igual a zero, essa distribuição será reduzida para um ângulo aleatório uniforme no intervalo de 0 a 2*<em>pi</em>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.paretovariate">
+random.paretovariate(<em>alpha</em>)</dt>
+<dd><p>Distribuição de Pareto. <em>alpha</em> é o parâmetro de forma.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.weibullvariate">
+random.weibullvariate(<em>alpha</em>, <em>beta</em>)</dt>
+<dd><p>Distribuição Weibull. <em>alpha</em> é o parâmetro de escala e <em>beta</em> é o parâmetro de forma.</p>
+</dd></dl>
+
+</section>
+<section id="alternative-generator">
+<h2>Gerador alternativo</h2>
+<dl>
+<dt class="sig" id="random.Random">
+<span class="k-chave">class</span> random.Random([<em>seed</em>])</dt>
+<dd><p>Classe que implementa o gerador de números pseudoaleatórios padrão usado pelo módulo <code class="docutils">random</code>.</p>
+<div class="versionchanged">
+<p>Alterado na versão 3.11: Anteriormente, o <em>seed</em> poderia ser qualquer objeto hasheável. Agora está limitado a: <code class="docutils">None</code>, <a href="#builtins/functions#int"><code class="docutils">int</code></a>, <a href="#builtins/functions#float"><code class="docutils">float</code></a>, <a href="#builtins/stdtypes#str"><code class="docutils">str</code></a>, <a href="#builtins/stdtypes#bytes"><code class="docutils">bytes</code></a> ou <a href="#builtins/stdtypes#bytearray"><code class="docutils">bytearray</code></a>.</p>
+</div>
+<p>Subclasses de <code class="docutils">Random</code> devem substituir os seguintes métodos se desejarem fazer uso de um gerador básico diferente:</p>
+<dl>
+<dt class="sig" id="random.Random.seed">
+seed(<em>a=None</em>, <em>version=2</em>)</dt>
+<dd><p>Substitua este método nas subclasses para personalizar o comportamento de <a href="#library/random#random.seed"><code class="docutils">seed()</code></a> das instâncias de <code class="docutils">Random</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.Random.getstate">
+getstate()</dt>
+<dd><p>Substitua este método nas subclasses para personalizar o comportamento de <a href="#library/random#random.getstate"><code class="docutils">getstate()</code></a> das instâncias de <code class="docutils">Random</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.Random.setstate">
+setstate(<em>state</em>)</dt>
+<dd><p>Substitua este método nas subclasses para personalizar o comportamento de <a href="#library/random#random.setstate"><code class="docutils">setstate()</code></a> das instâncias de <code class="docutils">Random</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.Random.random">
+random()</dt>
+<dd><p>Substitua este método nas subclasses para personalizar o comportamento de <a href="#library/random#random.random"><code class="docutils">random()</code></a> das instâncias de <code class="docutils">Random</code>.</p>
+</dd></dl>
+
+<p>Opcionalmente, uma subclasse geradora personalizada também pode fornecer o seguinte método:</p>
+<dl>
+<dt class="sig" id="random.Random.getrandbits">
+getrandbits(<em>k</em>)</dt>
+<dd><p>Substitua este método nas subclasses para personalizar o comportamento de <a href="#library/random#random.getrandbits"><code class="docutils">getrandbits()</code></a> das instâncias de <code class="docutils">Random</code>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.Random.randbytes">
+randbytes(<em>n</em>)</dt>
+<dd><p>Substitua este método nas subclasses para personalizar o comportamento de <a href="#library/random#random.randbytes"><code class="docutils">randbytes()</code></a> das instâncias de <code class="docutils">Random</code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig" id="random.SystemRandom">
+<span class="k-chave">class</span> random.SystemRandom([<em>seed</em>])</dt>
+<dd><p>Classe que usa a função <code class="docutils">os.urandom()</code> para gerar números aleatórios a partir de fontes fornecidas pelo sistema operacional. Não disponível em todos os sistemas. Não depende do estado do software e as sequências não são reproduzíveis. Assim, o método <a href="#library/random#random.seed"><code class="docutils">seed()</code></a> não tem efeito e é ignorado. Os métodos <a href="#library/random#random.getstate"><code class="docutils">getstate()</code></a> e <a href="#library/random#random.setstate"><code class="docutils">setstate()</code></a> levantam <a href="#builtins/exceptions#NotImplementedError"><code class="docutils">NotImplementedError</code></a> se chamados.</p>
+</dd></dl>
+
+</section>
+<section id="notes-on-reproducibility">
+<h2>Notas sobre reprodutibilidade</h2>
+<p>Às vezes, é útil poder reproduzir as sequências fornecidas por um gerador de números pseudoaleatórios. Reutilizando um valor inicial, a mesma sequência deve ser reproduzível de execução para execução, desde que mais de uma thread não estejam em execução.</p>
+<p>A maioria dos algoritmos e funções de propagação do módulo aleatório está sujeita a alterações nas versões de Python, mas dois aspectos são garantidos para não serem alterados:</p>
+<ul>
+<li><p>Se um novo método de semeadura for adicionado, será oferecida um semeador compatível com versões anteriores.</p></li>
+<li><p>O método <a href="#library/random#random.Random.random"><code class="docutils">random()</code></a> do gerador continuará produzindo a mesma sequência quando o semeador compatível receber a mesma semente.</p></li>
+</ul>
+</section>
+<section id="examples">
+<span id="random-examples"></span><h2>Exemplos</h2>
+<p>Exemplos básicos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>random()                          <span class="k-coment"># Ponto flutuante aleatório:  0.0 &lt;= x &lt; 1.0</span>
+0.37444887175646646
+
+<span class="k-pr">&gt;&gt;&gt; </span>uniform(<span class="k-num">2.5</span>, <span class="k-num">10.0</span>)                <span class="k-coment"># Ponto flutuante aleatório:  2.5 &lt;= x &lt;= 10.0</span>
+3.1800146073117523
+
+<span class="k-pr">&gt;&gt;&gt; </span>expovariate(<span class="k-num">1</span> / <span class="k-num">5</span>)                <span class="k-coment"># Intervalo entre chegadas com médias de 5 segundos</span>
+5.148957571865031
+
+<span class="k-pr">&gt;&gt;&gt; </span>randrange(<span class="k-num">10</span>)                     <span class="k-coment"># Inteiro de 0 até 9 inclusivo</span>
+7
+
+<span class="k-pr">&gt;&gt;&gt; </span>randrange(<span class="k-num">0</span>, <span class="k-num">101</span>, <span class="k-num">2</span>)              <span class="k-coment"># Inteiro par entre 0 até 100 inclusivo</span>
+26
+
+<span class="k-pr">&gt;&gt;&gt; </span>choice([<span class="k-txt">'win'</span>, <span class="k-txt">'lose'</span>, <span class="k-txt">'draw'</span>])   <span class="k-coment"># Um único elemento aleatório de uma sequência</span>
+'draw'
+
+<span class="k-pr">&gt;&gt;&gt; </span>deck = <span class="k-txt">'ace two three four'</span>.split()
+<span class="k-pr">&gt;&gt;&gt; </span>shuffle(deck)                     <span class="k-coment"># Embaralha uma lista</span>
+<span class="k-pr">&gt;&gt;&gt; </span>deck
+['four', 'two', 'ace', 'three']
+
+<span class="k-pr">&gt;&gt;&gt; </span>sample([<span class="k-num">10</span>, <span class="k-num">20</span>, <span class="k-num">30</span>, <span class="k-num">40</span>, <span class="k-num">50</span>], k=<span class="k-num">4</span>) <span class="k-coment"># Quatro amostras sem substitutos</span>
+[40, 10, 50, 30]
+</pre></div>
+</div>
+<p>Simulações:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Seis giros da roleta (amostragem ponderada com substituição)</span>
+<span class="k-pr">&gt;&gt;&gt; </span>choices([<span class="k-txt">'red'</span>, <span class="k-txt">'black'</span>, <span class="k-txt">'green'</span>], [<span class="k-num">18</span>, <span class="k-num">18</span>, <span class="k-num">2</span>], k=<span class="k-num">6</span>)
+['red', 'green', 'black', 'black', 'red', 'black']
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Distribui 20 cartas sem reposição de um baralho de</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># 52 cartas e determine a proporção de cartas com</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># valor dez: dez, valete, rainha ou rei.</span>
+<span class="k-pr">&gt;&gt;&gt; </span>deal = sample([<span class="k-txt">'tens'</span>, <span class="k-txt">'low cards'</span>], counts=[<span class="k-num">16</span>, <span class="k-num">36</span>], k=<span class="k-num">20</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>deal.count(<span class="k-txt">'tens'</span>) / <span class="k-num">20</span>
+0.15
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Estima a probabilidade de obter 5 ou mais caras em 7 giros</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># de uma moeda viciada que cai em cara 60% das vezes.</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>(binomialvariate(n=<span class="k-num">7</span>, p=<span class="k-num">0.6</span>) &gt;= <span class="k-num">5</span> <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">10_000</span>)) / <span class="k-num">10_000</span>
+0.4169
+
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-coment"># Probabilidade da mediana de 5 amostras estar nos dois quartis do meio</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">def</span> <span class="k-func">trial</span>():
+<span class="k-pr">... </span>    <span class="k-chave">return</span> <span class="k-num">2_500</span> &lt;= <span class="k-func">sorted</span>(choices(<span class="k-func">range</span>(<span class="k-num">10_000</span>), k=<span class="k-num">5</span>))[<span class="k-num">2</span>] &lt; <span class="k-num">7_500</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>(trial() <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">10_000</span>)) / <span class="k-num">10_000</span>
+0.7958
+</pre></div>
+</div>
+<p>Exemplo de bootstrapping estatístico usando reamostragem com substituição para estimar um intervalo de confiança para a média de uma amostra:</p>
+<div class="py"><div><pre><span class="k-coment"># https://www.thoughtco.com/example-of-bootstrapping-3126155</span>
+<span class="k-chave">from</span> statistics <span class="k-chave">import</span> fmean <span class="k-chave">as</span> mean
+<span class="k-chave">from</span> random <span class="k-chave">import</span> choices
+
+data = [<span class="k-num">41</span>, <span class="k-num">50</span>, <span class="k-num">29</span>, <span class="k-num">37</span>, <span class="k-num">81</span>, <span class="k-num">30</span>, <span class="k-num">73</span>, <span class="k-num">63</span>, <span class="k-num">20</span>, <span class="k-num">35</span>, <span class="k-num">68</span>, <span class="k-num">22</span>, <span class="k-num">60</span>, <span class="k-num">31</span>, <span class="k-num">95</span>]
+means = <span class="k-func">sorted</span>(mean(choices(data, k=<span class="k-func">len</span>(data))) <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">100</span>))
+<span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'The sample mean of </span><span class="k-txt">{</span>mean(data)<span class="k-txt">:</span><span class="k-txt">.1f</span><span class="k-txt">}</span><span class="k-txt"> has a 90% confidence '</span>
+      <span class="k-txt">f</span><span class="k-txt">'interval from </span><span class="k-txt">{</span>means[<span class="k-num">5</span>]<span class="k-txt">:</span><span class="k-txt">.1f</span><span class="k-txt">}</span><span class="k-txt"> to </span><span class="k-txt">{</span>means[<span class="k-num">94</span>]<span class="k-txt">:</span><span class="k-txt">.1f</span><span class="k-txt">}</span><span class="k-txt">'</span>)
+</pre></div>
+</div>
+<p>Exemplo de um teste de permutação de reamostragem para determinar a significância estatística ou valor-p de uma diferença observada entre os efeitos de uma droga em comparação com um placebo:</p>
+<div class="py"><div><pre><span class="k-coment"># Exemplo de "Statistics is Easy" de Dennis Shasha e Manda Wilson</span>
+<span class="k-chave">from</span> statistics <span class="k-chave">import</span> fmean <span class="k-chave">as</span> mean
+<span class="k-chave">from</span> random <span class="k-chave">import</span> shuffle
+
+drug = [<span class="k-num">54</span>, <span class="k-num">73</span>, <span class="k-num">53</span>, <span class="k-num">70</span>, <span class="k-num">73</span>, <span class="k-num">68</span>, <span class="k-num">52</span>, <span class="k-num">65</span>, <span class="k-num">65</span>]
+placebo = [<span class="k-num">54</span>, <span class="k-num">51</span>, <span class="k-num">58</span>, <span class="k-num">44</span>, <span class="k-num">55</span>, <span class="k-num">52</span>, <span class="k-num">42</span>, <span class="k-num">47</span>, <span class="k-num">58</span>, <span class="k-num">46</span>]
+observed_diff = mean(drug) - mean(placebo)
+
+n = <span class="k-num">10_000</span>
+count = <span class="k-num">0</span>
+combined = drug + placebo
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(n):
+    shuffle(combined)
+    new_diff = mean(combined[:<span class="k-func">len</span>(drug)]) - mean(combined[<span class="k-func">len</span>(drug):])
+    count += (new_diff &gt;= observed_diff)
+
+<span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'</span><span class="k-txt">{</span>n<span class="k-txt">}</span><span class="k-txt"> label reshufflings produced only </span><span class="k-txt">{</span>count<span class="k-txt">}</span><span class="k-txt"> instances with a difference'</span>)
+<span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'at least as extreme as the observed difference of </span><span class="k-txt">{</span>observed_diff<span class="k-txt">:</span><span class="k-txt">.1f</span><span class="k-txt">}</span><span class="k-txt">.'</span>)
+<span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'The one-sided p-value of </span><span class="k-txt">{</span>count / n<span class="k-txt">:</span><span class="k-txt">.4f</span><span class="k-txt">}</span><span class="k-txt"> leads us to reject the null'</span>)
+<span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'hypothesis that there is no difference between the drug and the placebo.'</span>)
+</pre></div>
+</div>
+<p>Simulação de tempos de chegada e entregas de serviços para uma fila multisservidor:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> heapq <span class="k-chave">import</span> heapify, heapreplace
+<span class="k-chave">from</span> random <span class="k-chave">import</span> expovariate, gauss
+<span class="k-chave">from</span> statistics <span class="k-chave">import</span> mean, quantiles
+
+average_arrival_interval = <span class="k-num">5.6</span>
+average_service_time = <span class="k-num">15.0</span>
+stdev_service_time = <span class="k-num">3.5</span>
+num_servers = <span class="k-num">3</span>
+
+waits = []
+arrival_time = <span class="k-num">0.0</span>
+servers = [<span class="k-num">0.0</span>] * num_servers  <span class="k-coment"># hora em que cada servidor fica disponível</span>
+heapify(servers)
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">1_000_000</span>):
+    arrival_time += expovariate(<span class="k-num">1.0</span> / average_arrival_interval)
+    next_server_available = servers[<span class="k-num">0</span>]
+    wait = <span class="k-func">max</span>(<span class="k-num">0.0</span>, next_server_available - arrival_time)
+    waits.append(wait)
+    service_duration = <span class="k-func">max</span>(<span class="k-num">0.0</span>, gauss(average_service_time, stdev_service_time))
+    service_completed = arrival_time + wait + service_duration
+    heapreplace(servers, service_completed)
+
+<span class="k-func">print</span>(<span class="k-txt">f</span><span class="k-txt">'Mean wait: </span><span class="k-txt">{</span>mean(waits)<span class="k-txt">:</span><span class="k-txt">.1f</span><span class="k-txt">}</span><span class="k-txt">   Max wait: </span><span class="k-txt">{</span><span class="k-func">max</span>(waits)<span class="k-txt">:</span><span class="k-txt">.1f</span><span class="k-txt">}</span><span class="k-txt">'</span>)
+<span class="k-func">print</span>(<span class="k-txt">'Quartiles:'</span>, [<span class="k-func">round</span>(q, <span class="k-num">1</span>) <span class="k-chave">for</span> q <span class="k-chave">in</span> quantiles(waits)])
+</pre></div>
+</div>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>Statistics for Hackers um tutorial em vídeo por Jake Vanderplas sobre análise estatística usando apenas alguns conceitos fundamentais, incluindo simulação, amostragem, embaralhamento e validação cruzada.</p>
+<p>Economics Simulation uma simulação de um mercado por Peter Norvig que mostra o uso eficaz de muitas das ferramentas e distribuições fornecidas por este módulo (gauss, uniform, sample, betavariate, choice, triangular e randrange).</p>
+<p>A Concrete Introduction to Probability (using Python) um tutorial de Peter Norvig cobrindo os fundamentos da teoria das probabilidades, como escrever simulações e como realizar análises de dados usando Python.</p>
+</div>
+</section>
+<section id="recipes">
+<h2>Receitas</h2>
+<p>Estas receitas mostram como fazer seleções aleatórias de forma eficiente a partir dos iteradores combinatórios no módulo <a href="#library/itertools#module-itertools"><code class="docutils">itertools</code></a>:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> random
+
+<span class="k-chave">def</span> <span class="k-func">random_product</span>(*iterables, repeat=<span class="k-num">1</span>):
+    <span class="k-txt">"Random selection from itertools.product(*iterables, repeat=repeat)"</span>
+    pools = <span class="k-func">tuple</span>(<span class="k-func">map</span>(<span class="k-func">tuple</span>, iterables)) * repeat
+    <span class="k-chave">return</span> <span class="k-func">tuple</span>(<span class="k-func">map</span>(random.choice, pools))
+
+<span class="k-chave">def</span> <span class="k-func">random_permutation</span>(iterable, r=<span class="k-chave">None</span>):
+    <span class="k-txt">"Random selection from itertools.permutations(iterable, r)"</span>
+    pool = <span class="k-func">tuple</span>(iterable)
+    r = <span class="k-func">len</span>(pool) <span class="k-chave">if</span> r <span class="k-chave">is</span> <span class="k-chave">None</span> <span class="k-chave">else</span> r
+    <span class="k-chave">return</span> <span class="k-func">tuple</span>(random.sample(pool, r))
+
+<span class="k-chave">def</span> <span class="k-func">random_combination</span>(iterable, r):
+    <span class="k-txt">"Random selection from itertools.combinations(iterable, r)"</span>
+    pool = <span class="k-func">tuple</span>(iterable)
+    n = <span class="k-func">len</span>(pool)
+    indices = <span class="k-func">sorted</span>(random.sample(<span class="k-func">range</span>(n), r))
+    <span class="k-chave">return</span> <span class="k-func">tuple</span>(pool[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> indices)
+
+<span class="k-chave">def</span> <span class="k-func">random_combination_with_replacement</span>(iterable, r):
+    <span class="k-txt">"Choose r elements with replacement.  Order the result to match the iterable."</span>
+    <span class="k-coment"># Result will be in set(itertools.combinations_with_replacement(iterable, r)).</span>
+    pool = <span class="k-func">tuple</span>(iterable)
+    n = <span class="k-func">len</span>(pool)
+    indices = <span class="k-func">sorted</span>(random.choices(<span class="k-func">range</span>(n), k=r))
+    <span class="k-chave">return</span> <span class="k-func">tuple</span>(pool[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> indices)
+
+<span class="k-chave">def</span> <span class="k-func">random_derangement</span>(iterable):
+    <span class="k-txt">"Choose a permutation where no element stays in its original position."</span>
+    seq = <span class="k-func">tuple</span>(iterable)
+    <span class="k-chave">if</span> <span class="k-func">len</span>(seq) &lt; <span class="k-num">2</span>:
+        <span class="k-chave">if</span> <span class="k-chave">not</span> seq:
+            <span class="k-chave">return</span> ()
+        <span class="k-chave">raise</span> <span class="k-func">IndexError</span>(<span class="k-txt">'No derangments to choose from'</span>)
+    perm = <span class="k-func">list</span>(<span class="k-func">range</span>(<span class="k-func">len</span>(seq)))
+    start = <span class="k-func">tuple</span>(perm)
+    <span class="k-chave">while</span> <span class="k-chave">True</span>:
+        random.shuffle(perm)
+        <span class="k-chave">if</span> <span class="k-func">all</span>(p != q <span class="k-chave">for</span> p, q <span class="k-chave">in</span> <span class="k-func">zip</span>(start, perm)):
+            <span class="k-chave">return</span> <span class="k-func">tuple</span>([seq[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> perm])
+</pre></div>
+</div>
+<p>O padrão de <a href="#library/random#random.random"><code class="docutils">random()</code></a> é retornar múltiplos de 2⁻⁵³ no intervalo <em>0.0 ≤ x &lt; 1.0</em>. Todos esses números são espaçados uniformemente e são representáveis exatamente como pontos flutuantes Python. No entanto, muitos outros pontos flutuantes representados nesse intervalo não são seleções possíveis. Por exemplo, <code class="docutils">0.05954861408025609</code> não é um múltiplo inteiro de 2⁻⁵³.</p>
+<p>A receita a seguir tem uma abordagem diferente. Todos os pontos flutuantes no intervalo são seleções possíveis. A mantissa vem de uma distribuição uniforme de inteiros no intervalo <em>2⁵² ≤ mantissa &lt; 2⁵³</em>. O expoente vem de uma distribuição geométrica onde expoentes menores que <em>-53</em> ocorrem com metade da frequência do próximo expoente maior.</p>
+<div class="py"><div><pre><span class="k-chave">from</span> random <span class="k-chave">import</span> Random
+<span class="k-chave">from</span> math <span class="k-chave">import</span> ldexp
+
+<span class="k-chave">class</span> FullRandom(Random):
+
+    <span class="k-chave">def</span> <span class="k-func">random</span>(<span class="k-func">self</span>):
+        mantissa = <span class="k-num">0x10_0000_0000_0000</span> | <span class="k-func">self</span>.getrandbits(<span class="k-num">52</span>)
+        exponent = -<span class="k-num">53</span>
+        x = <span class="k-num">0</span>
+        <span class="k-chave">while</span> <span class="k-chave">not</span> x:
+            x = <span class="k-func">self</span>.getrandbits(<span class="k-num">32</span>)
+            exponent += x.bit_length() - <span class="k-num">32</span>
+        <span class="k-chave">return</span> ldexp(mantissa, exponent)
+</pre></div>
+</div>
+<p>Todas as <a href="#library/random#real-valued-distributions">distribuições reais valoradas</a> na classe usarão o novo método:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>fr = FullRandom()
+<span class="k-pr">&gt;&gt;&gt; </span>fr.random()
+0.05954861408025609
+<span class="k-pr">&gt;&gt;&gt; </span>fr.expovariate(<span class="k-num">0.25</span>)
+8.87925541791544
+</pre></div>
+</div>
+<p>A receita é conceitualmente equivalente a um algoritmo que escolhe entre todos os múltiplos de 2⁻¹⁰⁷⁴ no intervalo <em>0.0 ≤ x &lt; 1.0</em>. Todos esses números são espaçados uniformemente, mas a maioria deve ser arredondada para o ponto flutuante Python representável mais próximo. (O valor 2⁻¹⁰⁷⁴ é o menor ponto flutuante positivo não normalizado e é igual a <code class="docutils">math.ulp(0.0)</code>.)</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>Generating Pseudo-random Floating-Point Values um artigo de Allen B. Downey descrevendo formas de gerar pontos flutuantes mais refinados do que normalmente gerados por <a href="#library/random#random.random"><code class="docutils">random()</code></a>.</p>
+</div>
+</section>
+<section id="command-line-usage">
+<span id="random-cli"></span><h2>Uso na linha de comando</h2>
+<div class="versionadded">
+<p>Adicionado na versão 3.13.</p>
+</div>
+<p>O módulo <code class="docutils">random</code> pode ser invocado como um script na linha de comando:</p>
+<div><div><pre>python -m random [-h] [-c ESCOLHA [ESCOLHA ...] | -i N | -f N] [entrada ...]
+</pre></div>
+</div>
+<p>As seguintes opções são aceitas:</p>
+<dl>
+<dt class="sig" id="cmdoption-random-h">
+<span id="cmdoption-random-help"></span>-h, --help</dt>
+<dd><p>Mostra a mensagem de ajuda e sai.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-random-c">
+-c CHOICE [CHOICE ...]</dt>
+<dt class="sig" id="cmdoption-random-choice">
+--choice CHOICE [CHOICE ...]</dt>
+<dd><p>Imprime uma escolha aleatória, usando <a href="#library/random#random.choice"><code class="docutils">choice()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-random-i">
+-i &lt;N&gt;</dt>
+<dt class="sig" id="cmdoption-random-integer">
+--integer &lt;N&gt;</dt>
+<dd><p>Imprime um inteiro aleatório entre 1 e N inclusive, usando <a href="#library/random#random.randint"><code class="docutils">randint()</code></a>.</p>
+</dd></dl>
+
+<dl>
+<dt class="sig" id="cmdoption-random-f">
+-f &lt;N&gt;</dt>
+<dt class="sig" id="cmdoption-random-float">
+--float &lt;N&gt;</dt>
+<dd><p>Imprime um número de ponto flutuante aleatório entre 0 e N inclusive, usando <a href="#library/random#random.uniform"><code class="docutils">uniform()</code></a>.</p>
+</dd></dl>
+
+<p>Se nenhuma opção for fornecida, a saída dependerá da entrada:</p>
+<ul>
+<li><p>String ou vários: mesmo que <a href="#library/random#cmdoption-random-choice"><code class="docutils">--choice</code></a>.</p></li>
+<li><p>Inteiro mesmo que <a href="#library/random#cmdoption-random-integer"><code class="docutils">--integer</code></a>.</p></li>
+<li><p>Ponto flutuante: mesmo que <a href="#library/random#cmdoption-random-float"><code class="docutils">--float</code></a>.</p></li>
+</ul>
+</section>
+<section id="command-line-example">
+<span id="random-cli-example"></span><h2>Exemplos na linha de comando</h2>
+<p>Aqui estão alguns exemplos da interface de linha de comando <code class="docutils">random</code>:</p>
+<div><div><pre><span class="k-pr">$ </span><span class="k-coment"># Escolhe um aleatório</span>
+<span class="k-pr">$ </span>python -m random egg bacon sausage spam <span class="k-txt">"Lobster Thermidor aux crevettes with a Mornay sauce"</span>
+Lobster Thermidor aux crevettes with a Mornay sauce
+
+<span class="k-pr">$ </span><span class="k-coment"># Inteiro aleatório</span>
+<span class="k-pr">$ </span>python -m random 6
+6
+
+<span class="k-pr">$ </span><span class="k-coment"># Número de ponto flutuante aleatório</span>
+<span class="k-pr">$ </span>python -m random 1.8
+1.7080016272295635
+
+<span class="k-pr">$ </span><span class="k-coment"># Com argumentos explícitos</span>
+<span class="k-pr">$ </span>python  -m random --choice egg bacon sausage spam <span class="k-txt">"Lobster Thermidor aux crevettes with a Mornay sauce"</span>
+egg
+
+<span class="k-pr">$ </span>python -m random --integer 6
+3
+
+<span class="k-pr">$ </span>python -m random --float 1.8
+1.5666339105010318
+
+<span class="k-pr">$ </span>python -m random --integer 6
+5
+
+<span class="k-pr">$ </span>python -m random --float 6
+3.1942323316565915
+</pre></div>
+</div>
+</section>
+</section>
+
+            <div></div>

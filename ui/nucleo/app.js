@@ -10,9 +10,10 @@ import Licao from '../telas/Licao.js';
 import Codigo from '../telas/Codigo.js';
 import Livre from '../telas/Livre.js';
 import Aparencia from '../telas/Aparencia.js';
+import Documentacao from '../telas/Documentacao.js';
 import Infantil from '../telas/Infantil.js';
 
-const TELAS = { Entrada, Inicio, Trilha, Licao, Codigo, Livre, Aparencia, Infantil };
+const TELAS = { Entrada, Inicio, Trilha, Licao, Codigo, Livre, Aparencia, Infantil, Documentacao };
 const onde = document.getElementById('programa');
 let atual = null;
 export function vai(nome, p = {}) {
@@ -44,7 +45,7 @@ export function moldura({ caminho = [], acoes = [], area = '', rodape = [], corp
     h(
       'div.meio',
       {},
-      h('nav.lado-n', { 'aria-label': 'Áreas' }, nav('Trilha', 'licao', 'Jornada de Python', () => vai('Trilha')), nav('Livre', 'arq', 'Editor livre', () => vai('Livre')), nav('Infantil', 'crianca', 'Infantil', () => vai('Infantil')), h('span.vao'), somB, nav('Aparencia', 'tema', 'Temas e escala', () => vai('Aparencia')), nav('Sair', 'sai', 'Trocar de perfil', async () => (await fecha(), vai('Entrada')))),
+      h('nav.lado-n', { 'aria-label': 'Áreas' }, nav('Trilha', 'licao', 'Jornada de Python', () => vai('Trilha')), nav('Livre', 'arq', 'Editor livre', () => vai('Livre')), nav('Documentacao', 'doc', 'Documentação (F1)', () => vai('Documentacao')), nav('Infantil', 'crianca', 'Infantil', () => vai('Infantil')), h('span.vao'), somB, nav('Aparencia', 'tema', 'Temas e escala', () => vai('Aparencia')), nav('Sair', 'sai', 'Trocar de perfil', async () => (await fecha(), vai('Entrada')))),
       h('main.corpo', {}, corpo)
     ),
     h('footer.rodape', {}, rodape, h('span.vao'), h('span.escala', { role: 'group', 'aria-label': 'Escala da interface' }, h('button', { 'aria-label': 'Diminuir a interface', onclick: () => mexe(-1) }, '−'), esc, h('button', { 'aria-label': 'Aumentar a interface', onclick: () => mexe(1) }, '+')))
@@ -86,6 +87,7 @@ window.addEventListener(
     const c = (e.ctrlKey || e.metaKey) && !e.altKey,
       k = e.key.toLowerCase();
     if (e.key === 'F11') return e.preventDefault(), api('telaCheia');
+    if (e.key === 'F1') return e.preventDefault(), perfil && atual.nome !== 'Documentacao' && vai('Documentacao', { p: atual.doc, volta: [atual.nome, atual.p, atual.titulo] });
     if (e.key === 'F8') return e.preventDefault(), somTroca();
     if (c && (k === '+' || k === '=')) return e.preventDefault(), escalaTecla(1);
     if (c && k === '-') return e.preventDefault(), escalaTecla(-1);

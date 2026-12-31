@@ -1,0 +1,342 @@
+<section id="modules">
+<span id="tut-modules"></span><h1>6. Módulos</h1>
+<p>Ao sair e entrar de novo no interpretador Python, as definições anteriores (funções e variáveis) são perdidas. Portanto, se quiser escrever um programa maior, será mais eficiente usar um editor de texto para preparar as entradas para o interpretador, e executá-lo usando o arquivo como entrada. Isso é conhecido como criar um <em>script</em>. Se o programa se torna ainda maior, é uma boa prática dividi-lo em arquivos menores, para facilitar a manutenção. Também é preferível usar um arquivo separado para uma função que você escreveria em vários programas diferentes, para não copiar a definição de função em cada um deles.</p>
+<p>Para permitir isso, Python tem uma maneira de colocar as definições em um arquivo e então usá-las em um script ou em uma execução interativa do interpretador. Tal arquivo é chamado de <em>módulo</em>; definições de um módulo podem ser <em>importadas</em> para outros módulos, ou para o módulo <em>principal</em> (a coleção de variáveis a que você tem acesso num script executado como um programa e no modo calculadora).</p>
+<p>Um módulo é um arquivo contendo definições e instruções Python. O nome do arquivo é o nome do módulo acrescido do sufixo <code class="docutils">.py</code>. Dentro de um módulo, o nome do módulo (como uma string) está disponível como o valor da variável global <code class="docutils">__name__</code>. Por exemplo, use seu editor de texto favorito para criar um arquivo chamado <code class="docutils">fibo.py</code> no diretório atual com o seguinte conteúdo:</p>
+<div class="py"><div><pre><span class="k-coment"># Módulo de números de Fibonacci</span>
+
+<span class="k-chave">def</span> <span class="k-func">fib</span>(n):
+    <span class="k-txt">"""Escreve a série de Fibonacci até n."""</span>
+    a, b = <span class="k-num">0</span>, <span class="k-num">1</span>
+    <span class="k-chave">while</span> a &lt; n:
+        <span class="k-func">print</span>(a, end=<span class="k-txt">' '</span>)
+        a, b = b, a+b
+    <span class="k-func">print</span>()
+
+<span class="k-chave">def</span> <span class="k-func">fib2</span>(n):
+    <span class="k-txt">"""Retorna a série de Fibonacci até n."""</span>
+    result = []
+    a, b = <span class="k-num">0</span>, <span class="k-num">1</span>
+    <span class="k-chave">while</span> a &lt; n:
+        result.append(a)
+        a, b = b, a+b
+    <span class="k-chave">return</span> result
+</pre></div>
+</div>
+<p>Agora, entre no interpretador Python e importe esse módulo com o seguinte
+comando:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> fibo
+</pre></div>
+</div>
+<p>Isso não adiciona os nomes das funções definidas em <code class="docutils">fibo</code> diretamente ao <a href="#glossary#term-namespace">espaço de nomes</a> atual (veja <a href="#tutorial/classes#tut-scopes">Escopos e espaços de nomes do Python</a> para mais detalhes); isso adiciona somente o nome do módulo <code class="docutils">fibo</code>. Usando o nome do módulo você pode acessar as funções:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>fibo.fib(<span class="k-num">1000</span>)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987
+<span class="k-pr">&gt;&gt;&gt; </span>fibo.fib2(<span class="k-num">100</span>)
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+<span class="k-pr">&gt;&gt;&gt; </span>fibo.__name__
+'fibo'
+</pre></div>
+</div>
+<p>Se você pretende usar uma função muitas vezes, você pode atribui-lá a um nome local:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>fib = fibo.fib
+<span class="k-pr">&gt;&gt;&gt; </span>fib(<span class="k-num">500</span>)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+</pre></div>
+</div>
+<section id="more-on-modules">
+<span id="tut-moremodules"></span><h2>6.1. Mais sobre módulos</h2>
+<p>Um módulo pode conter tanto instruções executáveis quanto definições de funções e classes. Essas instruções servem para inicializar o módulo. Eles são executados somente na <em>primeira</em> vez que o módulo é encontrado em uma instrução de importação. <a href="#tutorial/modules#id3">[1]</a> (Também rodam se o arquivo é executado como um script.)</p>
+<p>Cada módulo tem seu próprio espaço de nomes privado, que é usado como espaço de nomes global para todas as funções definidas no módulo. Assim, o autor de um módulo pode usar variáveis globais no seu módulo sem se preocupar com conflitos acidentais com as variáveis globais do usuário. Por outro lado, se você precisar usar uma variável global de um módulo, poderá fazê-lo com a mesma notação usada para se referir às suas funções, <code class="docutils">nomemodulo.nomeitem</code>.</p>
+<p>Módulos podem importar outros módulos. É costume, porém não obrigatório, colocar todas as instruções <code class="docutils">import</code> no início do módulo (ou script , se preferir). As definições do módulo importado, se colocados no nível de um módulo (fora de quaisquer funções ou classes), elas são adicionadas a espaço de nomes global da módulo.</p>
+<p>Existe uma variante da instrução <code class="docutils">import</code> que importa definições de um módulo diretamente para o espaço de nomes do módulo importador. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fibo <span class="k-chave">import</span> fib, fib2
+<span class="k-pr">&gt;&gt;&gt; </span>fib(<span class="k-num">500</span>)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+</pre></div>
+</div>
+<p>Isso não coloca o nome do módulo de onde foram feitas as importações no espaço de nomes local (assim, no exemplo, <code class="docutils">fibo</code> não está definido).</p>
+<p>Existe ainda uma variante que importa todos os nomes definidos em um módulo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fibo <span class="k-chave">import</span> *
+<span class="k-pr">&gt;&gt;&gt; </span>fib(<span class="k-num">500</span>)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+</pre></div>
+</div>
+<p>Isso importa todos as declarações de nomes, exceto aqueles que iniciam com um sublinhado (<code class="docutils">_</code>). Na maioria dos casos, programadores Python não usam esta facilidade porque ela introduz um conjunto desconhecido de nomes no ambiente, podendo esconder outros nomes previamente definidos.</p>
+<p>Note que, em geral, a prática do <code class="docutils">import *</code> de um módulo ou pacote é desaprovada, uma vez que muitas vezes dificulta a leitura do código. Contudo, é aceitável para diminuir a digitação em sessões interativas.</p>
+<p>Se o nome do módulo é seguido pela palavra-chave <code class="docutils">as</code>, o nome a seguir é vinculado diretamente ao módulo importado.</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> fibo <span class="k-chave">as</span> fib
+<span class="k-pr">&gt;&gt;&gt; </span>fib.fib(<span class="k-num">500</span>)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+</pre></div>
+</div>
+<p>Isto efetivamente importa o módulo, da mesma maneira que <code class="docutils">import fibo</code> fará, com a única diferença de estar disponível com o nome <code class="docutils">fib</code>.</p>
+<p>Também pode ser utilizado com a palavra-chave <code class="docutils">from</code>, com efeitos similares:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">from</span> fibo <span class="k-chave">import</span> fib <span class="k-chave">as</span> fibonacci
+<span class="k-pr">&gt;&gt;&gt; </span>fibonacci(<span class="k-num">500</span>)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>For efficiency reasons, each module is only imported once per interpreter
+session.  Therefore, if you change your modules, you must restart the
+interpreter – or, if it’s just one module you want to test interactively,
+use <code class="docutils">importlib.reload()</code>, e.g. <code class="docutils">import importlib;
+importlib.reload(modulename)</code>.</p>
+</div>
+<section id="executing-modules-as-scripts">
+<span id="tut-modulesasscripts"></span><h3>6.1.1. Executando módulos como scripts</h3>
+<p>Quando você rodar um módulo Python com</p>
+<div class="py"><div><pre>python fibo.py &lt;argumentos&gt;
+</pre></div>
+</div>
+<p>o código no módulo será executado, da mesma forma que quando é importado, mas com a variável <code class="docutils">__name__</code> com valor <code class="docutils">"__main__"</code>. Isto significa que adicionando este código ao final do seu módulo:</p>
+<div class="py"><div><pre><span class="k-chave">if</span> __name__ == <span class="k-txt">"__main__"</span>:
+    <span class="k-chave">import</span> sys
+    fib(<span class="k-func">int</span>(sys.argv[<span class="k-num">1</span>]))
+</pre></div>
+</div>
+<p>você pode tornar o arquivo utilizável tanto como script quanto como um módulo importável, porque o código que analisa a linha de comando só roda se o módulo é executado como arquivo “principal”:</p>
+<div><div><pre><span class="k-pr">$ </span>python fibo.py 50
+0 1 1 2 3 5 8 13 21 34
+</pre></div>
+</div>
+<p>Se o módulo é importado, o código não é executado:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> fibo
+<span class="k-pr">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p>Isso é frequentemente usado para fornecer uma interface de usuário conveniente para um módulo, ou para realizar testes (rodando o módulo como um script executa um conjunto de testes).</p>
+</section>
+<section id="the-module-search-path">
+<span id="tut-searchpath"></span><h3>6.1.2. O caminho de busca dos módulos</h3>
+<p id="index-0">Quando um módulo chamado <code class="docutils">spam</code> é importado, o interpretador procura um módulo embutido com este nome. Estes nomes de módulo são listados em <code class="docutils">sys.builtin_module_names</code>. Se não encontra, procura um arquivo chamado <code class="docutils">spam.py</code> em uma lista de diretórios incluídos na variável <code class="docutils">sys.path</code>. A <code class="docutils">sys.path</code> é inicializada com estes locais:</p>
+<ul>
+<li><p>O diretório que contém o script importador (ou o diretório atual quando nenhum arquivo é especificado).</p></li>
+<li><p>A variável de ambiente <span id="index-14"></span><code class="docutils">PYTHONPATH</code> (uma lista de nomes de diretórios, com a mesma sintaxe da variável de ambiente <span id="index-15"></span><code class="docutils">PATH</code>).</p></li>
+<li><p>O padrão dependente da instalação (por convenção, incluindo um diretório <code class="docutils">site-packages</code>, tratado pelo módulo <code class="docutils">site</code>).</p></li>
+</ul>
+<p>Mais detalhes em A inicialização do caminho de pesquisa de módulos sys.path.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Nos sistemas de arquivos que suportam links simbólicos, o diretório contendo o script de entrada é resultante do diretório apontado pelo link simbólico. Em outras palavras o diretório que contém o link simbólico <strong>não</strong> é adicionado ao caminho de busca de módulos.</p>
+</div>
+<p>Após a inicialização, programas Python podem modificar <code class="docutils">sys.path</code>. O diretório que contém o script sendo executado é colocado no início da lista de caminhos, à frente do caminho da biblioteca padrão. Isto significa que módulos nesse diretório serão carregados, no lugar de módulos com o mesmo nome na biblioteca padrão. Isso costuma ser um erro, a menos que seja intencional. Veja a seção <a href="#tutorial/modules#tut-standardmodules">Módulos padrões</a> para mais informações.</p>
+</section>
+<section id="compiled-python-files">
+<span id="tut-pycache"></span><h3>6.1.3. Arquivos Python “compilados”</h3>
+<p>Para acelerar o carregamento de módulos, o Python guarda versões compiladas de cada módulo no diretório <code class="docutils">__pycache__</code> com o nome <code class="docutils">modulo.<em>versão</em>.pyc</code>, onde a versão corresponde ao formato do arquivo compilado; geralmente contêm o número da versão Python utilizada. Por exemplo, no CPython release 3.3 a versão compilada de spam.py será guardada como <code class="docutils">__pycache__/spam.cpython-33.pyc</code>. Esta convenção de nomes permite a coexistência de módulos compilados de diferentes releases e versões de Python.</p>
+<p>O Python verifica a data de modificação do arquivo fonte mediante a versão compilada, para ver se está desatualizada e precisa ser recompilada. É um processo completamente automático. Além disso, os módulos compilados são independentes de plataforma, portanto a mesma biblioteca pode ser compartilhada entre sistemas de arquiteturas diferentes.</p>
+<p>O Python não verifica as versões compiladas em duas circunstâncias. Primeiro, sempre recompila e não armazena o resultado para módulos carregados diretamente da linha de comando. Segundo, não verifica se não houver um módulo fonte. Para suportar uma distribuição sem fontes (somente as versões compiladas), o módulo compilado deve estar no diretório de fontes, e não deve haver um módulo fonte.</p>
+<p>Algumas dicas para especialistas:</p>
+<ul>
+<li><p>Você pode usar as opções <code class="docutils">-O</code> ou <code class="docutils">-OO</code> no comando Python para reduzir o tamanho de um módulo compilado. A opção <code class="docutils">-O</code> remove as instruções assert, e a opção <code class="docutils">-OO</code> remove, além das instruções assert, as strings de documentações. Como alguns programas podem contar com essa disponibilidade, só use essa opção se souber o que está fazendo. Módulos “otimizados” tem uma marcação <code class="docutils">opt-</code> e são geralmente de menor tamanho. Futuros releases podem mudar os efeitos da otimização.</p></li>
+<li><p>Um programa não roda mais rápido quando é lido de um arquivo <code class="docutils">.pyc</code> do que quando lido de um arquivo <code class="docutils">.py</code>; a única coisa que é mais rápida com arquivos <code class="docutils">.pyc</code> é sua velocidade de carregamento.</p></li>
+<li><p>O módulo <code class="docutils">compileall</code> pode criar arquivos .pyc para todos os módulos de um diretório.</p></li>
+<li><p>Há mais detalhes desse processo, incluindo um fluxograma de decisões, no <span id="index-16"></span><strong>PEP 3147</strong>.</p></li>
+</ul>
+</section>
+</section>
+<section id="standard-modules">
+<span id="tut-standardmodules"></span><h2>6.2. Módulos padrões</h2>
+<p id="index-4">O Python traz uma biblioteca padrão de módulos, descrita em um documento em separado, a Referência da Biblioteca Python (doravante “Referência da Biblioteca”). Alguns módulos estão embutidos no interpretador; estes possibilitam acesso a operações que não são parte do núcleo da linguagem, mas estão no interpretador seja por eficiência ou para permitir o acesso a chamadas do sistema operacional. O conjunto destes módulos é uma opção de configuração que depende também da plataforma utilizada. Por exemplo, o módulo <code class="docutils">winreg</code> só está disponível em sistemas Windows. Existe um módulo que requer especial atenção: <code class="docutils">sys</code>, que é embutido em qualquer interpretador Python. As variáveis <code class="docutils">sys.ps1</code> e <code class="docutils">sys.ps2</code> definem as strings utilizadas como prompt primário e secundário:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> sys
+<span class="k-pr">&gt;&gt;&gt; </span>sys.ps1
+'&gt;&gt;&gt; '
+<span class="k-pr">&gt;&gt;&gt; </span>sys.ps2
+'... '
+<span class="k-pr">&gt;&gt;&gt; </span>sys.ps1 = <span class="k-txt">'C&gt; '</span>
+C&gt; print('ECA!')
+Yuck!
+C&gt;
+</pre></div>
+</div>
+<p>Essas variáveis só estão definidas se o interpretador está em modo interativo.</p>
+<p>A variável <code class="docutils">sys.path</code> contém uma lista de strings que determina os caminhos de busca de módulos conhecidos pelo interpretador. Ela é inicializada para um caminho padrão, determinado pela variável de ambiente <span id="index-17"></span><code class="docutils">PYTHONPATH</code>, ou por um valor padrão embutido, se <span id="index-18"></span><code class="docutils">PYTHONPATH</code> não estiver definida. Você pode modificá-la com as operações típicas de lista, por exemplo:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> sys
+<span class="k-pr">&gt;&gt;&gt; </span>sys.path.append(<span class="k-txt">'/ufs/guido/lib/python'</span>)
+</pre></div>
+</div>
+</section>
+<section id="the-dir-function">
+<span id="tut-dir"></span><h2>6.3. A função <code class="docutils">dir()</code></h2>
+<p>A função embutida <a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> é usada para descobrir quais nomes são definidos por um módulo. Ela devolve uma lista ordenada de strings:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> fibo, sys
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>(fibo)
+['__name__', 'fib', 'fib2']
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>(sys)
+['__breakpointhook__', '__displayhook__', '__doc__', '__excepthook__',
+ '__interactivehook__', '__loader__', '__name__', '__package__', '__spec__',
+ '__stderr__', '__stdin__', '__stdout__', '__unraisablehook__',
+ '_clear_type_cache', '_current_frames', '_debugmallocstats', '_framework',
+ '_getframe', '_git', '_home', '_xoptions', 'abiflags', 'addaudithook',
+ 'api_version', 'argv', 'audit', 'base_exec_prefix', 'base_prefix',
+ 'breakpointhook', 'builtin_module_names', 'byteorder', 'call_tracing',
+ 'callstats', 'copyright', 'displayhook', 'dont_write_bytecode', 'exc_info',
+ 'excepthook', 'exec_prefix', 'executable', 'exit', 'flags', 'float_info',
+ 'float_repr_style', 'get_asyncgen_hooks', 'get_coroutine_origin_tracking_depth',
+ 'getallocatedblocks', 'getdefaultencoding', 'getdlopenflags',
+ 'getfilesystemencodeerrors', 'getfilesystemencoding', 'getprofile',
+ 'getrecursionlimit', 'getrefcount', 'getsizeof', 'getswitchinterval',
+ 'gettrace', 'hash_info', 'hexversion', 'implementation', 'int_info',
+ 'intern', 'is_finalizing', 'last_traceback', 'last_type', 'last_value',
+ 'maxsize', 'maxunicode', 'meta_path', 'modules', 'path', 'path_hooks',
+ 'path_importer_cache', 'platform', 'prefix', 'ps1', 'ps2', 'pycache_prefix',
+ 'set_asyncgen_hooks', 'set_coroutine_origin_tracking_depth', 'setdlopenflags',
+ 'setprofile', 'setrecursionlimit', 'setswitchinterval', 'settrace', 'stderr',
+ 'stdin', 'stdout', 'thread_info', 'unraisablehook', 'version', 'version_info',
+ 'warnoptions']
+</pre></div>
+</div>
+<p>Sem argumentos, <a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> lista os nomes atualmente definidos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>a = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>, <span class="k-num">5</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> fibo
+<span class="k-pr">&gt;&gt;&gt; </span>fib = fibo.fib
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>()
+['__builtins__', '__name__', 'a', 'fib', 'fibo', 'sys']
+</pre></div>
+</div>
+<p>Observe que ela lista todo tipo de nomes: variáveis, módulos, funções, etc.</p>
+<p id="index-7"><a href="#builtins/functions#dir"><code class="docutils">dir()</code></a> não lista os nomes de variáveis e funções embutidas. Esta lista está disponível no módulo padrão <code class="docutils">builtins</code>:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">import</span> builtins
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">dir</span>(builtins)
+['ArithmeticError', 'AssertionError', 'AttributeError', 'BaseException',
+ 'BlockingIOError', 'BrokenPipeError', 'BufferError', 'BytesWarning',
+ 'ChildProcessError', 'ConnectionAbortedError', 'ConnectionError',
+ 'ConnectionRefusedError', 'ConnectionResetError', 'DeprecationWarning',
+ 'EOFError', 'Ellipsis', 'EnvironmentError', 'Exception', 'False',
+ 'FileExistsError', 'FileNotFoundError', 'FloatingPointError',
+ 'FutureWarning', 'GeneratorExit', 'IOError', 'ImportError',
+ 'ImportWarning', 'IndentationError', 'IndexError', 'InterruptedError',
+ 'IsADirectoryError', 'KeyError', 'KeyboardInterrupt', 'LookupError',
+ 'MemoryError', 'NameError', 'None', 'NotADirectoryError', 'NotImplemented',
+ 'NotImplementedError', 'OSError', 'OverflowError',
+ 'PendingDeprecationWarning', 'PermissionError', 'ProcessLookupError',
+ 'ReferenceError', 'ResourceWarning', 'RuntimeError', 'RuntimeWarning',
+ 'StopIteration', 'SyntaxError', 'SyntaxWarning', 'SystemError',
+ 'SystemExit', 'TabError', 'TimeoutError', 'True', 'TypeError',
+ 'UnboundLocalError', 'UnicodeDecodeError', 'UnicodeEncodeError',
+ 'UnicodeError', 'UnicodeTranslateError', 'UnicodeWarning', 'UserWarning',
+ 'ValueError', 'Warning', 'ZeroDivisionError', '_', '__build_class__',
+ '__debug__', '__doc__', '__import__', '__name__', '__package__', 'abs',
+ 'all', 'any', 'ascii', 'bin', 'bool', 'bytearray', 'bytes', 'callable',
+ 'chr', 'classmethod', 'compile', 'complex', 'copyright', 'credits',
+ 'delattr', 'dict', 'dir', 'divmod', 'enumerate', 'eval', 'exec', 'exit',
+ 'filter', 'float', 'format', 'frozenset', 'getattr', 'globals', 'hasattr',
+ 'hash', 'help', 'hex', 'id', 'input', 'int', 'isinstance', 'issubclass',
+ 'iter', 'len', 'license', 'list', 'locals', 'map', 'max', 'memoryview',
+ 'min', 'next', 'object', 'oct', 'open', 'ord', 'pow', 'print', 'property',
+ 'quit', 'range', 'repr', 'reversed', 'round', 'set', 'setattr', 'slice',
+ 'sorted', 'staticmethod', 'str', 'sum', 'super', 'tuple', 'type', 'vars',
+ 'zip']
+</pre></div>
+</div>
+</section>
+<section id="packages">
+<span id="tut-packages"></span><h2>6.4. Pacotes</h2>
+<p>Os pacotes são uma maneira de estruturar o “espaço de nomes” dos módulos Python, usando “nomes de módulo com pontos”. Por exemplo, o nome do módulo <code class="docutils">A.B</code> designa um submódulo chamado <code class="docutils">B</code>, em um pacote chamado <code class="docutils">A</code>. Assim como o uso de módulos evita que os autores de módulos diferentes tenham que se preocupar com nomes de variáveis globais, o uso de nomes de módulos com pontos evita que os autores de pacotes com muitos módulos, como NumPy ou Pillow, tenham que se preocupar com os nomes dos módulos uns dos outros.</p>
+<p>Suponha que você queira projetar uma coleção de módulos (um “pacote”) para o gerenciamento uniforme de arquivos de som. Existem muitos formatos diferentes (normalmente identificados pela extensão do nome de arquivo, por exemplo <code class="docutils">.wav</code>, <code class="docutils">.aiff</code>, <code class="docutils">.au</code>), de forma que você pode precisar criar e manter uma crescente coleção de módulos de conversão entre formatos. Ainda podem existir muitas operações diferentes, passíveis de aplicação sobre os arquivos de som (mixagem, eco, equalização, efeito stereo artificial). Logo, possivelmente você também estará escrevendo uma coleção sempre crescente de módulos para aplicar estas operações. Eis uma possível estrutura para o seu pacote (expressa em termos de um sistema de arquivos hierárquico):</p>
+<div><div><pre>sound/                          pacote de nível superior
+      __init__.py               Inicializa o pacote de som
+      formats/                  Subpacote para as conversões entre formatos de arquivos
+              __init__.py
+              wavread.py
+              wavwrite.py
+              aiffread.py
+              aiffwrite.py
+              auread.py
+              auwrite.py
+              ...
+      effects/                  Subpacote para efeitos de som
+              __init__.py
+              echo.py
+              surround.py
+              reverse.py
+              ...
+      filters/                  Subpacote para filtros
+              __init__.py
+              equalizer.py
+              vocoder.py
+              karaoke.py
+              ...
+</pre></div>
+</div>
+<p>Ao importar esse pacote, Python busca pelo subdiretório com mesmo nome, nos diretórios listados em <code class="docutils">sys.path</code>.</p>
+<p>Os arquivos <code class="docutils">__init__.py</code> são necessários para que o Python trate diretórios contendo o arquivo como pacotes (a menos que se esteja usando um <a href="#glossary#term-namespace-package">pacote de espaço de nomes</a>, um recurso relativamente avançado). Isso impede que diretórios com um nome comum, como <code class="docutils">string</code>, ocultem, involuntariamente, módulos válidos que ocorrem posteriormente no caminho de busca do módulo. No caso mais simples, <code class="docutils">__init__.py</code> pode ser apenas um arquivo vazio, mas pode também executar código de inicialização do pacote, ou configurar a variável <code class="docutils">__all__</code>, descrita mais adiante.</p>
+<p>Usuários do pacote podem importar módulos individuais, por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> sound.effects.echo
+</pre></div>
+</div>
+<p>Isso carrega o submódulo <code class="docutils">sound.effects.echo</code>. Ele deve ser referenciado com seu nome completo, como em:</p>
+<div class="py"><div><pre>sound.effects.echo.echofilter(<span class="k-func">input</span>, output, delay=<span class="k-num">0.7</span>, atten=<span class="k-num">4</span>)
+</pre></div>
+</div>
+<p>Uma maneira alternativa para a importação desse módulo é:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> sound.effects <span class="k-chave">import</span> echo
+</pre></div>
+</div>
+<p>Isso carrega o submódulo <code class="docutils">echo</code> sem necessidade de mencionar o prefixo do pacote no momento da utilização, assim:</p>
+<div class="py"><div><pre>echo.echofilter(<span class="k-func">input</span>, output, delay=<span class="k-num">0.7</span>, atten=<span class="k-num">4</span>)
+</pre></div>
+</div>
+<p>Também é possível importar diretamente uma única variável ou função:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> sound.effects.echo <span class="k-chave">import</span> echofilter
+</pre></div>
+</div>
+<p>Novamente, isso carrega o submódulo <code class="docutils">echo</code>, mas a função <code class="docutils">echofilter()</code> está acessível diretamente sem prefixo:</p>
+<div class="py"><div><pre>echofilter(<span class="k-func">input</span>, output, delay=<span class="k-num">0.7</span>, atten=<span class="k-num">4</span>)
+</pre></div>
+</div>
+<p>Observe que ao utilizar <code class="docutils">from pacote import item</code>, o item pode ser um subpacote, submódulo, classe, função ou variável. A instrução <code class="docutils">import</code> primeiro testa se o item está definido no pacote, senão presume que é um módulo e tenta carregá-lo. Se falhar em encontrar o módulo, uma exceção <a href="#builtins/exceptions#ImportError"><code class="docutils">ImportError</code></a> é levantada.</p>
+<p>Em oposição, em uma construção como <code class="docutils">import item.subitem.subsubitem</code>, cada item, com exceção do último, deve ser um pacote. O último pode ser também um pacote ou módulo, mas nunca uma classe, função ou variável contida em um módulo.</p>
+<section id="importing-from-a-package">
+<span id="tut-pkg-import-star"></span><h3>6.4.1. Importando * de um pacote</h3>
+<p id="index-8">Agora, o que acontece quando um usuário escreve <code class="docutils">from sound.effects import *</code> ? Idealmente, poderia se esperar que este comando vasculhasse o sistema de arquivos, encontrasse todos os submódulos presentes no pacote, e os importasse. Isso poderia demorar muito e a importação de submódulos pode ocasionar efeitos colaterais, que somente deveriam ocorrer quando o submódulo é explicitamente importado.</p>
+<p>A única solução é o autor do pacote fornecer um índice explícito do pacote. A instrução <code class="docutils">import</code> usa a seguinte convenção: se o arquivo <code class="docutils">__init__.py</code> do pacote define uma lista chamada <code class="docutils">__all__</code>, então esta lista indica os nomes dos módulos a serem importados quando a instrução <code class="docutils">from pacote import *</code> é acionada. Fica a cargo do autor do pacote manter esta lista atualizada, inclusive fica a seu critério excluir inteiramente o suporte a importação direta de todo o pacote através de <code class="docutils">from pacote import *</code>. Por exemplo, o arquivo <code class="docutils">sounds/effects/__init__.py</code> poderia conter apenas:</p>
+<div class="py"><div><pre>__all__ = [<span class="k-txt">"echo"</span>, <span class="k-txt">"surround"</span>, <span class="k-txt">"reverse"</span>]
+</pre></div>
+</div>
+<p>Isso significaria que <code class="docutils">from sound.effects import *</code> importaria os três submódulos nomeados do pacote <code class="docutils">sound.effects</code>.</p>
+<p>Esteja ciente de que os submódulos podem ficar sobrepostos por nomes definidos localmente. Por exemplo, se você adicionou uma função <code class="docutils">reverse</code> ao arquivo <code class="docutils">sound/effects/__init__.py</code>, usar <code class="docutils">from sound.effects import *</code> só importaria os dois submódulos <code class="docutils">echo</code> e <code class="docutils">surround</code>, mas <em>não</em> o submódulo <code class="docutils">reverse</code>, porque ele fica sobreposto pela função <code class="docutils">reverse</code> definida localmente:</p>
+<div class="py"><div><pre>__all__ = [
+    <span class="k-txt">"echo"</span>,      <span class="k-coment"># refere-se ao arquivo 'echo.py'</span>
+    <span class="k-txt">"surround"</span>,  <span class="k-coment"># refere-se ao arquivo 'surround.py'</span>
+    <span class="k-txt">"reverse"</span>,   <span class="k-coment"># !!! refere-se à função 'reverse' agora !!!</span>
+]
+
+<span class="k-chave">def</span> <span class="k-func">reverse</span>(msg: <span class="k-func">str</span>):  <span class="k-coment"># &lt;-- este nome ofusca o submódulo 'reverse.py'</span>
+    <span class="k-chave">return</span> msg[::-<span class="k-num">1</span>]    <span class="k-coment">#     no caso de uma importação 'from sound.effects import *'</span>
+</pre></div>
+</div>
+<p>Se <code class="docutils">__all__</code> não estiver definido, a instrução <code class="docutils">from sound.effects import *</code> não importa todos os submódulos do pacote <code class="docutils">sound.effects</code> no espaço de nomes atual. Há apenas garantia que o pacote <code class="docutils">sound.effects</code> foi importado (possivelmente executando qualquer código de inicialização em <code class="docutils">__init__.py</code>) juntamente com os nomes definidos no pacote. Isso inclui todo nome definido em <code class="docutils">__init__.py</code> bem como em qualquer submódulo importado a partir deste. Também inclui quaisquer submódulos do pacote que tenham sido carregados explicitamente por instruções <code class="docutils">import</code> anteriores. Considere o código abaixo:</p>
+<div class="py"><div><pre><span class="k-chave">import</span> sound.effects.echo
+<span class="k-chave">import</span> sound.effects.surround
+<span class="k-chave">from</span> sound.effects <span class="k-chave">import</span> *
+</pre></div>
+</div>
+<p>Nesse exemplo, os módulos <code class="docutils">echo</code> e <code class="docutils">surround</code> são importados no espaço de nomes atual, no momento em que a instrução <code class="docutils">from...import</code> é executada, pois estão definidos no pacote <code class="docutils">sound.effects</code>. (Isso também funciona quando <code class="docutils">__all__</code> estiver definida.)</p>
+<p>Apesar de que certos módulos são projetados para exportar apenas nomes conforme algum critério quando se faz <code class="docutils">import *</code>, ainda assim essa sintaxe é considerada uma prática ruim em código de produção.</p>
+<p>Lembre-se, não há nada errado em usar <code class="docutils">from pacote import submodulo_especifico</code>! De fato, essa é a notação recomendada, a menos que o módulo importado necessite usar submódulos com o mesmo nome, de diferentes pacotes.</p>
+</section>
+<section id="intra-package-references">
+<span id="id2"></span><h3>6.4.2. Referências em um mesmo pacote</h3>
+<p>Quando pacotes são estruturados em subpacotes (como no pacote <code class="docutils">sound</code> do exemplo), pode-se usar a sintaxe de importações absolutas para se referir aos submódulos de pacotes irmãos (o que na prática é uma forma de fazer um import relativo, a partir da base do pacote). Por exemplo, se o módulo <code class="docutils">sound.filters.vocoder</code> precisa usar o módulo <code class="docutils">echo</code> do pacote <code class="docutils">sound.effects</code>, é preciso importá-lo com <code class="docutils">from sound.effects import echo</code>.</p>
+<p>Também é possível escrever imports relativos, com a forma <code class="docutils">from module import name</code>. Esses imports usam pontos para indicar o pacote pai e o atual, envolvidos no import relativo. Do módulo <code class="docutils">surround</code>, por exemplo, pode-se usar:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> . <span class="k-chave">import</span> echo
+<span class="k-chave">from</span> .. <span class="k-chave">import</span> formats
+<span class="k-chave">from</span> ..filters <span class="k-chave">import</span> equalizer
+</pre></div>
+</div>
+<p>Observe que as importações relativas são baseadas no nome do pacote do módulo atual. Como o módulo principal não possui um pacote, os módulos destinados ao uso como módulo principal de uma aplicação Python devem sempre usar importações absolutas.</p>
+<p>Notas de rodapé</p>
+<aside>
+<aside id="id3">
+[1]
+<p>[#] Na verdade, definições de funções também são ‘instruções’ que são ‘executados’; a execução da definição de uma função adiciona o nome da função no espaço de nomes global do módulo.</p>
+</aside>
+</aside>
+</section>
+</section>
+</section>
+
+            <div></div>

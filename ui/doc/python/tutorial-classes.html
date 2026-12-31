@@ -1,0 +1,484 @@
+<section id="classes">
+<span id="tut-classes"></span><h1>9. Classes</h1>
+<p>Classes proporcionam uma forma de organizar dados e funcionalidades juntos. Criar uma nova classe cria um novo “tipo” de objeto, permitindo que novas “instâncias” desse tipo sejam produzidas. Cada instância da classe pode ter atributos anexados a ela, para manter seu estado. Instâncias da classe também podem ter métodos (definidos por sua classe) para modificar seu estado.</p>
+<p>Em comparação com outras linguagens de programação, o mecanismo de classes de Python introduz a programação orientada a objetos sem acrescentar muitas novidades de sintaxe ou semântica. É uma mistura de mecanismos equivalentes encontrados em C++ e Modula-3. As classes em Python oferecem todas as características tradicionais da programação orientada a objetos: o mecanismo de herança permite múltiplas classes base (herança múltipla), uma classe derivada pode sobrescrever quaisquer métodos de uma classe ancestral, e um método pode invocar outro método homônimo de uma classe ancestral. Objetos podem armazenar uma quantidade arbitrária de dados de qualquer tipo. Assim como acontece com os módulos, as classes fazem parte da natureza dinâmica de Python: são criadas em tempo de execução, e podem ser alteradas após sua criação.</p>
+<p>Usando a terminologia de C++, todos os membros de uma classe (incluindo dados) são <em>públicos</em> (veja exceção abaixo <a href="#tutorial/classes#tut-private">Variáveis privadas</a>), e todos as funções membro são <em>virtuais</em>. Como em Modula-3, não existem atalhos para referenciar membros do objeto de dentro dos seus métodos: o método (função definida em uma classe) é declarado com um primeiro argumento explícito representando o objeto (instância da classe), que é fornecido implicitamente pela chamada ao método. Como em Smalltalk, classes são objetos. Isso fornece uma semântica para importar e renomear. Ao contrário de C++ ou Modula-3, tipos pré-definidos podem ser utilizados como classes base para extensões por herança pelo usuário. Também, como em C++, a maioria dos operadores (aritméticos, indexação, etc) podem ser redefinidos por instâncias de classe.</p>
+<p>(Na falta de uma terminologia universalmente aceita para falar sobre classes, ocasionalmente farei uso de termos comuns em Smalltalk ou C++. Eu usaria termos de Modula-3, já que sua semântica de orientação a objetos é mais próxima da de Python, mas creio que poucos leitores já ouviram falar dessa linguagem.)</p>
+<section id="a-word-about-names-and-objects">
+<span id="tut-object"></span><h2>9.1. Uma palavra sobre nomes e objetos</h2>
+<p>Objetos têm individualidade, e vários nomes (em diferentes escopos) podem ser vinculados a um mesmo objeto. Isso é chamado de apelidamento em outras linguagens. Geralmente, esta característica não é muito apreciada, e pode ser ignorada com segurança ao lidar com tipos imutáveis (números, strings, tuplas). Entretanto, apelidamento pode ter um efeito surpreendente na semântica do código Python envolvendo objetos mutáveis como listas, dicionários e a maioria dos outros tipos. Isso pode ser usado em benefício do programa, porque os apelidos funcionam de certa forma como ponteiros. Por exemplo, passar um objeto como argumento é barato, pois só um ponteiro é passado na implementação; e se uma função modifica um objeto passado como argumento, o invocador verá a mudança — isso elimina a necessidade de ter dois mecanismos de passagem de parâmetros como em Pascal.</p>
+</section>
+<section id="python-scopes-and-namespaces">
+<span id="tut-scopes"></span><h2>9.2. Escopos e espaços de nomes do Python</h2>
+<p>Antes de introduzir classes, é preciso falar das regras de escopo em Python. Definições de classe fazem alguns truques com espaços de nomes. Portanto, primeiro é preciso entender claramente como escopos e espaços de nomes funcionam, para entender o que está acontecendo. Esse conhecimento é muito útil para qualquer programador Python avançado.</p>
+<p>Vamos começar com algumas definições.</p>
+<p>Um <em>espaço de nomes</em> é um mapeamento que associa nomes a objetos. Atualmente, são implementados como dicionários em Python, mas isso não é perceptível (a não ser pelo desempenho), e pode mudar no futuro. Exemplos de espaços de nomes são: o conjunto de nomes embutidos (funções como <a href="#builtins/functions#abs"><code class="docutils">abs()</code></a> e as exceções embutidas); nomes globais em um módulo; e nomes locais na invocação de uma função. De certa forma, o conjunto de atributos de um objeto também forma um espaço de nomes. O mais importante é saber que não existe nenhuma relação entre nomes em espaços de nomes distintos. Por exemplo, dois módulos podem definir uma função de nome <code class="docutils">maximize</code> sem confusão — usuários dos módulos devem prefixar a função com o nome do módulo, para evitar colisão.</p>
+<p>A propósito, utilizo a palavra <em>atributo</em> para qualquer nome depois de um ponto. Na expressão <code class="docutils">z.real</code>, por exemplo, <code class="docutils">real</code> é um atributo do objeto <code class="docutils">z</code>. Estritamente falando, referências para nomes em módulos são atributos: na expressão <code class="docutils">modname.funcname</code>, <code class="docutils">modname</code> é um objeto módulo e <code class="docutils">funcname</code> é um de seus atributos. Neste caso, existe um mapeamento direto entre os atributos de um módulo e os nomes globais definidos no módulo: eles compartilham o mesmo espaço de nomes! <a href="#tutorial/classes#id2">[1]</a></p>
+<p>Atributos podem ser somente leitura ou para leitura e escrita. No segundo caso, é possível atribuir um novo valor ao atributo. Atributos de módulos são passíveis de atribuição: você pode escrever <code class="docutils">modname.the_answer = 42</code>. Atributos que aceitam escrita também podem ser apagados através da instrução <code class="docutils">del</code>. Por exemplo, <code class="docutils">del modname.the_answer</code> removerá o atributo <code class="docutils">the_answer</code> do objeto referenciado por <code class="docutils">modname</code>.</p>
+<p>Espaços de nomes são criados em momentos diferentes e possuem diferentes ciclos de vida. O espaço de nomes que contém os nomes embutidos é criado quando o interpretador inicializa e nunca é removido. O espaço de nomes global de um módulo é criado quando a definição do módulo é lida, e normalmente duram até a terminação do interpretador. Os comandos executados pela invocação do interpretador, pela leitura de um script com programa principal, ou interativamente, são parte do módulo chamado <code class="docutils">__main__</code>, e portanto possuem seu próprio espaço de nomes. (Os nomes embutidos possuem seu próprio espaço de nomes no módulo chamado <code class="docutils">builtins</code>.).</p>
+<p>O espaço de nomes local de uma função é criado quando a função é invocada, e apagado quando a função retorna ou levanta uma exceção que não é tratada na própria função. (Na verdade, uma forma melhor de descrever o que realmente acontece é que o espaço de nomes local é “esquecido” quando a função termina.) Naturalmente, cada invocação recursiva de uma função tem seu próprio espaço de nomes.</p>
+<p>Um <em>escopo</em> é uma região textual de um programa Python onde um espaço de nomes é diretamente acessível. Aqui, “diretamente acessível” significa que uma referência sem um prefixo qualificador permite o acesso ao nome.</p>
+<p>Ainda que escopos sejam determinados estaticamente, eles são usados dinamicamente. A qualquer momento durante a execução, existem 3 ou 4 escopos aninhados cujos espaços de nomes são diretamente acessíveis:</p>
+<ul>
+<li><p>o escopo mais interno, que é acessado primeiro, contem os nomes locais</p></li>
+<li><p>os escopos das funções que envolvem a função atual, que são acessados a partir do escopo mais próximo, contêm nomes não-locais, mas também não-globais</p></li>
+<li><p>o penúltimo escopo contém os nomes globais do módulo atual</p></li>
+<li><p>e o escopo mais externo (acessado por último) contém os nomes das funções embutidas e demais objetos pré-definidos do interpretador</p></li>
+</ul>
+<p>Se um nome é declarado no escopo global, então todas as referências e atribuições de valores vão diretamente para o penúltimo escopo, que contém os nomes globais do módulo. Para alterar variáveis declaradas fora do escopo mais interno, a instrução <code class="docutils">nonlocal</code> pode ser usada; caso contrário, todas essas variáveis serão apenas para leitura (a tentativa de atribuir valores a essas variáveis simplesmente criará uma <em>nova</em> variável local, no escopo interno, não alterando nada na variável de nome idêntico fora dele).</p>
+<p>Normalmente, o escopo local referencia os nomes locais da função corrente no texto do programa. Fora de funções, o escopo local referencia os nomes do escopo global: espaço de nomes do módulo. Definições de classes adicionam um outro espaço de nomes ao escopo local.</p>
+<p>É importante perceber que escopos são determinados estaticamente, pelo texto do código-fonte: o escopo global de uma função definida em um módulo é o espaço de nomes deste módulo, sem importar de onde ou por qual apelido a função é invocada. Por outro lado, a busca de nomes é dinâmica, ocorrendo durante a execução. Porém, a evolução da linguagem está caminhando para uma resolução de nomes estática, em “tempo de compilação”, portanto não conte com a resolução dinâmica de nomes! (De fato, variáveis locais já são resolvidas estaticamente.)</p>
+<p>Uma peculiaridade especial do Python é que – se nenhuma instrução <code class="docutils">global</code> ou <code class="docutils">nonlocal</code> estiver em vigor – as atribuições de nomes sempre entram no escopo mais interno. As atribuições não copiam dados — elas apenas vinculam nomes aos objetos. O mesmo vale para exclusões: a instrução <code class="docutils">del x</code> remove a ligação de <code class="docutils">x</code> do espaço de nomes referenciado pelo escopo local. De fato, todas as operações que introduzem novos nomes usam o escopo local: em particular, instruções <code class="docutils">import</code> e definições de funções ligam o módulo ou o nome da função no escopo local.</p>
+<p>A instrução <code class="docutils">global</code> pode ser usada para indicar que certas variáveis residem no escopo global ao invés do local; a instrução <code class="docutils">nonlocal</code> indica que variáveis particulares estão em um espoco mais interno e devem ser recuperadas lá.</p>
+<section id="scopes-and-namespaces-example">
+<span id="tut-scopeexample"></span><h3>9.2.1. Exemplo de escopos e espaço de nomes</h3>
+<p>Este é um exemplo que demonstra como se referir aos diferentes escopos e aos espaços de nomes, e como <code class="docutils">global</code> e <code class="docutils">nonlocal</code> pode afetar ligação entre as variáveis:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">teste_de_escopo</span>():
+    <span class="k-chave">def</span> <span class="k-func">faz_local</span>():
+        spam = <span class="k-txt">"spam local"</span>
+
+    <span class="k-chave">def</span> <span class="k-func">faz_nonlocal</span>():
+        <span class="k-chave">nonlocal</span> spam
+        spam = <span class="k-txt">"spam não-local"</span>
+
+    <span class="k-chave">def</span> <span class="k-func">faz_global</span>():
+        <span class="k-chave">global</span> spam
+        spam = <span class="k-txt">"spam global"</span>
+
+    spam = <span class="k-txt">"spam teste"</span>
+    faz_local()
+    <span class="k-func">print</span>(<span class="k-txt">"Após atribuição local:"</span>, spam)
+    faz_nonlocal()
+    <span class="k-func">print</span>(<span class="k-txt">"Após atribuição não-local:"</span>, spam)
+    faz_global()
+    <span class="k-func">print</span>(<span class="k-txt">"Após atribuição global:"</span>, spam)
+
+teste_de_escopo()
+<span class="k-func">print</span>(<span class="k-txt">"No escopo global:"</span>, spam)
+</pre></div>
+</div>
+<p>A saída do código de exemplo é:</p>
+<div><div><pre>Após atribuição local: spam teste
+Após atribuição não-local: spam não-local
+Após atribuição global: spam não-local
+No escopo global: spam global
+</pre></div>
+</div>
+<p>Observe como uma atribuição <em>local</em> (que é o padrão) não altera o vínculo de <em>teste_de_escopo</em> a <em>spam</em>. A instrução <code class="docutils">nonlocal</code> mudou o vínculo de <em>teste_de_escopo</em> de <em>spam</em> e a atribuição <code class="docutils">global</code> alterou a ligação para o nível do módulo.</p>
+<p>Você também pode ver que não havia nenhuma ligação anterior para <em>spam</em> antes da atribuição <code class="docutils">global</code>.</p>
+</section>
+</section>
+<section id="a-first-look-at-classes">
+<span id="tut-firstclasses"></span><h2>9.3. Uma primeira olhada nas classes</h2>
+<p>Classes introduzem novidades sintáticas, três novos tipos de objetos, e também alguma semântica nova.</p>
+<section id="class-definition-syntax">
+<span id="tut-classdefinition"></span><h3>9.3.1. Sintaxe da definição de classe</h3>
+<p>A forma mais simples de definir uma classe é:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> NomeClasse:
+    &lt;instrução-<span class="k-num">1</span>&gt;
+    .
+    .
+    .
+    &lt;instrução-N&gt;
+</pre></div>
+</div>
+<p>Definições de classe, assim como definições de função (instruções <code class="docutils">def</code>), precisam ser executadas antes que tenham qualquer efeito. (Você pode colocar uma definição de classe dentro do teste condicional de um <code class="docutils">if</code> ou dentro de uma função.)</p>
+<p>Na prática, as instruções dentro da definição de classe geralmente serão definições de funções, mas outras instruções são permitidas, e às vezes são bem úteis — voltaremos a este tema depois. Definições de funções dentro da classe normalmente têm um forma peculiar de lista de argumentos, determinada pela convenção de chamada a métodos — isso também será explicado mais tarde.</p>
+<p>Quando se inicia a definição de classe, um novo espaço de nomes é criado, e usado como escopo local — assim, todas atribuições a variáveis locais ocorrem nesse espaço de nomes. Em particular, funções definidas aqui são vinculadas a nomes nesse escopo.</p>
+<p>Quando uma definição de classe é finalizada normalmente (até o fim), um <em>objeto classe</em> é criado. Este objeto encapsula o conteúdo do espaço de nomes criado pela definição da classe; aprenderemos mais sobre objetos classe na próxima seção. O escopo local (que estava vigente antes da definição da classe) é reativado, e o objeto classe é vinculado ao identificador da classe nesse escopo (<code class="docutils">NomeClasse</code> no exemplo).</p>
+</section>
+<section id="class-objects">
+<span id="tut-classobjects"></span><h3>9.3.2. Objetos classe</h3>
+<p>Objetos classe suportam dois tipos de operações: <em>referências a atributos</em> e <em>instanciação</em>.</p>
+<p><em>Referências a atributos</em> de classe utilizam a sintaxe padrão utilizada para quaisquer referências a atributos em Python: <code class="docutils">obj.nome</code>. Nomes de atributos válidos são todos os nomes presentes dentro do espaço de nomes da classe, quando o objeto classe foi criado. Portanto, se a definição de classe tem esta forma:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> MinhaClasse:
+    <span class="k-txt">"""Um exemplo de classe simples"""</span>
+    i = <span class="k-num">12345</span>
+
+    <span class="k-chave">def</span> <span class="k-func">f</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-txt">'olá mundo'</span>
+</pre></div>
+</div>
+<p>então <code class="docutils">MinhaClasse.i</code> e <code class="docutils">MinhaClasse.f</code> são referências a atributo válidas, retornando, respectivamente, um inteiro e um objeto função. Atributos de classe podem receber valores, pode-se modificar o valor de <code class="docutils">MinhaClasse.i</code> num atribuição. <code class="docutils">__doc__</code> também é um atributo válido da classe, retornando a docstring associada à classe: <code class="docutils">"Um exemplo de classe simples"</code>.</p>
+<p>Para <em>instanciar</em> uma classe, usa-se a mesma sintaxe de invocar uma função. Apenas finja que o objeto classe do exemplo é uma função sem parâmetros, que devolve uma nova instância da classe. Por exemplo (presumindo a classe acima):</p>
+<div class="py"><div><pre>x = MinhaClasse()
+</pre></div>
+</div>
+<p>cria uma nova <em>instância</em> da classe e atribui o objeto resultante à variável local <code class="docutils">x</code>.</p>
+<p>A operação de instanciação (“invocar” um objeto classe) cria um objeto vazio. Muitas classes preferem criar novos objetos com um estado inicial predeterminado. Para tanto, a classe pode definir um método especial chamado <code class="docutils">__init__()</code>, assim:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>):
+    <span class="k-func">self</span>.data = []
+</pre></div>
+</div>
+<p>Quando uma classe define um método <code class="docutils">__init__()</code>, o processo de instanciação automaticamente invoca <code class="docutils">__init__()</code> sobre a instância recém criada. Em nosso exemplo, uma nova instância já inicializada pode ser obtida desta maneira:</p>
+<div class="py"><div><pre>x = MinhaClasse()
+</pre></div>
+</div>
+<p>Naturalmente, o método <code class="docutils">__init__()</code> pode ter parâmetros para maior flexibilidade. Neste caso, os argumentos fornecidos na invocação da classe serão passados para o método <code class="docutils">__init__()</code>. Por exemplo,</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> Complex:
+<span class="k-pr">... </span>    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, realpart, imagpart):
+<span class="k-pr">... </span>        <span class="k-func">self</span>.r = realpart
+<span class="k-pr">... </span>        <span class="k-func">self</span>.i = imagpart
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>x = Complex(<span class="k-num">3.0</span>, -<span class="k-num">4.5</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>x.r, x.i
+(3.0, -4.5)
+</pre></div>
+</div>
+</section>
+<section id="instance-objects">
+<span id="tut-instanceobjects"></span><h3>9.3.3. Objetos instância</h3>
+<p>Agora o que podemos fazer com objetos de instância? As únicas operações compreendidas por objetos de instância são os atributos de referência. Existem duas maneiras válidas para nomear atributos: atributos de dados e métodos.</p>
+<p><em>Atributos de dados</em> correspondem a “variáveis de instância” em Smalltalk, e a “membros de dados” em C++. Atributos de dados não precisam ser declarados. Assim como variáveis locais, eles passam a existir na primeira vez em que é feita uma atribuição. Por exemplo, se <code class="docutils">x</code> é uma instância da <code class="docutils">MinhaClasse</code> criada acima, o próximo trecho de código irá exibir o valor <code class="docutils">16</code>, sem deixar nenhum rastro:</p>
+<div class="py"><div><pre>x.contador = <span class="k-num">1</span>
+<span class="k-chave">while</span> x.contador &lt; <span class="k-num">10</span>:
+    x.contador = x.contador * <span class="k-num">2</span>
+<span class="k-func">print</span>(x.contador)
+<span class="k-chave">del</span> x.contador
+</pre></div>
+</div>
+<p>O outro tipo de referência a um atributo de instância é um <em>método</em>. Um método é uma função que “pertence a” um objeto.</p>
+<p id="index-0">Nomes de métodos válidos de uma instância dependem de sua classe. Por definição, cada atributo de uma classe que é uma função corresponde a um método das instâncias. Em nosso exemplo, <code class="docutils">x.f</code> é uma referência de método válida já que <code class="docutils">MinhaClasse.f</code> é uma função, enquanto <code class="docutils">x.i</code> não é, já que <code class="docutils">MinhaClasse.i</code> não é uma função. Entretanto, <code class="docutils">x.f</code> não é o mesmo que <code class="docutils">MinhaClasse.f</code>. A referência <code class="docutils">x.f</code> acessa um objeto método e a <code class="docutils">MinhaClasse.f</code> acessa um objeto função.</p>
+</section>
+<section id="method-objects">
+<span id="tut-methodobjects"></span><h3>9.3.4. Objetos método</h3>
+<p>Normalmente, um método é chamado imediatamente após ser referenciado:</p>
+<div class="py"><div><pre>x.f()
+</pre></div>
+</div>
+<p>Se <code class="docutils">x = MinhaClasse()</code>, como acima, o resultado da expressão acima será a string <code class="docutils">"olá mundo"</code>. No entanto, não é obrigatório invocar o método imediatamente: como <code class="docutils">x.f</code> é também um objeto ele pode ser atribuído a uma variável e invocado depois. Por exemplo:</p>
+<div class="py"><div><pre>xf = x.f
+<span class="k-chave">while</span> <span class="k-chave">True</span>:
+    <span class="k-func">print</span>(xf())
+</pre></div>
+</div>
+<p>exibirá o texto <code class="docutils">olá mundo</code> até o mundo acabar.</p>
+<p>O que ocorre precisamente quando um método é invocado? Você deve ter notado que <code class="docutils">x.f()</code> foi chamado sem nenhum argumento, porém a definição da função <code class="docutils">f()</code> especificava um argumento. O que aconteceu com esse argumento? Certamente Python levanta uma exceção quando uma função que declara um argumento é invocada sem nenhum argumento — mesmo que o argumento não seja usado no corpo da função…</p>
+<p>Na verdade, pode-se supor a resposta: a particularidade sobre os métodos é que o objeto da instância é passado como o primeiro argumento da função. Em nosso exemplo, a chamada <code class="docutils">x.f()</code> é exatamente equivalente a <code class="docutils">MinhaClasse.f(x)</code>. Em geral, chamar um método com uma lista de <em>n</em> argumentos é equivalente a chamar a função correspondente com uma lista de argumentos que é criada inserindo o objeto de instância do método antes do primeiro argumento.</p>
+<p>Em geral, os métodos funcionam da seguinte forma. Quando um atributo de uma instância, não relacionado a dados, é referenciado, a classe da instância é pesquisada. Se o nome é um atributo de classe válido que é um objeto função, referências ao objeto de instância e ao objeto função serão empacotadas em um objeto método. Quando o objeto método é chamado com uma lista de argumentos, uma nova lista de argumentos é construída a partir do objeto de instância e da lista de argumentos, e o objeto função é chamado com essa nova lista de argumentos.</p>
+</section>
+<section id="class-and-instance-variables">
+<span id="tut-class-and-instance-variables"></span><h3>9.3.5. Variáveis de classe e instância</h3>
+<p>De forma geral, variáveis de instância são variáveis que indicam dados que são únicos a cada instância individual, e variáveis de classe são variáveis de atributos e de métodos que são comuns a todas as instâncias de uma classe:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Cachorro:
+
+    tipo = <span class="k-txt">'canino'</span>         <span class="k-coment"># variável de classe compartilhada por todas as instâncias</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, nome):
+        <span class="k-func">self</span>.nome = nome    <span class="k-coment"># variável de instância única para cada instância</span>
+
+&gt;&gt;&gt; d = Cachorro(<span class="k-txt">'Fido'</span>)
+&gt;&gt;&gt; e = Cachorro(<span class="k-txt">'Buddy'</span>)
+&gt;&gt;&gt; d.tipo                  <span class="k-coment"># compartilhada por todos os cachorros</span>
+<span class="k-txt">'canino'</span>
+&gt;&gt;&gt; e.tipo                  <span class="k-coment"># compartilhada por todos os cachorros</span>
+<span class="k-txt">'canino'</span>
+&gt;&gt;&gt; d.nome                  <span class="k-coment"># exclusiva do d</span>
+<span class="k-txt">'Fido'</span>
+&gt;&gt;&gt; e.nome                  <span class="k-coment"># exclusiva do e</span>
+<span class="k-txt">'Buddy'</span>
+</pre></div>
+</div>
+<p>Como vimos em <a href="#tutorial/classes#tut-object">Uma palavra sobre nomes e objetos</a>, dados compartilhados podem causar efeitos inesperados quando envolvem objetos <a href="#glossary#term-mutable">mutáveis</a>, como listas ou dicionários. Por exemplo, a lista <em>tricks</em> do código abaixo não deve ser usada como variável de classe, pois assim seria compartilhada por todas as instâncias de <em>Cachorro</em>:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Cachorro:
+
+    truques = []             <span class="k-coment"># uso incorreto de uma variável de classe</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, nome):
+        <span class="k-func">self</span>.nome = nome
+
+    <span class="k-chave">def</span> <span class="k-func">adicionar_truque</span>(<span class="k-func">self</span>, truque):
+        <span class="k-func">self</span>.truques.append(truque)
+
+&gt;&gt;&gt; d = Cachorro(<span class="k-txt">'Fido'</span>)
+&gt;&gt;&gt; e = Cachorro(<span class="k-txt">'Buddy'</span>)
+&gt;&gt;&gt; d.adicionar_truque(<span class="k-txt">'rolar'</span>)
+&gt;&gt;&gt; e.adicionar_truque(<span class="k-txt">'fingir de morto'</span>)
+&gt;&gt;&gt; d.truques                <span class="k-coment"># inesperadamente compartilhado por todos os cães</span>
+[<span class="k-txt">'rolar'</span>, <span class="k-txt">'fingir de morto'</span>]
+</pre></div>
+</div>
+<p>Em vez disso, o modelo correto da classe deve usar uma variável de instância:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Cachorro:
+
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, nome):
+        <span class="k-func">self</span>.nome = nome
+        <span class="k-func">self</span>.truques = []    <span class="k-coment"># cria uma nova lista vazia para cada cachorro</span>
+
+    <span class="k-chave">def</span> <span class="k-func">adicionar_truque</span>(<span class="k-func">self</span>, truque):
+        <span class="k-func">self</span>.truques.append(truque)
+
+&gt;&gt;&gt; d = Cachorro(<span class="k-txt">'Fido'</span>)
+&gt;&gt;&gt; e = Cachorro(<span class="k-txt">'Buddy'</span>)
+&gt;&gt;&gt; d.adicionar_truque(<span class="k-txt">'rolar'</span>)
+&gt;&gt;&gt; e.adicionar_truque(<span class="k-txt">'fingir de morto'</span>)
+&gt;&gt;&gt; d.truques
+[<span class="k-txt">'rolar'</span>]
+&gt;&gt;&gt; e.truques
+[<span class="k-txt">'fingir de morto'</span>]
+</pre></div>
+</div>
+</section>
+</section>
+<section id="random-remarks">
+<span id="tut-remarks"></span><h2>9.4. Observações aleatórias</h2>
+<p>Se um mesmo nome de atributo ocorre tanto na instância quanto na classe, a busca pelo atributo prioriza a instância:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">class</span> Armazém:
+<span class="k-pr">... </span>   propósito = <span class="k-txt">'armazenar'</span>
+<span class="k-pr">... </span>   região = <span class="k-txt">'oeste'</span>
+<span class="k-pr">...</span>
+<span class="k-pr">&gt;&gt;&gt; </span>a1 = Armazém()
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(a1.propósito, a1.região)
+armazenar oeste
+<span class="k-pr">&gt;&gt;&gt; </span>a2 = Armazém()
+<span class="k-pr">&gt;&gt;&gt; </span>a2.região = <span class="k-txt">'leste'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">print</span>(a2.propósito, a2.região)
+armazenar leste
+</pre></div>
+</div>
+<p>Atributos de dados podem ser referenciados por métodos da própria instância, bem como por qualquer outro usuário do objeto (também chamados “clientes” do objeto). Em outras palavras, classes não servem para implementar tipos puramente abstratos de dados. De fato, nada em Python torna possível assegurar o encapsulamento de dados — tudo é baseado em convenção. (Por outro lado, a implementação de Python, escrita em C, pode esconder completamente detalhes de um objeto e controlar o acesso ao objeto, se necessário; isto pode ser utilizado por extensões de Python escritas em C.)</p>
+<p>Clientes devem utilizar atributos de dados com cuidado, pois podem bagunçar invariantes assumidas pelos métodos ao esbarrar em seus atributos de dados. Note que clientes podem adicionar atributos de dados a suas próprias instâncias, sem afetar a validade dos métodos, desde que seja evitado o conflito de nomes. Novamente, uma convenção de nomenclatura poupa muita dor de cabeça.</p>
+<p>Não existe atalho para referenciar atributos de dados (ou outros métodos!) de dentro de um método. Isso aumenta a legibilidade dos métodos: não há como confundir variáveis locais com variáveis da instância quando lemos rapidamente um método.</p>
+<p>Frequentemente, o primeiro argumento de um método é chamado <code class="docutils">self</code>. Isso não passa de uma convenção: o identificador <code class="docutils">self</code> não é uma palavra reservada nem possui qualquer significado especial em Python. Mas note que, ao seguir essa convenção, seu código se torna legível por uma grande comunidade de desenvolvedores Python e é possível que alguma <em>IDE</em> dependa dessa convenção para analisar seu código.</p>
+<p>Qualquer objeto função que é atributo de uma classe, define um método para as instâncias dessa classe. Não é necessário que a definição da função esteja textualmente embutida na definição da classe. Atribuir um objeto função a uma variável local da classe é válido. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-coment"># Função definida fora da classe</span>
+<span class="k-chave">def</span> <span class="k-func">f1</span>(<span class="k-func">self</span>, x, y):
+    <span class="k-chave">return</span> <span class="k-func">min</span>(x, x+y)
+
+<span class="k-chave">class</span> C:
+    f = f1
+
+    <span class="k-chave">def</span> <span class="k-func">g</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-txt">'olá mundo'</span>
+
+    h = g
+</pre></div>
+</div>
+<p>Agora <code class="docutils">f</code>, <code class="docutils">g</code> e <code class="docutils">h</code> são todos atributos da classe <code class="docutils">C</code> que referenciam funções, e consequentemente são todos métodos de instâncias da classe <code class="docutils">C</code>, onde <code class="docutils">h</code> é exatamente equivalente a <code class="docutils">g</code>. No entanto, essa prática serve apenas para confundir o leitor do programa.</p>
+<p>Métodos podem invocar outros métodos usando atributos de método do argumento <code class="docutils">self</code>:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Bolsa:
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>):
+        <span class="k-func">self</span>.data = []
+
+    <span class="k-chave">def</span> <span class="k-func">adicionar</span>(<span class="k-func">self</span>, x):
+        <span class="k-func">self</span>.data.append(x)
+
+    <span class="k-chave">def</span> <span class="k-func">adicionar_em_dobro</span>(<span class="k-func">self</span>, x):
+        <span class="k-func">self</span>.adicionar(x)
+        <span class="k-func">self</span>.adicionar(x)
+</pre></div>
+</div>
+<p>Métodos podem referenciar nomes globais da mesma forma que funções comuns. O escopo global associado a um método é o módulo contendo sua definição na classe (a classe propriamente dita nunca é usada como escopo global!). Ainda que seja raro justificar o uso de dados globais em um método, há diversos usos legítimos do escopo global. Por exemplo, funções e módulos importados no escopo global podem ser usados por métodos, bem como as funções e classes definidas no próprio escopo global. Provavelmente, a classe contendo o método em questão também foi definida neste escopo global. Na próxima seção veremos razões pelas quais um método pode querer referenciar sua própria classe.</p>
+<p>Cada valor é um objeto e, portanto, tem uma <em>classe</em> (também chamada de <em>tipo</em>). Ela é armazenada como <code class="docutils">object.__class__</code>.</p>
+</section>
+<section id="inheritance">
+<span id="tut-inheritance"></span><h2>9.5. Herança</h2>
+<p>Obviamente, uma característica da linguagem não seria digna do nome “classe” se não suportasse herança. A sintaxe para uma classe derivada é assim:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> NomeClasseDerivada(NomeClasseBase):
+    &lt;instrução-<span class="k-num">1</span>&gt;
+    .
+    .
+    .
+    &lt;instrução-N&gt;
+</pre></div>
+</div>
+<p>O identificador <code class="docutils">BaseClassName</code> deve estar definido em um espaço de nomes acessível do  escopo que contém a definição da classe derivada. No lugar do nome da classe base, também são aceitas outras expressões. Isso é muito útil, por exemplo, quando a classe base é definida em outro módulo:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> NomeClasseDerivada(nomemódulo.NomeClasseBase):
+</pre></div>
+</div>
+<p>A execução de uma definição de classe derivada procede da mesma forma que a de uma classe base. Quando o objeto classe é construído, a classe base é lembrada. Isso é utilizado para resolver referências a atributos. Se um atributo requisitado não for encontrado na classe, ele é procurado na classe base. Essa regra é aplicada recursivamente se a classe base por sua vez for derivada de outra.</p>
+<p>Não há nada de especial sobre instanciação de classes derivadas: <code class="docutils">NomeClasseDerivada()</code> cria uma nova instância da classe. Referências a métodos são resolvidas da seguinte forma: o atributo correspondente é procurado através da cadeia de classes base, e referências a métodos são válidas se essa procura produzir um objeto função.</p>
+<p>Classes derivadas podem sobrescrever métodos das suas classes base. Uma vez que métodos não possuem privilégios especiais quando invocam outros métodos no mesmo objeto, um método na classe base que invoca um outro método da mesma classe base pode, efetivamente, acabar invocando um método sobreposto por uma classe derivada. (Para programadores C++ isso significa que todos os métodos em Python são realmente <code class="docutils">virtuais</code>.)</p>
+<p>Um método sobrescrito em uma classe derivada, de fato, pode querer estender, em vez de simplesmente substituir, o método da classe base, de mesmo nome. Existe uma maneira simples de chamar diretamente o método da classe base: apenas chame <code class="docutils">BaseClassName.methodname(self, arguments)</code>. Isso é geralmente útil para os clientes também. (Note que isto só funciona se a classe base estiver acessível como <code class="docutils">BaseClassName</code> no escopo global).</p>
+<p>Python tem duas funções embutidas que trabalham com herança:</p>
+<ul>
+<li><p>Use <a href="#builtins/functions#isinstance"><code class="docutils">isinstance()</code></a> para verificar o tipo de uma instância: <code class="docutils">isinstance(obj, int)</code> será <code class="docutils">True</code> somente se <code class="docutils">obj.__class__</code> é a classe <a href="#builtins/functions#int"><code class="docutils">int</code></a> ou alguma classe derivada de <code class="docutils">int</code>.</p></li>
+<li><p>Use <a href="#builtins/functions#issubclass"><code class="docutils">issubclass()</code></a> para verificar herança entre classes: <code class="docutils">issubclass(bool, int)</code> é <code class="docutils">True</code> porque <a href="#builtins/functions#bool"><code class="docutils">bool</code></a> é uma subclasse de <a href="#builtins/functions#int"><code class="docutils">int</code></a>. Porém, <code class="docutils">issubclass(float, int)</code> é <code class="docutils">False</code> porque <a href="#builtins/functions#float"><code class="docutils">float</code></a> não é uma subclasse de <code class="docutils">int</code>.</p></li>
+</ul>
+<section id="multiple-inheritance">
+<span id="tut-multiple"></span><h3>9.5.1. Herança múltipla</h3>
+<p>Python também suporta uma forma de herança múltipla. Uma definição de classe com várias classes bases tem esta forma:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> NomeClasseDerivada(Base1, Base2, Base3):
+    &lt;instrução-<span class="k-num">1</span>&gt;
+    .
+    .
+    .
+    &lt;instrução-N&gt;
+</pre></div>
+</div>
+<p>Para a maioria dos casos mais simples, pense na pesquisa de atributos herdados de uma classe base como o primeiro nível de profundidade, da esquerda para a direita, não pesquisando duas vezes na mesma classe em que há uma sobreposição na hierarquia. Assim, se um atributo não é encontrado em <code class="docutils">DerivedClassName</code>, é procurado em <code class="docutils">Base1</code>, depois, recursivamente, nas classes base de <code class="docutils">Base1</code>, e se não for encontrado lá, é pesquisado em <code class="docutils">Base2</code> e assim por diante.</p>
+<p>De fato, é um pouco mais complexo que isso; a ordem de resolução de métodos muda dinamicamente para suportar chamadas cooperativas para <a href="#builtins/functions#super"><code class="docutils">super()</code></a>. Essa abordagem é conhecida em outras linguagens de herança múltipla como chamar-o-próximo-método, e é mais poderosa que a chamada à função super, encontrada em linguagens de herança única.</p>
+<p>A ordenação dinâmica é necessária porque todos os casos de herança múltipla exibem um ou mais relacionamentos de diamante (em que pelo menos uma das classes bases pode ser acessada por meio de vários caminhos da classe mais inferior). Por exemplo, todas as classes herdam de <a href="#builtins/functions#object"><code class="docutils">object</code></a>, portanto, qualquer caso de herança múltipla fornece mais de um caminho para alcançar <code class="docutils">object</code>. Para evitar que as classes base sejam acessadas mais de uma vez, o algoritmo dinâmico lineariza a ordem de pesquisa, de forma a preservar a ordenação da esquerda para a direita, especificada em cada classe, que chama cada pai apenas uma vez, e que é monotônica (significando que uma classe pode ser subclassificada sem afetar a ordem de precedência de seus pais). Juntas, essas propriedades tornam possível projetar classes confiáveis e extensíveis com herança múltipla. Para mais detalhes, veja The Python 2.3 method resolution order.</p>
+</section>
+</section>
+<section id="private-variables">
+<span id="tut-private"></span><h2>9.6. Variáveis privadas</h2>
+<p>Variáveis de instância “privadas”, que não podem ser acessadas, exceto em métodos do próprio objeto, não existem em Python. No entanto, existe uma convenção que é seguida pela maioria dos programas em Python: um nome prefixado com um sublinhado (por exemplo: <code class="docutils">_spam</code> ) deve ser tratado como uma parte não-pública da API (seja uma função, um método ou um atributo de dados). Tais nomes devem ser considerados um detalhe de implementação e sujeito a alteração sem aviso prévio.</p>
+<p id="index-1">Uma vez que existe um caso de uso válido para a definição de atributos privados em classes (especificamente para evitar conflitos com nomes definidos em subclasses), existe um suporte limitado a identificadores privados em classes, chamado <em>desfiguração de nomes</em>. Qualquer identificador no formato <code class="docutils">__spam</code> (pelo menos dois sublinhados no início, e no máximo um sublinhado no final) é textualmente substituído por <code class="docutils">_classname__spam</code>, onde <code class="docutils">classname</code> é o nome da classe atual com sublinhado(s) iniciais omitidos. Essa desfiguração independe da posição sintática do identificador, desde que ele apareça dentro da definição de uma classe.</p>
+<div class="admonition">
+<p class="admonition-title">Ver também</p>
+<p>O especificações de desfiguração de nome privado para detalhes e casos especiais.</p>
+</div>
+<p>A desfiguração de nomes é útil para que subclasses possam sobrescrever métodos sem quebrar invocações de métodos dentro de outra classe. Por exemplo:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Mapeamento:
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, iterável):
+        <span class="k-func">self</span>.lista_itens = []
+        <span class="k-func">self</span>.__atualizar(iterável)
+
+    <span class="k-chave">def</span> <span class="k-func">atualizar</span>(<span class="k-func">self</span>, iterável):
+        <span class="k-chave">for</span> item <span class="k-chave">in</span> iterável:
+            <span class="k-func">self</span>.lista_itens.append(item)
+
+    __atualizar = atualizar   <span class="k-coment"># cópia privada do método atualizar() original</span>
+
+<span class="k-chave">class</span> SubclasseMapeamento(Mapeamento):
+
+    <span class="k-chave">def</span> <span class="k-func">update</span>(<span class="k-func">self</span>, chaves, valores):
+        <span class="k-coment"># fornece nova assinatura para atualizar(),</span>
+        <span class="k-coment"># mas não quebra __init__()</span>
+        <span class="k-chave">for</span> item <span class="k-chave">in</span> <span class="k-func">zip</span>(chaves, valores):
+            <span class="k-func">self</span>.lista_itens.append(item)
+</pre></div>
+</div>
+<p>O exemplo acima deve funcionar mesmo se <code class="docutils">SubclasseMapeamento</code> introduzisse um identificador <code class="docutils">__atualizar</code> uma vez que é substituído por <code class="docutils">_Mapeamento__atualizar</code> na classe <code class="docutils">Mapeamento</code> e <code class="docutils">_SubclasseMapeamento__atualizar</code> na classe <code class="docutils">SubclasseMapeamento</code>, respectivamente.</p>
+<p>Note que as regras de desfiguração de nomes foram projetadas para evitar acidentes; ainda é possível acessar ou modificar uma variável que é considerada privada. Isso pode ser útil em certas circunstâncias especiais, como depuração de código.</p>
+<p>Código passado para <code class="docutils">exec()</code> ou <code class="docutils">eval()</code> não considera o nome da classe que invocou como sendo a classe corrente; isso é semelhante ao funcionamento da instrução <code class="docutils">global</code>, cujo efeito se aplica somente ao código que é compilado junto. A mesma restrição se aplica às funções <code class="docutils">getattr()</code>, <code class="docutils">setattr()</code> e <code class="docutils">delattr()</code>, e quando acessamos diretamente o <code class="docutils">__dict__</code> da classe.</p>
+</section>
+<section id="odds-and-ends">
+<span id="tut-odds"></span><h2>9.7. Curiosidades e conclusões</h2>
+<p>Às vezes, é útil ter um tipo semelhante ao “record” de Pascal ou ao “struct” de C, para agrupar alguns itens de dados. A maneira pythônica para este fim é usar <code class="docutils">dataclasses</code>:</p>
+<div class="py"><div><pre><span class="k-chave">from</span> dataclasses <span class="k-chave">import</span> dataclass
+
+<span class="k-func">@dataclass</span>
+<span class="k-chave">class</span> Empregado:
+    nome: <span class="k-func">str</span>
+    dept: <span class="k-func">str</span>
+    salário: <span class="k-func">int</span>
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>joão = Empregado(<span class="k-txt">'joão'</span>, <span class="k-txt">'lab de computadores'</span>, <span class="k-num">1000</span>)
+<span class="k-pr">&gt;&gt;&gt; </span>joão.dept
+'lab de computadores'
+<span class="k-pr">&gt;&gt;&gt; </span>joão.salário
+1000
+</pre></div>
+</div>
+<p>Um trecho de código Python que espera um tipo de dado abstrato em particular, pode receber, ao invés disso, uma classe que imita os métodos que aquele tipo suporta. Por exemplo, se você tem uma função que formata dados obtidos de um objeto do tipo “arquivo”, pode definir uma classe com métodos <code class="docutils">read()</code> e <code class="docutils">readline()</code> que obtém os dados de um “buffer de caracteres” e passar como argumento.</p>
+<p>Métodos de instância têm atributos também: <code class="docutils">m.__self__</code> é o objeto instância com o método <code class="docutils">m()</code>, e <code class="docutils">m.__func__</code> é o objeto função correspondente ao método.</p>
+</section>
+<section id="iterators">
+<span id="tut-iterators"></span><h2>9.8. Iteradores</h2>
+<p>Você já deve ter notado que pode usar laços <code class="docutils">for</code> com a maioria das coleções em Python:</p>
+<div class="py"><div><pre><span class="k-chave">for</span> elemento <span class="k-chave">in</span> [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>]:
+    <span class="k-func">print</span>(elemento)
+<span class="k-chave">for</span> elemento <span class="k-chave">in</span> (<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>):
+    <span class="k-func">print</span>(elemento)
+<span class="k-chave">for</span> chave <span class="k-chave">in</span> {<span class="k-txt">'um'</span>:<span class="k-num">1</span>, <span class="k-txt">'dois'</span>:<span class="k-num">2</span>}:
+    <span class="k-func">print</span>(chave)
+<span class="k-chave">for</span> char <span class="k-chave">in</span> <span class="k-txt">"123"</span>:
+    <span class="k-func">print</span>(char)
+<span class="k-chave">for</span> linha <span class="k-chave">in</span> <span class="k-func">open</span>(<span class="k-txt">"meuarquivo.txt"</span>):
+    <span class="k-func">print</span>(linha, end=<span class="k-txt">''</span>)
+</pre></div>
+</div>
+<p>Esse estilo de acesso é claro, conciso e conveniente. O uso de iteradores permeia e unifica o Python. Nos bastidores, a instrução <code class="docutils">for</code> chama <a href="#builtins/functions#iter"><code class="docutils">iter()</code></a> no objeto contêiner. A função retorna um objeto iterador que define o método <a href="#builtins/stdtypes#iterator.__next__"><code class="docutils">__next__()</code></a> que acessa elementos no contêiner, um de cada vez. Quando não há mais elementos, <code class="docutils">__next__()</code> levanta uma exceção <a href="#builtins/exceptions#StopIteration"><code class="docutils">StopIteration</code></a> que informa ao <code class="docutils">for</code> para terminar. Você pode chamar o método <code class="docutils">__next__()</code> usando a função embutida <a href="#builtins/functions#next"><code class="docutils">next()</code></a>; este exemplo mostra como tudo funciona:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>s = <span class="k-txt">'abc'</span>
+<span class="k-pr">&gt;&gt;&gt; </span>it = <span class="k-func">iter</span>(s)
+<span class="k-pr">&gt;&gt;&gt; </span>it
+&lt;str_iterator object at 0x10c90e650&gt;
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">next</span>(it)
+'a'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">next</span>(it)
+'b'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">next</span>(it)
+'c'
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">next</span>(it)
+<span class="k-erro">Traceback (most recent call last):</span>
+  File <span class="k-func">"&lt;stdin&gt;"</span>, line 1, in &lt;module&gt;
+    <span class="k-func">next</span>(it)
+<span class="k-erro">StopIteration</span>
+</pre></div>
+</div>
+<p>Observando o mecanismo por trás do protocolo dos iteradores, fica fácil adicionar esse comportamento às suas classes. Defina um método <a href="#builtins/stdtypes#container.__iter__"><code class="docutils">__iter__()</code></a> que retorna um objeto que tenha um método <a href="#builtins/stdtypes#iterator.__next__"><code class="docutils">__next__()</code></a>. Se uma classe já define <code class="docutils">__next__()</code>, então <code class="docutils">__iter__()</code> pode simplesmente retornar <code class="docutils">self</code>:</p>
+<div class="py"><div><pre><span class="k-chave">class</span> Inverter:
+    <span class="k-txt">"""Iterador para fazer um laço em uma sequência de trás para frente."""</span>
+    <span class="k-chave">def</span> <span class="k-func">__init__</span>(<span class="k-func">self</span>, dados):
+        <span class="k-func">self</span>.dados = dados
+        <span class="k-func">self</span>.índice = <span class="k-func">len</span>(dados)
+
+    <span class="k-chave">def</span> <span class="k-func">__iter__</span>(<span class="k-func">self</span>):
+        <span class="k-chave">return</span> <span class="k-func">self</span>
+
+    <span class="k-chave">def</span> <span class="k-func">__next__</span>(<span class="k-func">self</span>):
+        <span class="k-chave">if</span> <span class="k-func">self</span>.índice == <span class="k-num">0</span>:
+            <span class="k-chave">raise</span> <span class="k-func">StopIteration</span>
+        <span class="k-func">self</span>.índice = <span class="k-func">self</span>.índice - <span class="k-num">1</span>
+        <span class="k-chave">return</span> <span class="k-func">self</span>.dados[<span class="k-func">self</span>.índice]
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span>rev = Interverter(<span class="k-txt">'spam'</span>)
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">iter</span>(rev)
+&lt;__main__.Interverter object at 0x00A1DB50&gt;
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> char <span class="k-chave">in</span> rev:
+<span class="k-pr">... </span>    <span class="k-func">print</span>(char)
+<span class="k-pr">...</span>
+m
+a
+p
+s
+</pre></div>
+</div>
+</section>
+<section id="generators">
+<span id="tut-generators"></span><h2>9.9. Geradores</h2>
+<p><a href="#glossary#term-generator">Geradores</a> são uma ferramenta simples e poderosa para criar iteradores. São escritos como funções normais mas usam a instrução <code class="docutils">yield</code> quando precisam retornar dados. Cada vez que <a href="#builtins/functions#next"><code class="docutils">next()</code></a> é chamado, o gerador volta ao ponto onde parou (lembrando  todos os valores de dados e qual instrução foi executada pela última vez). Um exemplo mostra como geradores podem ser trivialmente fáceis de criar:</p>
+<div class="py"><div><pre><span class="k-chave">def</span> <span class="k-func">inverter</span>(dados):
+    <span class="k-chave">for</span> índice <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-func">len</span>(dados)-<span class="k-num">1</span>, -<span class="k-num">1</span>, -<span class="k-num">1</span>):
+        <span class="k-chave">yield</span> dados[índice]
+</pre></div>
+</div>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-chave">for</span> char <span class="k-chave">in</span> inverter(<span class="k-txt">'golf'</span>):
+<span class="k-pr">... </span>    <span class="k-func">print</span>(char)
+<span class="k-pr">...</span>
+f
+l
+o
+g
+</pre></div>
+</div>
+<p>Qualquer coisa que possa ser feita com geradores também pode ser feita com iteradores baseados numa classe, como descrito na seção anterior. O que torna geradores tão compactos é que os métodos <a href="#builtins/stdtypes#iterator.__iter__"><code class="docutils">__iter__()</code></a> e <code class="docutils">__next__()</code> são criados automaticamente.</p>
+<p>Outro ponto chave é que as variáveis locais e o estado da execução são preservados automaticamente entre as chamadas. Isto torna a função mais fácil de escrever e muito mais clara do que uma implementação usando variáveis de instância como <code class="docutils">self.index</code> e <code class="docutils">self.data</code>.</p>
+<p>Além disso, quando geradores terminam, eles levantam <a href="#builtins/exceptions#StopIteration"><code class="docutils">StopIteration</code></a> automaticamente. Combinados, todos estes aspectos tornam a criação de iteradores tão fácil quanto escrever uma função normal.</p>
+</section>
+<section id="generator-expressions">
+<span id="tut-genexps"></span><h2>9.10. Expressões geradoras</h2>
+<p>Alguns geradores simples podem ser codificados, de forma sucinta, como expressões, usando uma sintaxe semelhante a compreensões de lista, mas com parênteses em vez de colchetes. Essas expressões são projetadas para situações em que o gerador é usado imediatamente, pela função que o engloba. As expressões geradoras são mais compactas, mas menos versáteis do que as definições completas do gerador, e tendem a usar menos memória do que as compreensões de lista equivalentes.</p>
+<p>Exemplos:</p>
+<div class="py"><div><pre><span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>(i*i <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-num">10</span>))                 <span class="k-coment"># soma dos quadrados</span>
+285
+
+<span class="k-pr">&gt;&gt;&gt; </span>xvec = [<span class="k-num">10</span>, <span class="k-num">20</span>, <span class="k-num">30</span>]
+<span class="k-pr">&gt;&gt;&gt; </span>yvec = [<span class="k-num">7</span>, <span class="k-num">5</span>, <span class="k-num">3</span>]
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">sum</span>(x*y <span class="k-chave">for</span> x,y <span class="k-chave">in</span> <span class="k-func">zip</span>(xvec, yvec))         <span class="k-coment"># produto escalar</span>
+260
+
+<span class="k-pr">&gt;&gt;&gt; </span>palavras_únicas = <span class="k-func">set</span>(palavra <span class="k-chave">for</span> linha página <span class="k-chave">for</span> palavra <span class="k-chave">in</span> linha.split())
+
+<span class="k-pr">&gt;&gt;&gt; </span>orador_da_turma = <span class="k-func">max</span>((estudante.gpa, estudante.nome) <span class="k-chave">for</span> estudante <span class="k-chave">in</span> graduados)
+
+<span class="k-pr">&gt;&gt;&gt; </span>dados = <span class="k-txt">'golf'</span>
+<span class="k-pr">&gt;&gt;&gt; </span><span class="k-func">list</span>(dados[i] <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-func">range</span>(<span class="k-func">len</span>(dados)-<span class="k-num">1</span>, -<span class="k-num">1</span>, -<span class="k-num">1</span>))
+['f', 'l', 'o', 'g']
+</pre></div>
+</div>
+<p>Notas de rodapé</p>
+<aside>
+<aside id="id2">
+[1]
+<p>Exceto por uma coisa. Os objetos módulo têm um atributo secreto e somente para leitura chamado <code class="docutils">__dict__</code> que retorna o dicionário usado para implementar o espaço de nomes do módulo; o nome <code class="docutils">__dict__</code> é um atributo, mas não um nome global. Obviamente, usar isso viola a abstração da implementação do espaço de nomes, e deve ser restrito a coisas como depuradores post-mortem.</p>
+</aside>
+</aside>
+</section>
+</section>
+
+            <div></div>

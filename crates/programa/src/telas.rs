@@ -19,7 +19,7 @@ pub const FALTA: &str = "Confira se o pacote WebKitGTK 4.1 está instalado.";
 
 /// Só código e imagens do próprio programa, sem nenhuma conexão para fora.
 /// O estilo em linha é usado pelas telas para medidas e cores calculadas.
-const REGRAS: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+const REGRAS: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 
 pub fn nossa(url: &str) -> bool {
     let base = INICIO.trim_end_matches("index.html");
@@ -92,6 +92,16 @@ mod testes {
         }
     }
 
+    /// A voz das aulas toca a partir da memória: sem `blob:` ela fica muda e nada avisa.
+    #[test]
+    fn as_regras_deixam_a_voz_tocar() {
+        assert!(REGRAS.contains("media-src 'self' blob:;"));
+        assert_eq!(
+            entrega("/voz/dora/01-0.ogg").headers()[header::CONTENT_TYPE],
+            "audio/ogg"
+        );
+    }
+
     /// As telas não podem depender de nada de fora.
     #[test]
     fn nenhuma_tela_aponta_para_a_internet() {
@@ -99,7 +109,7 @@ mod testes {
             for a in d.files() {
                 let n = a.path().display().to_string();
                 // O Python vem pronto do Pyodide e cita endereços; a regra acima impede qualquer conexão
-                if n.ends_with(".txt") || a.path().starts_with("py") {
+                if n.ends_with(".txt") || a.path().starts_with("py") || a.path().starts_with("doc") {
                     continue;
                 }
                 if let Some(t) = a.contents_utf8() {

@@ -6,7 +6,15 @@ import { terminal } from '../nucleo/terminal.js';
 import { liga } from '../nucleo/python.js';
 import { btRoda, aba } from './Codigo.js';
 const MODELO = '# Seu rascunho: escreva o que quiser e aperte F5\nnome = input("Seu nome? ")\nprint(f"Oi, {nome}!")\n';
-export default function Livre() {
+export default function Livre({ abrir, codigo } = {}) {
+  // Um exemplo da documentação vira um arquivo novo, sem apagar nada
+  if (abrir) {
+    let n = abrir + '.py';
+    for (let i = 2; D.arq[n] !== undefined && D.arq[n] !== codigo; i++) n = `${abrir}_${i}.py`;
+    D.arq[n] = codigo;
+    D.arqA = n;
+    grava();
+  }
   if (!Object.keys(D.arq).length) D.arq['rascunho.py'] = MODELO;
   let at = D.arqA && D.arq[D.arqA] !== undefined ? D.arqA : Object.keys(D.arq)[0],
     ed = null;

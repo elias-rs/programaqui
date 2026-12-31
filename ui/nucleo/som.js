@@ -33,9 +33,33 @@ export function cala() {
   vez++;
   if (atual) {
     atual.pause();
-    URL.revokeObjectURL(atual.src);
+    if (atual.src) URL.revokeObjectURL(atual.src);
     atual = null;
   }
+}
+// Segundo caminho, para sistemas em que o elemento de áudio não toca. Imita o que a aula usa dele
+async function reserva(b) {
+  c = c || new AudioContext();
+  await c.resume();
+  const f = c.createBufferSource(),
+    ini = c.currentTime;
+  f.buffer = await c.decodeAudioData(b);
+  f.connect(c.destination);
+  const x = {
+    ended: false,
+    paused: false,
+    duration: f.buffer.duration,
+    get currentTime() {
+      return c.currentTime - ini;
+    },
+    pause() {
+      x.paused = true;
+      f.stop();
+    }
+  };
+  f.onended = () => (x.ended = true);
+  f.start();
+  return x;
 }
 // Devolve o elemento de áudio, ou null se o som estiver desligado ou o sistema não tocar
 export async function fala(id) {
@@ -46,9 +70,15 @@ export async function fala(id) {
   try {
     const b = await fetch(`voz/${a.voz}/${id}.ogg`).then(r => (r.ok ? r.blob() : Promise.reject()));
     if (v !== vez) return null;
-    atual = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/ogg' })));
-    await atual.play();
-    return atual;
+    const x = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/ogg' })));
+    try {
+      await x.play();
+      if (v !== vez) return x.pause(), null;
+      return (atual = x);
+    } catch (e) {
+      if (v !== vez) return null;
+      return (atual = await reserva(await b.arrayBuffer()));
+    }
   } catch (e) {
     return null;
   }

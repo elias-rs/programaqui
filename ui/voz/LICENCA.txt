@@ -1,0 +1,2 @@
+Vozes geradas com o modelo Kokoro-82M (licença Apache 2.0): https://huggingface.co/hexgrad/Kokoro-82M
+Dora: pf_dora. Alex: pm_alex.

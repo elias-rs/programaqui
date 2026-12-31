@@ -1,0 +1,8 @@
+Esta pasta traz o Python 3.14 compilado para WebAssembly pelo projeto Pyodide 314.0.8, sem mudanças no que é executado.
+
+Pyodide: licença MPL 2.0. Código-fonte: https://github.com/pyodide/pyodide
+Texto da licença: https://www.mozilla.org/MPL/2.0/
+Python: licença PSF. Código-fonte: https://github.com/python/cpython
+Texto da licença: https://docs.python.org/3/license.html
+
+O arquivo trabalho.js é do Programaqui (licença MIT).

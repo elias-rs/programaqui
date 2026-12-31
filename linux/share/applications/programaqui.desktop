@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Programaqui
+Comment=Aprenda a programar
+Exec=programaqui
+Icon=programaqui
+Terminal=false
+Categories=Education;
+Keywords=python;código;programar;lógica;
+StartupWMClass=programaqui

@@ -1,0 +1,64 @@
+# Monta os pacotes. Com uma etiqueta v1.2.3, também publica a versão.
+name: Versão
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  linux:
+    runs-on: ubuntu-22.04 # libc mais antiga: o pacote abre em mais sistemas
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked --workspace
+      - run: source pacotes/sem-caminhos.sh && cargo build --release --locked -p programaqui
+      - run: bash pacotes/linux.sh target/release/programaqui
+      - run: sudo apt-get install -y ./entrega/*.deb
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: entrega/* }
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked --workspace
+      - run: test -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" || choco install innosetup -y --no-progress
+      - run: bash pacotes/windows.sh
+      - name: Abre e continua aberto
+        shell: pwsh
+        run: |
+          $p = Start-Process target\release\programaqui.exe -PassThru
+          Start-Sleep 12
+          if ($p.HasExited) { throw "O programa fechou sozinho: $($p.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $t = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $t.Width, $t.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$PWD\tela.png")
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with: { name: tela-windows, path: tela.png }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: entrega/* }
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: entrega, pattern: '{linux,windows}', merge-multiple: true }
+      - env: { GH_TOKEN: '${{ github.token }}', V: '${{ github.ref_name }}' }
+        run: |
+          test "$V" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          (cd entrega && sha256sum * > SHA256SUMS.txt)
+          # A versão pode já existir, se a etiqueta foi criada pela página do GitHub
+          if gh release view "$V" > /dev/null 2>&1; then
+            gh release upload "$V" entrega/* --clobber
+            gh release edit "$V" --title "Programaqui ${V#v}" --notes-file docs/novidades.md
+          else
+            gh release create "$V" entrega/* --title "Programaqui ${V#v}" --notes-file docs/novidades.md --verify-tag
+          fi

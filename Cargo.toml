@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/nucleo", "crates/programa"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/elias-rs/programaqui"
+publish = false
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = "symbols"
+
+# Argon2 e cifra lentos demais sem otimização
+[profile.dev.package."*"]
+opt-level = 2

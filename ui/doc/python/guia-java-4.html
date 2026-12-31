@@ -1,0 +1,134 @@
+<h1>Funções e coleções em Java</h1>
+<h2 id="l1">Criar uma função</h2>
+<p>Dar nome a um grupo de ordens.</p>
+<p>Uma função guarda um grupo de ordens com um nome. Você escreve uma vez e chama quantas vezes quiser. Os valores que ela recebe ficam entre os parênteses.</p>
+<div class="lg"><pre><span class="k-chave">static</span> <span class="k-chave">void</span> <span class="k-func">saudacao</span>(String nome) {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">Oi, </span><span class="k-txt">"</span> + nome + <span class="k-txt">"</span><span class="k-txt">!</span><span class="k-txt">"</span>);
+}
+
+saudacao(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>);
+saudacao(<span class="k-txt">"</span><span class="k-txt">Leo</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Ana!
+Oi, Leo!</pre>
+<div class="note"><p>Lembrete: São dois valores entre os parênteses, separados por vírgula.</p></div>
+<h2 id="l2">Devolver um resultado</h2>
+<p>Usar a resposta da função.</p>
+<p>Uma função também pode calcular e devolver um valor. Quem chamou recebe a resposta e decide o que fazer com ela.</p>
+<div class="lg"><pre><span class="k-chave">static</span> <span class="k-chave">int</span> <span class="k-func">dobro</span>(<span class="k-chave">int</span> n) {
+    <span class="k-chave">return</span> n * <span class="k-num">2</span>;
+}
+
+<span class="k-chave">int</span> r = dobro(<span class="k-num">5</span>);
+System.out.println(r);
+System.out.println(dobro(r) + <span class="k-num">1</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>10
+21</pre>
+<div class="note"><p>Lembrete: Um if dentro da função escolhe qual devolver.</p></div>
+<h2 id="l3">Listas</h2>
+<p>Guardar vários valores em ordem.</p>
+<p>Uma lista guarda vários valores em ordem. A contagem das posições começa no zero, então a última posição é o tamanho menos um.</p>
+<div class="lg"><pre>List&lt;String&gt; cores = List.of(<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">verde</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">rosa</span><span class="k-txt">"</span>);
+System.out.println(cores.get(<span class="k-num">0</span>));
+System.out.println(cores.size());
+System.out.println(cores.get(cores.size() - <span class="k-num">1</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>azul
+3
+rosa</pre>
+<div class="note"><p>Lembrete: O terceiro está na posição 2.</p></div>
+<h2 id="l4">Acrescentar e tirar</h2>
+<p>Mudar o tamanho da lista.</p>
+<p>A lista pode crescer e diminuir. Você acrescenta no fim, tira de uma posição e troca o valor de outra.</p>
+<div class="lg"><pre>List&lt;String&gt; fila = <span class="k-chave">new</span> ArrayList&lt;&gt;(List.of(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>));
+fila.add(<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>);
+fila.remove(<span class="k-num">0</span>);
+fila.set(<span class="k-num">0</span>, <span class="k-txt">"</span><span class="k-txt">Leo</span><span class="k-txt">"</span>);
+System.out.println(String.join(<span class="k-txt">"</span><span class="k-txt">, </span><span class="k-txt">"</span>, fila));
+</pre></div>
+<p>Mostra:</p>
+<pre>Leo, Bia</pre>
+<div class="note"><p>Lembrete: Depois de tirar o primeiro, o leite fica na posição zero.</p></div>
+<h2 id="l5">Percorrer uma lista</h2>
+<p>Visitar cada item.</p>
+<p>Para passar por todos os itens, existe um laço feito para isso. A cada volta, a variável recebe o próximo item, sem precisar de posição.</p>
+<div class="lg"><pre>List&lt;String&gt; nomes = List.of(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>);
+<span class="k-chave">for</span> (String nome : nomes) {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">Oi, </span><span class="k-txt">"</span> + nome);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Ana
+Oi, Rui</pre>
+<div class="note"><p>Lembrete: Uma variável começa em 1 e soma 1 a cada volta.</p></div>
+<h2 id="l6">Soma, maior e menor</h2>
+<p>Tirar conclusões de uma lista.</p>
+<p>Com um laço e uma variável, você soma tudo ou guarda o maior que já apareceu. Comece o maior com o primeiro item, e não com zero.</p>
+<div class="lg"><pre><span class="k-chave">int</span>[] notas = {<span class="k-num">7</span>, <span class="k-num">9</span>, <span class="k-num">4</span>};
+<span class="k-chave">int</span> maior = notas[<span class="k-num">0</span>];
+<span class="k-chave">for</span> (<span class="k-chave">int</span> n : notas) {
+    <span class="k-chave">if</span> (n &gt; maior) maior = n;
+}
+System.out.println(maior);
+</pre></div>
+<p>Mostra:</p>
+<pre>9</pre>
+<div class="note"><p>Lembrete: Dá para fazer os três em um laço só.</p></div>
+<h2 id="l7">Filtrar e transformar</h2>
+<p>Criar uma lista a partir de outra.</p>
+<p>Filtrar é ficar só com os itens que passam em um teste. Transformar é mudar cada item. Você passa uma função pequena, que diz o que fazer com cada um.</p>
+<div class="lg"><pre>List&lt;Integer&gt; n = List.of(<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>);
+List&lt;Integer&gt; pares = n.stream()
+    .filter(x -&gt; x % <span class="k-num">2</span> == <span class="k-num">0</span>)
+    .map(x -&gt; x * <span class="k-num">10</span>)
+    .toList();
+System.out.println(pares.get(<span class="k-num">0</span>));
+System.out.println(pares.get(<span class="k-num">1</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>20
+40</pre>
+<div class="note"><p>Lembrete: Filtre primeiro, transforme depois e percorra a lista nova.</p></div>
+<h2 id="l8">Achar pela chave</h2>
+<p>Usar um dicionário.</p>
+<p>O dicionário, também chamado de mapa, liga uma chave a um valor. Você acha o telefone pelo nome, sem procurar um por um.</p>
+<div class="lg"><pre>Map&lt;String, Integer&gt; idades = <span class="k-chave">new</span> HashMap&lt;&gt;();
+idades.put(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-num">12</span>);
+idades.put(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>, <span class="k-num">15</span>);
+System.out.println(idades.get(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>));
+System.out.println(idades.containsKey(<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>12
+false</pre>
+<div class="note"><p>Lembrete: Usar uma chave que já existe troca o valor.</p></div>
+<h2 id="l9">Contar repetições</h2>
+<p>Usar o dicionário como contador.</p>
+<p>Para contar, some um na chave de cada item. Quando a chave ainda não existe, comece do zero.</p>
+<div class="lg"><pre>Map&lt;String, Integer&gt; votos = <span class="k-chave">new</span> TreeMap&lt;&gt;();
+<span class="k-chave">for</span> (String v : List.of(<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">rosa</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>)) {
+    votos.put(v, votos.getOrDefault(v, <span class="k-num">0</span>) + <span class="k-num">1</span>);
+}
+System.out.println(votos.get(<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: Depois de contar, percorra a lista mar, rio, sol e procure cada chave.</p></div>
+<h2 id="l10">Desafio: notas da turma</h2>
+<p>Juntar função, lista e decisão.</p>
+<p>Uma função recebe a lista e devolve a média. Outra parte percorre os alunos e decide quem passou. Cada pedaço cuida de um assunto.</p>
+<div class="lg"><pre><span class="k-chave">static</span> <span class="k-chave">double</span> <span class="k-func">media</span>(<span class="k-chave">double</span>[] n) {
+    <span class="k-chave">double</span> s = <span class="k-num">0</span>;
+    <span class="k-chave">for</span> (<span class="k-chave">double</span> x : n) s += x;
+    <span class="k-chave">return</span> s / n.length;
+}
+
+System.out.println(media(<span class="k-chave">new</span> <span class="k-chave">double</span>[]{<span class="k-num">7</span>, <span class="k-num">8.5</span>}));
+</pre></div>
+<p>Mostra:</p>
+<pre>7.75</pre>
+<div class="note"><p>Lembrete: Crie também uma função que recebe o nome e as notas e mostra a linha.</p></div>

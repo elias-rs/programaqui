@@ -1,0 +1,156 @@
+<h1>Objetos e erros em C#</h1>
+<h2 id="l1">Criar um tipo novo</h2>
+<p>Juntar dados que andam juntos.</p>
+<p>Um livro tem título e páginas. Em vez de duas variáveis soltas, crie um tipo Livro, que junta os dois. Cada livro criado a partir dele tem os seus próprios dados.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Livro</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">string</span> Titulo;
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Paginas;
+}
+
+Livro l = <span class="k-chave">new</span> Livro();
+l.Titulo = <span class="k-txt">"O Saci"</span>;
+l.Paginas = <span class="k-num">120</span>;
+Console.WriteLine(l.Titulo);
+</pre></div>
+<p>Mostra:</p>
+<pre>O Saci</pre>
+<div class="note"><p>Lembrete: São dois objetos do mesmo tipo.</p></div>
+<h2 id="l2">Nascer completo</h2>
+<p>Dar os dados na criação.</p>
+<p>É melhor entregar os dados na hora de criar. Assim nenhum objeto nasce pela metade. Quem cuida disso é o construtor.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Ponto</span>(<span class="k-chave">int</span> x, <span class="k-chave">int</span> y)
+{
+    <span class="k-chave">public</span> <span class="k-chave">int</span> X = x;
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Y = y;
+}
+
+Ponto p = <span class="k-chave">new</span> Ponto(<span class="k-num">3</span>, <span class="k-num">7</span>);
+Console.WriteLine(p.X + p.Y);
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: O construtor guarda cada valor recebido dentro do objeto.</p></div>
+<h2 id="l3">Ações do objeto</h2>
+<p>Escrever métodos.</p>
+<p>Uma função dentro do tipo se chama método. Ela usa e muda os dados do próprio objeto. Assim, as regras ficam perto dos dados.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Contador</span>
+{
+    <span class="k-chave">int</span> n = <span class="k-num">0</span>;
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Soma</span>() { n++; }
+    <span class="k-chave">public</span> <span class="k-chave">int</span> <span class="k-func">Dobro</span>() { <span class="k-chave">return</span> n * <span class="k-num">2</span>; }
+}
+
+Contador c = <span class="k-chave">new</span> Contador();
+c.Soma();
+c.Soma();
+Console.WriteLine(c.Dobro());
+</pre></div>
+<p>Mostra:</p>
+<pre>4</pre>
+<div class="note"><p>Lembrete: A exclamação inverte verdadeiro e falso.</p></div>
+<h2 id="l4">Quando o valor pode faltar</h2>
+<p>Cuidar da ausência.</p>
+<p>Às vezes não há resposta: o nome não está na lista, a chave não existe. O programa precisa dizer isso com clareza e ter um plano para esse caso.</p>
+<div class="lg"><pre><span class="k-chave">var</span> fones = <span class="k-chave">new</span> Dictionary&lt;<span class="k-chave">string</span>, <span class="k-chave">string</span>&gt;
+{
+    ["Ana"] = <span class="k-txt">"1111"</span>
+};
+<span class="k-chave">string</span> f = fones.GetValueOrDefault(<span class="k-txt">"Rui"</span>);
+Console.WriteLine(f ?? <span class="k-txt">"Sem telefone"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Sem telefone</pre>
+<div class="note"><p>Lembrete: Use o mesmo cuidado da aula com o valor que pode faltar.</p></div>
+<h2 id="l5">Tratar um erro</h2>
+<p>Continuar quando algo falha.</p>
+<p>Transformar a palavra doze em número não dá certo. Em vez de deixar o programa cair, separe a tentativa e diga o que fazer se ela falhar.</p>
+<div class="lg"><pre><span class="k-chave">try</span>
+{
+    <span class="k-chave">int</span> n = <span class="k-chave">int</span>.Parse(<span class="k-txt">"doze"</span>);
+    Console.WriteLine(n);
+}
+<span class="k-chave">catch</span> (FormatException)
+{
+    Console.WriteLine(<span class="k-txt">"Isso não é um número"</span>);
+}
+Console.WriteLine(<span class="k-txt">"Continuo aqui"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Isso não é um número
+Continuo aqui</pre>
+<div class="note"><p>Lembrete: Só a transformação em número precisa de cuidado.</p></div>
+<h2 id="l6">Um contrato para vários tipos</h2>
+<p>Combinar o que todos sabem fazer.</p>
+<p>Um contrato diz o que um tipo precisa saber fazer, sem dizer como. Um cachorro e um gato respondem à mesma pergunta de jeitos diferentes, e o programa trata os dois igual.</p>
+<div class="lg"><pre><span class="k-chave">interface</span> IBicho { <span class="k-chave">string</span> Som(); }
+
+<span class="k-chave">class</span> <span class="k-func">Gato</span> : IBicho { <span class="k-chave">public</span> <span class="k-chave">string</span> Som() =&gt; <span class="k-txt">"miau"</span>; }
+
+<span class="k-chave">class</span> <span class="k-func">Pato</span> : IBicho { <span class="k-chave">public</span> <span class="k-chave">string</span> Som() =&gt; <span class="k-txt">"quá"</span>; }
+
+<span class="k-chave">foreach</span> (IBicho b <span class="k-chave">in</span> <span class="k-chave">new</span> IBicho[] { <span class="k-chave">new</span> Gato(), <span class="k-chave">new</span> Pato() })
+    Console.WriteLine(b.Som());
+</pre></div>
+<p>Mostra:</p>
+<pre>miau
+quá</pre>
+<div class="note"><p>Lembrete: A área do quadrado é lado vezes lado.</p></div>
+<h2 id="l7">Lista de objetos</h2>
+<p>Trabalhar com vários de uma vez.</p>
+<p>Uma lista pode guardar objetos. Você percorre, escolhe os que interessam e soma um dos dados de cada um.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Item</span>(<span class="k-chave">string</span> Nome, <span class="k-chave">int</span> Preco);
+
+List&lt;Item&gt; itens = [<span class="k-chave">new</span>(<span class="k-txt">"suco"</span>, <span class="k-num">5</span>), <span class="k-chave">new</span>(<span class="k-txt">"bolo"</span>, <span class="k-num">8</span>)];
+<span class="k-chave">int</span> total = <span class="k-num">0</span>;
+<span class="k-chave">foreach</span> (Item i <span class="k-chave">in</span> itens)
+{
+    total += i.Preco;
+}
+Console.WriteLine(total);
+</pre></div>
+<p>Mostra:</p>
+<pre>13</pre>
+<div class="note"><p>Lembrete: Um if dentro do laço separa os dois grupos.</p></div>
+<h2 id="l8">Ordenar</h2>
+<p>Pôr em ordem pelo que importa.</p>
+<p>Para ordenar números ou palavras, basta pedir. Para ordenar objetos, diga por qual dado comparar: pelo nome, pela nota, pelo preço.</p>
+<div class="lg"><pre>List&lt;<span class="k-chave">string</span>&gt; nomes = [<span class="k-txt">"Rui"</span>, <span class="k-txt">"Ana"</span>, <span class="k-txt">"Leo"</span>];
+nomes.Sort();
+Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">" "</span>, nomes));
+Console.WriteLine(nomes.OrderDescending().First());
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana Leo Rui
+Rui</pre>
+<div class="note"><p>Lembrete: Para inverter a ordem, compare o segundo com o primeiro.</p></div>
+<h2 id="l9">Opções fixas</h2>
+<p>Dar nome a cada estado.</p>
+<p>Um pedido está pendente, pago ou enviado. Quando as opções são poucas e fixas, dê um nome a cada uma. Assim ninguém escreve um estado que não existe.</p>
+<div class="lg"><pre><span class="k-chave">enum</span> Sinal { Verde, Amarelo, Vermelho }
+
+Sinal s = Sinal.Verde;
+<span class="k-chave">if</span> (s == Sinal.Verde) Console.WriteLine(<span class="k-txt">"Siga"</span>);
+Console.WriteLine(Enum.GetValues&lt;Sinal&gt;().Length);
+</pre></div>
+<p>Mostra:</p>
+<pre>Siga
+3</pre>
+<div class="note"><p>Lembrete: O comando de escolher entre casos combina com as opções fixas.</p></div>
+<h2 id="l10">Desafio: conta de banco</h2>
+<p>Juntar dados, ações e regras.</p>
+<p>A conta guarda o saldo e cuida das regras: ninguém saca mais do que tem. Deixe o saldo protegido, para que só os métodos mexam nele.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Cofre</span>
+{
+    <span class="k-chave">private</span> <span class="k-chave">int</span> moedas = <span class="k-num">0</span>;
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Guarda</span>(<span class="k-chave">int</span> n) { moedas += n; }
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Total =&gt; moedas;
+}
+
+Cofre c = <span class="k-chave">new</span> Cofre();
+c.Guarda(<span class="k-num">5</span>);
+Console.WriteLine(c.Total);
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: O if do saque compara o valor pedido com o saldo.</p></div>

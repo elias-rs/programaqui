@@ -81,6 +81,8 @@ fn roda() -> Result<(), String> {
         .build(&laco)
         .map_err(|e| format!("Não foi possível abrir a janela: {e}"))?;
 
+    let chave = programaqui_nucleo::linguagens::sorteia()?;
+    let (chave_tela, chave_ouve) = (chave.clone(), chave.clone());
     let (envia, recebe) = mpsc::channel::<String>();
     let volta = laco.create_proxy();
     trava.escuta(laco.create_proxy());
@@ -94,12 +96,17 @@ fn roda() -> Result<(), String> {
     let mut contexto = WebContext::new(Some(pasta.join("janela")));
     #[allow(unused_mut)]
     let mut b = WebViewBuilder::new_with_web_context(&mut contexto)
-        .with_custom_protocol(telas::ESQUEMA.into(), |_, r| telas::entrega(r.uri().path()))
+        .with_custom_protocol(telas::ESQUEMA.into(), move |_, r| {
+            telas::entrega_com(r.uri().path(), &chave_tela)
+        })
         .with_url(telas::INICIO)
         .with_ipc_handler(move |r| {
-            // Só as nossas telas falam com o núcleo
-            if telas::nossa(&r.uri().to_string()) {
-                let _ = envia.send(r.into_body());
+            // Só as nossas telas falam com o núcleo: elas começam cada pedido com a chave
+            let de = r.uri().to_string();
+            if telas::nossa(&de) && !de.contains(telas::CAIXA) {
+                if let Some(p) = r.into_body().strip_prefix(chave_ouve.as_str()) {
+                    let _ = envia.send(p.to_owned());
+                }
             }
         })
         .with_navigation_handler(|u| telas::nossa(&u))
@@ -135,7 +142,7 @@ fn roda() -> Result<(), String> {
         match evento {
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 // Dá um instante para o progresso ser gravado
-                if fechando.is_some() || tela.evaluate_script("window.__fecha ? window.__fecha() : window.ipc.postMessage('{\"id\":0,\"cmd\":\"fechar\",\"dados\":{}}')").is_err() {
+                if fechando.is_some() || tela.evaluate_script(&format!("window.__fecha ? window.__fecha() : window.ipc.postMessage('{chave}{{\"id\":0,\"cmd\":\"fechar\",\"dados\":{{}}}}')")).is_err() {
                     *fluxo = ControlFlow::Exit;
                 } else {
                     let t = Instant::now() + Duration::from_secs(3);

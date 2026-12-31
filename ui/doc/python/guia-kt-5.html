@@ -1,0 +1,148 @@
+<h1>Objetos e erros em Kotlin</h1>
+<h2 id="l1">Criar um tipo novo</h2>
+<p>Juntar dados que andam juntos.</p>
+<p>Um livro tem título e páginas. Em vez de duas variáveis soltas, crie um tipo Livro, que junta os dois. Cada livro criado a partir dele tem os seus próprios dados.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Livro</span> {
+    <span class="k-chave">var</span> titulo = <span class="k-txt">"</span><span class="k-txt">"</span>
+    <span class="k-chave">var</span> paginas = <span class="k-num">0</span>
+}
+
+<span class="k-chave">val</span> l = Livro()
+l.titulo = <span class="k-txt">"</span><span class="k-txt">O Saci</span><span class="k-txt">"</span>
+l.paginas = <span class="k-num">1</span><span class="k-num">2</span><span class="k-num">0</span>
+println(l.titulo)
+</pre></div>
+<p>Mostra:</p>
+<pre>O Saci</pre>
+<div class="note"><p>Lembrete: São dois objetos do mesmo tipo.</p></div>
+<h2 id="l2">Nascer completo</h2>
+<p>Dar os dados na criação.</p>
+<p>É melhor entregar os dados na hora de criar. Assim nenhum objeto nasce pela metade. Quem cuida disso é o construtor.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Ponto</span>(<span class="k-chave">val</span> x: <span class="k-chave">Int</span>, <span class="k-chave">val</span> y: <span class="k-chave">Int</span>)
+
+<span class="k-chave">val</span> p = Ponto(<span class="k-num">3</span>, <span class="k-num">7</span>)
+println(p.x + p.y)
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: O construtor guarda cada valor recebido dentro do objeto.</p></div>
+<h2 id="l3">Ações do objeto</h2>
+<p>Escrever métodos.</p>
+<p>Uma função dentro do tipo se chama método. Ela usa e muda os dados do próprio objeto. Assim, as regras ficam perto dos dados.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Contador</span> {
+    <span class="k-chave">var</span> n = <span class="k-num">0</span>
+    <span class="k-chave">fun</span> <span class="k-func">soma</span>() { n++ }
+    <span class="k-chave">fun</span> <span class="k-func">dobro</span>() = n * <span class="k-num">2</span>
+}
+
+<span class="k-chave">val</span> c = Contador()
+c.soma()
+c.soma()
+println(c.dobro())
+</pre></div>
+<p>Mostra:</p>
+<pre>4</pre>
+<div class="note"><p>Lembrete: A exclamação inverte verdadeiro e falso.</p></div>
+<h2 id="l4">Quando o valor pode faltar</h2>
+<p>Cuidar da ausência.</p>
+<p>Às vezes não há resposta: o nome não está na lista, a chave não existe. O programa precisa dizer isso com clareza e ter um plano para esse caso.</p>
+<div class="lg"><pre><span class="k-chave">val</span> fones = mapOf(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span> to <span class="k-txt">"</span><span class="k-txt">1111</span><span class="k-txt">"</span>)
+<span class="k-chave">val</span> f: <span class="k-chave">String?</span> = fones[<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>]
+println(f ?: <span class="k-txt">"</span><span class="k-txt">Sem telefone</span><span class="k-txt">"</span>)
+println(fones[<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>]?.length)
+</pre></div>
+<p>Mostra:</p>
+<pre>Sem telefone
+4</pre>
+<div class="note"><p>Lembrete: Use o mesmo cuidado da aula com o valor que pode faltar.</p></div>
+<h2 id="l5">Tratar um erro</h2>
+<p>Continuar quando algo falha.</p>
+<p>Transformar a palavra doze em número não dá certo. Em vez de deixar o programa cair, separe a tentativa e diga o que fazer se ela falhar.</p>
+<div class="lg"><pre><span class="k-chave">try</span> {
+    <span class="k-chave">val</span> n = <span class="k-txt">"</span><span class="k-txt">doze</span><span class="k-txt">"</span>.toInt()
+    println(n)
+} <span class="k-chave">catch</span> (e: NumberFormatException) {
+    println(<span class="k-txt">"</span><span class="k-txt">Isso não é um número</span><span class="k-txt">"</span>)
+}
+println(<span class="k-txt">"</span><span class="k-txt">Continuo aqui</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Isso não é um número
+Continuo aqui</pre>
+<div class="note"><p>Lembrete: Só a transformação em número precisa de cuidado.</p></div>
+<h2 id="l6">Um contrato para vários tipos</h2>
+<p>Combinar o que todos sabem fazer.</p>
+<p>Um contrato diz o que um tipo precisa saber fazer, sem dizer como. Um cachorro e um gato respondem à mesma pergunta de jeitos diferentes, e o programa trata os dois igual.</p>
+<div class="lg"><pre><span class="k-chave">interface</span> <span class="k-func">Bicho</span> {
+    <span class="k-chave">fun</span> <span class="k-func">som</span>(): <span class="k-chave">String</span>
+}
+
+<span class="k-chave">class</span> <span class="k-func">Gato</span> : Bicho {
+    <span class="k-chave">override</span> <span class="k-chave">fun</span> <span class="k-func">som</span>() = <span class="k-txt">"</span><span class="k-txt">miau</span><span class="k-txt">"</span>
+}
+
+<span class="k-chave">class</span> <span class="k-func">Pato</span> : Bicho {
+    <span class="k-chave">override</span> <span class="k-chave">fun</span> <span class="k-func">som</span>() = <span class="k-txt">"</span><span class="k-txt">quá</span><span class="k-txt">"</span>
+}
+
+<span class="k-chave">for</span> (b <span class="k-chave">in</span> listOf(Gato(), Pato())) println(b.som())
+</pre></div>
+<p>Mostra:</p>
+<pre>miau
+quá</pre>
+<div class="note"><p>Lembrete: A área do quadrado é lado vezes lado.</p></div>
+<h2 id="l7">Lista de objetos</h2>
+<p>Trabalhar com vários de uma vez.</p>
+<p>Uma lista pode guardar objetos. Você percorre, escolhe os que interessam e soma um dos dados de cada um.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Item</span>(<span class="k-chave">val</span> nome: <span class="k-chave">String</span>, <span class="k-chave">val</span> preco: <span class="k-chave">Int</span>)
+
+<span class="k-chave">val</span> itens = listOf(Item(<span class="k-txt">"</span><span class="k-txt">suco</span><span class="k-txt">"</span>, <span class="k-num">5</span>), Item(<span class="k-txt">"</span><span class="k-txt">bolo</span><span class="k-txt">"</span>, <span class="k-num">8</span>))
+<span class="k-chave">var</span> total = <span class="k-num">0</span>
+<span class="k-chave">for</span> (i <span class="k-chave">in</span> itens) {
+    total += i.preco
+}
+println(total)
+</pre></div>
+<p>Mostra:</p>
+<pre>13</pre>
+<div class="note"><p>Lembrete: Um if dentro do laço separa os dois grupos.</p></div>
+<h2 id="l8">Ordenar</h2>
+<p>Pôr em ordem pelo que importa.</p>
+<p>Para ordenar números ou palavras, basta pedir. Para ordenar objetos, diga por qual dado comparar: pelo nome, pela nota, pelo preço.</p>
+<div class="lg"><pre><span class="k-chave">val</span> nomes = listOf(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Leo</span><span class="k-txt">"</span>)
+println(nomes.sorted().joinToString(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>))
+println(nomes.sortedDescending()[<span class="k-num">0</span>])
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana Leo Rui
+Rui</pre>
+<div class="note"><p>Lembrete: Para inverter a ordem, compare o segundo com o primeiro.</p></div>
+<h2 id="l9">Opções fixas</h2>
+<p>Dar nome a cada estado.</p>
+<p>Um pedido está pendente, pago ou enviado. Quando as opções são poucas e fixas, dê um nome a cada uma. Assim ninguém escreve um estado que não existe.</p>
+<div class="lg"><pre><span class="k-chave">enum</span> <span class="k-chave">class</span> <span class="k-func">Sinal</span> { VERDE, AMARELO, VERMELHO }
+
+<span class="k-chave">val</span> s = Sinal.VERDE
+<span class="k-chave">if</span> (s == Sinal.VERDE) println(<span class="k-txt">"</span><span class="k-txt">Siga</span><span class="k-txt">"</span>)
+println(Sinal.entries.size)
+</pre></div>
+<p>Mostra:</p>
+<pre>Siga
+3</pre>
+<div class="note"><p>Lembrete: O comando de escolher entre casos combina com as opções fixas.</p></div>
+<h2 id="l10">Desafio: conta de banco</h2>
+<p>Juntar dados, ações e regras.</p>
+<p>A conta guarda o saldo e cuida das regras: ninguém saca mais do que tem. Deixe o saldo protegido, para que só os métodos mexam nele.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Cofre</span> {
+    <span class="k-chave">private</span> <span class="k-chave">var</span> moedas = <span class="k-num">0</span>
+    <span class="k-chave">fun</span> <span class="k-func">guarda</span>(n: <span class="k-chave">Int</span>) { moedas += n }
+    <span class="k-chave">fun</span> <span class="k-func">total</span>() = moedas
+}
+
+<span class="k-chave">val</span> c = Cofre()
+c.guarda(<span class="k-num">5</span>)
+println(c.total())
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: O if do saque compara o valor pedido com o saldo.</p></div>

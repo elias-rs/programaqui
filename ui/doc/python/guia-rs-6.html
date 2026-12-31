@@ -1,0 +1,101 @@
+<h1>Só do Rust</h1>
+<h2 id="l1">Dono do valor</h2>
+<p>Entender quem cuida de cada dado.</p>
+<p>Em Rust, cada valor tem um dono só. Quando você entrega um texto a outra variável, ele muda de dono, e a primeira não pode mais ser usada. O clone faz uma cópia.</p>
+<div class="lg"><pre><span class="k-chave">let</span> a = <span class="k-func">String</span>::from(<span class="k-txt">"</span><span class="k-txt">oi</span><span class="k-txt">"</span>);
+<span class="k-chave">let</span> b = a.clone();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{a} {b}</span><span class="k-txt">"</span>);
+<span class="k-chave">let</span> c = a;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{c}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>oi oi
+oi</pre>
+<div class="note"><p>Lembrete: let copia = nome.clone();</p></div>
+<h2 id="l2">Emprestar</h2>
+<p>Usar sem ficar com o valor.</p>
+<p>Copiar tudo seria um desperdício. Com o e comercial, você empresta: a função usa o valor, e o dono continua sendo você. Para mudar, empreste com mut.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">tamanho</span>(t: <span class="k-chave">&amp;</span><span class="k-func">String</span>) -&gt; <span class="k-chave">usize</span> {
+    t.len()
+}
+
+<span class="k-chave">fn</span> <span class="k-func">grita</span>(t: <span class="k-chave">&amp;</span><span class="k-func">mut</span> <span class="k-func">String</span>) {
+    t.push(<span class="k-txt">'!'</span>);
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> s = <span class="k-func">String</span>::from(<span class="k-txt">"</span><span class="k-txt">gol</span><span class="k-txt">"</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, tamanho(&amp;s));
+grita(&amp;<span class="k-chave">mut</span> s);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{s}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+gol!</pre>
+<div class="note"><p>Lembrete: for x in l.iter_mut() { <em>x </em>= 2; }</p></div>
+<h2 id="l3">Result e o sinal de interrogação</h2>
+<p>Passar o erro adiante.</p>
+<p>Uma função que pode falhar devolve Result: Ok com o valor ou Err com o motivo. O sinal de interrogação passa o erro para quem chamou, sem escrever um match.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::num::ParseIntError;
+
+<span class="k-chave">fn</span> <span class="k-func">soma</span>(a: <span class="k-chave">&amp;</span><span class="k-chave">str</span>, b: <span class="k-chave">&amp;</span><span class="k-chave">str</span>) -&gt; <span class="k-func">Result</span>&lt;<span class="k-chave">i32</span>, ParseIntError&gt; {
+    <span class="k-chave">let</span> x: <span class="k-chave">i32</span> = a.parse()?;
+    <span class="k-chave">let</span> y: <span class="k-chave">i32</span> = b.parse()?;
+    <span class="k-func">Ok</span>(x + y)
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{:?}</span><span class="k-txt">"</span>, soma(<span class="k-txt">"</span><span class="k-txt">2</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">3</span><span class="k-txt">"</span>));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, soma(<span class="k-txt">"</span><span class="k-txt">2</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">x</span><span class="k-txt">"</span>).is_err());
+</pre></div>
+<p>Mostra:</p>
+<pre>Ok(5)
+true</pre>
+<div class="note"><p>Lembrete: O tipo é Result&lt;i32, String&gt;. Use match para mostrar.</p></div>
+<h2 id="l4">Enum com dados</h2>
+<p>Guardar algo em cada opção.</p>
+<p>Cada opção do enum pode levar dados junto. O match separa os casos, pega o que veio dentro e obriga você a tratar todos.</p>
+<div class="lg"><pre><span class="k-chave">enum</span> <span class="k-func">Forma</span> {
+    Circulo(<span class="k-chave">f64</span>),
+    Quadrado(<span class="k-chave">f64</span>),
+}
+
+<span class="k-chave">fn</span> <span class="k-func">area</span>(f: <span class="k-chave">&amp;</span><span class="k-func">Forma</span>) -&gt; <span class="k-chave">f64</span> {
+    <span class="k-chave">match</span> f {
+        Forma::Circulo(r) =&gt; <span class="k-num">3.0</span> * r * r,
+        Forma::Quadrado(l) =&gt; l * l,
+    }
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, area(&amp;Forma::Circulo(<span class="k-num">2.0</span>)));
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, area(&amp;Forma::Quadrado(<span class="k-num">5.0</span>)));
+</pre></div>
+<p>Mostra:</p>
+<pre>12
+25</pre>
+<div class="note"><p>Lembrete: Fala(String) e String::from("oi")</p></div>
+<h2 id="l5">Projetos com cargo</h2>
+<p>Organizar, testar e usar bibliotecas.</p>
+<p>Um arquivo só basta para treinar. Um projeto de verdade usa o cargo, que cria a pasta, compila, roda os testes e baixa bibliotecas.</p>
+<ul><li>cargo new jogo: cria o projeto</li><li>cargo run: compila e executa</li><li>cargo test: roda os testes</li><li>cargo add rand: acrescenta uma biblioteca</li></ul>
+<p>Os testes ficam no próprio arquivo, em funções marcadas com test. O assert confere se dois valores são iguais.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">dobro</span>(n: <span class="k-chave">i32</span>) -&gt; <span class="k-chave">i32</span> { n * <span class="k-num">2</span> }
+
+<span class="k-coment">#[</span><span class="k-coment">test</span><span class="k-coment">]</span>
+<span class="k-chave">fn</span> <span class="k-func">dobra_certo</span>() {
+    <span class="k-func">assert_eq!</span>(dobro(<span class="k-num">4</span>), <span class="k-num">8</span>);
+}
+</pre></div>
+<p><strong>Qual comando cria um projeto?</strong> cargo new jogo. Ele cria a pasta, o Cargo.toml e o src/main.rs.</p>
+<p><strong>Onde ficam as bibliotecas do projeto?</strong> No Cargo.toml. O cargo lê esse arquivo e baixa o que falta.</p>
+<p><strong>Como marcar uma função de teste?</strong> Com #[test] em cima dela. O cargo test procura essa marca.</p>
+<h2 id="l6">Projeto: calculadora de comandos</h2>
+<p>Fazer um programa inteiro.</p>
+<p>Junte leitura, separação do texto, match e Result em uma calculadora que não cai com entrada errada.</p>
+<div class="lg"><pre><span class="k-chave">let</span> linha = <span class="k-txt">"</span><span class="k-txt">8 + 2</span><span class="k-txt">"</span>;
+<span class="k-chave">let</span> p: <span class="k-func">Vec</span>&lt;&amp;<span class="k-chave">str</span>&gt; = linha.split_whitespace().collect();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{} partes</span><span class="k-txt">"</span>, p.len());
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, p[<span class="k-num">1</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>3 partes
++</pre>
+<div class="note"><p>Lembrete: Uma função calcula devolve Result&lt;i32, String&gt;.</p></div>

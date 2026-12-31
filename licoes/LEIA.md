@@ -20,4 +20,22 @@ Cada arquivo `.txt` é uma etapa. Uma linha com `=== Unidade | página da docume
 
 No arquivo de Git, `S:` prepara a pasta e `M:` são os comandos da solução. No exemplo da aula, `%` é um preparo que não aparece, `$` é um comando e `$!` é um comando que deve dar erro.
 
+## As outras linguagens
+
+`tronco.txt` guarda as 40 lições comuns: a mesma fala e a mesma tarefa, com o código em cada linguagem. Os arquivos `java.txt`, `kotlin.txt`, `csharp.txt`, `swift.txt`, `rust.txt`, `web.txt` e `web2.txt` têm o que é só de cada uma.
+
+- Uma linha `@java`, `@kt`, `@cs`, `@swift`, `@rs` ou `@js` começa o código daquela linguagem. `@html` e `@css` são os arquivos de uma página.
+- `---` separa as declarações (funções, classes) do corpo do programa. A moldura, como o `main`, é posta sozinha.
+- `@@pergunta`, no Rust, vira a função que mostra uma pergunta e lê a resposta.
+- `E: 4;6 => 10 | 24` diz as respostas digitadas e os pedaços que precisam aparecer, nessa ordem.
+- `V: h1 color` compara a aparência calculada. `L: node` roda no Node.js. `W: instala` é a lição de instalação, com os passos em `ui/dados/instala.js`.
+
+Para conferir, é preciso ter as linguagens instaladas:
+
+```sh
+cargo build --release --example oficina -p programaqui-nucleo
+python3 licoes/linguas.py java kt cs swift rs web
+python3 licoes/guias.py
+```
+
 A voz é gravada à parte, em `ui/voz`. Quem mudar uma fala precisa gravar de novo.

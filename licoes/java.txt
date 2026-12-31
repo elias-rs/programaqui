@@ -1,0 +1,189 @@
+=== Preparar o Java
+# Conhecer o Java | Saber onde ele é usado
+A: O Java roda em bancos, lojas, sistemas do governo e no Android. O código é transformado em um formato que funciona igual no Windows, no Linux e no Mac.
+- Escrever: Main.java
+- Compilar com javac: vira Main.class
+- Executar com java: a máquina virtual roda o programa
+A: Todo valor tem um tipo, e o compilador confere antes de executar. Muitos erros aparecem ali, e não na frente de quem usa.
+- Código errado: o compilador avisa
+- Código certo: o programa abre
+Q: O que o javac faz? | Compila o código | Instala o Java | Abre o navegador | Ele confere o código e cria o arquivo .class.
+Q: Por que o mesmo programa roda em vários sistemas? | Porque a máquina virtual existe em todos eles | Porque o Java é um site | Porque não precisa de sistema | Cada sistema tem a sua máquina virtual, e ela entende o mesmo arquivo.
+O: Coloque em ordem. | Escrever o código | Compilar | Corrigir o que o compilador apontou | Executar
+# Instalar o Java | Deixar o computador pronto
+W: instala
+A: Vamos instalar o JDK, o pacote com o compilador e a máquina virtual. Ele é gratuito. Siga os passos do seu sistema e depois aperte Conferir.
+- Instalar o JDK
+- Fechar e abrir o programa
+- Conferir a versão
+# O programa mínimo | Entender o Main | 
+A: Em Java, o código mora dentro de uma classe. O programa começa no método main, e as suas ordens ficam entre as chaves dele. Cada ordem termina com ponto e vírgula.
+System.out.println("Primeira linha");
+System.out.println("Segunda linha");
+P: Dentro do main, mostre Meu primeiro Java; Na linha de baixo, mostre 2027
+D: Número não precisa de aspas.
+M:
+System.out.println("Meu primeiro Java");
+System.out.println(2027);
+# Ler os erros do compilador | Achar o que está errado
+A: O compilador diz o arquivo, a linha e o motivo, em inglês. Os mais comuns são ponto e vírgula esquecido, nome que não existe e tipo que não combina.
+- ';' expected: falta ponto e vírgula
+- cannot find symbol: nome escrito errado ou não criado
+- incompatible types: o tipo não combina
+P: O código tem três erros; Leia o que o compilador diz, conserte um de cada vez e execute de novo; O resultado é Total: 30
+D: Falta um ponto e vírgula, um nome está errado e um texto está no lugar de um número.
+I:
+int a = 10
+int b = "20";
+System.out.println("Total: " + (a + c));
+M:
+int a = 10;
+int b = 20;
+System.out.println("Total: " + (a + b));
+=== Só do Java
+# Registros | Criar um tipo em uma linha
+A: O record cria um tipo que só guarda dados. O construtor, a comparação e o texto para mostrar já vêm prontos.
+record Ponto(int x, int y) {}
+---
+Ponto p = new Ponto(3, 7);
+System.out.println(p);
+System.out.println(p.equals(new Ponto(3, 7)));
+System.out.println(p.x());
+P: Crie o record Livro, com titulo e paginas; Crie Iracema com 120 páginas; Mostre o livro inteiro; Mostre só o título
+D: Para ler um dado do record, use o nome dele com parênteses.
+U: record
+M:
+record Livro(String titulo, int paginas) {}
+---
+Livro l = new Livro("Iracema", 120);
+System.out.println(l);
+System.out.println(l.titulo());
+# Listas com stream | Resolver em uma sequência
+A: O stream passa cada item por uma sequência de etapas: filtrar, transformar, ordenar e, no fim, juntar ou somar.
+int soma = List.of(3, 8, 5).stream()
+    .filter(n -> n > 3)
+    .mapToInt(n -> n)
+    .sum();
+System.out.println(soma);
+P: Da lista uva, abacaxi, caju e melancia, fique com as palavras de mais de 4 letras; Deixe em maiúsculas; Ordene; Mostre em uma linha, separadas por vírgula e espaço
+D: filter, map com toUpperCase, sorted e collect com Collectors.joining.
+U: stream
+M:
+String r = List.of("uva", "abacaxi", "caju", "melancia").stream()
+    .filter(p -> p.length() > 4)
+    .map(p -> p.toUpperCase())
+    .sorted()
+    .collect(Collectors.joining(", "));
+System.out.println(r);
+# Optional | Dizer que pode não haver resposta
+A: O Optional é uma caixa que pode estar vazia. Quem recebe é obrigado a pensar no caso em que não há nada.
+Optional<Integer> r = List.of(1, 9).stream()
+    .filter(n -> n > 5).findFirst();
+System.out.println(r.isPresent());
+System.out.println(r.orElse(0));
+P: Crie o método busca, que recebe uma letra e devolve um Optional com o primeiro nome da lista Ana, Bia e Caio que começa com ela; Mostre a busca de B, ou ninguém; Mostre a busca de Z, ou ninguém
+D: findFirst devolve um Optional, e orElse dá o valor para o caso vazio.
+U: Optional, orElse
+M:
+static Optional<String> busca(String letra) {
+    return List.of("Ana", "Bia", "Caio").stream()
+        .filter(n -> n.startsWith(letra))
+        .findFirst();
+}
+---
+System.out.println(busca("B").orElse("ninguém"));
+System.out.println(busca("Z").orElse("ninguém"));
+# Herança | Aproveitar uma classe pronta
+A: Com extends, uma classe recebe tudo da outra e muda só o que for diferente. O super chama a versão da classe mãe.
+class Bicho {
+    String fala() { return "..."; }
+}
+
+class Gato extends Bicho {
+    @Override
+    String fala() { return "miau" + super.fala(); }
+}
+---
+System.out.println(new Gato().fala());
+P: Crie Funcionario, que recebe o salario, com o método pagamento; Crie Gerente, que herda dele e recebe 1000 a mais no pagamento; Mostre o pagamento de um funcionário com 3000; Mostre o de um gerente com 3000
+D: O construtor da filha chama super(salario).
+U: extends, super
+M:
+class Funcionario {
+    protected int salario;
+    Funcionario(int salario) { this.salario = salario; }
+    int pagamento() { return salario; }
+}
+
+class Gerente extends Funcionario {
+    Gerente(int salario) { super(salario); }
+    @Override
+    int pagamento() { return super.pagamento() + 1000; }
+}
+---
+System.out.println(new Funcionario(3000).pagamento());
+System.out.println(new Gerente(3000).pagamento());
+# Arquivos | Gravar e ler um texto
+A: A classe Files lê e grava arquivos. Como o disco pode falhar, o Java pede que você trate esse erro com try e catch.
+try {
+    Path p = Path.of("nota.txt");
+    Files.writeString(p, "um\ndois\n");
+    System.out.println(Files.readAllLines(p).size());
+} catch (IOException e) {
+    System.out.println("Falhou");
+}
+P: Grave no arquivo lista.txt as linhas pão, leite e café; Leia de volta; Mostre cada linha com um traço na frente, assim: - pão; Se der erro, mostre Falhou
+D: Files.writeString grava, e Files.readAllLines devolve uma lista.
+U: Files
+M:
+try {
+    Path p = Path.of("lista.txt");
+    Files.writeString(p, "pão\nleite\ncafé\n");
+    for (String linha : Files.readAllLines(p)) {
+        System.out.println("- " + linha);
+    }
+} catch (IOException e) {
+    System.out.println("Falhou");
+}
+# Projeto: agenda de tarefas | Fazer um programa inteiro
+A: Junte tudo: um record para a tarefa, uma lista, um menu que repete e um switch para escolher a ação.
+record Tarefa(String texto, boolean feita) {}
+---
+List<Tarefa> t = new ArrayList<>();
+t.add(new Tarefa("Estudar", false));
+t.set(0, new Tarefa(t.get(0).texto(), true));
+System.out.println(t.get(0).feita() ? "feita" : "falta");
+P: Pergunte o comando até vir sair; nova pergunta o texto e guarda; ver mostra cada tarefa com o número, assim: 1. [ ] Estudar, ou [x] quando estiver feita; feita pergunta o número e marca; No fim, mostre Até logo
+D: A posição na lista é o número menos um.
+E: nova;Estudar;nova;Ler;feita;2;ver;sair => 1. [ ] Estudar | 2. [x] Ler | Até logo
+E: sair => Até logo
+M:
+record Tarefa(String texto, boolean feita) {}
+---
+Scanner teclado = new Scanner(System.in);
+List<Tarefa> tarefas = new ArrayList<>();
+while (true) {
+    System.out.print("Comando? ");
+    String c = teclado.nextLine();
+    if (c.equals("sair")) break;
+    switch (c) {
+        case "nova" -> {
+            System.out.print("Texto? ");
+            tarefas.add(new Tarefa(teclado.nextLine(), false));
+        }
+        case "feita" -> {
+            System.out.print("Número? ");
+            int i = Integer.parseInt(teclado.nextLine()) - 1;
+            tarefas.set(i, new Tarefa(tarefas.get(i).texto(), true));
+        }
+        case "ver" -> {
+            for (int i = 0; i < tarefas.size(); i++) {
+                Tarefa t = tarefas.get(i);
+                String x = t.feita() ? "x" : " ";
+                System.out.println((i + 1) + ". [" + x + "] " + t.texto());
+            }
+        }
+        default -> System.out.println("Não conheço esse comando");
+    }
+}
+System.out.println("Até logo");

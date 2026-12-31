@@ -1,4 +1,5 @@
 // Conversa com o núcleo em Rust. Cada pedido leva um número e volta por window.__resposta.
+import chave from './chave.js';
 const abertos = new Map();
 let n = 0;
 window.__resposta = (id, ok, dados) => {
@@ -10,7 +11,25 @@ window.__resposta = (id, ok, dados) => {
 // Fora do programa (desenvolvimento em um navegador comum), nada é gravado
 const ensaio = (() => {
   const P = [];
+  // No ensaio, o servidor de testes faz o papel do núcleo para compilar e executar
+  const of = (cmd, d = {}) => fetch('/oficina', { method: 'POST', body: JSON.stringify({ cmd, ...d }) }).then(r => r.json()).then(r => (r && r.Err ? Promise.reject(new Error(r.Err)) : r && r.Ok ? r.Ok : r));
   const o = {
+    confere: d => of('confere', d),
+    compila: d => of('compila', d),
+    executa: d => of('executa', d),
+    responde: d => of('responde', d),
+    para: () => of('para', { ling: 'node' }),
+    site: () => null,
+    abre: async d => {
+      await of('abre', d);
+      const ouve = async () => {
+        const V = await of('ouve', d);
+        V.forEach(x => window.__programa([d.n, ...x]));
+        if (!V.some(x => x[1] !== null)) setTimeout(ouve, 40);
+      };
+      ouve();
+      return null;
+    },
     inicio: () => ({
       perfis: P.map(p => ({ id: p.id, apelido: p.apelido, modo: p.modo })),
       fraco: false,
@@ -83,6 +102,6 @@ export function api(cmd, dados = {}) {
   return new Promise((s, f) => {
     const id = ++n;
     abertos.set(id, [s, f]);
-    window.ipc.postMessage(JSON.stringify({ id, cmd, dados }));
+    window.ipc.postMessage(chave + JSON.stringify({ id, cmd, dados }));
   });
 }

@@ -1,0 +1,111 @@
+<h1>Primeiros programas</h1>
+<h2 id="l1">Mostrar na tela</h2>
+<p>Escrever a primeira mensagem.</p>
+<p>Todo programa começa por algum lugar e segue linha por linha. A primeira ordem que vamos aprender é a que mostra um texto na tela.</p>
+<div class="lg"><pre>console.log(<span class="k-txt">"Olá, mundo!"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Olá, mundo!</pre>
+<div class="note"><p>Lembrete: Uma ordem para cada linha. O texto vai entre aspas duplas.</p></div>
+<h2 id="l2">Deixar recados no código</h2>
+<p>Escrever comentários.</p>
+<p>O que vem depois de duas barras é um comentário. O computador ignora, e quem lê entende melhor. Dá também para desligar uma linha por um momento.</p>
+<div class="lg"><pre><span class="k-coment">// Mostra a saudação</span>
+console.log(<span class="k-txt">"Oi"</span>);
+<span class="k-coment">// console.log("Tchau");</span>
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi</pre>
+<div class="note"><p>Lembrete: Duas barras na frente da linha desligam a ordem.</p></div>
+<h2 id="l3">Guardar valores</h2>
+<p>Criar variáveis.</p>
+<p>Uma variável é um nome que guarda um valor. Algumas podem mudar depois, e outras ficam fixas para sempre. Prefira as fixas quando o valor não precisa mudar.</p>
+<div class="lg"><pre><span class="k-chave">let</span> pontos = <span class="k-num">10</span>;
+<span class="k-chave">const</span> nome = <span class="k-txt">"Ana"</span>;
+pontos = <span class="k-num">15</span>;
+console.log(nome);
+console.log(pontos);
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana
+15</pre>
+<div class="note"><p>Lembrete: Veja na aula qual palavra cria a que muda e qual cria a fixa.</p></div>
+<h2 id="l4">Tipos de valor</h2>
+<p>Diferenciar texto, número e verdadeiro ou falso.</p>
+<p>Cada valor tem um tipo. Número inteiro conta coisas, número com vírgula mede, texto guarda palavras, e verdadeiro ou falso responde perguntas.</p>
+<div class="lg"><pre><span class="k-chave">const</span> idade = <span class="k-num">12</span>;
+<span class="k-chave">const</span> altura = <span class="k-num">1.5</span>;
+<span class="k-chave">const</span> nome = <span class="k-txt">"Bia"</span>;
+<span class="k-chave">const</span> estuda = <span class="k-chave">true</span>;
+console.log(altura);
+console.log(<span class="k-chave">typeof</span> nome);
+</pre></div>
+<p>Mostra:</p>
+<pre>1.5
+string</pre>
+<div class="note"><p>Lembrete: O preço tem vírgula: no código, ela vira ponto.</p></div>
+<h2 id="l5">Fazer contas</h2>
+<p>Somar, subtrair, multiplicar e dividir.</p>
+<p>Os sinais são os da calculadora: mais, menos, asterisco para multiplicar e barra para dividir. Primeiro vêm a multiplicação e a divisão. Os parênteses mudam essa ordem.</p>
+<div class="lg"><pre>console.log(<span class="k-num">2</span> + <span class="k-num">3</span> * <span class="k-num">4</span>);
+console.log((<span class="k-num">2</span> + <span class="k-num">3</span>) * <span class="k-num">4</span>);
+console.log(<span class="k-num">7</span> / <span class="k-num">2</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>14
+20
+3.5</pre>
+<div class="note"><p>Lembrete: total é lanche vezes 3 mais bebida vezes 2.</p></div>
+<h2 id="l6">Divisão inteira e resto</h2>
+<p>Repartir sem quebrar.</p>
+<p>A divisão inteira diz quantas vezes cabe, e o sinal de porcentagem dá o resto. O resto por dois mostra se um número é par.</p>
+<div class="lg"><pre>console.log(<span class="k-func">Math</span>.floor(<span class="k-num">17</span> / <span class="k-num">5</span>));
+console.log(<span class="k-num">17</span> % <span class="k-num">5</span>);
+console.log(<span class="k-num">8</span> % <span class="k-num">2</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+2
+0</pre>
+<div class="note"><p>Lembrete: Use a divisão inteira e depois o resto.</p></div>
+<h2 id="l7">Juntar texto e valores</h2>
+<p>Montar frases com variáveis.</p>
+<p>Em vez de emendar pedaços, você pode deixar um espaço no meio do texto e o valor entra ali. Também dá para escolher quantas casas aparecem depois da vírgula.</p>
+<div class="lg"><pre><span class="k-chave">const</span> nome = <span class="k-txt">"Ana"</span>;
+<span class="k-chave">const</span> preco = <span class="k-num">7.5</span>;
+console.log(<span class="k-txt">`</span><span class="k-txt">Oi, </span><span class="k-txt">${</span>nome<span class="k-txt">}</span><span class="k-txt">!</span><span class="k-txt">`</span>);
+console.log(<span class="k-txt">`</span><span class="k-txt">R</span><span class="k-txt">$</span><span class="k-txt"> </span><span class="k-txt">${</span>preco.toFixed(<span class="k-num">2</span>)<span class="k-txt">}</span><span class="k-txt">`</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Ana!
+R$ 7.50</pre>
+<div class="note"><p>Lembrete: O saldo aparece com duas casas.</p></div>
+<h2 id="l8">Perguntar para a pessoa</h2>
+<p>Ler o que foi digitado.</p>
+<p>O programa pode parar e esperar a pessoa digitar. A resposta chega como texto, e você guarda em uma variável para usar depois.</p>
+<div class="lg"><pre><span class="k-chave">const</span> nome = prompt(<span class="k-txt">"Seu nome? "</span>);
+console.log(<span class="k-txt">`</span><span class="k-txt">Oi, </span><span class="k-txt">${</span>nome<span class="k-txt">}</span><span class="k-txt">!</span><span class="k-txt">`</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Seu nome? Rui
+Oi, Rui!</pre>
+<div class="note"><p>Lembrete: Leia uma resposta de cada vez, cada uma em uma variável.</p></div>
+<h2 id="l9">Transformar texto em número</h2>
+<p>Fazer contas com a resposta.</p>
+<p>Não dá para fazer conta com texto. Antes, transforme a resposta em número. Se a pessoa digitar uma palavra no lugar, a transformação falha, e vamos cuidar disso mais adiante.</p>
+<div class="lg"><pre><span class="k-chave">const</span> idade = <span class="k-func">Number</span>(prompt(<span class="k-txt">"Idade? "</span>));
+console.log(idade + <span class="k-num">1</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Idade? 12
+13</pre>
+<div class="note"><p>Lembrete: Transforme cada resposta logo depois de ler.</p></div>
+<h2 id="l10">Desafio: calculadora de troco</h2>
+<p>Juntar pergunta, conta e texto.</p>
+<p>O caixa pergunta o preço e quanto a pessoa pagou. O troco é a diferença, mostrada com duas casas. Para números com vírgula, a transformação é outra.</p>
+<div class="lg"><pre><span class="k-chave">const</span> preco = <span class="k-func">Number</span>(<span class="k-txt">"7.50"</span>);
+console.log(preco * <span class="k-num">2</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>15</pre>
+<div class="note"><p>Lembrete: Primeiro o preço, depois o valor pago.</p></div>

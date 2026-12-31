@@ -1,0 +1,102 @@
+<h1>Só do Swift</h1>
+<h2 id="l1">Opcionais</h2>
+<p>Abrir a caixa com cuidado.</p>
+<p>Um tipo com interrogação pode estar vazio. O if let abre a caixa só quando há algo dentro, e o guard let sai mais cedo quando não há.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">saudacao</span>(<span class="k-chave">_</span> nome: <span class="k-func">String</span>?) -&gt; <span class="k-func">String</span> {
+    <span class="k-chave">guard</span> <span class="k-chave">let</span> nome <span class="k-chave">else</span> { <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">Olá, visitante</span><span class="k-txt">"</span> }
+    <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">Olá, </span><span class="k-txt">\(</span>nome<span class="k-txt">)</span><span class="k-txt">"</span>
+}
+
+<span class="k-func">print</span>(saudacao(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>))
+<span class="k-func">print</span>(saudacao(<span class="k-chave">nil</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>Olá, Ana
+Olá, visitante</pre>
+<div class="note"><p>Lembrete: Int(texto) já devolve um opcional. Use guard let.</p></div>
+<h2 id="l2">Struct e class</h2>
+<p>Copiar ou dividir.</p>
+<p>Uma struct é copiada quando vai para outra variável. Uma class é dividida: as duas variáveis apontam para o mesmo objeto. Comece sempre com struct.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Ponto</span> { <span class="k-chave">var</span> x = <span class="k-num">0</span> }
+
+<span class="k-chave">class</span> <span class="k-func">Placar</span> { <span class="k-chave">var</span> gols = <span class="k-num">0</span> }
+
+<span class="k-chave">var</span> a = Ponto()
+<span class="k-chave">var</span> b = a
+b.x = <span class="k-num">9</span>
+<span class="k-func">print</span>(a.x, b.x)
+<span class="k-chave">let</span> p = Placar()
+<span class="k-chave">let</span> q = p
+q.gols = <span class="k-num">3</span>
+<span class="k-func">print</span>(p.gols, q.gols)
+</pre></div>
+<p>Mostra:</p>
+<pre>0 9
+3 3</pre>
+<div class="note"><p>Lembrete: print aceita vários valores, separados por vírgula.</p></div>
+<h2 id="l3">Enum com dados</h2>
+<p>Guardar algo em cada opção.</p>
+<p>Em Swift, cada opção do enum pode levar dados junto. O switch separa os casos e pega o que veio dentro.</p>
+<div class="lg"><pre><span class="k-chave">enum</span> <span class="k-func">Resultado</span> {
+    <span class="k-chave">case</span> acerto(pontos: <span class="k-func">Int</span>)
+    <span class="k-chave">case</span> erro(<span class="k-func">String</span>)
+}
+
+<span class="k-chave">let</span> r = Resultado.acerto(pontos: <span class="k-num">10</span>)
+<span class="k-chave">switch</span> r {
+<span class="k-chave">case</span> .acerto(<span class="k-chave">let</span> p): <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">+</span><span class="k-txt">\(</span>p<span class="k-txt">)</span><span class="k-txt">"</span>)
+<span class="k-chave">case</span> .erro(<span class="k-chave">let</span> motivo): <span class="k-func">print</span>(motivo)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>+10</pre>
+<div class="note"><p>Lembrete: case pix(String) e case parcelado(Int)</p></div>
+<h2 id="l4">Closures</h2>
+<p>Passar um bloco de código.</p>
+<p>Uma closure é um bloco de código que você guarda ou entrega a uma função. O SwiftUI usa closures em quase tudo: no botão, na lista, na pilha.</p>
+<div class="lg"><pre><span class="k-chave">func</span> <span class="k-func">repete</span>(<span class="k-chave">_</span> vezes: <span class="k-func">Int</span>, <span class="k-chave">_</span> acao: (<span class="k-func">Int</span>) -&gt; <span class="k-func">Void</span>) {
+    <span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">1.</span>..vezes { acao(i) }
+}
+
+repete(<span class="k-num">3</span>) { n <span class="k-chave">in</span>
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">volta </span><span class="k-txt">\(</span>n<span class="k-txt">)</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>volta 1
+volta 2
+volta 3</pre>
+<div class="note"><p>Lembrete: O tipo da closure é (Int) -&gt; Int.</p></div>
+<h2 id="l5">Pensar em SwiftUI</h2>
+<p>Entender as telas da Apple.</p>
+<p>No SwiftUI, a tela é uma struct que descreve as peças. O que muda fica marcado com State. Quando ele muda, a tela se redesenha sozinha.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Contador</span>: View {
+    @State <span class="k-chave">private</span> <span class="k-chave">var</span> n = <span class="k-num">0</span>
+    <span class="k-chave">var</span> body: some View {
+        VStack {
+            Text(<span class="k-txt">"</span><span class="k-txt">Cliques: </span><span class="k-txt">\(</span>n<span class="k-txt">)</span><span class="k-txt">"</span>)
+            Button(<span class="k-txt">"</span><span class="k-txt">Somar</span><span class="k-txt">"</span>) { n += <span class="k-num">1</span> }
+        }
+    }
+}
+</pre></div>
+<p>VStack põe uma peça embaixo da outra, HStack põe lado a lado, e List faz uma lista que rola. Teste este código em um iPad com o Swift Playground ou em um Mac.</p>
+<ul><li>VStack: uma embaixo da outra</li><li>HStack: lado a lado</li><li>List: lista que rola</li></ul>
+<p><strong>O que o @State marca?</strong> O dado que, ao mudar, redesenha a tela. O SwiftUI observa esse valor.</p>
+<p><strong>Qual peça põe itens lado a lado?</strong> HStack. O H vem de horizontal.</p>
+<p><strong>Dá para ver esta tela no Windows?</strong> Não, precisa de um aparelho da Apple. O SwiftUI só existe nos sistemas da Apple.</p>
+<h2 id="l6">Projeto: lista de compras</h2>
+<p>Fazer um programa inteiro.</p>
+<p>Junte struct, lista, laço e switch em um programa que conversa com a pessoa.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Item</span> {
+    <span class="k-chave">let</span> nome: <span class="k-func">String</span>
+    <span class="k-chave">var</span> pego = <span class="k-chave">false</span>
+}
+
+<span class="k-chave">var</span> itens = [Item(nome: <span class="k-txt">"</span><span class="k-txt">pão</span><span class="k-txt">"</span>)]
+itens[<span class="k-num">0</span>].pego = <span class="k-chave">true</span>
+<span class="k-func">print</span>(itens[<span class="k-num">0</span>].pego ? <span class="k-txt">"</span><span class="k-txt">x</span><span class="k-txt">"</span> : <span class="k-txt">"</span><span class="k-txt">-</span><span class="k-txt">"</span>, itens[<span class="k-num">0</span>].nome)
+</pre></div>
+<p>Mostra:</p>
+<pre>x pão</pre>
+<div class="note"><p>Lembrete: enumerated() dá a posição junto com o item.</p></div>

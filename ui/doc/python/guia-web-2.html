@@ -1,0 +1,146 @@
+<h1>Aparência com CSS</h1>
+<h2 id="l1">Cores</h2>
+<p>Pintar textos e fundos.</p>
+<p>No CSS, você escolhe quem vai mudar e escreve as mudanças entre chaves. O color muda a letra, e o background muda o fundo.</p>
+<div class="lg"><pre>&lt;h1&gt;Noite&lt;/h1&gt;
+&lt;p&gt;Lua cheia&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre>body { <span class="k-chave">background</span>: <span class="k-num">#14213d</span>; <span class="k-chave">color</span>: <span class="k-chave">white</span>; }
+h1 { <span class="k-chave">color</span>: <span class="k-chave">gold</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: O fundo da página fica no body.</p></div>
+<h2 id="l2">Letras</h2>
+<p>Tamanho, peso e alinhamento.</p>
+<p>O font-size muda o tamanho, o font-weight deixa mais forte, o text-align alinha e o line-height dá respiro entre as linhas.</p>
+<div class="lg"><pre>&lt;h1&gt;Aviso&lt;/h1&gt;
+&lt;p&gt;A biblioteca abre às oito horas e fecha às dezoito.&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre>h1 { <span class="k-chave">font-size</span>: <span class="k-num">40</span><span class="k-chave">px</span>; <span class="k-chave">text-align</span>: <span class="k-chave">center</span>; }
+p { <span class="k-chave">font-size</span>: <span class="k-num">18</span><span class="k-chave">px</span>; <span class="k-chave">line-height</span>: <span class="k-num">1.6</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: font-weight: bold;</p></div>
+<h2 id="l3">A caixa</h2>
+<p>Espaço de dentro, borda e espaço de fora.</p>
+<p>Todo elemento é uma caixa. O padding é o espaço de dentro, a border é a borda, e a margin é o espaço de fora, que afasta dos vizinhos.</p>
+<div class="lg"><pre>&lt;p&gt;Uma caixa&lt;/p&gt;
+&lt;p&gt;Outra caixa&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre>p {
+  <span class="k-chave">background</span>: <span class="k-num">#fff3c4</span>;
+  <span class="k-chave">padding</span>: <span class="k-num">16</span><span class="k-chave">px</span>;
+  <span class="k-chave">border</span>: <span class="k-num">2</span><span class="k-chave">px</span> <span class="k-chave">solid</span> <span class="k-num">#c98a00</span>;
+  <span class="k-chave">margin</span>: <span class="k-num">12</span><span class="k-chave">px</span>;
+  <span class="k-chave">border-radius</span>: <span class="k-num">10</span><span class="k-chave">px</span>;
+}
+</pre></div>
+<div class="note"><p>Lembrete: border: 3px solid #1565c0; e border-radius: 12px;</p></div>
+<h2 id="l4">Classes</h2>
+<p>Mudar só alguns elementos.</p>
+<p>Uma classe é um nome que você dá a alguns elementos. No CSS, ela começa com ponto. Vários elementos podem ter a mesma classe.</p>
+<div class="lg"><pre>&lt;p class=<span class="k-txt">"aviso"</span>&gt;Chuva hoje&lt;/p&gt;
+&lt;p&gt;Amanhã, sol&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre>.<span class="k-func">aviso</span> {
+  <span class="k-chave">background</span>: <span class="k-num">#ffe0e0</span>;
+  <span class="k-chave">padding</span>: <span class="k-num">12</span><span class="k-chave">px</span>;
+}
+</pre></div>
+<div class="note"><p>Lembrete: class="destaque" no HTML e .destaque no CSS.</p></div>
+<h2 id="l5">Tamanho e centro</h2>
+<p>Limitar a largura.</p>
+<p>Linhas muito compridas cansam. O max-width limita a largura, e a margem automática dos lados põe o bloco no centro.</p>
+<div class="lg"><pre>&lt;main&gt;
+  &lt;h1&gt;Notícias&lt;/h1&gt;
+  &lt;p&gt;A feira de ciências será na sexta, no pátio.&lt;/p&gt;
+&lt;/main&gt;
+</pre></div>
+<div class="lg"><pre>main {
+  <span class="k-chave">max-width</span>: <span class="k-num">260</span><span class="k-chave">px</span>;
+  <span class="k-chave">margin</span>: <span class="k-num">0</span> <span class="k-chave">auto</span>;
+  <span class="k-chave">background</span>: <span class="k-num">#f1f1f1</span>;
+  <span class="k-chave">padding</span>: <span class="k-num">16</span><span class="k-chave">px</span>;
+}
+</pre></div>
+<div class="note"><p>Lembrete: margin: 0 auto; põe no centro.</p></div>
+<h2 id="l6">Lado a lado com flex</h2>
+<p>Alinhar itens em uma linha.</p>
+<p>Com display flex, os filhos ficam lado a lado. O gap dá o espaço entre eles, e o justify-content distribui a sobra.</p>
+<div class="lg"><pre>&lt;nav&gt;
+  &lt;a href=<span class="k-txt">"#a"</span>&gt;Início&lt;/a&gt;
+  &lt;a href=<span class="k-txt">"#b"</span>&gt;Fotos&lt;/a&gt;
+  &lt;a href=<span class="k-txt">"#c"</span>&gt;Contato&lt;/a&gt;
+&lt;/nav&gt;
+</pre></div>
+<div class="lg"><pre>nav {
+  <span class="k-chave">display</span>: <span class="k-chave">flex</span>;
+  <span class="k-chave">gap</span>: <span class="k-num">20</span><span class="k-chave">px</span>;
+  <span class="k-chave">justify-content</span>: <span class="k-chave">center</span>;
+  <span class="k-chave">background</span>: <span class="k-num">#ddeeff</span>;
+  <span class="k-chave">padding</span>: <span class="k-num">12</span><span class="k-chave">px</span>;
+}
+</pre></div>
+<div class="note"><p>Lembrete: O flex vai no pai, e não nos quadros.</p></div>
+<h2 id="l7">Grade com grid</h2>
+<p>Montar linhas e colunas.</p>
+<p>O grid divide o espaço em colunas. Com repeat, você diz quantas, e um fr é uma parte igual do espaço.</p>
+<div class="lg"><pre>&lt;div class=<span class="k-txt">"fotos"</span>&gt;
+  &lt;p&gt;1&lt;/p&gt;&lt;p&gt;2&lt;/p&gt;&lt;p&gt;3&lt;/p&gt;
+  &lt;p&gt;4&lt;/p&gt;&lt;p&gt;5&lt;/p&gt;&lt;p&gt;6&lt;/p&gt;
+&lt;/div&gt;
+</pre></div>
+<div class="lg"><pre>.<span class="k-func">fotos</span> {
+  <span class="k-chave">display</span>: <span class="k-chave">grid</span>;
+  <span class="k-chave">grid-template-columns</span>: <span class="k-func">repeat</span>(<span class="k-num">3</span>, <span class="k-num">1</span>fr);
+  <span class="k-chave">gap</span>: <span class="k-num">8</span><span class="k-chave">px</span>;
+}
+p { <span class="k-chave">background</span>: <span class="k-num">#b3e5fc</span>; <span class="k-chave">padding</span>: <span class="k-num">14</span><span class="k-chave">px</span>; <span class="k-chave">margin</span>: <span class="k-num">0</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: grid-template-columns: repeat(2, 1fr);</p></div>
+<h2 id="l8">Reagir ao mouse</h2>
+<p>Usar hover e transition.</p>
+<p>O hover vale quando o mouse está em cima. A transition faz a mudança acontecer aos poucos. O focus-visible cuida de quem navega pelo teclado.</p>
+<div class="lg"><pre>&lt;button&gt;Passe o mouse&lt;/button&gt;
+</pre></div>
+<div class="lg"><pre>button {
+  <span class="k-chave">background</span>: <span class="k-num">#1565c0</span>;
+  <span class="k-chave">color</span>: <span class="k-chave">white</span>;
+  <span class="k-chave">padding</span>: <span class="k-num">14</span><span class="k-chave">px</span> <span class="k-num">22</span><span class="k-chave">px</span>;
+  <span class="k-chave">border</span>: <span class="k-num">0</span>;
+  <span class="k-chave">border-radius</span>: <span class="k-num">20</span><span class="k-chave">px</span>;
+  <span class="k-chave">transition</span>: <span class="k-chave">background</span> <span class="k-num">0.3</span><span class="k-chave">s</span>;
+}
+button:hover { <span class="k-chave">background</span>: <span class="k-num">#0d3c73</span>; }
+</pre></div>
+<div class="note"><p>Lembrete: button:hover { background: darkgreen; }</p></div>
+<h2 id="l9">Celular e computador</h2>
+<p>Adaptar com media.</p>
+<p>A regra media vale só em certos tamanhos de tela. Comece pelo celular, com uma coluna, e acrescente colunas quando houver espaço.</p>
+<div class="lg"><pre>.<span class="k-func">cartoes</span> { <span class="k-chave">display</span>: <span class="k-chave">grid</span>; <span class="k-chave">gap</span>: <span class="k-num">12</span><span class="k-chave">px</span>; }
+
+@<span class="k-chave">media</span> (min-width: 700px) {
+  .<span class="k-func">cartoes</span> { <span class="k-chave">grid-template-columns</span>: <span class="k-num">1</span>fr <span class="k-num">1</span>fr <span class="k-num">1</span>fr; }
+}
+</pre></div>
+<p>Teste estreitando a janela. O texto precisa caber sem rolar para o lado, e os botões precisam ser fáceis de tocar com o dedo.</p>
+<ul><li>Largura de celular: uma coluna</li><li>Botões com pelo menos 44 pixels de altura</li><li>Nada de rolar para o lado</li></ul>
+<p><strong>O que faz @media (min-width: 700px)?</strong> Aplica o estilo em telas de 700px ou mais. Em telas menores, valem as regras de fora.</p>
+<p><strong>Por que começar pelo celular?</strong> É o caso com menos espaço e muita gente usa. Depois é só acrescentar o que cabe a mais.</p>
+<p><strong>Qual tag não pode faltar para o celular mostrar no tamanho certo?</strong> A meta viewport. Ela fica no head: width=device-width, initial-scale=1.</p>
+<h2 id="l10">Desafio: cartão de perfil</h2>
+<p>Juntar tudo em um cartão.</p>
+<p>Um cartão é uma caixa com espaço, cantos redondos e uma sombra leve. Por dentro, tudo alinhado.</p>
+<div class="lg"><pre>&lt;div class=<span class="k-txt">"cartao"</span>&gt;
+  &lt;h2&gt;Leo&lt;/h2&gt;
+  &lt;p&gt;Toca violão&lt;/p&gt;
+&lt;/div&gt;
+</pre></div>
+<div class="lg"><pre>.<span class="k-func">cartao</span> {
+  <span class="k-chave">max-width</span>: <span class="k-num">220</span><span class="k-chave">px</span>;
+  <span class="k-chave">margin</span>: <span class="k-num">10</span><span class="k-chave">px</span> <span class="k-chave">auto</span>;
+  <span class="k-chave">padding</span>: <span class="k-num">20</span><span class="k-chave">px</span>;
+  <span class="k-chave">text-align</span>: <span class="k-chave">center</span>;
+  <span class="k-chave">border-radius</span>: <span class="k-num">16</span><span class="k-chave">px</span>;
+  <span class="k-chave">box-shadow</span>: <span class="k-num">0</span> <span class="k-num">4</span><span class="k-chave">px</span> <span class="k-num">14</span><span class="k-chave">px</span> <span class="k-num">#0003</span>;
+}
+</pre></div>
+<div class="note"><p>Lembrete: Uma regra para body, uma para .cartao, uma para h2 e uma para p.</p></div>

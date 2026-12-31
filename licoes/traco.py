@@ -12,7 +12,7 @@ def _curto(v, f=0):
     else: r = repr(v)
     return r if len(r) <= 30 else r[:28] + '…'
 def _pula(k, v):
-    return k.startswith('__') or inspect.ismodule(v) or inspect.isroutine(v) or inspect.isclass(v) or type(v).__module__.startswith('tkinter') or hasattr(v, 'gi_frame') or hasattr(v, 'write') or type(v).__name__ in ('TypeVar', 'Logger')
+    return k.startswith('__') or inspect.ismodule(v) or inspect.isroutine(v) or inspect.isclass(v) or type(v).__module__.startswith('tkinter') or hasattr(v, 'gi_frame') or hasattr(v, 'write') or type(v).__name__ in ('TypeVar', 'Logger', 'property', 'map', 'filter', 'zip')
 def traca(cod, maxi=16):
     s = _S0 = Sessao('', [])
     P, est = [], {'l': None, 'n': 0}

@@ -1,0 +1,205 @@
+=== Preparar o Swift
+# Conhecer o Swift | Saber onde ele é usado
+A: O Swift é a linguagem dos aplicativos de iPhone, iPad e Mac. A linguagem em si também funciona no Windows e no Linux.
+- Aplicativos para iPhone, iPad, Mac e Apple Watch
+- Programas de terminal no Windows e no Linux
+- Servidores
+A: As telas são feitas com SwiftUI, que só existe nos aparelhos da Apple. Para ver uma tela, você precisa de um Mac com o Xcode ou de um iPad com o Swift Playground.
+- Linguagem Swift: aqui, no seu computador
+- Telas SwiftUI: em um Mac ou iPad
+Q: O que dá para fazer com Swift no Windows? | Aprender a linguagem e criar programas de terminal | Publicar na App Store | Abrir o Xcode | As telas da Apple precisam de um aparelho da Apple.
+Q: Em qual aplicativo do iPad dá para programar em Swift? | Swift Playground | Calculadora | Fotos | Ele é gratuito e já traz lições.
+O: Coloque em ordem. | Aprender a linguagem | Entender as ideias do SwiftUI | Abrir o projeto em um Mac ou iPad | Testar no aparelho
+# Instalar o Swift | Deixar o computador pronto
+W: instala
+A: No Windows, o Swift precisa das ferramentas de C mais mais da Microsoft, que são grandes. Separe um tempo e espaço em disco. No Linux, a instalação é mais simples.
+- Instalar as ferramentas do sistema
+- Instalar o Swift
+- Fechar e abrir o programa
+- Conferir a versão
+# O programa mínimo | Escrever direto no arquivo
+A: Em Swift, as ordens ficam direto no arquivo principal. Não precisa de ponto e vírgula no fim da linha.
+print("Primeira linha")
+print("Segunda linha")
+P: Mostre Meu primeiro Swift; Na linha de baixo, mostre 2027
+D: Número não precisa de aspas.
+M:
+print("Meu primeiro Swift")
+print(2027)
+# Ler os erros do compilador | Achar o que está errado
+A: O compilador diz a linha e o motivo, em inglês. Os mais comuns são mudar um valor fixo, usar um nome que não existe e misturar tipos.
+- cannot assign to value: troque let por var
+- cannot find in scope: o nome não existe
+- cannot convert value: o tipo não combina
+P: O código tem dois erros; Leia o que o compilador diz e conserte; O resultado é Total: 30
+D: Um valor precisa mudar, e um nome está escrito errado.
+I:
+let total = 10
+total += 20
+print("Total: \(totl)")
+M:
+var total = 10
+total += 20
+print("Total: \(total)")
+=== Só do Swift
+# Opcionais | Abrir a caixa com cuidado
+A: Um tipo com interrogação pode estar vazio. O if let abre a caixa só quando há algo dentro, e o guard let sai mais cedo quando não há.
+func saudacao(_ nome: String?) -> String {
+    guard let nome else { return "Olá, visitante" }
+    return "Olá, \(nome)"
+}
+---
+print(saudacao("Ana"))
+print(saudacao(nil))
+P: Crie a função dobro, que recebe um texto e devolve o dobro do número, ou nil se o texto não for número; Mostre o dobro de 21, ou 0; Mostre o dobro de abc, ou 0
+D: Int(texto) já devolve um opcional. Use guard let.
+U: guard let
+M:
+func dobro(_ texto: String) -> Int? {
+    guard let n = Int(texto) else { return nil }
+    return n * 2
+}
+---
+print(dobro("21") ?? 0)
+print(dobro("abc") ?? 0)
+# Struct e class | Copiar ou dividir
+A: Uma struct é copiada quando vai para outra variável. Uma class é dividida: as duas variáveis apontam para o mesmo objeto. Comece sempre com struct.
+struct Ponto { var x = 0 }
+
+class Placar { var gols = 0 }
+---
+var a = Ponto()
+var b = a
+b.x = 9
+print(a.x, b.x)
+let p = Placar()
+let q = p
+q.gols = 3
+print(p.gols, q.gols)
+P: Crie a struct Cor, com o texto nome valendo azul; Copie para outra variável e mude a cópia para verde; Mostre as duas na mesma linha; Crie a class Conta, com saldo 10; Aponte outra constante para ela e mude o saldo para 50; Mostre os dois saldos na mesma linha
+D: print aceita vários valores, separados por vírgula.
+U: struct, class
+M:
+struct Cor { var nome = "azul" }
+
+class Conta { var saldo = 10 }
+---
+let a = Cor()
+var b = a
+b.nome = "verde"
+print(a.nome, b.nome)
+let c = Conta()
+let d = c
+d.saldo = 50
+print(c.saldo, d.saldo)
+# Enum com dados | Guardar algo em cada opção
+A: Em Swift, cada opção do enum pode levar dados junto. O switch separa os casos e pega o que veio dentro.
+enum Resultado {
+    case acerto(pontos: Int)
+    case erro(String)
+}
+---
+let r = Resultado.acerto(pontos: 10)
+switch r {
+case .acerto(let p): print("+\(p)")
+case .erro(let motivo): print(motivo)
+}
+P: Crie o enum Pagamento, com pix, que leva uma chave em texto, e parcelado, que leva o número de vezes; Crie a função descreve, que devolve Pix para ana@x ou Em 3 vezes; Mostre os dois
+D: case pix(String) e case parcelado(Int)
+U: enum, case
+M:
+enum Pagamento {
+    case pix(String)
+    case parcelado(Int)
+}
+
+func descreve(_ p: Pagamento) -> String {
+    switch p {
+    case .pix(let chave): return "Pix para \(chave)"
+    case .parcelado(let n): return "Em \(n) vezes"
+    }
+}
+---
+print(descreve(.pix("ana@x")))
+print(descreve(.parcelado(3)))
+# Closures | Passar um bloco de código
+A: Uma closure é um bloco de código que você guarda ou entrega a uma função. O SwiftUI usa closures em quase tudo: no botão, na lista, na pilha.
+func repete(_ vezes: Int, _ acao: (Int) -> Void) {
+    for i in 1...vezes { acao(i) }
+}
+---
+repete(3) { n in
+    print("volta \(n)")
+}
+P: Crie a função aplica, que recebe uma lista de inteiros e uma closure que transforma um inteiro em outro; Ela mostra o resultado de cada item; Chame com 1, 2 e 3 para triplicar; Chame com 1, 2 e 3 para somar 10
+D: O tipo da closure é (Int) -> Int.
+M:
+func aplica(_ lista: [Int], _ acao: (Int) -> Int) {
+    for n in lista { print(acao(n)) }
+}
+---
+aplica([1, 2, 3]) { $0 * 3 }
+aplica([1, 2, 3]) { $0 + 10 }
+# Pensar em SwiftUI | Entender as telas da Apple
+A: No SwiftUI, a tela é uma struct que descreve as peças. O que muda fica marcado com State. Quando ele muda, a tela se redesenha sozinha.
+struct Contador: View {
+    @State private var n = 0
+    var body: some View {
+        VStack {
+            Text("Cliques: \(n)")
+            Button("Somar") { n += 1 }
+        }
+    }
+}
+A: VStack põe uma peça embaixo da outra, HStack põe lado a lado, e List faz uma lista que rola. Teste este código em um iPad com o Swift Playground ou em um Mac.
+- VStack: uma embaixo da outra
+- HStack: lado a lado
+- List: lista que rola
+Q: O que o @State marca? | O dado que, ao mudar, redesenha a tela | Uma cor | Um arquivo | O SwiftUI observa esse valor.
+Q: Qual peça põe itens lado a lado? | HStack | VStack | Text | O H vem de horizontal.
+Q: Dá para ver esta tela no Windows? | Não, precisa de um aparelho da Apple | Sim, no navegador | Sim, no terminal | O SwiftUI só existe nos sistemas da Apple.
+# Projeto: lista de compras | Fazer um programa inteiro
+A: Junte struct, lista, laço e switch em um programa que conversa com a pessoa.
+struct Item {
+    let nome: String
+    var pego = false
+}
+---
+var itens = [Item(nome: "pão")]
+itens[0].pego = true
+print(itens[0].pego ? "x" : "-", itens[0].nome)
+P: Pergunte o comando até vir sair; add pergunta o nome e guarda; pega pergunta o número e marca; ver mostra cada item assim: 1. [ ] pão, ou [x] quando já foi pego; No fim, mostre Faltam 1, com quantos ainda não foram pegos
+D: enumerated() dá a posição junto com o item.
+E: add;pão;add;leite;pega;1;ver;sair => 1. [x] pão | 2. [ ] leite | Faltam 1
+E: sair => Faltam 0
+M:
+struct Item {
+    let nome: String
+    var pego = false
+}
+
+func pergunta(_ texto: String) -> String {
+    print(texto, terminator: "")
+    return readLine() ?? "sair"
+}
+---
+var itens: [Item] = []
+laco: while true {
+    switch pergunta("Comando? ") {
+    case "add":
+        itens.append(Item(nome: pergunta("Nome? ")))
+    case "pega":
+        if let n = Int(pergunta("Número? ")), itens.indices.contains(n - 1) {
+            itens[n - 1].pego = true
+        }
+    case "ver":
+        for (i, item) in itens.enumerated() {
+            print("\(i + 1). [\(item.pego ? "x" : " ")] \(item.nome)")
+        }
+    case "sair":
+        break laco
+    default:
+        print("Não conheço esse comando")
+    }
+}
+print("Faltam \(itens.filter { !$0.pego }.count)")

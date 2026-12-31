@@ -137,7 +137,7 @@ export default function Documentacao({ p, volta } = {}) {
     abre(a.getAttribute('href').slice(1));
   });
   return {
-    el: moldura({ caminho: [volta ? [volta[2] || 'Voltar', () => vai(volta[0], volta[1])] : ['Início', () => vai('Inicio')], ['Documentação']], acoes: [btTema(), volta && bt('Voltar', () => vai(volta[0], volta[1]), 'forte', 'volta')], area: 'Documentacao', rodape: [h('span', {}, 'Python 3.14 e Git, em português'), h('span', {}, 'Funciona sem internet')], corpo: h('div.docs', {}, h('nav.docs-n', { 'aria-label': 'Páginas da documentação' }, h('label.busca', {}, ic('busca', 17, 2), c), lista), rola) }),
+    el: moldura({ caminho: [volta ? [volta[2] || 'Voltar', () => vai(volta[0], volta[1])] : ['Início', () => vai('Inicio')], ['Documentação']], acoes: [btTema(), volta && bt('Voltar', () => vai(volta[0], volta[1]), 'forte', 'volta')], area: 'Documentacao', rodape: [h('span', {}, 'Python 3.14, Git e as outras linguagens, em português'), h('span', {}, 'Funciona sem internet')], corpo: h('div.docs', {}, h('nav.docs-n', { 'aria-label': 'Páginas da documentação' }, h('label.busca', {}, ic('busca', 17, 2), c), lista), rola) }),
     titulo: 'Documentação',
     async pronta() {
       indice = indice || (await fetch('doc/python/indice.json').then(r => r.json()));

@@ -1,0 +1,139 @@
+<h1>Decidir e repetir em Swift</h1>
+<h2 id="l1">Decidir</h2>
+<p>Usar se e senão.</p>
+<p>O programa faz uma pergunta e escolhe o caminho. Se a condição for verdadeira, segue o primeiro bloco. Se não, segue o outro. As chaves mostram onde cada bloco começa e termina.</p>
+<div class="lg"><pre><span class="k-chave">let</span> idade = <span class="k-num">15</span>
+<span class="k-chave">if</span> idade &gt;= <span class="k-num">18</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Adulto</span><span class="k-txt">"</span>)
+} <span class="k-chave">else</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Menor de idade</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Menor de idade</pre>
+<div class="note"><p>Lembrete: Para comparar se é igual, use dois ou três sinais de igual, conforme a linguagem. Veja a aula de resto.</p></div>
+<h2 id="l2">Várias opções</h2>
+<p>Encadear decisões.</p>
+<p>Quando há mais de dois caminhos, encadeie as perguntas. O programa testa uma de cada vez e para na primeira verdadeira. Por isso a ordem importa.</p>
+<div class="lg"><pre><span class="k-chave">let</span> nota = <span class="k-num">7</span>
+<span class="k-chave">if</span> nota &gt;= <span class="k-num">9</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Ótimo</span><span class="k-txt">"</span>)
+} <span class="k-chave">else</span> <span class="k-chave">if</span> nota &gt;= <span class="k-num">6</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Aprovado</span><span class="k-txt">"</span>)
+} <span class="k-chave">else</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Recuperação</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Aprovado</pre>
+<div class="note"><p>Lembrete: Comece pela maior.</p></div>
+<h2 id="l3">Juntar condições</h2>
+<p>Usar e, ou e não.</p>
+<p>Dois sinais de e comercial querem dizer e: as duas precisam ser verdadeiras. Duas barras em pé querem dizer ou: basta uma. A exclamação inverte a resposta.</p>
+<div class="lg"><pre><span class="k-chave">let</span> idade = <span class="k-num">14</span>
+<span class="k-chave">let</span> comAdulto = <span class="k-chave">true</span>
+<span class="k-func">print</span>(idade &gt;= <span class="k-num">12</span> &amp;&amp; comAdulto)
+<span class="k-func">print</span>(idade &lt; <span class="k-num">5</span> || idade &gt; <span class="k-num">60</span>)
+<span class="k-func">print</span>(!comAdulto)
+</pre></div>
+<p>Mostra:</p>
+<pre>true
+false
+false</pre>
+<div class="note"><p>Lembrete: Junte as duas condições em um if só.</p></div>
+<h2 id="l4">Escolher entre casos</h2>
+<p>Comparar com uma lista de opções.</p>
+<p>Para comparar um valor com várias opções, existe um jeito mais limpo do que muitos ses. Cada caso tem a sua resposta, e há um caminho para todos os outros.</p>
+<div class="lg"><pre><span class="k-chave">let</span> dia = <span class="k-num">6</span>
+<span class="k-chave">switch</span> dia {
+<span class="k-chave">case</span> <span class="k-num">1</span>, <span class="k-num">7</span>: <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">fim de semana</span><span class="k-txt">"</span>)
+<span class="k-chave">case</span> <span class="k-num">6</span>: <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">quase lá</span><span class="k-txt">"</span>)
+<span class="k-chave">default</span>: <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">dia comum</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>quase lá</pre>
+<div class="note"><p>Lembrete: Use o comando da aula, com um caso para cada cor.</p></div>
+<h2 id="l5">Repetir um número de vezes</h2>
+<p>Usar o laço for.</p>
+<p>O laço for repete enquanto conta. Você diz onde começa, onde termina, e uma variável acompanha cada volta.</p>
+<div class="lg"><pre><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">1.</span>..<span class="k-num">3</span> {
+    <span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Volta </span><span class="k-txt">\(</span>i<span class="k-txt">)</span><span class="k-txt">"</span>)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Volta 1
+Volta 2
+Volta 3</pre>
+<div class="note"><p>Lembrete: Dentro do laço, multiplique 7 pela variável que conta.</p></div>
+<h2 id="l6">Repetir enquanto</h2>
+<p>Usar o laço while.</p>
+<p>O while repete enquanto a condição for verdadeira. Algo dentro dele precisa mudar, senão o programa nunca termina.</p>
+<div class="lg"><pre><span class="k-chave">var</span> n = <span class="k-num">3</span>
+<span class="k-chave">while</span> n &gt; <span class="k-num">0</span> {
+    <span class="k-func">print</span>(n)
+    n -= <span class="k-num">1</span>
+}
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Já!</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>3
+2
+1
+Já!</pre>
+<div class="note"><p>Lembrete: A divisão inteira por 2 faz 100 virar 50, e 25 virar 12.</p></div>
+<h2 id="l7">Parar e pular</h2>
+<p>Usar break e continue.</p>
+<p>O break sai do laço na hora. O continue pula só aquela volta e segue para a próxima.</p>
+<div class="lg"><pre><span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">1.</span>..<span class="k-num">9</span> {
+    <span class="k-chave">if</span> i == <span class="k-num">2</span> { <span class="k-chave">continue</span> }
+    <span class="k-chave">if</span> i == <span class="k-num">5</span> { <span class="k-chave">break</span> }
+    <span class="k-func">print</span>(i)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>1
+3
+4</pre>
+<div class="note"><p>Lembrete: Múltiplo de 3 tem resto zero na divisão por 3.</p></div>
+<h2 id="l8">Somar aos poucos</h2>
+<p>Usar um acumulador.</p>
+<p>Um acumulador começa em zero, fora do laço, e recebe um pouco a cada volta. O sinal de mais com igual soma no próprio valor.</p>
+<div class="lg"><pre><span class="k-chave">var</span> soma = <span class="k-num">0</span>
+<span class="k-chave">for</span> i <span class="k-chave">in</span> <span class="k-num">1.</span>..<span class="k-num">4</span> {
+    soma += i
+}
+<span class="k-func">print</span>(soma)
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: Dois acumuladores: um soma o número, e o outro soma 1.</p></div>
+<h2 id="l9">Laço dentro de laço</h2>
+<p>Desenhar com repetições.</p>
+<p>Um laço pode ficar dentro de outro. Para cada volta do de fora, o de dentro dá todas as suas voltas. É assim que se percorre uma tabela.</p>
+<div class="lg"><pre><span class="k-chave">for</span> <span class="k-chave">_</span> <span class="k-chave">in</span> <span class="k-num">1.</span>..<span class="k-num">2</span> {
+    <span class="k-chave">var</span> s = <span class="k-txt">"</span><span class="k-txt">"</span>
+    <span class="k-chave">for</span> <span class="k-chave">_</span> <span class="k-chave">in</span> <span class="k-num">1.</span>..<span class="k-num">4</span> {
+        s += <span class="k-txt">"</span><span class="k-txt">*</span><span class="k-txt">"</span>
+    }
+    <span class="k-func">print</span>(s)
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>****
+****</pre>
+<div class="note"><p>Lembrete: O laço de dentro vai de 1 até o número da linha.</p></div>
+<h2 id="l10">Desafio: adivinhe o número</h2>
+<p>Repetir até acertar.</p>
+<p>O jogo pergunta até a pessoa acertar e dá uma dica a cada erro. O laço sem fim com um break no acerto resolve bem.</p>
+<div class="lg"><pre><span class="k-chave">let</span> segredo = <span class="k-num">7</span>
+<span class="k-chave">var</span> palpite = <span class="k-num">0</span>
+<span class="k-chave">while</span> <span class="k-chave">true</span> {
+    palpite += <span class="k-num">7</span>
+    <span class="k-chave">if</span> palpite == segredo { <span class="k-chave">break</span> }
+}
+<span class="k-func">print</span>(<span class="k-txt">"</span><span class="k-txt">Acertou!</span><span class="k-txt">"</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>Acertou!</pre>
+<div class="note"><p>Lembrete: Um contador soma 1 a cada palpite.</p></div>

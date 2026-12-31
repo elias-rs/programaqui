@@ -1,0 +1,28 @@
+<h1>Preparar o Rust</h1>
+<h2 id="l1">Conhecer o Rust</h2>
+<p>Saber onde ele é usado.</p>
+<p>O Rust faz programas rápidos e seguros. Este programa que você está usando foi feito em Rust. Ele também está em navegadores, jogos e sistemas operacionais.</p>
+<ul><li>Programas de computador</li><li>Ferramentas de terminal</li><li>Partes do Windows, do Linux e do Android</li></ul>
+<p>O compilador do Rust é exigente: ele recusa código que poderia falhar com a memória. No começo parece bravo, mas as mensagens dele ensinam o conserto.</p>
+<ul><li>rustc: compila um arquivo</li><li>cargo: cuida de projetos e bibliotecas</li><li>rustup: instala e atualiza</li></ul>
+<p><strong>Qual ferramenta cria e compila projetos em Rust?</strong> cargo. O cargo também baixa bibliotecas e roda os testes.</p>
+<p><strong>O compilador recusou o seu código. O que fazer?</strong> Ler a mensagem: ela costuma mostrar o conserto. Procure a linha que começa com help.</p>
+<h2 id="l2">Instalar o Rust</h2>
+<p>Deixar o computador pronto.</p>
+<p>O rustup instala o compilador e o cargo. No Windows, o Rust precisa também de um ligador, a peça que monta o executável. Os passos mostram o jeito mais leve.</p>
+<ul><li>Instalar o rustup</li><li>Fechar e abrir o programa</li><li>Conferir a versão</li></ul>
+<h2 id="l3">O programa mínimo</h2>
+<p>Entender o main.</p>
+<p>O programa começa na função main. O print tem uma exclamação porque é uma macro, um tipo especial de ordem. Cada linha termina com ponto e vírgula.</p>
+<div class="lg"><pre><span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Primeira linha</span><span class="k-txt">"</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Segunda linha</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Primeira linha
+Segunda linha</pre>
+<div class="note"><p>Lembrete: Todo println! precisa de um texto entre aspas. O número pode ficar dentro dele.</p></div>
+<h2 id="l4">Ler os erros do compilador</h2>
+<p>Achar o que está errado.</p>
+<p>O erro mostra a linha, aponta o lugar com uma seta e sugere o conserto. Os mais comuns são mudar um valor fixo e usar um nome que não existe.</p>
+<ul><li>cannot assign twice to immutable variable: falta mut</li><li>cannot find value: o nome não existe</li><li>mismatched types: o tipo não combina</li></ul>
+<div class="note"><p>Lembrete: Um valor precisa mudar, e um nome está escrito errado.</p></div>

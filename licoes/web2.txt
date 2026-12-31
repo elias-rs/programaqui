@@ -1,0 +1,400 @@
+=== Página viva
+# Achar e mudar | Mexer no texto da página
+A: O JavaScript acha um elemento com querySelector, usando o mesmo jeito de escolher do CSS. O textContent muda o texto.
+@html
+<h1>Antes</h1>
+<p id="recado">...</p>
+@js
+document.querySelector("h1").textContent = "Depois";
+const p = document.querySelector("#recado");
+p.textContent = "Mudei pelo código";
+P: Com JavaScript, mude o h1 para Bem-vinda, Ana; Mude o elemento de id pontos para 100
+D: Um id começa com sustenido no querySelector.
+U: querySelector
+I:
+@html
+<h1>Olá</h1>
+<p>Pontos: <span id="pontos">0</span></p>
+M:
+@html
+<h1>Olá</h1>
+<p>Pontos: <span id="pontos">0</span></p>
+@js
+document.querySelector("h1").textContent = "Bem-vinda, Ana";
+document.querySelector("#pontos").textContent = 100;
+# Reagir ao clique | Usar addEventListener
+A: O addEventListener fica esperando um acontecimento. Quando ele chega, a função roda. O mais comum é o click.
+@html
+<button>Somar</button>
+<p>0</p>
+@js
+let n = 0;
+document.querySelector("button").addEventListener("click", () => {
+  n++;
+  document.querySelector("p").textContent = n;
+});
+P: O botão de id mais soma 1; O botão de id zera volta para 0; O texto de id n mostra o número
+D: Um addEventListener para cada botão.
+U: addEventListener
+T: clica #mais;clica #mais;clica #zera;clica #mais
+I:
+@html
+<p id="n">0</p>
+<button id="mais">Somar</button>
+<button id="zera">Zerar</button>
+M:
+@html
+<p id="n">0</p>
+<button id="mais">Somar</button>
+<button id="zera">Zerar</button>
+@js
+let n = 0;
+const texto = document.querySelector("#n");
+document.querySelector("#mais").addEventListener("click", () => {
+  n++;
+  texto.textContent = n;
+});
+document.querySelector("#zera").addEventListener("click", () => {
+  n = 0;
+  texto.textContent = n;
+});
+# Ler o que foi digitado | Usar value
+A: O value de uma caixa é o texto que está nela. Ele vem sempre como texto, então transforme com Number antes de fazer conta.
+@html
+<input value="Ana">
+<button>Cumprimentar</button>
+<p></p>
+@js
+document.querySelector("button").addEventListener("click", () => {
+  const nome = document.querySelector("input").value;
+  document.querySelector("p").textContent = `Oi, ${nome}!`;
+});
+P: No clique, mostre no parágrafo a soma das duas caixas; Se alguma não for número, mostre Digite dois números
+D: Number.isNaN(a + b) descobre se algo não é número.
+U: value
+T: digita #a 4;digita #b 6;clica button;digita #b x;clica button
+I:
+@html
+<input id="a">
+<input id="b">
+<button>Somar</button>
+<p></p>
+M:
+@html
+<input id="a">
+<input id="b">
+<button>Somar</button>
+<p></p>
+@js
+document.querySelector("button").addEventListener("click", () => {
+  const a = Number(document.querySelector("#a").value);
+  const b = Number(document.querySelector("#b").value);
+  const r = document.querySelector("p");
+  r.textContent = Number.isNaN(a + b) ? "Digite dois números" : a + b;
+});
+# Mudar a aparência | Ligar e desligar classes
+A: Deixe as cores no CSS e, pelo JavaScript, só ligue ou desligue uma classe. O toggle troca: se tem, tira; se não tem, põe.
+@html
+<button>Trocar tema</button>
+<p>Bom dia</p>
+@css
+.escuro { background: #1b2230; color: white; }
+@js
+document.querySelector("button").addEventListener("click", () => {
+  document.body.classList.toggle("escuro");
+});
+P: No clique, ligue ou desligue a classe aceso na div de id lampada
+D: classList.toggle("aceso")
+U: toggle
+T: clica button;clica button;clica button
+V: #lampada background-color
+I:
+@html
+<div id="lampada">💡</div>
+<button>Interruptor</button>
+@css
+#lampada { background: gray; padding: 20px; }
+#lampada.aceso { background: gold; }
+M:
+@html
+<div id="lampada">💡</div>
+<button>Interruptor</button>
+@css
+#lampada { background: gray; padding: 20px; }
+#lampada.aceso { background: gold; }
+@js
+document.querySelector("button").addEventListener("click", () => {
+  document.querySelector("#lampada").classList.toggle("aceso");
+});
+# Criar elementos | Montar a página a partir de uma lista
+A: O createElement cria um elemento, e o append põe dentro de outro. Com um laço, uma lista de dados vira uma lista na tela.
+@html
+<ul></ul>
+@js
+const lista = document.querySelector("ul");
+for (const f of ["uva", "caju", "manga"]) {
+  const li = document.createElement("li");
+  li.textContent = f;
+  lista.append(li);
+}
+P: Para cada produto da lista, crie um li com o texto pão: R$ 2; Ponha todos no ol; Mude o parágrafo para 3 produtos, com a quantidade certa
+D: Crie, escreva o texto e só depois ponha na lista.
+U: createElement, append
+I:
+@html
+<ol></ol>
+<p></p>
+@js
+const produtos = [
+  { nome: "pão", preco: 2 },
+  { nome: "leite", preco: 6 },
+  { nome: "café", preco: 18 },
+];
+M:
+@html
+<ol></ol>
+<p></p>
+@js
+const produtos = [
+  { nome: "pão", preco: 2 },
+  { nome: "leite", preco: 6 },
+  { nome: "café", preco: 18 },
+];
+const lista = document.querySelector("ol");
+for (const p of produtos) {
+  const li = document.createElement("li");
+  li.textContent = `${p.nome}: R$ ${p.preco}`;
+  lista.append(li);
+}
+document.querySelector("p").textContent = `${produtos.length} produtos`;
+# Teclado | Reagir a uma tecla
+A: O keydown acontece quando uma tecla é apertada, e o key diz qual foi. No formulário, o submit cuida do Enter e do botão de uma vez. O preventDefault impede a página de recarregar.
+@html
+<form><input value="Oi"><button>Mandar</button></form>
+<p></p>
+@js
+document.querySelector("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const t = document.querySelector("input").value;
+  document.querySelector("p").textContent = t;
+});
+P: A seta para cima, ArrowUp, soma 1 no texto; A seta para baixo, ArrowDown, tira 1; A tecla 0 volta para 0
+D: Ponha o keydown no document e compare e.key.
+U: keydown
+T: tecla ArrowUp;tecla ArrowUp;tecla ArrowDown;tecla ArrowUp;tecla 0;tecla ArrowDown
+I:
+@html
+<p id="n">0</p>
+M:
+@html
+<p id="n">0</p>
+@js
+let n = 0;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowUp") n++;
+  if (e.key === "ArrowDown") n--;
+  if (e.key === "0") n = 0;
+  document.querySelector("#n").textContent = n;
+});
+# Tempo | Fazer algo daqui a pouco
+A: O setTimeout espera e faz uma vez. O setInterval repete, até você parar com clearInterval. O tempo é em milissegundos.
+@html
+<h1>5</h1>
+@js
+let n = 5;
+const relogio = setInterval(() => {
+  n--;
+  document.querySelector("h1").textContent = n || "Já!";
+  if (n === 0) clearInterval(relogio);
+}, 1000);
+P: O h1 começa em 3; A cada 100 milissegundos, diminui 1; Quando chegar a zero, mostre Fogo! e pare
+D: Guarde o que o setInterval devolve, para poder parar.
+U: setInterval, clearInterval
+T: espera 160;espera 400
+I:
+@html
+<h1>3</h1>
+M:
+@html
+<h1>3</h1>
+@js
+let n = 3;
+const relogio = setInterval(() => {
+  n--;
+  document.querySelector("h1").textContent = n === 0 ? "Fogo!" : n;
+  if (n === 0) clearInterval(relogio);
+}, 100);
+# Guardar no navegador | Lembrar com localStorage
+A: O localStorage guarda textos no navegador, e eles continuam lá depois de fechar a página. Para guardar listas e objetos, transforme em texto com JSON.
+@html
+<p></p>
+@js
+localStorage.setItem("nome", "Ana");
+localStorage.setItem("notas", JSON.stringify([8, 9]));
+const notas = JSON.parse(localStorage.getItem("notas"));
+document.querySelector("p").textContent =
+  localStorage.getItem("nome") + " " + notas[1];
+P: No clique em Guardar, grave o que está na caixa com a chave recado; No clique em Ver, mostre no parágrafo o que está guardado, ou Nada guardado
+D: getItem devolve null quando a chave não existe. Use ?? para o reserva.
+U: localStorage
+T: clica #ver;digita input Comprar pão;clica #guardar;digita input x;clica #ver
+I:
+@html
+<input>
+<button id="guardar">Guardar</button>
+<button id="ver">Ver</button>
+<p></p>
+M:
+@html
+<input>
+<button id="guardar">Guardar</button>
+<button id="ver">Ver</button>
+<p></p>
+@js
+document.querySelector("#guardar").addEventListener("click", () => {
+  localStorage.setItem("recado", document.querySelector("input").value);
+});
+document.querySelector("#ver").addEventListener("click", () => {
+  document.querySelector("p").textContent =
+    localStorage.getItem("recado") ?? "Nada guardado";
+});
+# Buscar dados | Entender fetch e await
+A: O fetch busca dados em outro endereço. Como demora, usamos await para esperar a resposta sem travar a página. Aqui no programa não há internet, então veja a ideia.
+@js
+async function carrega() {
+  const r = await fetch("https://exemplo.com/clima.json");
+  if (!r.ok) throw new Error("Não deu certo");
+  const dados = await r.json();
+  return dados.temperatura;
+}
+A: Sempre pense no que mostrar enquanto espera e no que mostrar se falhar. A pessoa precisa saber o que está acontecendo.
+- Esperando: mostre Carregando
+- Deu certo: mostre os dados
+- Falhou: diga o que fazer
+Q: O que o await faz? | Espera a resposta sem travar a página | Fecha a página | Repete para sempre | O resto da página continua funcionando.
+Q: O que o json() faz? | Transforma a resposta em objetos | Desenha a página | Apaga os dados | O texto que chegou vira dados para usar no código.
+Q: A busca falhou. O que mostrar? | Uma mensagem com o que a pessoa pode fazer | Nada | Uma página em branco | Por exemplo: não consegui carregar, tente de novo.
+# Desafio: lista de tarefas | Um aplicativo na página
+A: Guarde as tarefas em uma lista no código. Uma função mostra tudo de novo a cada mudança. É a mesma ideia dos grandes aplicativos.
+@html
+<ul></ul>
+@js
+const tarefas = [{ texto: "Ler", feita: true }];
+const li = document.createElement("li");
+li.textContent = (tarefas[0].feita ? "✓ " : "○ ") + tarefas[0].texto;
+document.querySelector("ul").append(li);
+P: No envio do formulário, ponha uma tarefa nova na lista, com ○ na frente, e limpe a caixa; Caixa vazia não faz nada; Clicar em uma tarefa troca ○ por ✓ e de volta; O parágrafo mostra 1 de 2 feitas, com os números certos
+D: Uma função mostra() limpa o ul com replaceChildren() e cria tudo de novo.
+T: digita input Ler;clica button;digita input Correr;clica button;clica button;clica li:nth-child(2);clica li:nth-child(1);clica li:nth-child(1)
+I:
+@html
+<form><input><button>Pôr</button></form>
+<ul></ul>
+<p>0 de 0 feitas</p>
+M:
+@html
+<form><input><button>Pôr</button></form>
+<ul></ul>
+<p>0 de 0 feitas</p>
+@js
+const tarefas = [];
+const caixa = document.querySelector("input");
+
+function mostra() {
+  const ul = document.querySelector("ul");
+  ul.replaceChildren();
+  for (const t of tarefas) {
+    const li = document.createElement("li");
+    li.textContent = (t.feita ? "✓ " : "○ ") + t.texto;
+    li.addEventListener("click", () => {
+      t.feita = !t.feita;
+      mostra();
+    });
+    ul.append(li);
+  }
+  const feitas = tarefas.filter((t) => t.feita).length;
+  document.querySelector("p").textContent = `${feitas} de ${tarefas.length} feitas`;
+}
+
+document.querySelector("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!caixa.value.trim()) return;
+  tarefas.push({ texto: caixa.value.trim(), feita: false });
+  caixa.value = "";
+  mostra();
+});
+=== Fora do navegador, com Node.js
+# Conhecer o Node.js | JavaScript no computador
+A: O Node roda JavaScript fora do navegador. Com ele se fazem ferramentas, servidores de sites e aplicativos de computador.
+- Navegador: páginas, cliques e telas
+- Node: arquivos, servidores e ferramentas
+A: Junto com o Node vem o npm, que baixa bibliotecas. O arquivo package ponto json guarda o nome do projeto e a lista delas.
+- npm init: cria o package.json
+- npm install nome: baixa uma biblioteca
+- node arquivo.js: executa
+Q: O que o Node permite? | Rodar JavaScript fora do navegador | Desenhar imagens | Trocar o sistema | Ele usa o mesmo motor do Chrome.
+Q: Onde fica a lista de bibliotecas do projeto? | No package.json | No index.html | No estilo.css | Com npm install, tudo o que está nele é baixado.
+Q: No Node, existe document.querySelector? | Não, porque não há página | Sim, igual | Só no Windows | O document pertence ao navegador.
+# Instalar o Node.js | Deixar o computador pronto
+W: instala
+A: Vamos instalar a versão LTS do Node, a que recebe correções por mais tempo. Ela é gratuita e já traz o npm.
+- Instalar o Node.js LTS
+- Fechar e abrir o programa
+- Conferir a versão
+# Primeiro programa no Node | Mostrar e ler do terminal
+L: node
+A: No Node, o console mostra no terminal. O process guarda informações do programa, como a versão e o sistema.
+console.log("Oi do Node");
+console.log(typeof process.version);
+P: Mostre Rodando fora do navegador; Mostre o tipo de document, que deve ser undefined
+D: typeof document não dá erro, mesmo que ele não exista.
+M:
+console.log("Rodando fora do navegador");
+console.log(typeof document);
+# Arquivos no Node | Gravar e ler
+L: node
+A: O módulo fs lê e grava arquivos. O import traz as funções que você vai usar.
+import { writeFileSync, readFileSync } from "node:fs";
+
+writeFileSync("nota.txt", "um\ndois");
+const linhas = readFileSync("nota.txt", "utf8").split("\n");
+console.log(linhas.length);
+P: Grave em lista.txt as linhas pão, leite e café; Leia de volta; Mostre cada linha com um traço na frente, assim: - pão
+D: Junte com join("\n") para gravar e separe com split("\n") para ler.
+U: writeFileSync, readFileSync
+M:
+import { writeFileSync, readFileSync } from "node:fs";
+
+writeFileSync("lista.txt", ["pão", "leite", "café"].join("\n"));
+for (const linha of readFileSync("lista.txt", "utf8").split("\n")) {
+  console.log(`- ${linha}`);
+}
+# Projeto: contador de palavras | Uma ferramenta de terminal
+L: node
+A: Uma ferramenta útil faz uma coisa bem feita. Vamos contar as palavras de um arquivo e mostrar as que mais aparecem.
+const palavras = "o mar e o rio".split(" ");
+const conta = new Map();
+for (const p of palavras) {
+  conta.set(p, (conta.get(p) ?? 0) + 1);
+}
+console.log(conta.get("o"));
+P: Leia o arquivo texto.txt, que já está na pasta; Separe as palavras, sem ligar para maiúsculas; Mostre Total: e a quantidade; Mostre as três que mais aparecem, da maior para a menor, assim: mar 3
+D: toLowerCase, split(/\s+/), Map e sort com b[1] - a[1].
+F: texto.txt
+O mar encontra o rio
+e o rio vira mar
+mas o mar fica
+M:
+import { readFileSync } from "node:fs";
+
+const texto = readFileSync("texto.txt", "utf8").toLowerCase().trim();
+const palavras = texto.split(/\s+/);
+const conta = new Map();
+for (const p of palavras) {
+  conta.set(p, (conta.get(p) ?? 0) + 1);
+}
+console.log("Total:", palavras.length);
+const ordem = [...conta].sort((a, b) => b[1] - a[1]).slice(0, 3);
+for (const [p, n] of ordem) {
+  console.log(p, n);
+}

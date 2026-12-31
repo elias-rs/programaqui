@@ -5,6 +5,7 @@ import { pinta } from './cores.js';
 import { janela } from './janela.js';
 import { roda } from './python.js';
 import { prepara } from './git.js';
+import { caixa } from './caixa.js';
 import { historia, github } from './grafo.js';
 
 const passos = (L, ruim) => {
@@ -169,5 +170,25 @@ const terminal = (prep, C) => {
     }
   };
 };
-const TIPOS = { passos, maquina, luz, codigo, janela: comJanela, terminal, fluxo, robo };
+// Código das outras linguagens e o que ele mostra
+const prog = (L, S, l) => {
+  const el = h('div.c-codigo.c-prog', {}, h('div.cod', {}, L.map((t, i) => h('div.ln', {}, h('span.num', {}, i + 1), h('span', {}, pinta(t, l)))))),
+    sai = h('pre.sai', { 'aria-label': 'Saída' }),
+    tem = S.length > 0;
+  if (tem) el.append(h('div.lado', {}, sai));
+  return { el, n: tem ? S.length + 1 : 1, vai: i => tem && (sai.textContent = S.slice(0, i).join('\n') || '\u200b') };
+};
+// Os arquivos de uma página e, ao lado, a página funcionando
+const pagina = P => {
+  const lugar = h('div.c-pag'),
+    el = h('div.c-codigo.c-prog.c-web', {}, h('div.cod', {}, Object.entries(P).map(([k, t]) => [Object.keys(P).length > 1 && h('div.arq-n', {}, { html: 'index.html', css: 'estilo.css', js: 'programa.js' }[k]), t.split('\n').map(x => h('div.ln', {}, h('span', {}, pinta(x, k) )))])), lugar);
+  let c = null;
+  return {
+    el,
+    n: 1,
+    vai: () => (c = c || caixa({ ...P, vivo: true }, { em: lugar })),
+    sai: () => (c && c.fecha(), (c = null))
+  };
+};
+const TIPOS = { prog, pagina, passos, maquina, luz, codigo, janela: comJanela, terminal, fluxo, robo };
 export const cena = ([k, ...a]) => TIPOS[k](...a);

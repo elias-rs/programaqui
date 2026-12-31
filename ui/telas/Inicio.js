@@ -12,7 +12,7 @@ export const proxima = j => {
 const feitas = c => c.L.filter(l => feita(l.n)).length;
 export const abreLicao = n => {
   D.onde = n;
-  vai({ codigo: 'Codigo', git: 'Git' }[licao(n).tipo] || 'Licao', { n });
+  vai({ codigo: 'Codigo', git: 'Git', programa: 'Programa', pagina: 'Programa', instala: 'Instala' }[licao(n).tipo] || 'Licao', { n });
 };
 export default function Inicio() {
   const p = proxima(),
@@ -26,7 +26,7 @@ export default function Inicio() {
       'section.larga',
       {},
       h('h1', {}, 'Escolha uma jornada'),
-      h('p.sub', {}, 'Da lógica ao primeiro jogo, com código de verdade desde o começo.'),
+      h('p.sub', {}, 'Com código de verdade desde o começo. Python, Git e Web já vêm prontos para usar.'),
       h(
         'div.jornadas',
         {},
@@ -42,7 +42,7 @@ export default function Inicio() {
       {},
       h('section', {}, h('h2.rot', {}, alguma ? 'Continuar' : 'Começar'), h('button.cont', { onclick: () => abreLicao(p.n) }, h('b', {}, p.t), h('span', {}, `${c.nome}, lição ${p.i} de ${c.L.length}`), h('span.barra', {}, h('i', { estilo: `width:${(f / c.L.length) * 100}%` })))),
       h('section', {}, h('h2.rot', {}, 'Para crianças'), h('p', {}, 'Um robô, uma bandeira e as primeiras ordens. Sem precisar ler código.'), bt('Abrir o Infantil', () => vai('Infantil'), '', 'crianca')),
-      h('section', {}, h('h2.rot', {}, 'Documentação'), h('p', {}, 'A documentação oficial do Python em português e um guia de Git, sem internet.'), bt('Abrir a documentação', () => vai('Documentacao'), '', 'doc')),
+      h('section', {}, h('h2.rot', {}, 'Documentação'), h('p', {}, 'A documentação oficial do Python em português e guias de cada linguagem, sem internet.'), bt('Abrir a documentação', () => vai('Documentacao'), '', 'doc')),
       h('section', {}, h('h2.rot', {}, 'Atalhos'), h('dl.atalhos', {}, [['F5', 'Executar o código'], ['F1', 'Abrir a documentação'], ['Ctrl P', 'Ver as lições'], ['Ctrl K', 'Trocar o tema'], ['Ctrl +', 'Aumentar a interface'], ['F8', 'Ligar ou desligar o som']].map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])))
     )
   );

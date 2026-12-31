@@ -1,0 +1,84 @@
+<h1>Só do Java</h1>
+<h2 id="l1">Registros</h2>
+<p>Criar um tipo em uma linha.</p>
+<p>O record cria um tipo que só guarda dados. O construtor, a comparação e o texto para mostrar já vêm prontos.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Ponto</span>(<span class="k-chave">int</span> x, <span class="k-chave">int</span> y) {}
+
+Ponto p = <span class="k-chave">new</span> Ponto(<span class="k-num">3</span>, <span class="k-num">7</span>);
+System.out.println(p);
+System.out.println(p.equals(<span class="k-chave">new</span> Ponto(<span class="k-num">3</span>, <span class="k-num">7</span>)));
+System.out.println(p.x());
+</pre></div>
+<p>Mostra:</p>
+<pre>Ponto[x=3, y=7]
+true
+3</pre>
+<div class="note"><p>Lembrete: Para ler um dado do record, use o nome dele com parênteses.</p></div>
+<h2 id="l2">Listas com stream</h2>
+<p>Resolver em uma sequência.</p>
+<p>O stream passa cada item por uma sequência de etapas: filtrar, transformar, ordenar e, no fim, juntar ou somar.</p>
+<div class="lg"><pre><span class="k-chave">int</span> soma = List.of(<span class="k-num">3</span>, <span class="k-num">8</span>, <span class="k-num">5</span>).stream()
+    .filter(n -&gt; n &gt; <span class="k-num">3</span>)
+    .mapToInt(n -&gt; n)
+    .sum();
+System.out.println(soma);
+</pre></div>
+<p>Mostra:</p>
+<pre>13</pre>
+<div class="note"><p>Lembrete: filter, map com toUpperCase, sorted e collect com Collectors.joining.</p></div>
+<h2 id="l3">Optional</h2>
+<p>Dizer que pode não haver resposta.</p>
+<p>O Optional é uma caixa que pode estar vazia. Quem recebe é obrigado a pensar no caso em que não há nada.</p>
+<div class="lg"><pre>Optional&lt;Integer&gt; r = List.of(<span class="k-num">1</span>, <span class="k-num">9</span>).stream()
+    .filter(n -&gt; n &gt; <span class="k-num">5</span>).findFirst();
+System.out.println(r.isPresent());
+System.out.println(r.orElse(<span class="k-num">0</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>true
+9</pre>
+<div class="note"><p>Lembrete: findFirst devolve um Optional, e orElse dá o valor para o caso vazio.</p></div>
+<h2 id="l4">Herança</h2>
+<p>Aproveitar uma classe pronta.</p>
+<p>Com extends, uma classe recebe tudo da outra e muda só o que for diferente. O super chama a versão da classe mãe.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Bicho</span> {
+    String <span class="k-func">fala</span>() { <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">...</span><span class="k-txt">"</span>; }
+}
+
+<span class="k-chave">class</span> <span class="k-func">Gato</span> <span class="k-chave">extends</span> Bicho {
+    @Override
+    String <span class="k-func">fala</span>() { <span class="k-chave">return</span> <span class="k-txt">"</span><span class="k-txt">miau</span><span class="k-txt">"</span> + <span class="k-chave">super</span>.fala(); }
+}
+
+System.out.println(<span class="k-chave">new</span> Gato().fala());
+</pre></div>
+<p>Mostra:</p>
+<pre>miau...</pre>
+<div class="note"><p>Lembrete: O construtor da filha chama super(salario).</p></div>
+<h2 id="l5">Arquivos</h2>
+<p>Gravar e ler um texto.</p>
+<p>A classe Files lê e grava arquivos. Como o disco pode falhar, o Java pede que você trate esse erro com try e catch.</p>
+<div class="lg"><pre><span class="k-chave">try</span> {
+    Path p = Path.of(<span class="k-txt">"</span><span class="k-txt">nota.txt</span><span class="k-txt">"</span>);
+    Files.writeString(p, <span class="k-txt">"</span><span class="k-txt">um</span><span class="k-txt">\</span><span class="k-txt">ndois</span><span class="k-txt">\</span><span class="k-txt">n</span><span class="k-txt">"</span>);
+    System.out.println(Files.readAllLines(p).size());
+} <span class="k-chave">catch</span> (IOException e) {
+    System.out.println(<span class="k-txt">"</span><span class="k-txt">Falhou</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: Files.writeString grava, e Files.readAllLines devolve uma lista.</p></div>
+<h2 id="l6">Projeto: agenda de tarefas</h2>
+<p>Fazer um programa inteiro.</p>
+<p>Junte tudo: um record para a tarefa, uma lista, um menu que repete e um switch para escolher a ação.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Tarefa</span>(String texto, <span class="k-chave">boolean</span> feita) {}
+
+List&lt;Tarefa&gt; t = <span class="k-chave">new</span> ArrayList&lt;&gt;();
+t.add(<span class="k-chave">new</span> Tarefa(<span class="k-txt">"</span><span class="k-txt">Estudar</span><span class="k-txt">"</span>, <span class="k-chave">false</span>));
+t.set(<span class="k-num">0</span>, <span class="k-chave">new</span> Tarefa(t.get(<span class="k-num">0</span>).texto(), <span class="k-chave">true</span>));
+System.out.println(t.get(<span class="k-num">0</span>).feita() ? <span class="k-txt">"</span><span class="k-txt">feita</span><span class="k-txt">"</span> : <span class="k-txt">"</span><span class="k-txt">falta</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>feita</pre>
+<div class="note"><p>Lembrete: A posição na lista é o número menos um.</p></div>

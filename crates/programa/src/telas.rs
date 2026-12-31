@@ -19,7 +19,11 @@ pub const FALTA: &str = "Confira se o pacote WebKitGTK 4.1 está instalado.";
 
 /// Só código e imagens do próprio programa, sem nenhuma conexão para fora.
 /// O estilo em linha é usado pelas telas para medidas e cores calculadas.
-const REGRAS: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+const REGRAS: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; font-src 'self'; connect-src 'self' ipc:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+
+/// A caixa onde as páginas das lições de Web rodam: código livre, sem rede e sem acesso ao resto.
+pub const CAIXA: &str = "caixa.html";
+const REGRAS_CAIXA: &str = "sandbox allow-scripts allow-forms; default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'";
 
 pub fn nossa(url: &str) -> bool {
     let base = INICIO.trim_end_matches("index.html");
@@ -56,12 +60,21 @@ pub fn entrega(caminho: &str) -> Response<Cow<'static, [u8]>> {
     h.insert(header::CONTENT_TYPE, header::HeaderValue::from_static(tipo));
     h.insert(
         header::CONTENT_SECURITY_POLICY,
-        header::HeaderValue::from_static(REGRAS),
+        header::HeaderValue::from_static(if c == CAIXA { REGRAS_CAIXA } else { REGRAS }),
     );
     h.insert(
         header::X_CONTENT_TYPE_OPTIONS,
         header::HeaderValue::from_static("nosniff"),
     );
+    r
+}
+
+/// Como `entrega`, com a chave desta abertura no lugar do arquivo vazio.
+pub fn entrega_com(caminho: &str, chave: &str) -> Response<Cow<'static, [u8]>> {
+    let mut r = entrega(caminho);
+    if caminho.trim_start_matches('/') == "nucleo/chave.js" {
+        *r.body_mut() = Cow::Owned(format!("export default '{chave}';\n").into_bytes());
+    }
     r
 }
 
@@ -102,6 +115,15 @@ mod testes {
         );
     }
 
+    /// A página de quem estuda não enxerga o programa nem a rede.
+    #[test]
+    fn a_caixa_fica_isolada() {
+        let r = entrega("/caixa.html");
+        let c = r.headers()["content-security-policy"].to_str().unwrap();
+        assert!(c.starts_with("sandbox ") && c.contains("default-src 'none'"));
+        assert!(!c.contains("allow-same-origin") && !c.contains("connect-src"));
+    }
+
     /// As telas não podem depender de nada de fora.
     #[test]
     fn nenhuma_tela_aponta_para_a_internet() {
@@ -117,9 +139,11 @@ mod testes {
                     // As lições de Git mostram endereços como texto; o Git de treino nunca se conecta
                     let t = [
                         "http://www.w3.org/",
-                        "https://github.com/",
+                        "https://github.com",
                         "https://ana.github.io",
                         "https://exemplo.com",
+                        "https://developer.mozilla.org/pt-BR/",
+                        "https://sh.rustup.rs",
                         "'https://'",
                     ]
                     .iter()

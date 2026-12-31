@@ -1,0 +1,94 @@
+<h1>Só do C#</h1>
+<h2 id="l1">Propriedades</h2>
+<p>Proteger um dado com regras.</p>
+<p>Uma propriedade parece uma variável, mas pode ter regras. O get entrega o valor, e o set recebe o novo e decide se aceita.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Termometro</span>
+{
+    <span class="k-chave">private</span> <span class="k-chave">int</span> graus;
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Graus
+    {
+        <span class="k-chave">get</span> =&gt; graus;
+        <span class="k-chave">set</span> =&gt; graus = Math.Max(-<span class="k-num">273</span>, <span class="k-chave">value</span>);
+    }
+}
+
+Termometro t = <span class="k-chave">new</span> Termometro();
+t.Graus = -<span class="k-num">500</span>;
+Console.WriteLine(t.Graus);
+</pre></div>
+<p>Mostra:</p>
+<pre>-273</pre>
+<div class="note"><p>Lembrete: Math.Clamp(value, 0, 10) segura entre os dois limites.</p></div>
+<h2 id="l2">LINQ</h2>
+<p>Perguntar para uma lista.</p>
+<p>O LINQ faz perguntas a uma coleção: quais, quantos, qual o maior, qual a média. Cada pergunta é um método, e você pode encadear várias.</p>
+<div class="lg"><pre><span class="k-chave">int</span>[] n = [<span class="k-num">4</span>, <span class="k-num">9</span>, <span class="k-num">2</span>, <span class="k-num">7</span>];
+Console.WriteLine(n.Max());
+Console.WriteLine(n.Count(x =&gt; x &gt; <span class="k-num">3</span>));
+Console.WriteLine(<span class="k-chave">string</span>.Join(<span class="k-txt">" "</span>, n.OrderBy(x =&gt; x)));
+</pre></div>
+<p>Mostra:</p>
+<pre>9
+3
+2 4 7 9</pre>
+<div class="note"><p>Lembrete: MaxBy(p =&gt; p.Length) acha a mais comprida.</p></div>
+<h2 id="l3">Registros</h2>
+<p>Dados que não mudam.</p>
+<p>O record guarda dados, compara pelo conteúdo e já sabe se mostrar. Com with, você cria uma cópia mudando um detalhe.</p>
+<div class="lg"><pre><span class="k-chave">record</span> <span class="k-func">Pessoa</span>(<span class="k-chave">string</span> Nome, <span class="k-chave">int</span> Idade);
+
+Pessoa a = <span class="k-chave">new</span>(<span class="k-txt">"Ana"</span>, <span class="k-num">12</span>);
+Pessoa b = a <span class="k-chave">with</span> { Idade = <span class="k-num">13</span> };
+Console.WriteLine(b);
+Console.WriteLine(a == <span class="k-chave">new</span> Pessoa(<span class="k-txt">"Ana"</span>, <span class="k-num">12</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>Pessoa { Nome = Ana, Idade = 13 }
+True</pre>
+<div class="note"><p>Lembrete: livro with { Paginas = 150 }</p></div>
+<h2 id="l4">Eventos</h2>
+<p>Avisar quem está esperando.</p>
+<p>Um evento avisa quem se inscreveu. É assim que um botão conta que foi clicado e que um jogo avisa que o jogador perdeu uma vida.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Botao</span>
+{
+    <span class="k-chave">public</span> <span class="k-chave">event</span> Action Clicou;
+    <span class="k-chave">public</span> <span class="k-chave">void</span> <span class="k-func">Clica</span>() =&gt; Clicou?.Invoke();
+}
+
+Botao b = <span class="k-chave">new</span> Botao();
+b.Clicou += () =&gt; Console.WriteLine(<span class="k-txt">"Ouvi o clique"</span>);
+b.Clica();
+b.Clica();
+</pre></div>
+<p>Mostra:</p>
+<pre>Ouvi o clique
+Ouvi o clique</pre>
+<div class="note"><p>Lembrete: O evento que leva um número é Action&lt;int&gt;.</p></div>
+<h2 id="l5">Arquivos</h2>
+<p>Gravar e ler um texto.</p>
+<p>A classe File lê e grava em uma linha. Antes de ler, confira se o arquivo existe.</p>
+<div class="lg"><pre>File.WriteAllText(<span class="k-txt">"nota.txt"</span>, <span class="k-txt">"um\ndois\n"</span>);
+<span class="k-chave">if</span> (File.Exists(<span class="k-txt">"nota.txt"</span>))
+{
+    Console.WriteLine(File.ReadAllLines(<span class="k-txt">"nota.txt"</span>).Length);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: File.WriteAllLines recebe uma lista de linhas.</p></div>
+<h2 id="l6">Projeto: jogo de turnos</h2>
+<p>Fazer um programa inteiro.</p>
+<p>Um combate por turnos junta quase tudo: uma classe para os personagens, um laço, decisões e um fim claro.</p>
+<div class="lg"><pre><span class="k-chave">class</span> <span class="k-func">Heroi</span>(<span class="k-chave">string</span> nome, <span class="k-chave">int</span> vida)
+{
+    <span class="k-chave">public</span> <span class="k-chave">string</span> Nome =&gt; nome;
+    <span class="k-chave">public</span> <span class="k-chave">int</span> Vida { <span class="k-chave">get</span>; <span class="k-chave">set</span>; } = vida;
+}
+
+Heroi h = <span class="k-chave">new</span> Heroi(<span class="k-txt">"Lia"</span>, <span class="k-num">20</span>);
+h.Vida -= <span class="k-num">6</span>;
+Console.WriteLine(<span class="k-txt">$"{h.Nome} {h.Vida}"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Lia 14</pre>
+<div class="note"><p>Lembrete: Se o dragão morrer no seu ataque, ele não ataca.</p></div>

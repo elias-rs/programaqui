@@ -1,0 +1,216 @@
+=== Preparar o Rust
+# Conhecer o Rust | Saber onde ele é usado
+A: O Rust faz programas rápidos e seguros. Este programa que você está usando foi feito em Rust. Ele também está em navegadores, jogos e sistemas operacionais.
+- Programas de computador
+- Ferramentas de terminal
+- Partes do Windows, do Linux e do Android
+A: O compilador do Rust é exigente: ele recusa código que poderia falhar com a memória. No começo parece bravo, mas as mensagens dele ensinam o conserto.
+- rustc: compila um arquivo
+- cargo: cuida de projetos e bibliotecas
+- rustup: instala e atualiza
+Q: Qual ferramenta cria e compila projetos em Rust? | cargo | pip | git | O cargo também baixa bibliotecas e roda os testes.
+Q: O compilador recusou o seu código. O que fazer? | Ler a mensagem: ela costuma mostrar o conserto | Desistir | Reiniciar o computador | Procure a linha que começa com help.
+O: Coloque em ordem. | Instalar o Rust com o rustup | Escrever o código | Compilar | Ler e consertar os avisos | Executar
+# Instalar o Rust | Deixar o computador pronto
+W: instala
+A: O rustup instala o compilador e o cargo. No Windows, o Rust precisa também de um ligador, a peça que monta o executável. Os passos mostram o jeito mais leve.
+- Instalar o rustup
+- Fechar e abrir o programa
+- Conferir a versão
+# O programa mínimo | Entender o main
+A: O programa começa na função main. O print tem uma exclamação porque é uma macro, um tipo especial de ordem. Cada linha termina com ponto e vírgula.
+println!("Primeira linha");
+println!("Segunda linha");
+P: Dentro do main, mostre Meu primeiro Rust; Na linha de baixo, mostre 2027
+D: Todo println! precisa de um texto entre aspas. O número pode ficar dentro dele.
+M:
+println!("Meu primeiro Rust");
+println!("2027");
+# Ler os erros do compilador | Achar o que está errado
+A: O erro mostra a linha, aponta o lugar com uma seta e sugere o conserto. Os mais comuns são mudar um valor fixo e usar um nome que não existe.
+- cannot assign twice to immutable variable: falta mut
+- cannot find value: o nome não existe
+- mismatched types: o tipo não combina
+P: O código tem dois erros; Leia o que o compilador diz e conserte; O resultado é Total: 30
+D: Um valor precisa mudar, e um nome está escrito errado.
+I:
+let total = 10;
+total += 20;
+println!("Total: {}", totl);
+M:
+let mut total = 10;
+total += 20;
+println!("Total: {}", total);
+=== Só do Rust
+# Dono do valor | Entender quem cuida de cada dado
+A: Em Rust, cada valor tem um dono só. Quando você entrega um texto a outra variável, ele muda de dono, e a primeira não pode mais ser usada. O clone faz uma cópia.
+let a = String::from("oi");
+let b = a.clone();
+println!("{a} {b}");
+let c = a;
+println!("{c}");
+P: O código não compila porque o texto mudou de dono; Conserte com clone, para as duas variáveis continuarem valendo; O resultado é Ana e Ana
+D: let copia = nome.clone();
+U: clone
+I:
+let nome = String::from("Ana");
+let copia = nome;
+println!("{nome} e {copia}");
+M:
+let nome = String::from("Ana");
+let copia = nome.clone();
+println!("{nome} e {copia}");
+# Emprestar | Usar sem ficar com o valor
+A: Copiar tudo seria um desperdício. Com o e comercial, você empresta: a função usa o valor, e o dono continua sendo você. Para mudar, empreste com mut.
+fn tamanho(t: &String) -> usize {
+    t.len()
+}
+
+fn grita(t: &mut String) {
+    t.push('!');
+}
+---
+let mut s = String::from("gol");
+println!("{}", tamanho(&s));
+grita(&mut s);
+println!("{s}");
+P: Crie soma, que recebe uma lista emprestada e devolve a soma; Crie dobra, que recebe a lista emprestada para mudar e dobra cada item; Com 1, 2 e 3, mostre a soma, dobre e mostre a soma de novo
+D: for x in l.iter_mut() { *x *= 2; }
+U: &mut
+M:
+fn soma(l: &Vec<i32>) -> i32 {
+    let mut s = 0;
+    for x in l { s += x; }
+    s
+}
+
+fn dobra(l: &mut Vec<i32>) {
+    for x in l.iter_mut() { *x *= 2; }
+}
+---
+let mut n = vec![1, 2, 3];
+println!("{}", soma(&n));
+dobra(&mut n);
+println!("{}", soma(&n));
+# Result e o sinal de interrogação | Passar o erro adiante
+A: Uma função que pode falhar devolve Result: Ok com o valor ou Err com o motivo. O sinal de interrogação passa o erro para quem chamou, sem escrever um match.
+use std::num::ParseIntError;
+
+fn soma(a: &str, b: &str) -> Result<i32, ParseIntError> {
+    let x: i32 = a.parse()?;
+    let y: i32 = b.parse()?;
+    Ok(x + y)
+}
+---
+println!("{:?}", soma("2", "3"));
+println!("{}", soma("2", "x").is_err());
+P: Crie divide, que recebe dois inteiros e devolve Result com o inteiro ou com o texto Não divido por zero; Mostre o resultado de 10 por 2; Mostre a mensagem de erro de 10 por 0
+D: O tipo é Result<i32, String>. Use match para mostrar.
+U: Result, Err
+M:
+fn divide(a: i32, b: i32) -> Result<i32, String> {
+    if b == 0 {
+        return Err(String::from("Não divido por zero"));
+    }
+    Ok(a / b)
+}
+---
+for (a, b) in [(10, 2), (10, 0)] {
+    match divide(a, b) {
+        Ok(r) => println!("{r}"),
+        Err(e) => println!("{e}"),
+    }
+}
+# Enum com dados | Guardar algo em cada opção
+A: Cada opção do enum pode levar dados junto. O match separa os casos, pega o que veio dentro e obriga você a tratar todos.
+enum Forma {
+    Circulo(f64),
+    Quadrado(f64),
+}
+
+fn area(f: &Forma) -> f64 {
+    match f {
+        Forma::Circulo(r) => 3.0 * r * r,
+        Forma::Quadrado(l) => l * l,
+    }
+}
+---
+println!("{}", area(&Forma::Circulo(2.0)));
+println!("{}", area(&Forma::Quadrado(5.0)));
+P: Crie o enum Comando, com Anda, que leva um inteiro, Fala, que leva um texto, e Para; Crie a função faz, que recebe o comando e mostra Andei 3, Disse oi ou Parei; Chame com os três
+D: Fala(String) e String::from("oi")
+U: enum, match
+M:
+enum Comando {
+    Anda(i32),
+    Fala(String),
+    Para,
+}
+
+fn faz(c: Comando) {
+    match c {
+        Comando::Anda(n) => println!("Andei {n}"),
+        Comando::Fala(t) => println!("Disse {t}"),
+        Comando::Para => println!("Parei"),
+    }
+}
+---
+faz(Comando::Anda(3));
+faz(Comando::Fala(String::from("oi")));
+faz(Comando::Para);
+# Projetos com cargo | Organizar, testar e usar bibliotecas
+A: Um arquivo só basta para treinar. Um projeto de verdade usa o cargo, que cria a pasta, compila, roda os testes e baixa bibliotecas.
+- cargo new jogo: cria o projeto
+- cargo run: compila e executa
+- cargo test: roda os testes
+- cargo add rand: acrescenta uma biblioteca
+A: Os testes ficam no próprio arquivo, em funções marcadas com test. O assert confere se dois valores são iguais.
+fn dobro(n: i32) -> i32 { n * 2 }
+
+#[test]
+fn dobra_certo() {
+    assert_eq!(dobro(4), 8);
+}
+Q: Qual comando cria um projeto? | cargo new jogo | rustc new jogo | mkdir cargo | Ele cria a pasta, o Cargo.toml e o src/main.rs.
+Q: Onde ficam as bibliotecas do projeto? | No Cargo.toml | No main.rs | No terminal | O cargo lê esse arquivo e baixa o que falta.
+Q: Como marcar uma função de teste? | Com #[test] em cima dela | Com // teste | Com o nome teste.rs | O cargo test procura essa marca.
+# Projeto: calculadora de comandos | Fazer um programa inteiro
+A: Junte leitura, separação do texto, match e Result em uma calculadora que não cai com entrada errada.
+let linha = "8 + 2";
+let p: Vec<&str> = linha.split_whitespace().collect();
+println!("{} partes", p.len());
+println!("{}", p[1]);
+P: Pergunte uma conta, como 8 + 2, até vir sair; Aceite +, -, * e /; Mostre = 10; Se a conta não tiver três partes ou tiver letra, mostre Não entendi; Divisão por zero mostra Não divido por zero; No fim, mostre Tchau
+D: Uma função calcula devolve Result<i32, String>.
+E: 8 + 2;9 / 0;oi;7 * 6;sair => = 10 | Não divido por zero | Não entendi | = 42 | Tchau
+E: 5 - 9;2 x 3;sair => = -4 | Não entendi | Tchau
+M:
+@@pergunta
+
+fn calcula(linha: &str) -> Result<i32, String> {
+    let ruim = || String::from("Não entendi");
+    let p: Vec<&str> = linha.split_whitespace().collect();
+    if p.len() != 3 {
+        return Err(ruim());
+    }
+    let a: i32 = p[0].parse().map_err(|_| ruim())?;
+    let b: i32 = p[2].parse().map_err(|_| ruim())?;
+    match p[1] {
+        "+" => Ok(a + b),
+        "-" => Ok(a - b),
+        "*" => Ok(a * b),
+        "/" if b == 0 => Err(String::from("Não divido por zero")),
+        "/" => Ok(a / b),
+        _ => Err(ruim()),
+    }
+}
+---
+loop {
+    let linha = pergunta("Conta? ");
+    if linha == "sair" { break; }
+    match calcula(&linha) {
+        Ok(r) => println!("= {r}"),
+        Err(e) => println!("{e}"),
+    }
+}
+println!("Tchau");

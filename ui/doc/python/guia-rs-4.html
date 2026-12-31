@@ -1,0 +1,138 @@
+<h1>Funções e coleções em Rust</h1>
+<h2 id="l1">Criar uma função</h2>
+<p>Dar nome a um grupo de ordens.</p>
+<p>Uma função guarda um grupo de ordens com um nome. Você escreve uma vez e chama quantas vezes quiser. Os valores que ela recebe ficam entre os parênteses.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">saudacao</span>(nome: <span class="k-chave">&amp;</span><span class="k-chave">str</span>) {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Oi, {nome}!</span><span class="k-txt">"</span>);
+}
+
+saudacao(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>);
+saudacao(<span class="k-txt">"</span><span class="k-txt">Leo</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Ana!
+Oi, Leo!</pre>
+<div class="note"><p>Lembrete: São dois valores entre os parênteses, separados por vírgula.</p></div>
+<h2 id="l2">Devolver um resultado</h2>
+<p>Usar a resposta da função.</p>
+<p>Uma função também pode calcular e devolver um valor. Quem chamou recebe a resposta e decide o que fazer com ela.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">dobro</span>(n: <span class="k-chave">i32</span>) -&gt; <span class="k-chave">i32</span> {
+    n * <span class="k-num">2</span>
+}
+
+<span class="k-chave">let</span> r = dobro(<span class="k-num">5</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{r}</span><span class="k-txt">"</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, dobro(r) + <span class="k-num">1</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>10
+21</pre>
+<div class="note"><p>Lembrete: Um if dentro da função escolhe qual devolver.</p></div>
+<h2 id="l3">Listas</h2>
+<p>Guardar vários valores em ordem.</p>
+<p>Uma lista guarda vários valores em ordem. A contagem das posições começa no zero, então a última posição é o tamanho menos um.</p>
+<div class="lg"><pre><span class="k-chave">let</span> cores = <span class="k-func">vec!</span>[<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">verde</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">rosa</span><span class="k-txt">"</span>];
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, cores[<span class="k-num">0</span>]);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, cores.len());
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, cores[cores.len() - <span class="k-num">1</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>azul
+3
+rosa</pre>
+<div class="note"><p>Lembrete: O terceiro está na posição 2.</p></div>
+<h2 id="l4">Acrescentar e tirar</h2>
+<p>Mudar o tamanho da lista.</p>
+<p>A lista pode crescer e diminuir. Você acrescenta no fim, tira de uma posição e troca o valor de outra.</p>
+<div class="lg"><pre><span class="k-chave">let</span> <span class="k-chave">mut</span> fila = <span class="k-func">vec!</span>[<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>];
+fila.push(<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>);
+fila.remove(<span class="k-num">0</span>);
+fila[<span class="k-num">0</span>] = <span class="k-txt">"</span><span class="k-txt">Leo</span><span class="k-txt">"</span>;
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, fila.join(<span class="k-txt">"</span><span class="k-txt">, </span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>Leo, Bia</pre>
+<div class="note"><p>Lembrete: Depois de tirar o primeiro, o leite fica na posição zero.</p></div>
+<h2 id="l5">Percorrer uma lista</h2>
+<p>Visitar cada item.</p>
+<p>Para passar por todos os itens, existe um laço feito para isso. A cada volta, a variável recebe o próximo item, sem precisar de posição.</p>
+<div class="lg"><pre><span class="k-chave">let</span> nomes = <span class="k-func">vec!</span>[<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>];
+<span class="k-chave">for</span> nome <span class="k-chave">in</span> &amp;nomes {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Oi, {nome}</span><span class="k-txt">"</span>);
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi, Ana
+Oi, Rui</pre>
+<div class="note"><p>Lembrete: Uma variável começa em 1 e soma 1 a cada volta.</p></div>
+<h2 id="l6">Soma, maior e menor</h2>
+<p>Tirar conclusões de uma lista.</p>
+<p>Com um laço e uma variável, você soma tudo ou guarda o maior que já apareceu. Comece o maior com o primeiro item, e não com zero.</p>
+<div class="lg"><pre><span class="k-chave">let</span> notas = [<span class="k-num">7</span>, <span class="k-num">9</span>, <span class="k-num">4</span>];
+<span class="k-chave">let</span> <span class="k-chave">mut</span> maior = notas[<span class="k-num">0</span>];
+<span class="k-chave">for</span> n <span class="k-chave">in</span> notas {
+    <span class="k-chave">if</span> n &gt; maior { maior = n; }
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{maior}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>9</pre>
+<div class="note"><p>Lembrete: Dá para fazer os três em um laço só.</p></div>
+<h2 id="l7">Filtrar e transformar</h2>
+<p>Criar uma lista a partir de outra.</p>
+<p>Filtrar é ficar só com os itens que passam em um teste. Transformar é mudar cada item. Você passa uma função pequena, que diz o que fazer com cada um.</p>
+<div class="lg"><pre><span class="k-chave">let</span> n = [<span class="k-num">1</span>, <span class="k-num">2</span>, <span class="k-num">3</span>, <span class="k-num">4</span>];
+<span class="k-chave">let</span> pares: <span class="k-func">Vec</span>&lt;<span class="k-chave">i32</span>&gt; = n.iter()
+    .filter(|x| *x % <span class="k-num">2</span> == <span class="k-num">0</span>)
+    .map(|x| x * <span class="k-num">10</span>)
+    .collect();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, pares[<span class="k-num">0</span>]);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, pares[<span class="k-num">1</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>20
+40</pre>
+<div class="note"><p>Lembrete: Filtre primeiro, transforme depois e percorra a lista nova.</p></div>
+<h2 id="l8">Achar pela chave</h2>
+<p>Usar um dicionário.</p>
+<p>O dicionário, também chamado de mapa, liga uma chave a um valor. Você acha o telefone pelo nome, sem procurar um por um.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::collections::HashMap;
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> idades = HashMap::new();
+idades.insert(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-num">12</span>);
+idades.insert(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>, <span class="k-num">15</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, idades[<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>]);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, idades.contains_key(<span class="k-txt">"</span><span class="k-txt">Bia</span><span class="k-txt">"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>12
+false</pre>
+<div class="note"><p>Lembrete: Usar uma chave que já existe troca o valor.</p></div>
+<h2 id="l9">Contar repetições</h2>
+<p>Usar o dicionário como contador.</p>
+<p>Para contar, some um na chave de cada item. Quando a chave ainda não existe, comece do zero.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::collections::HashMap;
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> votos = HashMap::new();
+<span class="k-chave">for</span> v <span class="k-chave">in</span> [<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">rosa</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>] {
+    *votos.entry(v).or_insert(<span class="k-num">0</span>) += <span class="k-num">1</span>;
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, votos[<span class="k-txt">"</span><span class="k-txt">azul</span><span class="k-txt">"</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: Depois de contar, percorra a lista mar, rio, sol e procure cada chave.</p></div>
+<h2 id="l10">Desafio: notas da turma</h2>
+<p>Juntar função, lista e decisão.</p>
+<p>Uma função recebe a lista e devolve a média. Outra parte percorre os alunos e decide quem passou. Cada pedaço cuida de um assunto.</p>
+<div class="lg"><pre><span class="k-chave">fn</span> <span class="k-func">media</span>(n: <span class="k-chave">&amp;</span>[<span class="k-chave">f64</span>]) -&gt; <span class="k-chave">f64</span> {
+    <span class="k-chave">let</span> <span class="k-chave">mut</span> s = <span class="k-num">0.0</span>;
+    <span class="k-chave">for</span> x <span class="k-chave">in</span> n { s += x; }
+    s / n.len() <span class="k-chave">as</span> <span class="k-chave">f64</span>
+}
+
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, media(&amp;[<span class="k-num">7.0</span>, <span class="k-num">8.5</span>]));
+</pre></div>
+<p>Mostra:</p>
+<pre>7.75</pre>
+<div class="note"><p>Lembrete: Crie também uma função que recebe o nome e as notas e mostra a linha.</p></div>

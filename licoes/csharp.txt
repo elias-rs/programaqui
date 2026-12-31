@@ -1,0 +1,195 @@
+=== Preparar o C#
+# Conhecer o C# | Saber onde ele é usado
+A: O C sharp é a linguagem da plataforma dotnet, da Microsoft. Com ela se fazem programas para Windows, sites, serviços e jogos no Unity e no Godot.
+- Programas para Windows, Linux e Mac
+- Jogos com Unity ou Godot
+- Sites e serviços com ASP.NET
+A: O dotnet é o conjunto de ferramentas: compila, executa, cria projetos e baixa bibliotecas. Uma instalação só traz tudo.
+- dotnet new: cria um projeto
+- dotnet run: compila e executa
+- dotnet build: só compila
+Q: O que o .NET traz? | O compilador e o que o programa precisa para rodar | Só o editor | Um jogo pronto | O SDK tem tudo para criar e executar programas.
+Q: Qual motor de jogos usa C#? | Unity | Paint | Word | O Godot também aceita C#.
+O: Coloque em ordem. | Instalar o SDK do .NET | Criar o projeto | Escrever o código | Executar com dotnet run
+# Instalar o .NET | Deixar o computador pronto
+W: instala
+A: Vamos instalar o SDK do dotnet, que é gratuito. Confira se escolheu SDK, e não Runtime: o Runtime só executa, não compila.
+- Instalar o SDK
+- Fechar e abrir o programa
+- Conferir a versão
+# O programa mínimo | Escrever direto no arquivo
+A: Em C sharp, as ordens podem ficar direto no arquivo, e cada uma termina com ponto e vírgula. As classes que você criar ficam no fim.
+Console.WriteLine("Primeira linha");
+Console.WriteLine("Segunda linha");
+P: Mostre Meu primeiro C#; Na linha de baixo, mostre 2027
+D: Número não precisa de aspas.
+M:
+Console.WriteLine("Meu primeiro C#");
+Console.WriteLine(2027);
+# Ler os erros do compilador | Achar o que está errado
+A: Cada erro tem um código, a linha e o motivo. Os mais comuns são ponto e vírgula esquecido, nome que não existe e tipo que não combina.
+- CS1002: falta ponto e vírgula
+- CS0103: o nome não existe
+- CS0029: o tipo não combina
+P: O código tem três erros; Leia o que o compilador diz e conserte um de cada vez; O resultado é Total: 30
+D: Falta um ponto e vírgula, um nome está errado e um texto está no lugar de um número.
+I:
+int a = 10
+int b = "20";
+Console.WriteLine($"Total: {a + c}");
+M:
+int a = 10;
+int b = 20;
+Console.WriteLine($"Total: {a + b}");
+=== Só do C#
+# Propriedades | Proteger um dado com regras
+A: Uma propriedade parece uma variável, mas pode ter regras. O get entrega o valor, e o set recebe o novo e decide se aceita.
+class Termometro
+{
+    private int graus;
+    public int Graus
+    {
+        get => graus;
+        set => graus = Math.Max(-273, value);
+    }
+}
+---
+Termometro t = new Termometro();
+t.Graus = -500;
+Console.WriteLine(t.Graus);
+P: Crie a classe Volume, com a propriedade Nivel, que só aceita de 0 a 10; Se vier mais, fica 10; se vier menos, fica 0; Ponha 7 e mostre; Ponha 50 e mostre; Ponha -3 e mostre
+D: Math.Clamp(value, 0, 10) segura entre os dois limites.
+U: get, set
+M:
+class Volume
+{
+    private int nivel;
+    public int Nivel
+    {
+        get => nivel;
+        set => nivel = Math.Clamp(value, 0, 10);
+    }
+}
+---
+Volume v = new Volume();
+v.Nivel = 7;
+Console.WriteLine(v.Nivel);
+v.Nivel = 50;
+Console.WriteLine(v.Nivel);
+v.Nivel = -3;
+Console.WriteLine(v.Nivel);
+# LINQ | Perguntar para uma lista
+A: O LINQ faz perguntas a uma coleção: quais, quantos, qual o maior, qual a média. Cada pergunta é um método, e você pode encadear várias.
+int[] n = [4, 9, 2, 7];
+Console.WriteLine(n.Max());
+Console.WriteLine(n.Count(x => x > 3));
+Console.WriteLine(string.Join(" ", n.OrderBy(x => x)));
+P: Com as palavras uva, abacaxi, caju e melancia, mostre quantas têm mais de 4 letras; Mostre a mais comprida; Mostre todas em ordem alfabética, em maiúsculas, separadas por vírgula e espaço
+D: MaxBy(p => p.Length) acha a mais comprida.
+U: Count, OrderBy
+M:
+string[] p = ["uva", "abacaxi", "caju", "melancia"];
+Console.WriteLine(p.Count(x => x.Length > 4));
+Console.WriteLine(p.MaxBy(x => x.Length));
+Console.WriteLine(string.Join(", ", p.OrderBy(x => x).Select(x => x.ToUpper())));
+# Registros | Dados que não mudam
+A: O record guarda dados, compara pelo conteúdo e já sabe se mostrar. Com with, você cria uma cópia mudando um detalhe.
+record Pessoa(string Nome, int Idade);
+---
+Pessoa a = new("Ana", 12);
+Pessoa b = a with { Idade = 13 };
+Console.WriteLine(b);
+Console.WriteLine(a == new Pessoa("Ana", 12));
+P: Crie o record Livro, com Titulo e Paginas; Crie Iracema com 120; Crie uma cópia com 150 páginas; Mostre os dois livros inteiros
+D: livro with { Paginas = 150 }
+U: record, with
+M:
+record Livro(string Titulo, int Paginas);
+---
+Livro a = new("Iracema", 120);
+Livro b = a with { Paginas = 150 };
+Console.WriteLine(a);
+Console.WriteLine(b);
+# Eventos | Avisar quem está esperando
+A: Um evento avisa quem se inscreveu. É assim que um botão conta que foi clicado e que um jogo avisa que o jogador perdeu uma vida.
+class Botao
+{
+    public event Action Clicou;
+    public void Clica() => Clicou?.Invoke();
+}
+---
+Botao b = new Botao();
+b.Clicou += () => Console.WriteLine("Ouvi o clique");
+b.Clica();
+b.Clica();
+P: Crie a classe Jogador, com 3 vidas, o evento Perdeu, que leva as vidas que restam, e o método Machuca, que tira uma vida e avisa; Inscreva uma ação que mostra Vidas: 2; Machuque duas vezes
+D: O evento que leva um número é Action<int>.
+U: event
+M:
+class Jogador
+{
+    int vidas = 3;
+    public event Action<int> Perdeu;
+    public void Machuca()
+    {
+        vidas--;
+        Perdeu?.Invoke(vidas);
+    }
+}
+---
+Jogador j = new Jogador();
+j.Perdeu += v => Console.WriteLine($"Vidas: {v}");
+j.Machuca();
+j.Machuca();
+# Arquivos | Gravar e ler um texto
+A: A classe File lê e grava em uma linha. Antes de ler, confira se o arquivo existe.
+File.WriteAllText("nota.txt", "um\ndois\n");
+if (File.Exists("nota.txt"))
+{
+    Console.WriteLine(File.ReadAllLines("nota.txt").Length);
+}
+P: Grave no arquivo lista.txt as linhas pão, leite e café; Leia de volta e mostre cada linha com um traço na frente, assim: - pão; Mostre se o arquivo outra.txt existe
+D: File.WriteAllLines recebe uma lista de linhas.
+U: File
+M:
+File.WriteAllLines("lista.txt", ["pão", "leite", "café"]);
+foreach (string linha in File.ReadAllLines("lista.txt"))
+{
+    Console.WriteLine($"- {linha}");
+}
+Console.WriteLine(File.Exists("outra.txt"));
+# Projeto: jogo de turnos | Fazer um programa inteiro
+A: Um combate por turnos junta quase tudo: uma classe para os personagens, um laço, decisões e um fim claro.
+class Heroi(string nome, int vida)
+{
+    public string Nome => nome;
+    public int Vida { get; set; } = vida;
+}
+---
+Heroi h = new Heroi("Lia", 20);
+h.Vida -= 6;
+Console.WriteLine($"{h.Nome} {h.Vida}");
+P: O herói tem 20 de vida, e o dragão, 24; Enquanto os dois estiverem vivos, pergunte atacar ou curar; atacar tira 8 do dragão; curar soma 5 ao herói; Depois, se o dragão estiver vivo, ele tira 6 do herói; A cada turno, mostre: Herói 14, Dragão 16; No fim, mostre Você venceu! ou O dragão venceu
+D: Se o dragão morrer no seu ataque, ele não ataca.
+E: atacar;curar;atacar;atacar => Herói 14, Dragão 16 | Herói 13, Dragão 16 | Herói 7, Dragão 8 | Você venceu!
+E: curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar;curar => O dragão venceu
+M:
+class Personagem(int vida)
+{
+    public int Vida { get; private set; } = vida;
+    public bool Vivo => Vida > 0;
+    public void Muda(int n) => Vida = Math.Max(0, Vida + n);
+}
+---
+Personagem heroi = new Personagem(20);
+Personagem dragao = new Personagem(24);
+while (heroi.Vivo && dragao.Vivo)
+{
+    Console.Write("Atacar ou curar? ");
+    string acao = Console.ReadLine();
+    if (acao == "curar") heroi.Muda(5);
+    else dragao.Muda(-8);
+    if (dragao.Vivo) heroi.Muda(-6);
+    Console.WriteLine($"Herói {heroi.Vida}, Dragão {dragao.Vida}");
+}
+Console.WriteLine(heroi.Vivo ? "Você venceu!" : "O dragão venceu");

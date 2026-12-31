@@ -22,7 +22,7 @@ export default function Licao({ n }) {
     errou = false,
     ocupado = false,
     passou = false;
-  const au = aula(n, l.aula, () => abre(1), 'Praticar');
+  const au = aula(l.voz || n, l.aula, () => abre(1), 'Praticar');
   const msg = h('p.msg', { role: 'status' }),
     b = h('button.bt.forte', { onclick: () => age() });
   const anda = () => {

@@ -1,0 +1,49 @@
+<h1>Fora do navegador, com Node.js</h1>
+<h2 id="l1">Conhecer o Node.js</h2>
+<p>JavaScript no computador.</p>
+<p>O Node roda JavaScript fora do navegador. Com ele se fazem ferramentas, servidores de sites e aplicativos de computador.</p>
+<ul><li>Navegador: páginas, cliques e telas</li><li>Node: arquivos, servidores e ferramentas</li></ul>
+<p>Junto com o Node vem o npm, que baixa bibliotecas. O arquivo package ponto json guarda o nome do projeto e a lista delas.</p>
+<ul><li>npm init: cria o package.json</li><li>npm install nome: baixa uma biblioteca</li><li>node arquivo.js: executa</li></ul>
+<p><strong>O que o Node permite?</strong> Rodar JavaScript fora do navegador. Ele usa o mesmo motor do Chrome.</p>
+<p><strong>Onde fica a lista de bibliotecas do projeto?</strong> No package.json. Com npm install, tudo o que está nele é baixado.</p>
+<p><strong>No Node, existe document.querySelector?</strong> Não, porque não há página. O document pertence ao navegador.</p>
+<h2 id="l2">Instalar o Node.js</h2>
+<p>Deixar o computador pronto.</p>
+<p>Vamos instalar a versão LTS do Node, a que recebe correções por mais tempo. Ela é gratuita e já traz o npm.</p>
+<ul><li>Instalar o Node.js LTS</li><li>Fechar e abrir o programa</li><li>Conferir a versão</li></ul>
+<h2 id="l3">Primeiro programa no Node</h2>
+<p>Mostrar e ler do terminal.</p>
+<p>No Node, o console mostra no terminal. O process guarda informações do programa, como a versão e o sistema.</p>
+<div class="lg"><pre>console.log(<span class="k-txt">"Oi do Node"</span>);
+console.log(<span class="k-chave">typeof</span> process.version);
+</pre></div>
+<p>Mostra:</p>
+<pre>Oi do Node
+string</pre>
+<div class="note"><p>Lembrete: typeof document não dá erro, mesmo que ele não exista.</p></div>
+<h2 id="l4">Arquivos no Node</h2>
+<p>Gravar e ler.</p>
+<p>O módulo fs lê e grava arquivos. O import traz as funções que você vai usar.</p>
+<div class="lg"><pre><span class="k-chave">import</span> { writeFileSync, readFileSync } <span class="k-chave">from</span> <span class="k-txt">"node:fs"</span>;
+
+writeFileSync(<span class="k-txt">"nota.txt"</span>, <span class="k-txt">"um\ndois"</span>);
+<span class="k-chave">const</span> linhas = readFileSync(<span class="k-txt">"nota.txt"</span>, <span class="k-txt">"utf8"</span>).split(<span class="k-txt">"\n"</span>);
+console.log(linhas.length);
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: Junte com join("\n") para gravar e separe com split("\n") para ler.</p></div>
+<h2 id="l5">Projeto: contador de palavras</h2>
+<p>Uma ferramenta de terminal.</p>
+<p>Uma ferramenta útil faz uma coisa bem feita. Vamos contar as palavras de um arquivo e mostrar as que mais aparecem.</p>
+<div class="lg"><pre><span class="k-chave">const</span> palavras = <span class="k-txt">"o mar e o rio"</span>.split(<span class="k-txt">" "</span>);
+<span class="k-chave">const</span> conta = <span class="k-chave">new</span> <span class="k-func">Map</span>();
+<span class="k-chave">for</span> (<span class="k-chave">const</span> p <span class="k-chave">of</span> palavras) {
+  conta.set(p, (conta.get(p) ?? <span class="k-num">0</span>) + <span class="k-num">1</span>);
+}
+console.log(conta.get(<span class="k-txt">"o"</span>));
+</pre></div>
+<p>Mostra:</p>
+<pre>2</pre>
+<div class="note"><p>Lembrete: toLowerCase, split(/\s+/), Map e sort com b[1] - a[1].</p></div>

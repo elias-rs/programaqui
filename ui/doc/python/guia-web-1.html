@@ -1,0 +1,96 @@
+<h1>Páginas com HTML</h1>
+<h2 id="l1">Conhecer a Web</h2>
+<p>Entender o que forma uma página.</p>
+<p>Uma página usa três linguagens. O HTML diz o que existe, o CSS diz como aparece, e o JavaScript diz o que acontece. O navegador entende as três, sem instalar nada.</p>
+<ul><li>HTML: o que existe na página</li><li>CSS: cores, tamanhos e posições</li><li>JavaScript: o que acontece no clique</li></ul>
+<p>O HTML é feito de marcas, chamadas de tags. Quase toda tag abre e fecha, e o conteúdo fica no meio.</p>
+<div class="lg"><pre>&lt;h1&gt;Minha página&lt;/h1&gt;
+&lt;p&gt;Este é um parágrafo.&lt;/p&gt;
+</pre></div>
+<p><strong>Qual linguagem muda a cor de um texto?</strong> CSS. O CSS cuida da aparência.</p>
+<p><strong>Como se fecha um parágrafo?</strong> &lt;/p&gt;. A barra mostra que a tag está fechando.</p>
+<h2 id="l2">Títulos e parágrafos</h2>
+<p>Escrever o conteúdo.</p>
+<p>O h1 é o título principal, e só deve haver um. O h2 e o h3 dividem o assunto. O p é um parágrafo. Escolha pelo sentido, e não pelo tamanho da letra.</p>
+<div class="lg"><pre>&lt;h1&gt;Praias&lt;/h1&gt;
+&lt;h2&gt;Itacaré&lt;/h2&gt;
+&lt;p&gt;Fica no sul da Bahia.&lt;/p&gt;
+&lt;h2&gt;Boipeba&lt;/h2&gt;
+&lt;p&gt;É uma ilha.&lt;/p&gt;
+</pre></div>
+<div class="note"><p>Lembrete: Cada texto fica entre a tag que abre e a que fecha.</p></div>
+<h2 id="l3">Destacar palavras</h2>
+<p>Usar strong e em.</p>
+<p>Dentro de um parágrafo, strong marca o que é importante, e em dá ênfase. O br quebra a linha e não precisa fechar.</p>
+<div class="lg"><pre>&lt;p&gt;Leve &lt;strong&gt;água&lt;/strong&gt; e &lt;em&gt;muito&lt;/em&gt; protetor.&lt;/p&gt;
+&lt;p&gt;Rua A, 10&lt;br&gt;Ilhéus&lt;/p&gt;
+</pre></div>
+<div class="note"><p>Lembrete: A tag fica dentro do parágrafo, só em volta da palavra.</p></div>
+<h2 id="l4">Listas</h2>
+<p>Pôr itens em sequência.</p>
+<p>Com ul, a lista tem marcadores. Com ol, tem números. Cada item é um li, dentro da lista.</p>
+<div class="lg"><pre>&lt;ul&gt;
+  &lt;li&gt;Pão&lt;/li&gt;
+  &lt;li&gt;Leite&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+  &lt;li&gt;Misture&lt;/li&gt;
+  &lt;li&gt;Asse&lt;/li&gt;
+&lt;/ol&gt;
+</pre></div>
+<div class="note"><p>Lembrete: ul para os ingredientes e ol para o preparo.</p></div>
+<h2 id="l5">Links</h2>
+<p>Levar a outro lugar.</p>
+<p>A tag a cria um link, e o href diz para onde ele vai. O texto do link deve explicar o destino. Evite escrever clique aqui.</p>
+<div class="lg"><pre>&lt;p&gt;Aprenda mais no
+&lt;a href=<span class="k-txt">"https://developer.mozilla.org/pt-BR/"</span>&gt;guia da Mozilla&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;a href=<span class="k-txt">"#fim"</span>&gt;Ir para o fim&lt;/a&gt;&lt;/p&gt;
+</pre></div>
+<div class="note"><p>Lembrete: href="contato.html" leva a outra página da mesma pasta.</p></div>
+<h2 id="l6">Imagens</h2>
+<p>Mostrar uma figura.</p>
+<p>A tag img mostra uma imagem. O src diz qual arquivo, e o alt descreve a figura para quem não pode ver. Ela não precisa fechar.</p>
+<div class="lg"><pre>&lt;h2&gt;No mar&lt;/h2&gt;
+&lt;img src=<span class="k-txt">"barco.svg"</span> alt=<span class="k-txt">"Barco amarelo no mar"</span> width=<span class="k-txt">"160"</span>&gt;
+</pre></div>
+<div class="note"><p>Lembrete: São três atributos dentro da tag: src, alt e width.</p></div>
+<h2 id="l7">Tabelas</h2>
+<p>Organizar dados em linhas e colunas.</p>
+<p>Na tabela, tr é uma linha, th é um título de coluna e td é um dado. Use para dados, e nunca para montar o desenho da página.</p>
+<div class="lg"><pre>&lt;table&gt;
+  &lt;tr&gt;&lt;th&gt;Dia&lt;/th&gt;&lt;th&gt;Aula&lt;/th&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;Segunda&lt;/td&gt;&lt;td&gt;Lógica&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;Terça&lt;/td&gt;&lt;td&gt;Web&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+</pre></div>
+<div class="note"><p>Lembrete: A primeira linha usa th, e as outras, td.</p></div>
+<h2 id="l8">Formulários</h2>
+<p>Deixar a pessoa preencher.</p>
+<p>O label é o nome do campo, e o for liga ele ao id da caixa. O tipo da caixa ajuda: e-mail, número, data. O botão envia.</p>
+<div class="lg"><pre>&lt;form&gt;
+  &lt;label for=<span class="k-txt">"nome"</span>&gt;Nome&lt;/label&gt;
+  &lt;input id=<span class="k-txt">"nome"</span>&gt;
+  &lt;label for=<span class="k-txt">"idade"</span>&gt;Idade&lt;/label&gt;
+  &lt;input id=<span class="k-txt">"idade"</span> type=<span class="k-txt">"number"</span>&gt;
+  &lt;button&gt;Enviar&lt;/button&gt;
+&lt;/form&gt;
+</pre></div>
+<div class="note"><p>Lembrete: O for do label tem o mesmo texto do id.</p></div>
+<h2 id="l9">Partes da página</h2>
+<p>Dar nome a cada região.</p>
+<p>O header é o topo, o nav guarda os links, o main tem o assunto principal e o footer é o rodapé. Quem usa leitor de tela pula direto para cada parte.</p>
+<div class="lg"><pre>&lt;header&gt;&lt;h1&gt;Loja da Ana&lt;/h1&gt;&lt;/header&gt;
+&lt;nav&gt;&lt;a href=<span class="k-txt">"#produtos"</span>&gt;Produtos&lt;/a&gt;&lt;/nav&gt;
+&lt;main&gt;
+  &lt;section id=<span class="k-txt">"produtos"</span>&gt;&lt;h2&gt;Produtos&lt;/h2&gt;&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer&gt;&lt;p&gt;Feito em 2027&lt;/p&gt;&lt;/footer&gt;
+</pre></div>
+<div class="note"><p>Lembrete: São três partes, uma embaixo da outra.</p></div>
+<h2 id="l10">Desafio: página de receita</h2>
+<p>Juntar todas as tags.</p>
+<p>Planeje antes: o que é título, o que é lista, o que é parágrafo. Depois escreva de cima para baixo.</p>
+<div class="lg"><pre>&lt;h1&gt;Bolo de banana&lt;/h1&gt;
+&lt;p&gt;Rende &lt;strong&gt;8 pedaços&lt;/strong&gt;.&lt;/p&gt;
+</pre></div>
+<div class="note"><p>Lembrete: Tudo entre a imagem e a segunda lista fica dentro do main.</p></div>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Página da lição</title>
+<style id="base-c">body{font:16px/1.5 system-ui,sans-serif;margin:16px;color:#1b1b1b;background:#fff}</style>
+<script id="nucleo-c">
+'use strict';
+// A caixa onde o HTML, o CSS e o JavaScript de quem estuda funcionam. Ela não tem rede nem acesso ao programa.
+// Recebe um pedido, executa uma vez e responde com o que foi mostrado e com uma foto da página.
+(() => {
+  const pai = window.parent,
+    diz = m => pai.postMessage({ caixa: true, ...m }, '*');
+  let D = null, n = 0, saida = '', erro = null, falta = null;
+  const FALTA = {};
+  const BARCO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#bfe6ff"/><circle cx="130" cy="22" r="11" fill="#ffd34d"/><path d="M0 68q20-8 40 0t40 0 40 0 40 0v32H0z" fill="#2f86c9"/><path d="M42 60h76l-13 20H56z" fill="#f2b01e"/><path d="M78 20v38H52z" fill="#fff"/><path d="M83 28v30h20z" fill="#e8eef5"/><path d="M80 16v46" stroke="#7a4b1e" stroke-width="3"/></svg>');
+  // Mostra um valor como no console
+  const texto = (v, dentro, vi = []) => {
+    if (typeof v === 'string') return dentro ? `"${v}"` : v;
+    if (typeof v === 'function') return `[função ${v.name || 'sem nome'}]`;
+    if (typeof v === 'bigint') return v + 'n';
+    if (v === null || typeof v !== 'object') return Object.is(v, -0) ? '-0' : String(v);
+    if (vi.includes(v)) return '[repetido]';
+    const f = x => texto(x, true, [...vi, v]);
+    if (v instanceof Error) return `${v.name}: ${v.message}`;
+    if (v instanceof Date) return v.toISOString();
+    if (v instanceof RegExp) return String(v);
+    if (v instanceof Element) return `<${v.tagName.toLowerCase()}>`;
+    if (Array.isArray(v)) return '[' + v.map(f).join(', ') + ']';
+    if (v instanceof Map) return `Map {${[...v].map(([a, b]) => f(a) + ' => ' + f(b)).join(', ')}}`;
+    if (v instanceof Set) return `Set {${[...v].map(f).join(', ')}}`;
+    const nome = v.constructor && v.constructor !== Object ? v.constructor.name + ' ' : '';
+    return nome + '{' + Object.entries(v).map(([a, b]) => ` ${a}: ${f(b)}`).join(',') + (Object.keys(v).length ? ' }' : '}');
+  };
+  const escreve = t => {
+    if (saida.length > 100000) throw new Error('O programa mostrou texto demais.');
+    saida += t;
+    if (D && D.vivo) diz({ id: D.id, log: t });
+  };
+  const c = (...a) => escreve(a.map(x => texto(x)).join(' ') + '\n');
+  for (const k of ['log', 'info', 'warn', 'error', 'debug']) console[k] = c;
+  console.table = c;
+  let acaso = 1;
+  Math.random = () => ((acaso = (acaso * 48271) % 2147483647), (acaso - 1) / 2147483646);
+  const pede = t => {
+    if (n < D.entradas.length) {
+      const r = String(D.entradas[n++]);
+      escreve(t + r + '\n');
+      return r;
+    }
+    falta = String(t);
+    throw FALTA;
+  };
+  window.prompt = (t = '') => pede(t);
+  window.alert = (t = '') => escreve(texto(t) + '\n');
+  window.confirm = t => /^s/i.test(pede(t + ' (sim ou não) '));
+  const M = new Map();
+  const memoria = { getItem: k => (M.has(String(k)) ? M.get(String(k)) : null), setItem: (k, v) => void M.set(String(k), String(v)), removeItem: k => void M.delete(String(k)), clear: () => M.clear(), key: i => [...M.keys()][i] ?? null, get length() { return M.size; } };
+  for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { value: memoria });
+  // Uma repetição que não termina travaria a tela: as condições dos laços passam por aqui
+  let t0 = 0, voltas = 0;
+  Object.defineProperty(window, '__volta', { value: () => {
+    if (!t0) (t0 = performance.now()), queueMicrotask(() => (t0 = 0));
+    if (++voltas % 500 === 0 && performance.now() - t0 > 2500) { t0 = 0; throw new Error('A repetição não termina. Confira a condição do laço.'); }
+    return true;
+  } });
+  function guarda(s) {
+    let o = '', i = 0;
+    const pula = j => {
+      const q = s[j];
+      if (s.startsWith('//', j)) { const f = s.indexOf('\n', j); return f < 0 ? s.length : f; }
+      if (s.startsWith('/*', j)) { const f = s.indexOf('*/', j + 2); return f < 0 ? s.length : f + 2; }
+      if (q === '"' || q === "'" || q === '`') { let f = j + 1; while (f < s.length && s[f] !== q) f += s[f] === '\\' ? 2 : 1; return f + 1; }
+      return j;
+    };
+    while (i < s.length) {
+      const f = pula(i);
+      if (f > i) { o += s.slice(i, f); i = f; continue; }
+      const m = /^(while|for)\s*\(/.exec(s.slice(i, i + 40));
+      if (!m || /[\w$.]/.test(s[i - 1] || ' ')) { o += s[i++]; continue; }
+      let j = i + m[0].length, p = 1;
+      const ini = j, pv = [];
+      while (j < s.length && p) {
+        const g = pula(j);
+        if (g > j) { j = g; continue; }
+        if ('([{'.includes(s[j])) p++;
+        else if (')]}'.includes(s[j])) p--;
+        else if (s[j] === ';' && p === 1) pv.push(j);
+        j++;
+      }
+      if (p) return s;
+      const d = j - 1;
+      if (m[1] === 'while') o += s.slice(i, ini) + '__volta() && (' + s.slice(ini, d) + ')';
+      else if (pv.length === 2) o += s.slice(i, pv[0] + 1) + '__volta() && (' + (s.slice(pv[0] + 1, pv[1]).trim() || 'true') + ')' + s.slice(pv[1], d);
+      else o += s.slice(i, d);
+      i = d;
+    }
+    return o;
+  }
+  // A linha do código da pessoa, mesmo quando o erro nasce em uma peça daqui
+  const linhaDe = (x, n) => (m => (m ? +m[1] : n))(/programa\.js:(\d+)/.exec((x && x.stack) || ''));
+  window.addEventListener('error', e => {
+    e.preventDefault();
+    if (e.error === FALTA) return;
+    if (!erro) erro = { msg: e.error instanceof Error ? `${e.error.name}: ${e.error.message}` : e.message, linha: linhaDe(e.error, /programa\.js/.test(e.filename) || e.error instanceof SyntaxError ? e.lineno || 0 : 0) };
+    if (D && D.vivo) diz({ id: D.id, erro });
+  });
+  window.addEventListener('unhandledrejection', e => {
+    e.preventDefault();
+    if (!erro) erro = { msg: texto(e.reason), linha: linhaDe(e.reason, 0) };
+    if (D && D.vivo) diz({ id: D.id, erro });
+  });
+  window.addEventListener('submit', e => e.preventDefault());
+  window.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    e.preventDefault();
+    const h = a.getAttribute('href');
+    if (h[0] === '#' && h[1]) { const x = document.getElementById(h.slice(1)); if (x) x.scrollIntoView({ behavior: 'smooth' }); }
+  });
+  // A foto: o que há na página, sem contar caixas soltas como div e span
+  const SOLTOS = new Set(['DIV', 'SPAN', 'TBODY', 'BODY']), ATR = ['href', 'src', 'alt', 'type', 'width', 'for'];
+  const limpo = t => t.replace(/\s+/g, ' ').trim();
+  function foto() {
+    const o = [];
+    const anda = (e, cam) => {
+      for (const x of e.children) {
+        if (['STYLE', 'SCRIPT', 'LINK', 'META', 'TITLE'].includes(x.tagName)) continue;
+        const t = x.tagName.toLowerCase(), so = SOLTOS.has(x.tagName),
+          proprio = limpo([...x.childNodes].filter(y => y.nodeType === 3).map(y => y.data).join(' ')),
+          a = {};
+        for (const k of ATR) if (x.hasAttribute(k)) a[k] = k === 'src' ? x.dataset.arq || x.getAttribute(k) : x.getAttribute(k);
+        if (t === 'input' && x.type === 'text') delete a.type;
+        if (t === 'button') delete a.type;
+        if (t === 'input' || t === 'textarea') a.valor = x.value;
+        if (!so || (proprio && t !== 'body')) o.push([so ? '' : cam.concat(t).join(' > '), proprio, a]);
+        anda(x, so ? cam : cam.concat(t));
+      }
+    };
+    anda(document.body, []);
+    return o;
+  }
+  const estilos = () => (D.ver || []).map(v => {
+    const [, s, p] = /^(.*) (\S+)$/.exec(v), e = document.querySelector(s);
+    return [v, e ? getComputedStyle(e).getPropertyValue(p) : null];
+  });
+  const espera = ms => new Promise(s => setTimeout(s, ms));
+  async function age(a) {
+    const [, v, r] = /^(\w+) ?(.*)$/.exec(a);
+    if (v === 'espera') return espera(+r);
+    if (v === 'tecla') {
+      const alvo = document.activeElement || document.body;
+      for (const k of ['keydown', 'keyup']) alvo.dispatchEvent(new KeyboardEvent(k, { key: r, bubbles: true, cancelable: true }));
+      return espera(5);
+    }
+    if (v === 'clica') {
+      const e = document.querySelector(r);
+      if (e) e.click();
+      return espera(5);
+    }
+    const [, s, t] = /^(\S+) ?(.*)$/.exec(r), e = document.querySelector(s);
+    if (e) {
+      e.value = t;
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+      e.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return espera(5);
+  }
+  async function faz() {
+    const d = new DOMParser().parseFromString(D.html || '', 'text/html');
+    for (const i of d.querySelectorAll('img')) {
+      const s = i.getAttribute('src');
+      if (s) (i.dataset.arq = s), i.setAttribute('src', /(^|\/)barco\.svg$/.test(s) ? BARCO : 'data:,');
+    }
+    d.querySelectorAll('script').forEach(s => s.remove());
+    const pecas = [...d.body.childNodes], est = [...d.head.querySelectorAll('style')];
+    document.body.replaceChildren(...pecas);
+    for (const a of d.body.attributes) document.body.setAttribute(a.name, a.value);
+    est.forEach(s => document.head.append(s));
+    const st = document.createElement('style');
+    st.textContent = D.css || '';
+    document.head.append(st);
+    if (D.js) {
+      const s = document.createElement('script');
+      s.textContent = guarda(D.js) + '\n//# sourceURL=programa.js';
+      // Um erro de escrita aparece aqui, sem travar o resto
+      document.body.append(s);
+      s.remove();
+    }
+    const r = { id: D.id };
+    if (falta !== null) return diz({ ...r, saida, falta });
+    if (D.fotos) {
+      r.fotos = [[foto(), estilos()]];
+      for (const a of D.acoes || []) (await age(a)), r.fotos.push([foto(), estilos()]);
+    }
+    await espera(5);
+    diz({ ...r, fim: true, saida, erro });
+  }
+  window.addEventListener('message', e => {
+    if (e.source !== pai || D || !e.data || !e.data.abre) return;
+    D = { entradas: [], ...e.data.abre };
+    acaso = (D.semente || 7) + 1;
+    faz();
+  });
+  diz({ pronta: true });
+})();
+</script>
+</head>
+<body></body>
+</html>

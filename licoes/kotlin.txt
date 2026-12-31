@@ -1,0 +1,159 @@
+=== Preparar o Kotlin
+# Conhecer o Kotlin | Saber onde ele é usado
+A: O Kotlin é a linguagem principal do Android. Ele é curto, evita erros comuns e conversa com tudo o que já existe em Java.
+- Aplicativos de celular e tablet
+- Servidores de sites
+- Programas que rodam onde o Java roda
+A: O compilador do Kotlin cria arquivos para a máquina virtual do Java. Por isso, para usar Kotlin, você também precisa do JDK.
+- Main.kt: o seu código
+- kotlinc: compila
+- java: executa
+Q: Para que o Kotlin é mais conhecido? | Aplicativos Android | Desenhar no papel | Planilhas | Desde 2019, é a linguagem indicada pelo Google para o Android.
+Q: Por que instalar também o JDK? | Porque o programa roda na máquina virtual do Java | Porque o Kotlin é pago | Para abrir o navegador | O Kotlin gera arquivos que a máquina virtual do Java executa.
+O: Coloque em ordem. | Instalar o JDK | Instalar o compilador do Kotlin | Escrever o código | Compilar e executar
+# Instalar o Kotlin | Deixar o computador pronto
+W: instala
+A: São duas partes: o JDK e o compilador do Kotlin. As duas são gratuitas. Siga os passos do seu sistema e depois aperte Conferir.
+- Instalar o JDK
+- Instalar o compilador
+- Fechar e abrir o programa
+- Conferir a versão
+# O programa mínimo | Entender o main
+A: O programa começa na função main, e as suas ordens ficam entre as chaves dela. Não precisa de ponto e vírgula no fim da linha.
+println("Primeira linha")
+println("Segunda linha")
+P: Dentro do main, mostre Meu primeiro Kotlin; Na linha de baixo, mostre 2027
+D: Número não precisa de aspas.
+M:
+println("Meu primeiro Kotlin")
+println(2027)
+# Ler os erros do compilador | Achar o que está errado
+A: O compilador diz a linha e o motivo, em inglês. Os mais comuns são nome que não existe, tipo que não combina e tentar mudar um valor fixo.
+- unresolved reference: o nome não existe
+- type mismatch: o tipo não combina
+- 'val' cannot be reassigned: troque val por var
+P: O código tem dois erros; Leia o que o compilador diz e conserte; O resultado é Total: 30
+D: Um valor precisa mudar, e um nome está escrito errado.
+I:
+val total = 10
+total += 20
+println("Total: $totl")
+M:
+var total = 10
+total += 20
+println("Total: $total")
+=== Só do Kotlin
+# Valores que podem ser nulos | Usar a interrogação
+A: Um tipo só aceita nulo se tiver uma interrogação. Com ponto de interrogação você acessa com segurança, e com dois pontos deitados dá um valor reserva.
+val nome: String? = null
+println(nome?.length)
+println(nome?.length ?: 0)
+val outro: String? = "Ana"
+println(outro?.length ?: 0)
+P: Crie a função tamanho, que recebe um texto que pode ser nulo e devolve quantas letras ele tem, ou -1 se for nulo; Mostre tamanho de Kotlin; Mostre tamanho de null
+D: Uma linha resolve: t?.length ?: -1
+U: ?:
+M:
+fun tamanho(t: String?): Int = t?.length ?: -1
+---
+println(tamanho("Kotlin"))
+println(tamanho(null))
+# Classes de dados | Copiar mudando um detalhe
+A: A data class já vem com comparação, texto para mostrar e o copy, que cria outra igual mudando só o que você disser.
+data class Pessoa(val nome: String, val idade: Int)
+---
+val a = Pessoa("Ana", 12)
+val b = a.copy(idade = 13)
+println(b)
+println(a == Pessoa("Ana", 12))
+P: Crie a data class Pedido, com produto e quantidade; Crie um pedido de suco com 2; Crie uma cópia com quantidade 5; Mostre os dois pedidos inteiros
+D: pedido.copy(quantidade = 5)
+U: data class, copy
+M:
+data class Pedido(val produto: String, val quantidade: Int)
+---
+val p = Pedido("suco", 2)
+val q = p.copy(quantidade = 5)
+println(p)
+println(q)
+# Funções de extensão | Ensinar algo novo a um tipo
+A: Dá para acrescentar uma função a um tipo que já existe, como o texto, sem mexer nele. Dentro dela, this é o próprio valor.
+fun String.gritar() = this.uppercase() + "!"
+---
+println("oi".gritar())
+println("gol".gritar())
+P: Crie uma extensão de Int chamada ehPar, que devolve verdadeiro se o número for par; Mostre 8.ehPar(); Mostre 7.ehPar()
+D: fun Int.ehPar() = this % 2 == 0
+M:
+fun Int.ehPar() = this % 2 == 0
+---
+println(8.ehPar())
+println(7.ehPar())
+# Funções que recebem funções | Usar lambda
+A: Uma função pode receber outra. Quando ela é a última, o bloco entre chaves fica do lado de fora dos parênteses. É assim que o Jetpack Compose monta as telas.
+fun repete(vezes: Int, acao: (Int) -> Unit) {
+    for (i in 1..vezes) acao(i)
+}
+---
+repete(3) { println("volta $it") }
+P: Crie a função aplica, que recebe uma lista de inteiros e uma ação que transforma um inteiro em outro; Ela mostra o resultado de cada item; Chame com 1, 2 e 3 para triplicar; Chame com 1, 2 e 3 para somar 10
+D: O tipo da ação é (Int) -> Int.
+M:
+fun aplica(lista: List<Int>, acao: (Int) -> Int) {
+    for (n in lista) println(acao(n))
+}
+---
+aplica(listOf(1, 2, 3)) { it * 3 }
+aplica(listOf(1, 2, 3)) { it + 10 }
+# Pensar em Compose | Entender as telas do Android
+A: No Jetpack Compose, a tela é feita de funções. Cada função descreve uma peça, e quando os dados mudam, a tela se redesenha sozinha.
+@Composable
+fun Contador() {
+    var n by remember { mutableStateOf(0) }
+    Column {
+        Text("Cliques: $n")
+        Button(onClick = { n++ }) { Text("Somar") }
+    }
+}
+A: Para ver uma tela do Compose funcionando, use o Android Studio, que é gratuito e tem um celular simulado. Aqui, treinamos a ideia: o estado muda, e a tela é escrita de novo.
+- Estado: os dados que mudam
+- Função de tela: lê o estado e descreve as peças
+- Clique: muda o estado
+Q: Em Compose, o que faz a tela mudar? | Mudar o estado | Chamar print | Reiniciar o celular | A função é chamada de novo com os dados novos.
+Q: O que o Column faz? | Põe as peças uma embaixo da outra | Soma os números | Grava um arquivo | Para pôr lado a lado, existe o Row.
+Q: Onde ver uma tela de Compose rodando? | No Android Studio | No terminal | No bloco de notas | O Android Studio tem a prévia e o celular simulado.
+# Projeto: contador com telas de texto | Treinar estado e tela
+A: Vamos imitar o Compose no terminal. Uma função recebe o estado e mostra a tela. O laço lê o comando, cria o estado novo e chama a função de novo.
+data class Estado(val n: Int = 0)
+
+fun tela(e: Estado) = println("[ ${e.n} ]")
+---
+var e = Estado()
+tela(e)
+e = e.copy(n = e.n + 1)
+tela(e)
+P: O estado guarda n e a lista historico, vazia no começo; A função tela mostra [ 0 ]; Pergunte o comando até vir sair: mais soma 1, menos tira 1 e desfaz volta ao número anterior, se houver; Depois de cada comando, mostre a tela
+D: Em mais e menos, copie o estado guardando o n antigo no historico.
+E: mais;mais;menos;desfaz;sair => [ 1 ] | [ 2 ] | [ 1 ] | [ 2 ]
+E: desfaz;sair => [ 0 ]
+M:
+data class Estado(val n: Int = 0, val historico: List<Int> = emptyList())
+
+fun tela(e: Estado) = println("[ ${e.n} ]")
+
+fun muda(e: Estado, novo: Int) = Estado(novo, e.historico + e.n)
+---
+var e = Estado()
+tela(e)
+while (true) {
+    print("Comando? ")
+    e = when (readln()) {
+        "mais" -> muda(e, e.n + 1)
+        "menos" -> muda(e, e.n - 1)
+        "desfaz" ->
+            if (e.historico.isEmpty()) e
+            else Estado(e.historico.last(), e.historico.dropLast(1))
+        else -> break
+    }
+    tela(e)
+}

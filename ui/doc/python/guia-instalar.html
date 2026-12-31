@@ -1,0 +1,120 @@
+<h1>Instalar as linguagens</h1>
+<p>O Python, o Git de treino e as páginas da Web funcionam sem instalar nada. As outras linguagens usam o compilador do seu computador. São todas gratuitas, e o programa só mostra o caminho: quem instala é você.</p>
+<p>Depois de instalar, feche e abra o Programaqui e use o botão Conferir instalação, na segunda lição de cada jornada.</p>
+<h2 id="java">Java</h2>
+<p>Você instala: JDK, o kit com o compilador e a máquina virtual. Tamanho: cerca de 200 MB para baixar. Página oficial: adoptium.net.</p>
+<p><strong>No Windows</strong></p>
+<p>1. Aperte a tecla Windows, escreva PowerShell e aperte Enter. Uma janela azul ou preta abre para receber comandos.</p>
+<p>2. Cole este comando e aperte Enter. Ele instala o OpenJDK 25, da Eclipse Adoptium.</p>
+<pre>winget install EclipseAdoptium.Temurin.25.JDK</pre>
+<p>Se o Windows perguntar, aceite os termos com Y e confirme a permissão.</p>
+<p>3. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<p><strong>No Windows, sem comandos</strong></p>
+<p>1. Abra a página oficial e baixe o instalador .msi para Windows x64.</p>
+<p>2. Abra o arquivo baixado e siga até o fim, sem mudar as opções.</p>
+<p>3. Feche e abra o Programaqui.</p>
+<p><strong>No Linux</strong></p>
+<p>1. Abra o Terminal. No Ubuntu e no Mint, use Ctrl Alt T.</p>
+<p>2. No Ubuntu, no Mint e no Debian:</p>
+<pre>sudo apt update &amp;&amp; sudo apt install default-jdk</pre>
+<p>A senha não aparece enquanto você digita. É assim mesmo.</p>
+<p>3. No Fedora:</p>
+<pre>sudo dnf install java-latest-openjdk-devel</pre>
+<p>4. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<h2 id="kt">Kotlin</h2>
+<p>Você instala: compilador do Kotlin, que usa o JDK do Java. Tamanho: cerca de 90 MB, mais o JDK. Página oficial: github.com/JetBrains/kotlin.</p>
+<p><strong>No Windows</strong></p>
+<p>1. Aperte a tecla Windows, escreva PowerShell e aperte Enter. Uma janela azul ou preta abre para receber comandos.</p>
+<p>2. Primeiro o JDK. Se você já fez a instalação do Java, pule este passo.</p>
+<pre>winget install EclipseAdoptium.Temurin.25.JDK</pre>
+<p>Se o Windows perguntar, aceite os termos com Y e confirme a permissão.</p>
+<p>3. Aperte Abrir a página oficial. No fim da página, em Assets, baixe o arquivo kotlin-compiler, que termina em .zip. Não é o que tem native no nome.</p>
+<p>4. Na pasta Downloads, clique com o botão direito no arquivo e escolha Extrair Tudo.</p>
+<p>5. Dentro da pasta extraída há uma pasta chamada kotlinc. Copie essa pasta para o disco C:. O caminho tem que ficar assim:</p>
+<pre>C:\kotlinc\bin</pre>
+<p>6. Feche e abra o Programaqui. Ele procura o Kotlin nesse lugar sozinho.</p>
+<p><strong>No Linux</strong></p>
+<p>1. Abra o Terminal. No Ubuntu e no Mint, use Ctrl Alt T.</p>
+<p>2. Primeiro o JDK, se ainda não tiver. No Ubuntu, no Mint e no Debian:</p>
+<pre>sudo apt update &amp;&amp; sudo apt install default-jdk</pre>
+<p>3. Depois o Kotlin. No Ubuntu:</p>
+<pre>sudo snap install kotlin --classic</pre>
+<p>Sem o snap, baixe o .zip na página oficial e extraia na sua pasta pessoal. O programa procura em kotlinc/bin.</p>
+<p>4. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<h2 id="cs">C#</h2>
+<p>Você instala: SDK do .NET, o kit com o compilador do C#. Tamanho: cerca de 220 MB para baixar. Página oficial: dotnet.microsoft.com.</p>
+<p><strong>No Windows</strong></p>
+<p>1. Aperte a tecla Windows, escreva PowerShell e aperte Enter. Uma janela azul ou preta abre para receber comandos.</p>
+<p>2. Cole este comando e aperte Enter. Ele instala o SDK do .NET 10.</p>
+<pre>winget install Microsoft.DotNet.SDK.10</pre>
+<p>Se o Windows perguntar, aceite os termos com Y e confirme a permissão.</p>
+<p>3. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<p><strong>No Windows, sem comandos</strong></p>
+<p>1. Abra a página oficial e baixe o SDK do .NET 10 para Windows x64. Escolha SDK, e não Runtime.</p>
+<p>2. Abra o arquivo baixado e aperte Instalar.</p>
+<p>3. Feche e abra o Programaqui.</p>
+<p><strong>No Linux</strong></p>
+<p>1. Abra o Terminal. No Ubuntu e no Mint, use Ctrl Alt T.</p>
+<p>2. No Ubuntu e no Mint:</p>
+<pre>sudo apt update &amp;&amp; sudo apt install dotnet-sdk-10.0</pre>
+<p>3. No Fedora:</p>
+<pre>sudo dnf install dotnet-sdk-10.0</pre>
+<p>4. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<h2 id="swift">Swift</h2>
+<p>Você instala: compilador do Swift. No Windows, ele usa também as ferramentas de C++ da Microsoft. Tamanho: vários gigabytes no Windows. Reserve tempo e espaço. Página oficial: swift.org.</p>
+<p><strong>No Windows</strong></p>
+<p>1. Aperte a tecla Windows, escreva PowerShell e aperte Enter. Uma janela azul ou preta abre para receber comandos.</p>
+<p>2. Primeiro o Visual Studio Community, que é gratuito para quem estuda. O Swift usa as ferramentas de C++ dele.</p>
+<pre>winget install --id Microsoft.VisualStudio.2022.Community --exact</pre>
+<p>Se o Windows perguntar, aceite os termos com Y e confirme a permissão.</p>
+<p>3. Abra o Visual Studio Installer pelo menu Iniciar. Aperte Modificar, marque Desenvolvimento para desktop com C++ e aperte Modificar de novo. Esta é a parte demorada.</p>
+<p>4. Agora o Swift:</p>
+<pre>winget install --id Swift.Toolchain --exact</pre>
+<p>5. Reinicie o computador. O Swift cria configurações que só valem depois disso.</p>
+<p>6. Abra o Programaqui, volte a esta lição e aperte Conferir instalação.</p>
+<p><strong>No Linux</strong></p>
+<p>1. Abra o Terminal. No Ubuntu e no Mint, use Ctrl Alt T.</p>
+<p>2. No Ubuntu 26.04 ou mais novo:</p>
+<pre>sudo apt update &amp;&amp; sudo apt install swiftlang</pre>
+<p>3. Em outros sistemas, aperte Abrir a página oficial, escolha Linux e siga os passos do swiftly, o instalador do Swift.</p>
+<p>4. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<h2 id="rs">Rust</h2>
+<p>Você instala: rustup, que instala o compilador e o cargo. Tamanho: cerca de 300 MB para baixar. Página oficial: rust-lang.org.</p>
+<p><strong>No Windows</strong></p>
+<p>1. Aperte a tecla Windows, escreva PowerShell e aperte Enter. Uma janela azul ou preta abre para receber comandos.</p>
+<p>2. Cole este comando e aperte Enter.</p>
+<pre>winget install Rustlang.Rustup</pre>
+<p>Se o Windows perguntar, aceite os termos com Y e confirme a permissão.</p>
+<p>3. Feche o PowerShell e abra de novo, para ele reconhecer o rustup.</p>
+<p>4. Escolha a versão que já traz tudo o que as lições usam, sem precisar do Visual Studio:</p>
+<pre>rustup toolchain install stable-gnu</pre>
+<p>5. E use essa versão sempre:</p>
+<pre>rustup default stable-gnu</pre>
+<p>Se você já tem o Visual Studio com C++, pode pular estes dois comandos.</p>
+<p>6. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<p><strong>No Linux</strong></p>
+<p>1. Abra o Terminal. No Ubuntu e no Mint, use Ctrl Alt T.</p>
+<p>2. O Rust precisa de um ligador, a peça que monta o executável. No Ubuntu, no Mint e no Debian:</p>
+<pre>sudo apt update &amp;&amp; sudo apt install build-essential curl</pre>
+<p>3. Depois o rustup. Quando ele perguntar, aperte Enter:</p>
+<pre>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre>
+<p>4. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<h2 id="node">Node.js</h2>
+<p>Você instala: Node.js LTS, a versão com correções por mais tempo. Já traz o npm. Tamanho: cerca de 30 MB para baixar. Página oficial: nodejs.org.</p>
+<p><strong>No Windows</strong></p>
+<p>1. Aperte a tecla Windows, escreva PowerShell e aperte Enter. Uma janela azul ou preta abre para receber comandos.</p>
+<p>2. Cole este comando e aperte Enter.</p>
+<pre>winget install OpenJS.NodeJS.LTS</pre>
+<p>Se o Windows perguntar, aceite os termos com Y e confirme a permissão.</p>
+<p>3. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>
+<p><strong>No Windows, sem comandos</strong></p>
+<p>1. Abra a página oficial e baixe o instalador .msi da versão LTS.</p>
+<p>2. Abra o arquivo baixado e siga até o fim, sem mudar as opções.</p>
+<p>3. Feche e abra o Programaqui.</p>
+<p><strong>No Linux</strong></p>
+<p>1. Abra o Terminal. No Ubuntu e no Mint, use Ctrl Alt T.</p>
+<p>2. No Ubuntu, no Mint e no Debian:</p>
+<pre>sudo apt update &amp;&amp; sudo apt install nodejs npm</pre>
+<p>3. No Fedora:</p>
+<pre>sudo dnf install nodejs</pre>
+<p>4. Quando terminar, feche e abra o Programaqui. Volte a esta lição e aperte Conferir instalação.</p>

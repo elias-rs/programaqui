@@ -1,0 +1,4023 @@
+=== Primeiros programas
+# Mostrar na tela | Escrever a primeira mensagem
+A: Todo programa começa por algum lugar e segue linha por linha. A primeira ordem que vamos aprender é a que mostra um texto na tela.
+@java
+System.out.println("Olá, mundo!");
+@kt
+println("Olá, mundo!")
+@cs
+Console.WriteLine("Olá, mundo!");
+@swift
+print("Olá, mundo!")
+@rs
+println!("Olá, mundo!");
+@js
+console.log("Olá, mundo!");
+P: Mostre Bom dia! em uma linha; Mostre Vamos programar na linha de baixo
+D: Uma ordem para cada linha. O texto vai entre aspas duplas.
+M:
+@java
+System.out.println("Bom dia!");
+System.out.println("Vamos programar");
+@kt
+println("Bom dia!")
+println("Vamos programar")
+@cs
+Console.WriteLine("Bom dia!");
+Console.WriteLine("Vamos programar");
+@swift
+print("Bom dia!")
+print("Vamos programar")
+@rs
+println!("Bom dia!");
+println!("Vamos programar");
+@js
+console.log("Bom dia!");
+console.log("Vamos programar");
+# Deixar recados no código | Escrever comentários
+A: O que vem depois de duas barras é um comentário. O computador ignora, e quem lê entende melhor. Dá também para desligar uma linha por um momento.
+@java
+// Mostra a saudação
+System.out.println("Oi");
+// System.out.println("Tchau");
+@kt
+// Mostra a saudação
+println("Oi")
+// println("Tchau")
+@cs
+// Mostra a saudação
+Console.WriteLine("Oi");
+// Console.WriteLine("Tchau");
+@swift
+// Mostra a saudação
+print("Oi")
+// print("Tchau")
+@rs
+// Mostra a saudação
+println!("Oi");
+// println!("Tchau");
+@js
+// Mostra a saudação
+console.log("Oi");
+// console.log("Tchau");
+P: Escreva um comentário na primeira linha; Mostre Um; Escreva a ordem para mostrar Dois, mas deixe desligada; Mostre Três
+D: Duas barras na frente da linha desligam a ordem.
+U: //
+M:
+@java
+// Conta com um buraco
+System.out.println("Um");
+// System.out.println("Dois");
+System.out.println("Três");
+@kt
+// Conta com um buraco
+println("Um")
+// println("Dois")
+println("Três")
+@cs
+// Conta com um buraco
+Console.WriteLine("Um");
+// Console.WriteLine("Dois");
+Console.WriteLine("Três");
+@swift
+// Conta com um buraco
+print("Um")
+// print("Dois")
+print("Três")
+@rs
+// Conta com um buraco
+println!("Um");
+// println!("Dois");
+println!("Três");
+@js
+// Conta com um buraco
+console.log("Um");
+// console.log("Dois");
+console.log("Três");
+# Guardar valores | Criar variáveis
+A: Uma variável é um nome que guarda um valor. Algumas podem mudar depois, e outras ficam fixas para sempre. Prefira as fixas quando o valor não precisa mudar.
+@java
+int pontos = 10;
+final String nome = "Ana";
+pontos = 15;
+System.out.println(nome);
+System.out.println(pontos);
+@kt
+var pontos = 10
+val nome = "Ana"
+pontos = 15
+println(nome)
+println(pontos)
+@cs
+int pontos = 10;
+const string nome = "Ana";
+pontos = 15;
+Console.WriteLine(nome);
+Console.WriteLine(pontos);
+@swift
+var pontos = 10
+let nome = "Ana"
+pontos = 15
+print(nome)
+print(pontos)
+@rs
+let mut pontos = 10;
+println!("{pontos}");
+let nome = "Ana";
+pontos = 15;
+println!("{nome}");
+println!("{pontos}");
+@js
+let pontos = 10;
+const nome = "Ana";
+pontos = 15;
+console.log(nome);
+console.log(pontos);
+P: Crie a variável fixa jogo, com o texto Labirinto; Crie a variável vidas, com 3; Mostre as duas, uma por linha; Mude vidas para 2 e mostre de novo
+D: Veja na aula qual palavra cria a que muda e qual cria a fixa.
+U: vidas
+M:
+@java
+final String jogo = "Labirinto";
+int vidas = 3;
+System.out.println(jogo);
+System.out.println(vidas);
+vidas = 2;
+System.out.println(vidas);
+@kt
+val jogo = "Labirinto"
+var vidas = 3
+println(jogo)
+println(vidas)
+vidas = 2
+println(vidas)
+@cs
+const string jogo = "Labirinto";
+int vidas = 3;
+Console.WriteLine(jogo);
+Console.WriteLine(vidas);
+vidas = 2;
+Console.WriteLine(vidas);
+@swift
+let jogo = "Labirinto"
+var vidas = 3
+print(jogo)
+print(vidas)
+vidas = 2
+print(vidas)
+@rs
+let jogo = "Labirinto";
+let mut vidas = 3;
+println!("{jogo}");
+println!("{vidas}");
+vidas = 2;
+println!("{vidas}");
+@js
+const jogo = "Labirinto";
+let vidas = 3;
+console.log(jogo);
+console.log(vidas);
+vidas = 2;
+console.log(vidas);
+# Tipos de valor | Diferenciar texto, número e verdadeiro ou falso
+A: Cada valor tem um tipo. Número inteiro conta coisas, número com vírgula mede, texto guarda palavras, e verdadeiro ou falso responde perguntas.
+@java
+int idade = 12;
+double altura = 1.5;
+String nome = "Bia";
+boolean estuda = true;
+System.out.println(altura);
+System.out.println(estuda);
+@kt
+val idade: Int = 12
+val altura: Double = 1.5
+val nome: String = "Bia"
+val estuda: Boolean = true
+println(altura)
+println(estuda)
+@cs
+int idade = 12;
+double altura = 1.5;
+string nome = "Bia";
+bool estuda = true;
+Console.WriteLine(altura);
+Console.WriteLine(estuda);
+@swift
+let idade: Int = 12
+let altura: Double = 1.5
+let nome: String = "Bia"
+let estuda: Bool = true
+print(altura)
+print(estuda)
+@rs
+let altura: f64 = 1.5;
+let nome: &str = "Bia";
+let estuda: bool = true;
+println!("{nome}");
+println!("{altura}");
+println!("{estuda}");
+@js
+const idade = 12;
+const altura = 1.5;
+const nome = "Bia";
+const estuda = true;
+console.log(altura);
+console.log(typeof nome);
+P: Guarde em variáveis o produto Suco, o preço 6.5 e a quantidade 3; Mostre os três, um por linha
+D: O preço tem vírgula: no código, ela vira ponto.
+M:
+@java
+String produto = "Suco";
+double preco = 6.5;
+int quantidade = 3;
+System.out.println(produto);
+System.out.println(preco);
+System.out.println(quantidade);
+@kt
+val produto = "Suco"
+val preco = 6.5
+val quantidade = 3
+println(produto)
+println(preco)
+println(quantidade)
+@cs
+string produto = "Suco";
+double preco = 6.5;
+int quantidade = 3;
+Console.WriteLine(produto);
+Console.WriteLine(preco);
+Console.WriteLine(quantidade);
+@swift
+let produto = "Suco"
+let preco = 6.5
+let quantidade = 3
+print(produto)
+print(preco)
+print(quantidade)
+@rs
+let produto = "Suco";
+let preco = 6.5;
+let quantidade = 3;
+println!("{produto}");
+println!("{preco}");
+println!("{quantidade}");
+@js
+const produto = "Suco";
+const preco = 6.5;
+const quantidade = 3;
+console.log(produto);
+console.log(preco);
+console.log(quantidade);
+# Fazer contas | Somar, subtrair, multiplicar e dividir
+A: Os sinais são os da calculadora: mais, menos, asterisco para multiplicar e barra para dividir. Primeiro vêm a multiplicação e a divisão. Os parênteses mudam essa ordem.
+@java
+System.out.println(2 + 3 * 4);
+System.out.println((2 + 3) * 4);
+System.out.println(7.0 / 2);
+@kt
+println(2 + 3 * 4)
+println((2 + 3) * 4)
+println(7.0 / 2)
+@cs
+Console.WriteLine(2 + 3 * 4);
+Console.WriteLine((2 + 3) * 4);
+Console.WriteLine(7.0 / 2);
+@swift
+print(2 + 3 * 4)
+print((2 + 3) * 4)
+print(7.0 / 2)
+@rs
+println!("{}", 2 + 3 * 4);
+println!("{}", (2 + 3) * 4);
+println!("{}", 7.0 / 2.0);
+@js
+console.log(2 + 3 * 4);
+console.log((2 + 3) * 4);
+console.log(7 / 2);
+P: Um lanche custa 12 e uma bebida custa 5; Guarde os dois preços; Mostre o total de 3 lanches e 2 bebidas; Mostre quanto sobra de 50
+D: total é lanche vezes 3 mais bebida vezes 2.
+M:
+@java
+int lanche = 12;
+int bebida = 5;
+int total = lanche * 3 + bebida * 2;
+System.out.println(total);
+System.out.println(50 - total);
+@kt
+val lanche = 12
+val bebida = 5
+val total = lanche * 3 + bebida * 2
+println(total)
+println(50 - total)
+@cs
+int lanche = 12;
+int bebida = 5;
+int total = lanche * 3 + bebida * 2;
+Console.WriteLine(total);
+Console.WriteLine(50 - total);
+@swift
+let lanche = 12
+let bebida = 5
+let total = lanche * 3 + bebida * 2
+print(total)
+print(50 - total)
+@rs
+let lanche = 12;
+let bebida = 5;
+let total = lanche * 3 + bebida * 2;
+println!("{total}");
+println!("{}", 50 - total);
+@js
+const lanche = 12;
+const bebida = 5;
+const total = lanche * 3 + bebida * 2;
+console.log(total);
+console.log(50 - total);
+# Divisão inteira e resto | Repartir sem quebrar
+A: A divisão inteira diz quantas vezes cabe, e o sinal de porcentagem dá o resto. O resto por dois mostra se um número é par.
+@java
+System.out.println(17 / 5);
+System.out.println(17 % 5);
+System.out.println(8 % 2);
+@kt
+println(17 / 5)
+println(17 % 5)
+println(8 % 2)
+@cs
+Console.WriteLine(17 / 5);
+Console.WriteLine(17 % 5);
+Console.WriteLine(8 % 2);
+@swift
+print(17 / 5)
+print(17 % 5)
+print(8 % 2)
+@rs
+println!("{}", 17 / 5);
+println!("{}", 17 % 5);
+println!("{}", 8 % 2);
+@js
+console.log(Math.floor(17 / 5));
+console.log(17 % 5);
+console.log(8 % 2);
+P: Há 50 balas para 8 crianças; Mostre quantas cada uma ganha; Mostre quantas sobram
+D: Use a divisão inteira e depois o resto.
+U: %
+M:
+@java
+int balas = 50;
+int criancas = 8;
+System.out.println(balas / criancas);
+System.out.println(balas % criancas);
+@kt
+val balas = 50
+val criancas = 8
+println(balas / criancas)
+println(balas % criancas)
+@cs
+int balas = 50;
+int criancas = 8;
+Console.WriteLine(balas / criancas);
+Console.WriteLine(balas % criancas);
+@swift
+let balas = 50
+let criancas = 8
+print(balas / criancas)
+print(balas % criancas)
+@rs
+let balas = 50;
+let criancas = 8;
+println!("{}", balas / criancas);
+println!("{}", balas % criancas);
+@js
+const balas = 50;
+const criancas = 8;
+console.log(Math.floor(balas / criancas));
+console.log(balas % criancas);
+# Juntar texto e valores | Montar frases com variáveis
+A: Em vez de emendar pedaços, você pode deixar um espaço no meio do texto e o valor entra ali. Também dá para escolher quantas casas aparecem depois da vírgula.
+@java
+String nome = "Ana";
+double preco = 7.5;
+System.out.println("Oi, " + nome + "!");
+System.out.println(String.format("R$ %.2f", preco));
+@kt
+val nome = "Ana"
+val preco = 7.5
+println("Oi, $nome!")
+println("R$ %.2f".format(preco))
+@cs
+string nome = "Ana";
+double preco = 7.5;
+Console.WriteLine($"Oi, {nome}!");
+Console.WriteLine($"R$ {preco:F2}");
+@swift
+import Foundation
+---
+let nome = "Ana"
+let preco = 7.5
+print("Oi, \(nome)!")
+print(String(format: "R$ %.2f", preco))
+@rs
+let nome = "Ana";
+let preco = 7.5;
+println!("Oi, {nome}!");
+println!("R$ {preco:.2}");
+@js
+const nome = "Ana";
+const preco = 7.5;
+console.log(`Oi, ${nome}!`);
+console.log(`R$ ${preco.toFixed(2)}`);
+P: Guarde o nome Leo e o saldo 25.5; Mostre: Leo tem R$ 25.50
+D: O saldo aparece com duas casas.
+M:
+@java
+String nome = "Leo";
+double saldo = 25.5;
+System.out.println(nome + String.format(" tem R$ %.2f", saldo));
+@kt
+val nome = "Leo"
+val saldo = 25.5
+println(nome + " tem R$ %.2f".format(saldo))
+@cs
+string nome = "Leo";
+double saldo = 25.5;
+Console.WriteLine($"{nome} tem R$ {saldo:F2}");
+@swift
+import Foundation
+---
+let nome = "Leo"
+let saldo = 25.5
+print("\(nome) tem R$ " + String(format: "%.2f", saldo))
+@rs
+let nome = "Leo";
+let saldo = 25.5;
+println!("{nome} tem R$ {saldo:.2}");
+@js
+const nome = "Leo";
+const saldo = 25.5;
+console.log(`${nome} tem R$ ${saldo.toFixed(2)}`);
+# Perguntar para a pessoa | Ler o que foi digitado
+A: O programa pode parar e esperar a pessoa digitar. A resposta chega como texto, e você guarda em uma variável para usar depois.
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Seu nome? ");
+String nome = teclado.nextLine();
+System.out.println("Oi, " + nome + "!");
+@kt
+print("Seu nome? ")
+val nome = readln()
+println("Oi, $nome!")
+@cs
+Console.Write("Seu nome? ");
+string nome = Console.ReadLine();
+Console.WriteLine($"Oi, {nome}!");
+@swift
+print("Seu nome? ", terminator: "")
+let nome = readLine() ?? ""
+print("Oi, \(nome)!")
+@rs
+@@pergunta
+---
+let nome = pergunta("Seu nome? ");
+println!("Oi, {nome}!");
+@js
+const nome = prompt("Seu nome? ");
+console.log(`Oi, ${nome}!`);
+E: Rui
+P: Pergunte o nome de um animal; Pergunte uma cor; Mostre: Um gato azul!, com as respostas no lugar
+D: Leia uma resposta de cada vez, cada uma em uma variável.
+E: gato;azul => Um gato azul!
+E: pato;verde => Um pato verde!
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Animal? ");
+String animal = teclado.nextLine();
+System.out.print("Cor? ");
+String cor = teclado.nextLine();
+System.out.println("Um " + animal + " " + cor + "!");
+@kt
+print("Animal? ")
+val animal = readln()
+print("Cor? ")
+val cor = readln()
+println("Um $animal $cor!")
+@cs
+Console.Write("Animal? ");
+string animal = Console.ReadLine();
+Console.Write("Cor? ");
+string cor = Console.ReadLine();
+Console.WriteLine($"Um {animal} {cor}!");
+@swift
+print("Animal? ", terminator: "")
+let animal = readLine() ?? ""
+print("Cor? ", terminator: "")
+let cor = readLine() ?? ""
+print("Um \(animal) \(cor)!")
+@rs
+@@pergunta
+---
+let animal = pergunta("Animal? ");
+let cor = pergunta("Cor? ");
+println!("Um {animal} {cor}!");
+@js
+const animal = prompt("Animal? ");
+const cor = prompt("Cor? ");
+console.log(`Um ${animal} ${cor}!`);
+# Transformar texto em número | Fazer contas com a resposta
+A: Não dá para fazer conta com texto. Antes, transforme a resposta em número. Se a pessoa digitar uma palavra no lugar, a transformação falha, e vamos cuidar disso mais adiante.
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Idade? ");
+int idade = Integer.parseInt(teclado.nextLine());
+System.out.println(idade + 1);
+@kt
+print("Idade? ")
+val idade = readln().toInt()
+println(idade + 1)
+@cs
+Console.Write("Idade? ");
+int idade = int.Parse(Console.ReadLine());
+Console.WriteLine(idade + 1);
+@swift
+print("Idade? ", terminator: "")
+let idade = Int(readLine() ?? "") ?? 0
+print(idade + 1)
+@rs
+@@pergunta
+---
+let idade: i32 = pergunta("Idade? ").parse().unwrap();
+println!("{}", idade + 1);
+@js
+const idade = Number(prompt("Idade? "));
+console.log(idade + 1);
+E: 12
+P: Pergunte dois números inteiros; Mostre a soma: 10; Mostre a multiplicação embaixo
+D: Transforme cada resposta logo depois de ler.
+E: 4;6 => 10 | 24
+E: 7;3 => 10 | 21
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Primeiro? ");
+int a = Integer.parseInt(teclado.nextLine());
+System.out.print("Segundo? ");
+int b = Integer.parseInt(teclado.nextLine());
+System.out.println(a + b);
+System.out.println(a * b);
+@kt
+print("Primeiro? ")
+val a = readln().toInt()
+print("Segundo? ")
+val b = readln().toInt()
+println(a + b)
+println(a * b)
+@cs
+Console.Write("Primeiro? ");
+int a = int.Parse(Console.ReadLine());
+Console.Write("Segundo? ");
+int b = int.Parse(Console.ReadLine());
+Console.WriteLine(a + b);
+Console.WriteLine(a * b);
+@swift
+print("Primeiro? ", terminator: "")
+let a = Int(readLine() ?? "") ?? 0
+print("Segundo? ", terminator: "")
+let b = Int(readLine() ?? "") ?? 0
+print(a + b)
+print(a * b)
+@rs
+@@pergunta
+---
+let a: i32 = pergunta("Primeiro? ").parse().unwrap();
+let b: i32 = pergunta("Segundo? ").parse().unwrap();
+println!("{}", a + b);
+println!("{}", a * b);
+@js
+const a = Number(prompt("Primeiro? "));
+const b = Number(prompt("Segundo? "));
+console.log(a + b);
+console.log(a * b);
+# Desafio: calculadora de troco | Juntar pergunta, conta e texto
+A: O caixa pergunta o preço e quanto a pessoa pagou. O troco é a diferença, mostrada com duas casas. Para números com vírgula, a transformação é outra.
+@java
+double preco = Double.parseDouble("7.50");
+System.out.println(preco * 2);
+@kt
+val preco = "7.50".toDouble()
+println(preco * 2.5)
+@cs
+double preco = double.Parse("7.50");
+Console.WriteLine(preco * 2);
+@swift
+let preco = Double("7.50") ?? 0
+print(preco * 2)
+@rs
+let preco: f64 = "7.50".parse().unwrap();
+println!("{}", preco * 2.0);
+@js
+const preco = Number("7.50");
+console.log(preco * 2);
+P: Pergunte o preço; Pergunte o valor pago; Mostre: Troco: R$ 2.50, com duas casas
+D: Primeiro o preço, depois o valor pago.
+E: 7.50;10 => Troco: R$ 2.50
+E: 12.35;20 => Troco: R$ 7.65
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Preço? ");
+double preco = Double.parseDouble(teclado.nextLine());
+System.out.print("Pago? ");
+double pago = Double.parseDouble(teclado.nextLine());
+System.out.println(String.format("Troco: R$ %.2f", pago - preco));
+@kt
+print("Preço? ")
+val preco = readln().toDouble()
+print("Pago? ")
+val pago = readln().toDouble()
+println("Troco: R$ %.2f".format(pago - preco))
+@cs
+Console.Write("Preço? ");
+double preco = double.Parse(Console.ReadLine());
+Console.Write("Pago? ");
+double pago = double.Parse(Console.ReadLine());
+Console.WriteLine($"Troco: R$ {pago - preco:F2}");
+@swift
+import Foundation
+---
+print("Preço? ", terminator: "")
+let preco = Double(readLine() ?? "") ?? 0
+print("Pago? ", terminator: "")
+let pago = Double(readLine() ?? "") ?? 0
+print(String(format: "Troco: R$ %.2f", pago - preco))
+@rs
+@@pergunta
+---
+let preco: f64 = pergunta("Preço? ").parse().unwrap();
+let pago: f64 = pergunta("Pago? ").parse().unwrap();
+println!("Troco: R$ {:.2}", pago - preco);
+@js
+const preco = Number(prompt("Preço? "));
+const pago = Number(prompt("Pago? "));
+console.log(`Troco: R$ ${(pago - preco).toFixed(2)}`);
+=== Decidir e repetir
+# Decidir | Usar se e senão
+A: O programa faz uma pergunta e escolhe o caminho. Se a condição for verdadeira, segue o primeiro bloco. Se não, segue o outro. As chaves mostram onde cada bloco começa e termina.
+@java
+int idade = 15;
+if (idade >= 18) {
+    System.out.println("Adulto");
+} else {
+    System.out.println("Menor de idade");
+}
+@kt
+val idade = 15
+if (idade >= 18) {
+    println("Adulto")
+} else {
+    println("Menor de idade")
+}
+@cs
+int idade = 15;
+if (idade >= 18)
+{
+    Console.WriteLine("Adulto");
+}
+else
+{
+    Console.WriteLine("Menor de idade");
+}
+@swift
+let idade = 15
+if idade >= 18 {
+    print("Adulto")
+} else {
+    print("Menor de idade")
+}
+@rs
+let idade = 15;
+if idade >= 18 {
+    println!("Adulto");
+} else {
+    println!("Menor de idade");
+}
+@js
+const idade = 15;
+if (idade >= 18) {
+  console.log("Adulto");
+} else {
+  console.log("Menor de idade");
+}
+P: Pergunte um número inteiro; Se o resto por 2 for zero, mostre par; Se não, mostre ímpar
+D: Para comparar se é igual, use dois ou três sinais de igual, conforme a linguagem. Veja a aula de resto.
+E: 8 => par
+E: 7 => ímpar
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Número? ");
+int n = Integer.parseInt(teclado.nextLine());
+if (n % 2 == 0) {
+    System.out.println("par");
+} else {
+    System.out.println("ímpar");
+}
+@kt
+print("Número? ")
+val n = readln().toInt()
+if (n % 2 == 0) {
+    println("par")
+} else {
+    println("ímpar")
+}
+@cs
+Console.Write("Número? ");
+int n = int.Parse(Console.ReadLine());
+if (n % 2 == 0)
+{
+    Console.WriteLine("par");
+}
+else
+{
+    Console.WriteLine("ímpar");
+}
+@swift
+print("Número? ", terminator: "")
+let n = Int(readLine() ?? "") ?? 0
+if n % 2 == 0 {
+    print("par")
+} else {
+    print("ímpar")
+}
+@rs
+@@pergunta
+---
+let n: i32 = pergunta("Número? ").parse().unwrap();
+if n % 2 == 0 {
+    println!("par");
+} else {
+    println!("ímpar");
+}
+@js
+const n = Number(prompt("Número? "));
+if (n % 2 === 0) {
+  console.log("par");
+} else {
+  console.log("ímpar");
+}
+# Várias opções | Encadear decisões
+A: Quando há mais de dois caminhos, encadeie as perguntas. O programa testa uma de cada vez e para na primeira verdadeira. Por isso a ordem importa.
+@java
+int nota = 7;
+if (nota >= 9) {
+    System.out.println("Ótimo");
+} else if (nota >= 6) {
+    System.out.println("Aprovado");
+} else {
+    System.out.println("Recuperação");
+}
+@kt
+val nota = 7
+if (nota >= 9) {
+    println("Ótimo")
+} else if (nota >= 6) {
+    println("Aprovado")
+} else {
+    println("Recuperação")
+}
+@cs
+int nota = 7;
+if (nota >= 9)
+    Console.WriteLine("Ótimo");
+else if (nota >= 6)
+    Console.WriteLine("Aprovado");
+else
+    Console.WriteLine("Recuperação");
+@swift
+let nota = 7
+if nota >= 9 {
+    print("Ótimo")
+} else if nota >= 6 {
+    print("Aprovado")
+} else {
+    print("Recuperação")
+}
+@rs
+let nota = 7;
+if nota >= 9 {
+    println!("Ótimo");
+} else if nota >= 6 {
+    println!("Aprovado");
+} else {
+    println!("Recuperação");
+}
+@js
+const nota = 7;
+if (nota >= 9) {
+  console.log("Ótimo");
+} else if (nota >= 6) {
+  console.log("Aprovado");
+} else {
+  console.log("Recuperação");
+}
+P: Pergunte a temperatura, um número inteiro; Com 30 ou mais, mostre Quente; De 18 a 29, mostre Agradável; Abaixo disso, mostre Frio
+D: Comece pela maior.
+E: 32 => Quente
+E: 20 => Agradável
+E: 5 => Frio
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Temperatura? ");
+int t = Integer.parseInt(teclado.nextLine());
+if (t >= 30) {
+    System.out.println("Quente");
+} else if (t >= 18) {
+    System.out.println("Agradável");
+} else {
+    System.out.println("Frio");
+}
+@kt
+print("Temperatura? ")
+val t = readln().toInt()
+if (t >= 30) {
+    println("Quente")
+} else if (t >= 18) {
+    println("Agradável")
+} else {
+    println("Frio")
+}
+@cs
+Console.Write("Temperatura? ");
+int t = int.Parse(Console.ReadLine());
+if (t >= 30)
+    Console.WriteLine("Quente");
+else if (t >= 18)
+    Console.WriteLine("Agradável");
+else
+    Console.WriteLine("Frio");
+@swift
+print("Temperatura? ", terminator: "")
+let t = Int(readLine() ?? "") ?? 0
+if t >= 30 {
+    print("Quente")
+} else if t >= 18 {
+    print("Agradável")
+} else {
+    print("Frio")
+}
+@rs
+@@pergunta
+---
+let t: i32 = pergunta("Temperatura? ").parse().unwrap();
+if t >= 30 {
+    println!("Quente");
+} else if t >= 18 {
+    println!("Agradável");
+} else {
+    println!("Frio");
+}
+@js
+const t = Number(prompt("Temperatura? "));
+if (t >= 30) {
+  console.log("Quente");
+} else if (t >= 18) {
+  console.log("Agradável");
+} else {
+  console.log("Frio");
+}
+# Juntar condições | Usar e, ou e não
+A: Dois sinais de e comercial querem dizer e: as duas precisam ser verdadeiras. Duas barras em pé querem dizer ou: basta uma. A exclamação inverte a resposta.
+@java
+int idade = 14;
+boolean comAdulto = true;
+System.out.println(idade >= 12 && comAdulto);
+System.out.println(idade < 5 || idade > 60);
+System.out.println(!comAdulto);
+@kt
+val idade = 14
+val comAdulto = true
+println(idade >= 12 && comAdulto)
+println(idade < 5 || idade > 60)
+println(!comAdulto)
+@cs
+int idade = 14;
+bool comAdulto = true;
+Console.WriteLine(idade >= 12 && comAdulto);
+Console.WriteLine(idade < 5 || idade > 60);
+Console.WriteLine(!comAdulto);
+@swift
+let idade = 14
+let comAdulto = true
+print(idade >= 12 && comAdulto)
+print(idade < 5 || idade > 60)
+print(!comAdulto)
+@rs
+let idade = 14;
+let com_adulto = true;
+println!("{}", idade >= 12 && com_adulto);
+println!("{}", idade < 5 || idade > 60);
+println!("{}", !com_adulto);
+@js
+const idade = 14;
+const comAdulto = true;
+console.log(idade >= 12 && comAdulto);
+console.log(idade < 5 || idade > 60);
+console.log(!comAdulto);
+P: Pergunte a idade; Pergunte se tem ingresso, com sim ou não; Quem tem 12 anos ou mais e respondeu sim vê Pode entrar; Os outros veem Não pode entrar
+D: Junte as duas condições em um if só.
+U: &&
+E: 12;sim => Pode entrar
+E: 30;não => Não pode entrar
+E: 9;sim => Não pode entrar
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Idade? ");
+int idade = Integer.parseInt(teclado.nextLine());
+System.out.print("Ingresso? ");
+String ingresso = teclado.nextLine();
+if (idade >= 12 && ingresso.equals("sim")) {
+    System.out.println("Pode entrar");
+} else {
+    System.out.println("Não pode entrar");
+}
+@kt
+print("Idade? ")
+val idade = readln().toInt()
+print("Ingresso? ")
+val ingresso = readln()
+if (idade >= 12 && ingresso == "sim") {
+    println("Pode entrar")
+} else {
+    println("Não pode entrar")
+}
+@cs
+Console.Write("Idade? ");
+int idade = int.Parse(Console.ReadLine());
+Console.Write("Ingresso? ");
+string ingresso = Console.ReadLine();
+if (idade >= 12 && ingresso == "sim")
+    Console.WriteLine("Pode entrar");
+else
+    Console.WriteLine("Não pode entrar");
+@swift
+print("Idade? ", terminator: "")
+let idade = Int(readLine() ?? "") ?? 0
+print("Ingresso? ", terminator: "")
+let ingresso = readLine() ?? ""
+if idade >= 12 && ingresso == "sim" {
+    print("Pode entrar")
+} else {
+    print("Não pode entrar")
+}
+@rs
+@@pergunta
+---
+let idade: i32 = pergunta("Idade? ").parse().unwrap();
+let ingresso = pergunta("Ingresso? ");
+if idade >= 12 && ingresso == "sim" {
+    println!("Pode entrar");
+} else {
+    println!("Não pode entrar");
+}
+@js
+const idade = Number(prompt("Idade? "));
+const ingresso = prompt("Ingresso? ");
+if (idade >= 12 && ingresso === "sim") {
+  console.log("Pode entrar");
+} else {
+  console.log("Não pode entrar");
+}
+# Escolher entre casos | Comparar com uma lista de opções
+A: Para comparar um valor com várias opções, existe um jeito mais limpo do que muitos ses. Cada caso tem a sua resposta, e há um caminho para todos os outros.
+@java
+int dia = 6;
+String tipo = switch (dia) {
+    case 1, 7 -> "fim de semana";
+    case 6 -> "quase lá";
+    default -> "dia comum";
+};
+System.out.println(tipo);
+@kt
+val dia = 6
+val tipo = when (dia) {
+    1, 7 -> "fim de semana"
+    6 -> "quase lá"
+    else -> "dia comum"
+}
+println(tipo)
+@cs
+int dia = 6;
+string tipo = dia switch
+{
+    1 or 7 => "fim de semana",
+    6 => "quase lá",
+    _ => "dia comum"
+};
+Console.WriteLine(tipo);
+@swift
+let dia = 6
+switch dia {
+case 1, 7: print("fim de semana")
+case 6: print("quase lá")
+default: print("dia comum")
+}
+@rs
+let dia = 6;
+let tipo = match dia {
+    1 | 7 => "fim de semana",
+    6 => "quase lá",
+    _ => "dia comum",
+};
+println!("{tipo}");
+@js
+const dia = 6;
+switch (dia) {
+  case 1:
+  case 7:
+    console.log("fim de semana");
+    break;
+  case 6:
+    console.log("quase lá");
+    break;
+  default:
+    console.log("dia comum");
+}
+P: Pergunte a cor do semáforo; Para verde, mostre Siga; Para amarelo, mostre Atenção; Para vermelho, mostre Pare; Para outra coisa, mostre Cor inválida
+D: Use o comando da aula, com um caso para cada cor.
+E: verde => Siga
+E: vermelho => Pare
+E: roxo => Cor inválida
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Cor? ");
+String cor = teclado.nextLine();
+System.out.println(switch (cor) {
+    case "verde" -> "Siga";
+    case "amarelo" -> "Atenção";
+    case "vermelho" -> "Pare";
+    default -> "Cor inválida";
+});
+@kt
+print("Cor? ")
+val resposta = when (readln()) {
+    "verde" -> "Siga"
+    "amarelo" -> "Atenção"
+    "vermelho" -> "Pare"
+    else -> "Cor inválida"
+}
+println(resposta)
+@cs
+Console.Write("Cor? ");
+string cor = Console.ReadLine();
+Console.WriteLine(cor switch
+{
+    "verde" => "Siga",
+    "amarelo" => "Atenção",
+    "vermelho" => "Pare",
+    _ => "Cor inválida"
+});
+@swift
+print("Cor? ", terminator: "")
+switch readLine() ?? "" {
+case "verde": print("Siga")
+case "amarelo": print("Atenção")
+case "vermelho": print("Pare")
+default: print("Cor inválida")
+}
+@rs
+@@pergunta
+---
+let cor = pergunta("Cor? ");
+let resposta = match cor.as_str() {
+    "verde" => "Siga",
+    "amarelo" => "Atenção",
+    "vermelho" => "Pare",
+    _ => "Cor inválida",
+};
+println!("{resposta}");
+@js
+const cor = prompt("Cor? ");
+switch (cor) {
+  case "verde":
+    console.log("Siga");
+    break;
+  case "amarelo":
+    console.log("Atenção");
+    break;
+  case "vermelho":
+    console.log("Pare");
+    break;
+  default:
+    console.log("Cor inválida");
+}
+# Repetir um número de vezes | Usar o laço for
+A: O laço for repete enquanto conta. Você diz onde começa, onde termina, e uma variável acompanha cada volta.
+@java
+for (int i = 1; i <= 3; i++) {
+    System.out.println("Volta " + i);
+}
+@kt
+for (i in 1..3) {
+    println("Volta $i")
+}
+@cs
+for (int i = 1; i <= 3; i++)
+{
+    Console.WriteLine($"Volta {i}");
+}
+@swift
+for i in 1...3 {
+    print("Volta \(i)")
+}
+@rs
+for i in 1..=3 {
+    println!("Volta {i}");
+}
+@js
+for (let i = 1; i <= 3; i++) {
+  console.log(`Volta ${i}`);
+}
+P: Mostre a tabuada do 7, de 1 a 10; Cada linha fica assim: 7 x 1 = 7
+D: Dentro do laço, multiplique 7 pela variável que conta.
+U: for
+M:
+@java
+for (int i = 1; i <= 10; i++) {
+    System.out.println("7 x " + i + " = " + 7 * i);
+}
+@kt
+for (i in 1..10) {
+    println("7 x $i = ${7 * i}")
+}
+@cs
+for (int i = 1; i <= 10; i++)
+{
+    Console.WriteLine($"7 x {i} = {7 * i}");
+}
+@swift
+for i in 1...10 {
+    print("7 x \(i) = \(7 * i)")
+}
+@rs
+for i in 1..=10 {
+    println!("7 x {i} = {}", 7 * i);
+}
+@js
+for (let i = 1; i <= 10; i++) {
+  console.log(`7 x ${i} = ${7 * i}`);
+}
+# Repetir enquanto | Usar o laço while
+A: O while repete enquanto a condição for verdadeira. Algo dentro dele precisa mudar, senão o programa nunca termina.
+@java
+int n = 3;
+while (n > 0) {
+    System.out.println(n);
+    n--;
+}
+System.out.println("Já!");
+@kt
+var n = 3
+while (n > 0) {
+    println(n)
+    n--
+}
+println("Já!")
+@cs
+int n = 3;
+while (n > 0)
+{
+    Console.WriteLine(n);
+    n--;
+}
+Console.WriteLine("Já!");
+@swift
+var n = 3
+while n > 0 {
+    print(n)
+    n -= 1
+}
+print("Já!")
+@rs
+let mut n = 3;
+while n > 0 {
+    println!("{n}");
+    n -= 1;
+}
+println!("Já!");
+@js
+let n = 3;
+while (n > 0) {
+  console.log(n);
+  n--;
+}
+console.log("Já!");
+P: Comece com 100; Enquanto for maior que 10, mostre o número e divida por 2, sem vírgula; No fim, mostre Fim
+D: A divisão inteira por 2 faz 100 virar 50, e 25 virar 12.
+U: while
+M:
+@java
+int n = 100;
+while (n > 10) {
+    System.out.println(n);
+    n = n / 2;
+}
+System.out.println("Fim");
+@kt
+var n = 100
+while (n > 10) {
+    println(n)
+    n = n / 2
+}
+println("Fim")
+@cs
+int n = 100;
+while (n > 10)
+{
+    Console.WriteLine(n);
+    n = n / 2;
+}
+Console.WriteLine("Fim");
+@swift
+var n = 100
+while n > 10 {
+    print(n)
+    n = n / 2
+}
+print("Fim")
+@rs
+let mut n = 100;
+while n > 10 {
+    println!("{n}");
+    n = n / 2;
+}
+println!("Fim");
+@js
+let n = 100;
+while (n > 10) {
+  console.log(n);
+  n = Math.floor(n / 2);
+}
+console.log("Fim");
+# Parar e pular | Usar break e continue
+A: O break sai do laço na hora. O continue pula só aquela volta e segue para a próxima.
+@java
+for (int i = 1; i <= 9; i++) {
+    if (i == 2) continue;
+    if (i == 5) break;
+    System.out.println(i);
+}
+@kt
+for (i in 1..9) {
+    if (i == 2) continue
+    if (i == 5) break
+    println(i)
+}
+@cs
+for (int i = 1; i <= 9; i++)
+{
+    if (i == 2) continue;
+    if (i == 5) break;
+    Console.WriteLine(i);
+}
+@swift
+for i in 1...9 {
+    if i == 2 { continue }
+    if i == 5 { break }
+    print(i)
+}
+@rs
+for i in 1..=9 {
+    if i == 2 { continue; }
+    if i == 5 { break; }
+    println!("{i}");
+}
+@js
+for (let i = 1; i <= 9; i++) {
+  if (i === 2) continue;
+  if (i === 5) break;
+  console.log(i);
+}
+P: Conte de 1 a 20; Pule os múltiplos de 3; Pare quando chegar no 11, sem mostrar
+D: Múltiplo de 3 tem resto zero na divisão por 3.
+U: continue, break
+M:
+@java
+for (int i = 1; i <= 20; i++) {
+    if (i == 11) break;
+    if (i % 3 == 0) continue;
+    System.out.println(i);
+}
+@kt
+for (i in 1..20) {
+    if (i == 11) break
+    if (i % 3 == 0) continue
+    println(i)
+}
+@cs
+for (int i = 1; i <= 20; i++)
+{
+    if (i == 11) break;
+    if (i % 3 == 0) continue;
+    Console.WriteLine(i);
+}
+@swift
+for i in 1...20 {
+    if i == 11 { break }
+    if i % 3 == 0 { continue }
+    print(i)
+}
+@rs
+for i in 1..=20 {
+    if i == 11 { break; }
+    if i % 3 == 0 { continue; }
+    println!("{i}");
+}
+@js
+for (let i = 1; i <= 20; i++) {
+  if (i === 11) break;
+  if (i % 3 === 0) continue;
+  console.log(i);
+}
+# Somar aos poucos | Usar um acumulador
+A: Um acumulador começa em zero, fora do laço, e recebe um pouco a cada volta. O sinal de mais com igual soma no próprio valor.
+@java
+int soma = 0;
+for (int i = 1; i <= 4; i++) {
+    soma += i;
+}
+System.out.println(soma);
+@kt
+var soma = 0
+for (i in 1..4) {
+    soma += i
+}
+println(soma)
+@cs
+int soma = 0;
+for (int i = 1; i <= 4; i++)
+{
+    soma += i;
+}
+Console.WriteLine(soma);
+@swift
+var soma = 0
+for i in 1...4 {
+    soma += i
+}
+print(soma)
+@rs
+let mut soma = 0;
+for i in 1..=4 {
+    soma += i;
+}
+println!("{soma}");
+@js
+let soma = 0;
+for (let i = 1; i <= 4; i++) {
+  soma += i;
+}
+console.log(soma);
+P: Some todos os números pares de 1 a 100; Conte quantos são; Mostre a soma e, embaixo, a quantidade
+D: Dois acumuladores: um soma o número, e o outro soma 1.
+M:
+@java
+int soma = 0;
+int quantos = 0;
+for (int i = 1; i <= 100; i++) {
+    if (i % 2 == 0) {
+        soma += i;
+        quantos++;
+    }
+}
+System.out.println(soma);
+System.out.println(quantos);
+@kt
+var soma = 0
+var quantos = 0
+for (i in 1..100) {
+    if (i % 2 == 0) {
+        soma += i
+        quantos++
+    }
+}
+println(soma)
+println(quantos)
+@cs
+int soma = 0;
+int quantos = 0;
+for (int i = 1; i <= 100; i++)
+{
+    if (i % 2 == 0)
+    {
+        soma += i;
+        quantos++;
+    }
+}
+Console.WriteLine(soma);
+Console.WriteLine(quantos);
+@swift
+var soma = 0
+var quantos = 0
+for i in 1...100 {
+    if i % 2 == 0 {
+        soma += i
+        quantos += 1
+    }
+}
+print(soma)
+print(quantos)
+@rs
+let mut soma = 0;
+let mut quantos = 0;
+for i in 1..=100 {
+    if i % 2 == 0 {
+        soma += i;
+        quantos += 1;
+    }
+}
+println!("{soma}");
+println!("{quantos}");
+@js
+let soma = 0;
+let quantos = 0;
+for (let i = 1; i <= 100; i++) {
+  if (i % 2 === 0) {
+    soma += i;
+    quantos++;
+  }
+}
+console.log(soma);
+console.log(quantos);
+# Laço dentro de laço | Desenhar com repetições
+A: Um laço pode ficar dentro de outro. Para cada volta do de fora, o de dentro dá todas as suas voltas. É assim que se percorre uma tabela.
+@java
+for (int linha = 1; linha <= 2; linha++) {
+    String s = "";
+    for (int col = 1; col <= 4; col++) {
+        s += "*";
+    }
+    System.out.println(s);
+}
+@kt
+for (linha in 1..2) {
+    var s = ""
+    for (col in 1..4) {
+        s += "*"
+    }
+    println(s)
+}
+@cs
+for (int linha = 1; linha <= 2; linha++)
+{
+    string s = "";
+    for (int col = 1; col <= 4; col++)
+        s += "*";
+    Console.WriteLine(s);
+}
+@swift
+for _ in 1...2 {
+    var s = ""
+    for _ in 1...4 {
+        s += "*"
+    }
+    print(s)
+}
+@rs
+for _linha in 1..=2 {
+    let mut s = String::new();
+    for _col in 1..=4 {
+        s += "*";
+    }
+    println!("{s}");
+}
+@js
+for (let linha = 1; linha <= 2; linha++) {
+  let s = "";
+  for (let col = 1; col <= 4; col++) {
+    s += "*";
+  }
+  console.log(s);
+}
+P: Desenhe uma escada com 5 degraus; O primeiro degrau tem um sustenido, o segundo tem dois, e assim por diante
+D: O laço de dentro vai de 1 até o número da linha.
+M:
+@java
+for (int linha = 1; linha <= 5; linha++) {
+    String s = "";
+    for (int col = 1; col <= linha; col++) {
+        s += "#";
+    }
+    System.out.println(s);
+}
+@kt
+for (linha in 1..5) {
+    var s = ""
+    for (col in 1..linha) {
+        s += "#"
+    }
+    println(s)
+}
+@cs
+for (int linha = 1; linha <= 5; linha++)
+{
+    string s = "";
+    for (int col = 1; col <= linha; col++)
+        s += "#";
+    Console.WriteLine(s);
+}
+@swift
+for linha in 1...5 {
+    var s = ""
+    for _ in 1...linha {
+        s += "#"
+    }
+    print(s)
+}
+@rs
+for linha in 1..=5 {
+    let mut s = String::new();
+    for _col in 1..=linha {
+        s += "#";
+    }
+    println!("{s}");
+}
+@js
+for (let linha = 1; linha <= 5; linha++) {
+  let s = "";
+  for (let col = 1; col <= linha; col++) {
+    s += "#";
+  }
+  console.log(s);
+}
+# Desafio: adivinhe o número | Repetir até acertar
+A: O jogo pergunta até a pessoa acertar e dá uma dica a cada erro. O laço sem fim com um break no acerto resolve bem.
+@java
+int segredo = 7;
+int palpite = 0;
+while (true) {
+    palpite += 7;
+    if (palpite == segredo) break;
+}
+System.out.println("Acertou!");
+@kt
+val segredo = 7
+var palpite = 0
+while (true) {
+    palpite += 7
+    if (palpite == segredo) break
+}
+println("Acertou!")
+@cs
+int segredo = 7;
+int palpite = 0;
+while (true)
+{
+    palpite += 7;
+    if (palpite == segredo) break;
+}
+Console.WriteLine("Acertou!");
+@swift
+let segredo = 7
+var palpite = 0
+while true {
+    palpite += 7
+    if palpite == segredo { break }
+}
+print("Acertou!")
+@rs
+let segredo = 7;
+let mut palpite = 0;
+loop {
+    palpite += 7;
+    if palpite == segredo { break; }
+}
+println!("Acertou!");
+@js
+const segredo = 7;
+let palpite = 0;
+while (true) {
+  palpite += 7;
+  if (palpite === segredo) break;
+}
+console.log("Acertou!");
+P: O número secreto é 42; Pergunte um palpite; Se for menor, mostre Mais alto; Se for maior, mostre Mais baixo; Repita até acertar; No acerto, mostre Acertou em 3 tentativas, com o número certo
+D: Um contador soma 1 a cada palpite.
+E: 50;20;42 => Mais baixo | Mais alto | Acertou em 3 tentativas
+E: 42 => Acertou em 1 tentativas
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+int segredo = 42;
+int tentativas = 0;
+while (true) {
+    System.out.print("Palpite? ");
+    int p = Integer.parseInt(teclado.nextLine());
+    tentativas++;
+    if (p == segredo) break;
+    System.out.println(p < segredo ? "Mais alto" : "Mais baixo");
+}
+System.out.println("Acertou em " + tentativas + " tentativas");
+@kt
+val segredo = 42
+var tentativas = 0
+while (true) {
+    print("Palpite? ")
+    val p = readln().toInt()
+    tentativas++
+    if (p == segredo) break
+    println(if (p < segredo) "Mais alto" else "Mais baixo")
+}
+println("Acertou em $tentativas tentativas")
+@cs
+int segredo = 42;
+int tentativas = 0;
+while (true)
+{
+    Console.Write("Palpite? ");
+    int p = int.Parse(Console.ReadLine());
+    tentativas++;
+    if (p == segredo) break;
+    Console.WriteLine(p < segredo ? "Mais alto" : "Mais baixo");
+}
+Console.WriteLine($"Acertou em {tentativas} tentativas");
+@swift
+let segredo = 42
+var tentativas = 0
+while true {
+    print("Palpite? ", terminator: "")
+    guard let linha = readLine() else { break }
+    let p = Int(linha) ?? 0
+    tentativas += 1
+    if p == segredo { break }
+    print(p < segredo ? "Mais alto" : "Mais baixo")
+}
+print("Acertou em \(tentativas) tentativas")
+@rs
+@@pergunta
+---
+let segredo = 42;
+let mut tentativas = 0;
+loop {
+    let p: i32 = pergunta("Palpite? ").parse().unwrap();
+    tentativas += 1;
+    if p == segredo { break; }
+    println!("{}", if p < segredo { "Mais alto" } else { "Mais baixo" });
+}
+println!("Acertou em {tentativas} tentativas");
+@js
+const segredo = 42;
+let tentativas = 0;
+while (true) {
+  const p = Number(prompt("Palpite? "));
+  tentativas++;
+  if (p === segredo) break;
+  console.log(p < segredo ? "Mais alto" : "Mais baixo");
+}
+console.log(`Acertou em ${tentativas} tentativas`);
+=== Funções e coleções
+# Criar uma função | Dar nome a um grupo de ordens
+A: Uma função guarda um grupo de ordens com um nome. Você escreve uma vez e chama quantas vezes quiser. Os valores que ela recebe ficam entre os parênteses.
+@java
+static void saudacao(String nome) {
+    System.out.println("Oi, " + nome + "!");
+}
+---
+saudacao("Ana");
+saudacao("Leo");
+@kt
+fun saudacao(nome: String) {
+    println("Oi, $nome!")
+}
+---
+saudacao("Ana")
+saudacao("Leo")
+@cs
+void Saudacao(string nome)
+{
+    Console.WriteLine($"Oi, {nome}!");
+}
+---
+Saudacao("Ana");
+Saudacao("Leo");
+@swift
+func saudacao(_ nome: String) {
+    print("Oi, \(nome)!")
+}
+---
+saudacao("Ana")
+saudacao("Leo")
+@rs
+fn saudacao(nome: &str) {
+    println!("Oi, {nome}!");
+}
+---
+saudacao("Ana");
+saudacao("Leo");
+@js
+function saudacao(nome) {
+  console.log(`Oi, ${nome}!`);
+}
+---
+saudacao("Ana");
+saudacao("Leo");
+P: Crie a função etiqueta, que recebe um produto e um preço inteiro; Ela mostra: pão custa 2 reais; Chame com pão e 2, e depois com café e 15
+D: São dois valores entre os parênteses, separados por vírgula.
+M:
+@java
+static void etiqueta(String produto, int preco) {
+    System.out.println(produto + " custa " + preco + " reais");
+}
+---
+etiqueta("pão", 2);
+etiqueta("café", 15);
+@kt
+fun etiqueta(produto: String, preco: Int) {
+    println("$produto custa $preco reais")
+}
+---
+etiqueta("pão", 2)
+etiqueta("café", 15)
+@cs
+void Etiqueta(string produto, int preco)
+{
+    Console.WriteLine($"{produto} custa {preco} reais");
+}
+---
+Etiqueta("pão", 2);
+Etiqueta("café", 15);
+@swift
+func etiqueta(_ produto: String, _ preco: Int) {
+    print("\(produto) custa \(preco) reais")
+}
+---
+etiqueta("pão", 2)
+etiqueta("café", 15)
+@rs
+fn etiqueta(produto: &str, preco: i32) {
+    println!("{produto} custa {preco} reais");
+}
+---
+etiqueta("pão", 2);
+etiqueta("café", 15);
+@js
+function etiqueta(produto, preco) {
+  console.log(`${produto} custa ${preco} reais`);
+}
+---
+etiqueta("pão", 2);
+etiqueta("café", 15);
+# Devolver um resultado | Usar a resposta da função
+A: Uma função também pode calcular e devolver um valor. Quem chamou recebe a resposta e decide o que fazer com ela.
+@java
+static int dobro(int n) {
+    return n * 2;
+}
+---
+int r = dobro(5);
+System.out.println(r);
+System.out.println(dobro(r) + 1);
+@kt
+fun dobro(n: Int): Int {
+    return n * 2
+}
+---
+val r = dobro(5)
+println(r)
+println(dobro(r) + 1)
+@cs
+int Dobro(int n)
+{
+    return n * 2;
+}
+---
+int r = Dobro(5);
+Console.WriteLine(r);
+Console.WriteLine(Dobro(r) + 1);
+@swift
+func dobro(_ n: Int) -> Int {
+    return n * 2
+}
+---
+let r = dobro(5)
+print(r)
+print(dobro(r) + 1)
+@rs
+fn dobro(n: i32) -> i32 {
+    n * 2
+}
+---
+let r = dobro(5);
+println!("{r}");
+println!("{}", dobro(r) + 1);
+@js
+function dobro(n) {
+  return n * 2;
+}
+---
+const r = dobro(5);
+console.log(r);
+console.log(dobro(r) + 1);
+P: Crie a função maior, que recebe dois inteiros e devolve o maior; Mostre o maior entre 8 e 3; Mostre o maior entre 4 e 9; Mostre a soma dos dois resultados
+D: Um if dentro da função escolhe qual devolver.
+M:
+@java
+static int maior(int a, int b) {
+    if (a > b) return a;
+    return b;
+}
+---
+System.out.println(maior(8, 3));
+System.out.println(maior(4, 9));
+System.out.println(maior(8, 3) + maior(4, 9));
+@kt
+fun maior(a: Int, b: Int): Int {
+    if (a > b) return a
+    return b
+}
+---
+println(maior(8, 3))
+println(maior(4, 9))
+println(maior(8, 3) + maior(4, 9))
+@cs
+int Maior(int a, int b)
+{
+    if (a > b) return a;
+    return b;
+}
+---
+Console.WriteLine(Maior(8, 3));
+Console.WriteLine(Maior(4, 9));
+Console.WriteLine(Maior(8, 3) + Maior(4, 9));
+@swift
+func maior(_ a: Int, _ b: Int) -> Int {
+    if a > b { return a }
+    return b
+}
+---
+print(maior(8, 3))
+print(maior(4, 9))
+print(maior(8, 3) + maior(4, 9))
+@rs
+fn maior(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+---
+println!("{}", maior(8, 3));
+println!("{}", maior(4, 9));
+println!("{}", maior(8, 3) + maior(4, 9));
+@js
+function maior(a, b) {
+  if (a > b) return a;
+  return b;
+}
+---
+console.log(maior(8, 3));
+console.log(maior(4, 9));
+console.log(maior(8, 3) + maior(4, 9));
+# Listas | Guardar vários valores em ordem
+A: Uma lista guarda vários valores em ordem. A contagem das posições começa no zero, então a última posição é o tamanho menos um.
+@java
+List<String> cores = List.of("azul", "verde", "rosa");
+System.out.println(cores.get(0));
+System.out.println(cores.size());
+System.out.println(cores.get(cores.size() - 1));
+@kt
+val cores = listOf("azul", "verde", "rosa")
+println(cores[0])
+println(cores.size)
+println(cores[cores.size - 1])
+@cs
+List<string> cores = ["azul", "verde", "rosa"];
+Console.WriteLine(cores[0]);
+Console.WriteLine(cores.Count);
+Console.WriteLine(cores[cores.Count - 1]);
+@swift
+let cores = ["azul", "verde", "rosa"]
+print(cores[0])
+print(cores.count)
+print(cores[cores.count - 1])
+@rs
+let cores = vec!["azul", "verde", "rosa"];
+println!("{}", cores[0]);
+println!("{}", cores.len());
+println!("{}", cores[cores.len() - 1]);
+@js
+const cores = ["azul", "verde", "rosa"];
+console.log(cores[0]);
+console.log(cores.length);
+console.log(cores[cores.length - 1]);
+P: Crie a lista dias com seg, ter, qua, qui e sex; Mostre o terceiro dia; Mostre quantos são; Mostre o último, usando o tamanho
+D: O terceiro está na posição 2.
+M:
+@java
+List<String> dias = List.of("seg", "ter", "qua", "qui", "sex");
+System.out.println(dias.get(2));
+System.out.println(dias.size());
+System.out.println(dias.get(dias.size() - 1));
+@kt
+val dias = listOf("seg", "ter", "qua", "qui", "sex")
+println(dias[2])
+println(dias.size)
+println(dias[dias.size - 1])
+@cs
+List<string> dias = ["seg", "ter", "qua", "qui", "sex"];
+Console.WriteLine(dias[2]);
+Console.WriteLine(dias.Count);
+Console.WriteLine(dias[dias.Count - 1]);
+@swift
+let dias = ["seg", "ter", "qua", "qui", "sex"]
+print(dias[2])
+print(dias.count)
+print(dias[dias.count - 1])
+@rs
+let dias = vec!["seg", "ter", "qua", "qui", "sex"];
+println!("{}", dias[2]);
+println!("{}", dias.len());
+println!("{}", dias[dias.len() - 1]);
+@js
+const dias = ["seg", "ter", "qua", "qui", "sex"];
+console.log(dias[2]);
+console.log(dias.length);
+console.log(dias[dias.length - 1]);
+# Acrescentar e tirar | Mudar o tamanho da lista
+A: A lista pode crescer e diminuir. Você acrescenta no fim, tira de uma posição e troca o valor de outra.
+@java
+List<String> fila = new ArrayList<>(List.of("Ana", "Rui"));
+fila.add("Bia");
+fila.remove(0);
+fila.set(0, "Leo");
+System.out.println(String.join(", ", fila));
+@kt
+val fila = mutableListOf("Ana", "Rui")
+fila.add("Bia")
+fila.removeAt(0)
+fila[0] = "Leo"
+println(fila.joinToString(", "))
+@cs
+List<string> fila = ["Ana", "Rui"];
+fila.Add("Bia");
+fila.RemoveAt(0);
+fila[0] = "Leo";
+Console.WriteLine(string.Join(", ", fila));
+@swift
+var fila = ["Ana", "Rui"]
+fila.append("Bia")
+fila.remove(at: 0)
+fila[0] = "Leo"
+print(fila.joined(separator: ", "))
+@rs
+let mut fila = vec!["Ana", "Rui"];
+fila.push("Bia");
+fila.remove(0);
+fila[0] = "Leo";
+println!("{}", fila.join(", "));
+@js
+const fila = ["Ana", "Rui"];
+fila.push("Bia");
+fila.splice(0, 1);
+fila[0] = "Leo";
+console.log(fila.join(", "));
+P: Comece a lista compras com pão e leite; Acrescente café e ovos; Tire o primeiro item; Troque o leite por suco; Mostre todos em uma linha, separados por vírgula e espaço
+D: Depois de tirar o primeiro, o leite fica na posição zero.
+M:
+@java
+List<String> compras = new ArrayList<>(List.of("pão", "leite"));
+compras.add("café");
+compras.add("ovos");
+compras.remove(0);
+compras.set(0, "suco");
+System.out.println(String.join(", ", compras));
+@kt
+val compras = mutableListOf("pão", "leite")
+compras.add("café")
+compras.add("ovos")
+compras.removeAt(0)
+compras[0] = "suco"
+println(compras.joinToString(", "))
+@cs
+List<string> compras = ["pão", "leite"];
+compras.Add("café");
+compras.Add("ovos");
+compras.RemoveAt(0);
+compras[0] = "suco";
+Console.WriteLine(string.Join(", ", compras));
+@swift
+var compras = ["pão", "leite"]
+compras.append("café")
+compras.append("ovos")
+compras.remove(at: 0)
+compras[0] = "suco"
+print(compras.joined(separator: ", "))
+@rs
+let mut compras = vec!["pão", "leite"];
+compras.push("café");
+compras.push("ovos");
+compras.remove(0);
+compras[0] = "suco";
+println!("{}", compras.join(", "));
+@js
+const compras = ["pão", "leite"];
+compras.push("café");
+compras.push("ovos");
+compras.splice(0, 1);
+compras[0] = "suco";
+console.log(compras.join(", "));
+# Percorrer uma lista | Visitar cada item
+A: Para passar por todos os itens, existe um laço feito para isso. A cada volta, a variável recebe o próximo item, sem precisar de posição.
+@java
+List<String> nomes = List.of("Ana", "Rui");
+for (String nome : nomes) {
+    System.out.println("Oi, " + nome);
+}
+@kt
+val nomes = listOf("Ana", "Rui")
+for (nome in nomes) {
+    println("Oi, $nome")
+}
+@cs
+List<string> nomes = ["Ana", "Rui"];
+foreach (string nome in nomes)
+{
+    Console.WriteLine($"Oi, {nome}");
+}
+@swift
+let nomes = ["Ana", "Rui"]
+for nome in nomes {
+    print("Oi, \(nome)")
+}
+@rs
+let nomes = vec!["Ana", "Rui"];
+for nome in &nomes {
+    println!("Oi, {nome}");
+}
+@js
+const nomes = ["Ana", "Rui"];
+for (const nome of nomes) {
+  console.log(`Oi, ${nome}`);
+}
+P: Crie a lista frutas com uva, caju e manga; Mostre cada uma com o número na frente, começando do 1, assim: 1. uva
+D: Uma variável começa em 1 e soma 1 a cada volta.
+M:
+@java
+List<String> frutas = List.of("uva", "caju", "manga");
+int n = 1;
+for (String f : frutas) {
+    System.out.println(n + ". " + f);
+    n++;
+}
+@kt
+val frutas = listOf("uva", "caju", "manga")
+var n = 1
+for (f in frutas) {
+    println("$n. $f")
+    n++
+}
+@cs
+List<string> frutas = ["uva", "caju", "manga"];
+int n = 1;
+foreach (string f in frutas)
+{
+    Console.WriteLine($"{n}. {f}");
+    n++;
+}
+@swift
+let frutas = ["uva", "caju", "manga"]
+var n = 1
+for f in frutas {
+    print("\(n). \(f)")
+    n += 1
+}
+@rs
+let frutas = vec!["uva", "caju", "manga"];
+let mut n = 1;
+for f in &frutas {
+    println!("{n}. {f}");
+    n += 1;
+}
+@js
+const frutas = ["uva", "caju", "manga"];
+let n = 1;
+for (const f of frutas) {
+  console.log(`${n}. ${f}`);
+  n++;
+}
+# Soma, maior e menor | Tirar conclusões de uma lista
+A: Com um laço e uma variável, você soma tudo ou guarda o maior que já apareceu. Comece o maior com o primeiro item, e não com zero.
+@java
+int[] notas = {7, 9, 4};
+int maior = notas[0];
+for (int n : notas) {
+    if (n > maior) maior = n;
+}
+System.out.println(maior);
+@kt
+val notas = listOf(7, 9, 4)
+var maior = notas[0]
+for (n in notas) {
+    if (n > maior) maior = n
+}
+println(maior)
+@cs
+int[] notas = [7, 9, 4];
+int maior = notas[0];
+foreach (int n in notas)
+{
+    if (n > maior) maior = n;
+}
+Console.WriteLine(maior);
+@swift
+let notas = [7, 9, 4]
+var maior = notas[0]
+for n in notas {
+    if n > maior { maior = n }
+}
+print(maior)
+@rs
+let notas = [7, 9, 4];
+let mut maior = notas[0];
+for n in notas {
+    if n > maior { maior = n; }
+}
+println!("{maior}");
+@js
+const notas = [7, 9, 4];
+let maior = notas[0];
+for (const n of notas) {
+  if (n > maior) maior = n;
+}
+console.log(maior);
+P: Crie a lista de temperaturas 21, 18, 30, 25; Mostre a soma; Mostre a maior; Mostre a menor
+D: Dá para fazer os três em um laço só.
+M:
+@java
+int[] t = {21, 18, 30, 25};
+int soma = 0;
+int maior = t[0];
+int menor = t[0];
+for (int x : t) {
+    soma += x;
+    if (x > maior) maior = x;
+    if (x < menor) menor = x;
+}
+System.out.println(soma);
+System.out.println(maior);
+System.out.println(menor);
+@kt
+val t = listOf(21, 18, 30, 25)
+var soma = 0
+var maior = t[0]
+var menor = t[0]
+for (x in t) {
+    soma += x
+    if (x > maior) maior = x
+    if (x < menor) menor = x
+}
+println(soma)
+println(maior)
+println(menor)
+@cs
+int[] t = [21, 18, 30, 25];
+int soma = 0;
+int maior = t[0];
+int menor = t[0];
+foreach (int x in t)
+{
+    soma += x;
+    if (x > maior) maior = x;
+    if (x < menor) menor = x;
+}
+Console.WriteLine(soma);
+Console.WriteLine(maior);
+Console.WriteLine(menor);
+@swift
+let t = [21, 18, 30, 25]
+var soma = 0
+var maior = t[0]
+var menor = t[0]
+for x in t {
+    soma += x
+    if x > maior { maior = x }
+    if x < menor { menor = x }
+}
+print(soma)
+print(maior)
+print(menor)
+@rs
+let t = [21, 18, 30, 25];
+let mut soma = 0;
+let mut maior = t[0];
+let mut menor = t[0];
+for x in t {
+    soma += x;
+    if x > maior { maior = x; }
+    if x < menor { menor = x; }
+}
+println!("{soma}");
+println!("{maior}");
+println!("{menor}");
+@js
+const t = [21, 18, 30, 25];
+let soma = 0;
+let maior = t[0];
+let menor = t[0];
+for (const x of t) {
+  soma += x;
+  if (x > maior) maior = x;
+  if (x < menor) menor = x;
+}
+console.log(soma);
+console.log(maior);
+console.log(menor);
+# Filtrar e transformar | Criar uma lista a partir de outra
+A: Filtrar é ficar só com os itens que passam em um teste. Transformar é mudar cada item. Você passa uma função pequena, que diz o que fazer com cada um.
+@java
+List<Integer> n = List.of(1, 2, 3, 4);
+List<Integer> pares = n.stream()
+    .filter(x -> x % 2 == 0)
+    .map(x -> x * 10)
+    .toList();
+System.out.println(pares.get(0));
+System.out.println(pares.get(1));
+@kt
+val n = listOf(1, 2, 3, 4)
+val pares = n.filter { it % 2 == 0 }.map { it * 10 }
+println(pares[0])
+println(pares[1])
+@cs
+int[] n = [1, 2, 3, 4];
+List<int> pares = n.Where(x => x % 2 == 0)
+                   .Select(x => x * 10)
+                   .ToList();
+Console.WriteLine(pares[0]);
+Console.WriteLine(pares[1]);
+@swift
+let n = [1, 2, 3, 4]
+let pares = n.filter { $0 % 2 == 0 }.map { $0 * 10 }
+print(pares[0])
+print(pares[1])
+@rs
+let n = [1, 2, 3, 4];
+let pares: Vec<i32> = n.iter()
+    .filter(|x| *x % 2 == 0)
+    .map(|x| x * 10)
+    .collect();
+println!("{}", pares[0]);
+println!("{}", pares[1]);
+@js
+const n = [1, 2, 3, 4];
+const pares = n.filter((x) => x % 2 === 0).map((x) => x * 10);
+console.log(pares[0]);
+console.log(pares[1]);
+P: Crie a lista de preços 5, 40, 12, 80; Fique só com os maiores que 10; Dobre cada um; Mostre os resultados, um por linha
+D: Filtre primeiro, transforme depois e percorra a lista nova.
+M:
+@java
+List<Integer> precos = List.of(5, 40, 12, 80);
+List<Integer> r = precos.stream()
+    .filter(p -> p > 10)
+    .map(p -> p * 2)
+    .toList();
+for (int p : r) {
+    System.out.println(p);
+}
+@kt
+val precos = listOf(5, 40, 12, 80)
+val r = precos.filter { it > 10 }.map { it * 2 }
+for (p in r) {
+    println(p)
+}
+@cs
+int[] precos = [5, 40, 12, 80];
+var r = precos.Where(p => p > 10).Select(p => p * 2);
+foreach (int p in r)
+{
+    Console.WriteLine(p);
+}
+@swift
+let precos = [5, 40, 12, 80]
+let r = precos.filter { $0 > 10 }.map { $0 * 2 }
+for p in r {
+    print(p)
+}
+@rs
+let precos = [5, 40, 12, 80];
+let r: Vec<i32> = precos.iter()
+    .filter(|p| **p > 10)
+    .map(|p| p * 2)
+    .collect();
+for p in r {
+    println!("{p}");
+}
+@js
+const precos = [5, 40, 12, 80];
+const r = precos.filter((p) => p > 10).map((p) => p * 2);
+for (const p of r) {
+  console.log(p);
+}
+# Achar pela chave | Usar um dicionário
+A: O dicionário, também chamado de mapa, liga uma chave a um valor. Você acha o telefone pelo nome, sem procurar um por um.
+@java
+Map<String, Integer> idades = new HashMap<>();
+idades.put("Ana", 12);
+idades.put("Rui", 15);
+System.out.println(idades.get("Ana"));
+System.out.println(idades.containsKey("Bia"));
+@kt
+val idades = mutableMapOf("Ana" to 12, "Rui" to 15)
+idades["Leo"] = 9
+println(idades["Ana"])
+println("Bia" in idades)
+@cs
+var idades = new Dictionary<string, int>();
+idades["Ana"] = 12;
+idades["Rui"] = 15;
+Console.WriteLine(idades["Ana"]);
+Console.WriteLine(idades.ContainsKey("Bia"));
+@swift
+var idades = ["Ana": 12, "Rui": 15]
+idades["Leo"] = 9
+print(idades["Ana"] ?? 0)
+print(idades["Bia"] != nil)
+@rs
+use std::collections::HashMap;
+---
+let mut idades = HashMap::new();
+idades.insert("Ana", 12);
+idades.insert("Rui", 15);
+println!("{}", idades["Ana"]);
+println!("{}", idades.contains_key("Bia"));
+@js
+const idades = new Map([["Ana", 12], ["Rui", 15]]);
+idades.set("Leo", 9);
+console.log(idades.get("Ana"));
+console.log(idades.has("Bia"));
+P: Crie um dicionário com o estoque: pastel 5 e suco 8; Acrescente bolo com 3; Mude pastel para 4; Mostre quanto há de pastel; Mostre quantos produtos há
+D: Usar uma chave que já existe troca o valor.
+M:
+@java
+Map<String, Integer> estoque = new HashMap<>();
+estoque.put("pastel", 5);
+estoque.put("suco", 8);
+estoque.put("bolo", 3);
+estoque.put("pastel", 4);
+System.out.println(estoque.get("pastel"));
+System.out.println(estoque.size());
+@kt
+val estoque = mutableMapOf("pastel" to 5, "suco" to 8)
+estoque["bolo"] = 3
+estoque["pastel"] = 4
+println(estoque["pastel"])
+println(estoque.size)
+@cs
+var estoque = new Dictionary<string, int> { ["pastel"] = 5, ["suco"] = 8 };
+estoque["bolo"] = 3;
+estoque["pastel"] = 4;
+Console.WriteLine(estoque["pastel"]);
+Console.WriteLine(estoque.Count);
+@swift
+var estoque = ["pastel": 5, "suco": 8]
+estoque["bolo"] = 3
+estoque["pastel"] = 4
+print(estoque["pastel"] ?? 0)
+print(estoque.count)
+@rs
+use std::collections::HashMap;
+---
+let mut estoque = HashMap::from([("pastel", 5), ("suco", 8)]);
+estoque.insert("bolo", 3);
+estoque.insert("pastel", 4);
+println!("{}", estoque["pastel"]);
+println!("{}", estoque.len());
+@js
+const estoque = new Map([["pastel", 5], ["suco", 8]]);
+estoque.set("bolo", 3);
+estoque.set("pastel", 4);
+console.log(estoque.get("pastel"));
+console.log(estoque.size);
+# Contar repetições | Usar o dicionário como contador
+A: Para contar, some um na chave de cada item. Quando a chave ainda não existe, comece do zero.
+@java
+Map<String, Integer> votos = new TreeMap<>();
+for (String v : List.of("azul", "rosa", "azul")) {
+    votos.put(v, votos.getOrDefault(v, 0) + 1);
+}
+System.out.println(votos.get("azul"));
+@kt
+val votos = mutableMapOf<String, Int>()
+for (v in listOf("azul", "rosa", "azul")) {
+    votos[v] = (votos[v] ?: 0) + 1
+}
+println(votos["azul"])
+@cs
+var votos = new Dictionary<string, int>();
+foreach (string v in new[] { "azul", "rosa", "azul" })
+{
+    votos[v] = votos.GetValueOrDefault(v) + 1;
+}
+Console.WriteLine(votos["azul"]);
+@swift
+var votos: [String: Int] = [:]
+for v in ["azul", "rosa", "azul"] {
+    votos[v, default: 0] += 1
+}
+print(votos["azul"] ?? 0)
+@rs
+use std::collections::HashMap;
+---
+let mut votos = HashMap::new();
+for v in ["azul", "rosa", "azul"] {
+    *votos.entry(v).or_insert(0) += 1;
+}
+println!("{}", votos["azul"]);
+@js
+const votos = new Map();
+for (const v of ["azul", "rosa", "azul"]) {
+  votos.set(v, (votos.get(v) ?? 0) + 1);
+}
+console.log(votos.get("azul"));
+P: A lista de palavras é: mar, rio, mar, sol, mar, rio; Conte quantas vezes cada uma aparece; Mostre mar, rio e sol, nessa ordem, assim: mar: 3
+D: Depois de contar, percorra a lista mar, rio, sol e procure cada chave.
+M:
+@java
+Map<String, Integer> conta = new HashMap<>();
+for (String p : List.of("mar", "rio", "mar", "sol", "mar", "rio")) {
+    conta.put(p, conta.getOrDefault(p, 0) + 1);
+}
+for (String p : List.of("mar", "rio", "sol")) {
+    System.out.println(p + ": " + conta.get(p));
+}
+@kt
+val conta = mutableMapOf<String, Int>()
+for (p in listOf("mar", "rio", "mar", "sol", "mar", "rio")) {
+    conta[p] = (conta[p] ?: 0) + 1
+}
+for (p in listOf("mar", "rio", "sol")) {
+    println("$p: ${conta[p]}")
+}
+@cs
+var conta = new Dictionary<string, int>();
+foreach (string p in new[] { "mar", "rio", "mar", "sol", "mar", "rio" })
+{
+    conta[p] = conta.GetValueOrDefault(p) + 1;
+}
+foreach (string p in new[] { "mar", "rio", "sol" })
+{
+    Console.WriteLine($"{p}: {conta[p]}");
+}
+@swift
+var conta: [String: Int] = [:]
+for p in ["mar", "rio", "mar", "sol", "mar", "rio"] {
+    conta[p, default: 0] += 1
+}
+for p in ["mar", "rio", "sol"] {
+    print("\(p): \(conta[p] ?? 0)")
+}
+@rs
+use std::collections::HashMap;
+---
+let mut conta = HashMap::new();
+for p in ["mar", "rio", "mar", "sol", "mar", "rio"] {
+    *conta.entry(p).or_insert(0) += 1;
+}
+for p in ["mar", "rio", "sol"] {
+    println!("{p}: {}", conta[p]);
+}
+@js
+const conta = new Map();
+for (const p of ["mar", "rio", "mar", "sol", "mar", "rio"]) {
+  conta.set(p, (conta.get(p) ?? 0) + 1);
+}
+for (const p of ["mar", "rio", "sol"]) {
+  console.log(`${p}: ${conta.get(p)}`);
+}
+# Desafio: notas da turma | Juntar função, lista e decisão
+A: Uma função recebe a lista e devolve a média. Outra parte percorre os alunos e decide quem passou. Cada pedaço cuida de um assunto.
+@java
+static double media(double[] n) {
+    double s = 0;
+    for (double x : n) s += x;
+    return s / n.length;
+}
+---
+System.out.println(media(new double[]{7, 8.5}));
+@kt
+fun media(n: List<Double>): Double {
+    var s = 0.0
+    for (x in n) s += x
+    return s / n.size
+}
+---
+println(media(listOf(7.0, 8.5)))
+@cs
+double Media(double[] n)
+{
+    double s = 0;
+    foreach (double x in n) s += x;
+    return s / n.Length;
+}
+---
+Console.WriteLine(Media([7, 8.5]));
+@swift
+func media(_ n: [Double]) -> Double {
+    var s = 0.0
+    for x in n { s += x }
+    return s / Double(n.count)
+}
+---
+print(media([7, 8.5]))
+@rs
+fn media(n: &[f64]) -> f64 {
+    let mut s = 0.0;
+    for x in n { s += x; }
+    s / n.len() as f64
+}
+---
+println!("{}", media(&[7.0, 8.5]));
+@js
+function media(n) {
+  let s = 0;
+  for (const x of n) s += x;
+  return s / n.length;
+}
+---
+console.log(media([7, 8.5]));
+P: Crie a função media, que recebe uma lista de números com vírgula; As notas de Ana são 8 e 9.5, e as de Rui, 4 e 6; Para cada um, mostre: Ana: 8.75 aprovado, com duas casas; Média menor que 6 mostra recuperação no lugar de aprovado
+D: Crie também uma função que recebe o nome e as notas e mostra a linha.
+M:
+@java
+static double media(double[] n) {
+    double s = 0;
+    for (double x : n) s += x;
+    return s / n.length;
+}
+
+static void mostra(String nome, double[] notas) {
+    double m = media(notas);
+    String r = m >= 6 ? "aprovado" : "recuperação";
+    System.out.println(String.format("%s: %.2f %s", nome, m, r));
+}
+---
+mostra("Ana", new double[]{8, 9.5});
+mostra("Rui", new double[]{4, 6});
+@kt
+fun media(n: List<Double>): Double {
+    var s = 0.0
+    for (x in n) s += x
+    return s / n.size
+}
+
+fun mostra(nome: String, notas: List<Double>) {
+    val m = media(notas)
+    val r = if (m >= 6) "aprovado" else "recuperação"
+    println("%s: %.2f %s".format(nome, m, r))
+}
+---
+mostra("Ana", listOf(8.0, 9.5))
+mostra("Rui", listOf(4.0, 6.0))
+@cs
+double Media(double[] n)
+{
+    double s = 0;
+    foreach (double x in n) s += x;
+    return s / n.Length;
+}
+
+void Mostra(string nome, double[] notas)
+{
+    double m = Media(notas);
+    string r = m >= 6 ? "aprovado" : "recuperação";
+    Console.WriteLine($"{nome}: {m:F2} {r}");
+}
+---
+Mostra("Ana", [8, 9.5]);
+Mostra("Rui", [4, 6]);
+@swift
+import Foundation
+
+func media(_ n: [Double]) -> Double {
+    var s = 0.0
+    for x in n { s += x }
+    return s / Double(n.count)
+}
+
+func mostra(_ nome: String, _ notas: [Double]) {
+    let m = media(notas)
+    let r = m >= 6 ? "aprovado" : "recuperação"
+    print("\(nome): " + String(format: "%.2f", m) + " \(r)")
+}
+---
+mostra("Ana", [8, 9.5])
+mostra("Rui", [4, 6])
+@rs
+fn media(n: &[f64]) -> f64 {
+    let mut s = 0.0;
+    for x in n { s += x; }
+    s / n.len() as f64
+}
+
+fn mostra(nome: &str, notas: &[f64]) {
+    let m = media(notas);
+    let r = if m >= 6.0 { "aprovado" } else { "recuperação" };
+    println!("{nome}: {m:.2} {r}");
+}
+---
+mostra("Ana", &[8.0, 9.5]);
+mostra("Rui", &[4.0, 6.0]);
+@js
+function media(n) {
+  let s = 0;
+  for (const x of n) s += x;
+  return s / n.length;
+}
+
+function mostra(nome, notas) {
+  const m = media(notas);
+  const r = m >= 6 ? "aprovado" : "recuperação";
+  console.log(`${nome}: ${m.toFixed(2)} ${r}`);
+}
+---
+mostra("Ana", [8, 9.5]);
+mostra("Rui", [4, 6]);
+=== Objetos e erros
+# Criar um tipo novo | Juntar dados que andam juntos
+A: Um livro tem título e páginas. Em vez de duas variáveis soltas, crie um tipo Livro, que junta os dois. Cada livro criado a partir dele tem os seus próprios dados.
+@java
+class Livro {
+    String titulo;
+    int paginas;
+}
+---
+Livro l = new Livro();
+l.titulo = "O Saci";
+l.paginas = 120;
+System.out.println(l.titulo);
+@kt
+class Livro {
+    var titulo = ""
+    var paginas = 0
+}
+---
+val l = Livro()
+l.titulo = "O Saci"
+l.paginas = 120
+println(l.titulo)
+@cs
+class Livro
+{
+    public string Titulo;
+    public int Paginas;
+}
+---
+Livro l = new Livro();
+l.Titulo = "O Saci";
+l.Paginas = 120;
+Console.WriteLine(l.Titulo);
+@swift
+struct Livro {
+    var titulo = ""
+    var paginas = 0
+}
+---
+var l = Livro()
+l.titulo = "O Saci"
+l.paginas = 120
+print(l.titulo)
+@rs
+struct Livro {
+    titulo: String,
+    paginas: i32,
+}
+---
+let l = Livro {
+    titulo: String::from("O Saci"),
+    paginas: 120,
+};
+println!("{} {}", l.titulo, l.paginas);
+@js
+class Livro {
+  titulo = "";
+  paginas = 0;
+}
+---
+const l = new Livro();
+l.titulo = "O Saci";
+l.paginas = 120;
+console.log(l.titulo);
+P: Crie o tipo Jogador, com nome e pontos; Crie um jogador Bia com 50 pontos e outro Leo com 80; Mostre: Bia 50; Mostre: Leo 80
+D: São dois objetos do mesmo tipo.
+M:
+@java
+class Jogador {
+    String nome;
+    int pontos;
+}
+---
+Jogador a = new Jogador();
+a.nome = "Bia";
+a.pontos = 50;
+Jogador b = new Jogador();
+b.nome = "Leo";
+b.pontos = 80;
+System.out.println(a.nome + " " + a.pontos);
+System.out.println(b.nome + " " + b.pontos);
+@kt
+class Jogador {
+    var nome = ""
+    var pontos = 0
+}
+---
+val a = Jogador()
+a.nome = "Bia"
+a.pontos = 50
+val b = Jogador()
+b.nome = "Leo"
+b.pontos = 80
+println("${a.nome} ${a.pontos}")
+println("${b.nome} ${b.pontos}")
+@cs
+class Jogador
+{
+    public string Nome;
+    public int Pontos;
+}
+---
+Jogador a = new Jogador { Nome = "Bia", Pontos = 50 };
+Jogador b = new Jogador { Nome = "Leo", Pontos = 80 };
+Console.WriteLine($"{a.Nome} {a.Pontos}");
+Console.WriteLine($"{b.Nome} {b.Pontos}");
+@swift
+struct Jogador {
+    var nome: String
+    var pontos: Int
+}
+---
+let a = Jogador(nome: "Bia", pontos: 50)
+let b = Jogador(nome: "Leo", pontos: 80)
+print("\(a.nome) \(a.pontos)")
+print("\(b.nome) \(b.pontos)")
+@rs
+struct Jogador {
+    nome: String,
+    pontos: i32,
+}
+---
+let a = Jogador { nome: String::from("Bia"), pontos: 50 };
+let b = Jogador { nome: String::from("Leo"), pontos: 80 };
+println!("{} {}", a.nome, a.pontos);
+println!("{} {}", b.nome, b.pontos);
+@js
+class Jogador {
+  nome = "";
+  pontos = 0;
+}
+---
+const a = new Jogador();
+a.nome = "Bia";
+a.pontos = 50;
+const b = new Jogador();
+b.nome = "Leo";
+b.pontos = 80;
+console.log(`${a.nome} ${a.pontos}`);
+console.log(`${b.nome} ${b.pontos}`);
+# Nascer completo | Dar os dados na criação
+A: É melhor entregar os dados na hora de criar. Assim nenhum objeto nasce pela metade. Quem cuida disso é o construtor.
+@java
+class Ponto {
+    int x, y;
+    Ponto(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+}
+---
+Ponto p = new Ponto(3, 7);
+System.out.println(p.x + p.y);
+@kt
+class Ponto(val x: Int, val y: Int)
+---
+val p = Ponto(3, 7)
+println(p.x + p.y)
+@cs
+class Ponto(int x, int y)
+{
+    public int X = x;
+    public int Y = y;
+}
+---
+Ponto p = new Ponto(3, 7);
+Console.WriteLine(p.X + p.Y);
+@swift
+struct Ponto {
+    let x: Int
+    let y: Int
+}
+---
+let p = Ponto(x: 3, y: 7)
+print(p.x + p.y)
+@rs
+struct Ponto { x: i32, y: i32 }
+
+impl Ponto {
+    fn novo(x: i32, y: i32) -> Ponto {
+        Ponto { x, y }
+    }
+}
+---
+let p = Ponto::novo(3, 7);
+println!("{}", p.x + p.y);
+@js
+class Ponto {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+  }
+}
+---
+const p = new Ponto(3, 7);
+console.log(p.x + p.y);
+P: Crie o tipo Produto, que recebe nome e preço inteiro na criação; Crie pão por 2 e café por 15; Mostre os dois nomes, um por linha; Mostre a soma dos preços
+D: O construtor guarda cada valor recebido dentro do objeto.
+M:
+@java
+class Produto {
+    String nome;
+    int preco;
+    Produto(String nome, int preco) {
+        this.nome = nome;
+        this.preco = preco;
+    }
+}
+---
+Produto a = new Produto("pão", 2);
+Produto b = new Produto("café", 15);
+System.out.println(a.nome);
+System.out.println(b.nome);
+System.out.println(a.preco + b.preco);
+@kt
+class Produto(val nome: String, val preco: Int)
+---
+val a = Produto("pão", 2)
+val b = Produto("café", 15)
+println(a.nome)
+println(b.nome)
+println(a.preco + b.preco)
+@cs
+class Produto(string nome, int preco)
+{
+    public string Nome = nome;
+    public int Preco = preco;
+}
+---
+Produto a = new Produto("pão", 2);
+Produto b = new Produto("café", 15);
+Console.WriteLine(a.Nome);
+Console.WriteLine(b.Nome);
+Console.WriteLine(a.Preco + b.Preco);
+@swift
+struct Produto {
+    let nome: String
+    let preco: Int
+}
+---
+let a = Produto(nome: "pão", preco: 2)
+let b = Produto(nome: "café", preco: 15)
+print(a.nome)
+print(b.nome)
+print(a.preco + b.preco)
+@rs
+struct Produto { nome: String, preco: i32 }
+
+impl Produto {
+    fn novo(nome: &str, preco: i32) -> Produto {
+        Produto { nome: nome.to_string(), preco }
+    }
+}
+---
+let a = Produto::novo("pão", 2);
+let b = Produto::novo("café", 15);
+println!("{}", a.nome);
+println!("{}", b.nome);
+println!("{}", a.preco + b.preco);
+@js
+class Produto {
+  constructor(nome, preco) {
+    this.nome = nome;
+    this.preco = preco;
+  }
+}
+---
+const a = new Produto("pão", 2);
+const b = new Produto("café", 15);
+console.log(a.nome);
+console.log(b.nome);
+console.log(a.preco + b.preco);
+# Ações do objeto | Escrever métodos
+A: Uma função dentro do tipo se chama método. Ela usa e muda os dados do próprio objeto. Assim, as regras ficam perto dos dados.
+@java
+class Contador {
+    int n = 0;
+    void soma() { n++; }
+    int dobro() { return n * 2; }
+}
+---
+Contador c = new Contador();
+c.soma();
+c.soma();
+System.out.println(c.dobro());
+@kt
+class Contador {
+    var n = 0
+    fun soma() { n++ }
+    fun dobro() = n * 2
+}
+---
+val c = Contador()
+c.soma()
+c.soma()
+println(c.dobro())
+@cs
+class Contador
+{
+    int n = 0;
+    public void Soma() { n++; }
+    public int Dobro() { return n * 2; }
+}
+---
+Contador c = new Contador();
+c.Soma();
+c.Soma();
+Console.WriteLine(c.Dobro());
+@swift
+struct Contador {
+    var n = 0
+    mutating func soma() { n += 1 }
+    func dobro() -> Int { n * 2 }
+}
+---
+var c = Contador()
+c.soma()
+c.soma()
+print(c.dobro())
+@rs
+struct Contador { n: i32 }
+
+impl Contador {
+    fn soma(&mut self) { self.n += 1; }
+    fn dobro(&self) -> i32 { self.n * 2 }
+}
+---
+let mut c = Contador { n: 0 };
+c.soma();
+c.soma();
+println!("{}", c.dobro());
+@js
+class Contador {
+  n = 0;
+  soma() { this.n++; }
+  dobro() { return this.n * 2; }
+}
+---
+const c = new Contador();
+c.soma();
+c.soma();
+console.log(c.dobro());
+P: Crie o tipo Lampada, que começa apagada; O método aperta troca de apagada para acesa e de volta; O método estado devolve acesa ou apagada; Mostre o estado, aperte, mostre de novo, aperte e mostre outra vez
+D: A exclamação inverte verdadeiro e falso.
+M:
+@java
+class Lampada {
+    boolean acesa = false;
+    void aperta() { acesa = !acesa; }
+    String estado() { return acesa ? "acesa" : "apagada"; }
+}
+---
+Lampada l = new Lampada();
+System.out.println(l.estado());
+l.aperta();
+System.out.println(l.estado());
+l.aperta();
+System.out.println(l.estado());
+@kt
+class Lampada {
+    var acesa = false
+    fun aperta() { acesa = !acesa }
+    fun estado() = if (acesa) "acesa" else "apagada"
+}
+---
+val l = Lampada()
+println(l.estado())
+l.aperta()
+println(l.estado())
+l.aperta()
+println(l.estado())
+@cs
+class Lampada
+{
+    bool acesa = false;
+    public void Aperta() { acesa = !acesa; }
+    public string Estado() { return acesa ? "acesa" : "apagada"; }
+}
+---
+Lampada l = new Lampada();
+Console.WriteLine(l.Estado());
+l.Aperta();
+Console.WriteLine(l.Estado());
+l.Aperta();
+Console.WriteLine(l.Estado());
+@swift
+struct Lampada {
+    var acesa = false
+    mutating func aperta() { acesa = !acesa }
+    func estado() -> String { acesa ? "acesa" : "apagada" }
+}
+---
+var l = Lampada()
+print(l.estado())
+l.aperta()
+print(l.estado())
+l.aperta()
+print(l.estado())
+@rs
+struct Lampada { acesa: bool }
+
+impl Lampada {
+    fn aperta(&mut self) { self.acesa = !self.acesa; }
+    fn estado(&self) -> &str {
+        if self.acesa { "acesa" } else { "apagada" }
+    }
+}
+---
+let mut l = Lampada { acesa: false };
+println!("{}", l.estado());
+l.aperta();
+println!("{}", l.estado());
+l.aperta();
+println!("{}", l.estado());
+@js
+class Lampada {
+  acesa = false;
+  aperta() { this.acesa = !this.acesa; }
+  estado() { return this.acesa ? "acesa" : "apagada"; }
+}
+---
+const l = new Lampada();
+console.log(l.estado());
+l.aperta();
+console.log(l.estado());
+l.aperta();
+console.log(l.estado());
+# Quando o valor pode faltar | Cuidar da ausência
+A: Às vezes não há resposta: o nome não está na lista, a chave não existe. O programa precisa dizer isso com clareza e ter um plano para esse caso.
+@java
+Map<String, String> fones = Map.of("Ana", "1111");
+String f = fones.get("Rui");
+if (f == null) {
+    System.out.println("Sem telefone");
+} else {
+    System.out.println(f);
+}
+@kt
+val fones = mapOf("Ana" to "1111")
+val f: String? = fones["Rui"]
+println(f ?: "Sem telefone")
+println(fones["Ana"]?.length)
+@cs
+var fones = new Dictionary<string, string>
+{
+    ["Ana"] = "1111"
+};
+string f = fones.GetValueOrDefault("Rui");
+Console.WriteLine(f ?? "Sem telefone");
+@swift
+let fones = ["Ana": "1111"]
+if let f = fones["Rui"] {
+    print(f)
+} else {
+    print("Sem telefone")
+}
+@rs
+use std::collections::HashMap;
+---
+let fones = HashMap::from([("Ana", "1111")]);
+match fones.get("Rui") {
+    Some(f) => println!("{f}"),
+    None => println!("Sem telefone"),
+}
+@js
+const fones = new Map([["Ana", "1111"]]);
+const f = fones.get("Rui");
+console.log(f ?? "Sem telefone");
+P: Crie um dicionário de capitais: Bahia é Salvador e Ceará é Fortaleza; Pergunte um estado; Mostre a capital, ou Não sei, se ele não estiver lá
+D: Use o mesmo cuidado da aula com o valor que pode faltar.
+E: Bahia => Salvador
+E: Acre => Não sei
+M:
+@java
+Map<String, String> capitais = Map.of(
+    "Bahia", "Salvador", "Ceará", "Fortaleza");
+Scanner teclado = new Scanner(System.in);
+System.out.print("Estado? ");
+String c = capitais.get(teclado.nextLine());
+System.out.println(c == null ? "Não sei" : c);
+@kt
+val capitais = mapOf("Bahia" to "Salvador", "Ceará" to "Fortaleza")
+print("Estado? ")
+println(capitais[readln()] ?: "Não sei")
+@cs
+var capitais = new Dictionary<string, string>
+{
+    ["Bahia"] = "Salvador",
+    ["Ceará"] = "Fortaleza"
+};
+Console.Write("Estado? ");
+string estado = Console.ReadLine();
+Console.WriteLine(capitais.GetValueOrDefault(estado) ?? "Não sei");
+@swift
+let capitais = ["Bahia": "Salvador", "Ceará": "Fortaleza"]
+print("Estado? ", terminator: "")
+let estado = readLine() ?? ""
+print(capitais[estado] ?? "Não sei")
+@rs
+use std::collections::HashMap;
+@@pergunta
+---
+let capitais = HashMap::from([("Bahia", "Salvador"), ("Ceará", "Fortaleza")]);
+let estado = pergunta("Estado? ");
+match capitais.get(estado.as_str()) {
+    Some(c) => println!("{c}"),
+    None => println!("Não sei"),
+}
+@js
+const capitais = new Map([["Bahia", "Salvador"], ["Ceará", "Fortaleza"]]);
+const estado = prompt("Estado? ");
+console.log(capitais.get(estado) ?? "Não sei");
+# Tratar um erro | Continuar quando algo falha
+A: Transformar a palavra doze em número não dá certo. Em vez de deixar o programa cair, separe a tentativa e diga o que fazer se ela falhar.
+@java
+try {
+    int n = Integer.parseInt("doze");
+    System.out.println(n);
+} catch (NumberFormatException e) {
+    System.out.println("Isso não é um número");
+}
+System.out.println("Continuo aqui");
+@kt
+try {
+    val n = "doze".toInt()
+    println(n)
+} catch (e: NumberFormatException) {
+    println("Isso não é um número")
+}
+println("Continuo aqui")
+@cs
+try
+{
+    int n = int.Parse("doze");
+    Console.WriteLine(n);
+}
+catch (FormatException)
+{
+    Console.WriteLine("Isso não é um número");
+}
+Console.WriteLine("Continuo aqui");
+@swift
+if let n = Int("doze") {
+    print(n)
+} else {
+    print("Isso não é um número")
+}
+print("Continuo aqui")
+@rs
+match "doze".parse::<i32>() {
+    Ok(n) => println!("{n}"),
+    Err(_) => println!("Isso não é um número"),
+}
+println!("Continuo aqui");
+@js
+try {
+  JSON.parse("isto não é JSON");
+} catch (erro) {
+  console.log("Não consegui ler");
+}
+const n = Number("doze");
+if (Number.isNaN(n)) console.log("Isso não é um número");
+P: Pergunte um número; Mostre o dobro dele; Se não for um número, mostre Digite só números; No fim, mostre sempre Obrigado
+D: Só a transformação em número precisa de cuidado.
+E: 21 => 42 | Obrigado
+E: abc => Digite só números | Obrigado
+M:
+@java
+Scanner teclado = new Scanner(System.in);
+System.out.print("Número? ");
+try {
+    int n = Integer.parseInt(teclado.nextLine());
+    System.out.println(n * 2);
+} catch (NumberFormatException e) {
+    System.out.println("Digite só números");
+}
+System.out.println("Obrigado");
+@kt
+print("Número? ")
+val n = readln().toIntOrNull()
+if (n == null) {
+    println("Digite só números")
+} else {
+    println(n * 2)
+}
+println("Obrigado")
+@cs
+Console.Write("Número? ");
+if (int.TryParse(Console.ReadLine(), out int n))
+    Console.WriteLine(n * 2);
+else
+    Console.WriteLine("Digite só números");
+Console.WriteLine("Obrigado");
+@swift
+print("Número? ", terminator: "")
+if let n = Int(readLine() ?? "") {
+    print(n * 2)
+} else {
+    print("Digite só números")
+}
+print("Obrigado")
+@rs
+@@pergunta
+---
+match pergunta("Número? ").parse::<i32>() {
+    Ok(n) => println!("{}", n * 2),
+    Err(_) => println!("Digite só números"),
+}
+println!("Obrigado");
+@js
+const n = Number(prompt("Número? "));
+if (Number.isNaN(n)) {
+  console.log("Digite só números");
+} else {
+  console.log(n * 2);
+}
+console.log("Obrigado");
+# Um contrato para vários tipos | Combinar o que todos sabem fazer
+A: Um contrato diz o que um tipo precisa saber fazer, sem dizer como. Um cachorro e um gato respondem à mesma pergunta de jeitos diferentes, e o programa trata os dois igual.
+@java
+interface Bicho {
+    String som();
+}
+
+class Gato implements Bicho {
+    public String som() { return "miau"; }
+}
+
+class Pato implements Bicho {
+    public String som() { return "quá"; }
+}
+---
+for (Bicho b : List.of(new Gato(), new Pato())) {
+    System.out.println(b.som());
+}
+@kt
+interface Bicho {
+    fun som(): String
+}
+
+class Gato : Bicho {
+    override fun som() = "miau"
+}
+
+class Pato : Bicho {
+    override fun som() = "quá"
+}
+---
+for (b in listOf(Gato(), Pato())) println(b.som())
+@cs
+interface IBicho { string Som(); }
+
+class Gato : IBicho { public string Som() => "miau"; }
+
+class Pato : IBicho { public string Som() => "quá"; }
+---
+foreach (IBicho b in new IBicho[] { new Gato(), new Pato() })
+    Console.WriteLine(b.Som());
+@swift
+protocol Bicho {
+    func som() -> String
+}
+
+struct Gato: Bicho {
+    func som() -> String { "miau" }
+}
+
+struct Pato: Bicho {
+    func som() -> String { "quá" }
+}
+---
+let bichos: [any Bicho] = [Gato(), Pato()]
+for b in bichos { print(b.som()) }
+@rs
+trait Bicho { fn som(&self) -> &str; }
+
+struct Gato;
+struct Pato;
+
+impl Bicho for Gato { fn som(&self) -> &str { "miau" } }
+impl Bicho for Pato { fn som(&self) -> &str { "quá" } }
+---
+let bichos: Vec<Box<dyn Bicho>> =
+    vec![Box::new(Gato), Box::new(Pato)];
+for b in &bichos {
+    println!("{}", b.som());
+}
+@js
+class Bicho {
+  som() { return "..."; }
+}
+class Gato extends Bicho {
+  som() { return "miau"; }
+}
+class Pato extends Bicho {
+  som() { return "quá"; }
+}
+---
+for (const b of [new Gato(), new Pato()]) {
+  console.log(b.som());
+}
+P: Crie o contrato Forma, com area, que devolve um inteiro; Crie Quadrado, que recebe o lado; Crie Retangulo, que recebe os dois lados; Percorra uma lista com um quadrado de lado 4 e um retângulo de 3 por 5, mostrando a área de cada um
+D: A área do quadrado é lado vezes lado.
+M:
+@java
+interface Forma {
+    int area();
+}
+
+record Quadrado(int lado) implements Forma {
+    public int area() { return lado * lado; }
+}
+
+record Retangulo(int a, int b) implements Forma {
+    public int area() { return a * b; }
+}
+---
+for (Forma f : List.of(new Quadrado(4), new Retangulo(3, 5))) {
+    System.out.println(f.area());
+}
+@kt
+interface Forma {
+    fun area(): Int
+}
+
+class Quadrado(val lado: Int) : Forma {
+    override fun area() = lado * lado
+}
+
+class Retangulo(val a: Int, val b: Int) : Forma {
+    override fun area() = a * b
+}
+---
+for (f in listOf(Quadrado(4), Retangulo(3, 5))) {
+    println(f.area())
+}
+@cs
+interface IForma { int Area(); }
+
+class Quadrado(int lado) : IForma
+{
+    public int Area() => lado * lado;
+}
+
+class Retangulo(int a, int b) : IForma
+{
+    public int Area() => a * b;
+}
+---
+foreach (IForma f in new IForma[] { new Quadrado(4), new Retangulo(3, 5) })
+{
+    Console.WriteLine(f.Area());
+}
+@swift
+protocol Forma {
+    func area() -> Int
+}
+
+struct Quadrado: Forma {
+    let lado: Int
+    func area() -> Int { lado * lado }
+}
+
+struct Retangulo: Forma {
+    let a: Int
+    let b: Int
+    func area() -> Int { a * b }
+}
+---
+let formas: [any Forma] = [Quadrado(lado: 4), Retangulo(a: 3, b: 5)]
+for f in formas {
+    print(f.area())
+}
+@rs
+trait Forma { fn area(&self) -> i32; }
+
+struct Quadrado { lado: i32 }
+struct Retangulo { a: i32, b: i32 }
+
+impl Forma for Quadrado { fn area(&self) -> i32 { self.lado * self.lado } }
+impl Forma for Retangulo { fn area(&self) -> i32 { self.a * self.b } }
+---
+let formas: Vec<Box<dyn Forma>> = vec![
+    Box::new(Quadrado { lado: 4 }),
+    Box::new(Retangulo { a: 3, b: 5 }),
+];
+for f in &formas {
+    println!("{}", f.area());
+}
+@js
+class Forma {
+  area() { return 0; }
+}
+class Quadrado extends Forma {
+  constructor(lado) { super(); this.lado = lado; }
+  area() { return this.lado * this.lado; }
+}
+class Retangulo extends Forma {
+  constructor(a, b) { super(); this.a = a; this.b = b; }
+  area() { return this.a * this.b; }
+}
+---
+for (const f of [new Quadrado(4), new Retangulo(3, 5)]) {
+  console.log(f.area());
+}
+# Lista de objetos | Trabalhar com vários de uma vez
+A: Uma lista pode guardar objetos. Você percorre, escolhe os que interessam e soma um dos dados de cada um.
+@java
+record Item(String nome, int preco) {}
+---
+List<Item> itens = List.of(
+    new Item("suco", 5), new Item("bolo", 8));
+int total = 0;
+for (Item i : itens) {
+    total += i.preco();
+}
+System.out.println(total);
+@kt
+class Item(val nome: String, val preco: Int)
+---
+val itens = listOf(Item("suco", 5), Item("bolo", 8))
+var total = 0
+for (i in itens) {
+    total += i.preco
+}
+println(total)
+@cs
+record Item(string Nome, int Preco);
+---
+List<Item> itens = [new("suco", 5), new("bolo", 8)];
+int total = 0;
+foreach (Item i in itens)
+{
+    total += i.Preco;
+}
+Console.WriteLine(total);
+@swift
+struct Item {
+    let nome: String
+    let preco: Int
+}
+---
+let itens = [
+    Item(nome: "suco", preco: 5),
+    Item(nome: "bolo", preco: 8)
+]
+var total = 0
+for i in itens {
+    total += i.preco
+}
+print(total)
+@rs
+struct Item { nome: &'static str, preco: i32 }
+---
+let itens = [
+    Item { nome: "suco", preco: 5 },
+    Item { nome: "bolo", preco: 8 },
+];
+let mut total = 0;
+for i in &itens {
+    println!("{}", i.nome);
+    total += i.preco;
+}
+println!("{total}");
+@js
+const itens = [
+  { nome: "suco", preco: 5 },
+  { nome: "bolo", preco: 8 },
+];
+let total = 0;
+for (const i of itens) {
+  total += i.preco;
+}
+console.log(total);
+P: Crie o tipo Aluno, com nome e nota inteira; Faça a lista: Ana 9, Rui 5, Bia 7, Leo 4; Mostre o nome de quem tem 6 ou mais; No fim, mostre quantos ficaram abaixo de 6
+D: Um if dentro do laço separa os dois grupos.
+M:
+@java
+record Aluno(String nome, int nota) {}
+---
+List<Aluno> turma = List.of(new Aluno("Ana", 9), new Aluno("Rui", 5),
+        new Aluno("Bia", 7), new Aluno("Leo", 4));
+int abaixo = 0;
+for (Aluno a : turma) {
+    if (a.nota() >= 6) {
+        System.out.println(a.nome());
+    } else {
+        abaixo++;
+    }
+}
+System.out.println(abaixo);
+@kt
+class Aluno(val nome: String, val nota: Int)
+---
+val turma = listOf(
+    Aluno("Ana", 9), Aluno("Rui", 5),
+    Aluno("Bia", 7), Aluno("Leo", 4)
+)
+var abaixo = 0
+for (a in turma) {
+    if (a.nota >= 6) println(a.nome) else abaixo++
+}
+println(abaixo)
+@cs
+record Aluno(string Nome, int Nota);
+---
+List<Aluno> turma =
+[
+    new("Ana", 9), new("Rui", 5), new("Bia", 7), new("Leo", 4)
+];
+int abaixo = 0;
+foreach (Aluno a in turma)
+{
+    if (a.Nota >= 6) Console.WriteLine(a.Nome);
+    else abaixo++;
+}
+Console.WriteLine(abaixo);
+@swift
+struct Aluno {
+    let nome: String
+    let nota: Int
+}
+---
+let turma = [
+    Aluno(nome: "Ana", nota: 9), Aluno(nome: "Rui", nota: 5),
+    Aluno(nome: "Bia", nota: 7), Aluno(nome: "Leo", nota: 4),
+]
+var abaixo = 0
+for a in turma {
+    if a.nota >= 6 { print(a.nome) } else { abaixo += 1 }
+}
+print(abaixo)
+@rs
+struct Aluno { nome: &'static str, nota: i32 }
+---
+let turma = [
+    Aluno { nome: "Ana", nota: 9 },
+    Aluno { nome: "Rui", nota: 5 },
+    Aluno { nome: "Bia", nota: 7 },
+    Aluno { nome: "Leo", nota: 4 },
+];
+let mut abaixo = 0;
+for a in &turma {
+    if a.nota >= 6 { println!("{}", a.nome); } else { abaixo += 1; }
+}
+println!("{abaixo}");
+@js
+const turma = [
+  { nome: "Ana", nota: 9 },
+  { nome: "Rui", nota: 5 },
+  { nome: "Bia", nota: 7 },
+  { nome: "Leo", nota: 4 },
+];
+let abaixo = 0;
+for (const a of turma) {
+  if (a.nota >= 6) console.log(a.nome);
+  else abaixo++;
+}
+console.log(abaixo);
+# Ordenar | Pôr em ordem pelo que importa
+A: Para ordenar números ou palavras, basta pedir. Para ordenar objetos, diga por qual dado comparar: pelo nome, pela nota, pelo preço.
+@java
+List<String> nomes = new ArrayList<>(
+    List.of("Rui", "Ana", "Leo"));
+Collections.sort(nomes);
+System.out.println(String.join(" ", nomes));
+nomes.sort(Comparator.reverseOrder());
+System.out.println(nomes.get(0));
+@kt
+val nomes = listOf("Rui", "Ana", "Leo")
+println(nomes.sorted().joinToString(" "))
+println(nomes.sortedDescending()[0])
+@cs
+List<string> nomes = ["Rui", "Ana", "Leo"];
+nomes.Sort();
+Console.WriteLine(string.Join(" ", nomes));
+Console.WriteLine(nomes.OrderDescending().First());
+@swift
+let nomes = ["Rui", "Ana", "Leo"]
+print(nomes.sorted().joined(separator: " "))
+print(nomes.sorted(by: >)[0])
+@rs
+let mut nomes = vec!["Rui", "Ana", "Leo"];
+nomes.sort();
+println!("{}", nomes.join(" "));
+nomes.reverse();
+println!("{}", nomes[0]);
+@js
+const nomes = ["Rui", "Ana", "Leo"];
+nomes.sort();
+console.log(nomes.join(" "));
+console.log([10, 9, 1].sort((a, b) => a - b)[0]);
+P: Faça a lista de jogadores: Bia 50, Leo 80, Ana 65; Ordene dos pontos maiores para os menores; Mostre um por linha, assim: 1. Leo 80
+D: Para inverter a ordem, compare o segundo com o primeiro.
+M:
+@java
+record Jogador(String nome, int pontos) {}
+---
+List<Jogador> js = new ArrayList<>(List.of(new Jogador("Bia", 50),
+        new Jogador("Leo", 80), new Jogador("Ana", 65)));
+js.sort((a, b) -> b.pontos() - a.pontos());
+int n = 1;
+for (Jogador j : js) {
+    System.out.println(n + ". " + j.nome() + " " + j.pontos());
+    n++;
+}
+@kt
+class Jogador(val nome: String, val pontos: Int)
+---
+val js = listOf(Jogador("Bia", 50), Jogador("Leo", 80), Jogador("Ana", 65))
+var n = 1
+for (j in js.sortedByDescending { it.pontos }) {
+    println("$n. ${j.nome} ${j.pontos}")
+    n++
+}
+@cs
+record Jogador(string Nome, int Pontos);
+---
+List<Jogador> js = [new("Bia", 50), new("Leo", 80), new("Ana", 65)];
+int n = 1;
+foreach (Jogador j in js.OrderByDescending(j => j.Pontos))
+{
+    Console.WriteLine($"{n}. {j.Nome} {j.Pontos}");
+    n++;
+}
+@swift
+struct Jogador {
+    let nome: String
+    let pontos: Int
+}
+---
+let js = [
+    Jogador(nome: "Bia", pontos: 50),
+    Jogador(nome: "Leo", pontos: 80),
+    Jogador(nome: "Ana", pontos: 65),
+]
+var n = 1
+for j in js.sorted(by: { $0.pontos > $1.pontos }) {
+    print("\(n). \(j.nome) \(j.pontos)")
+    n += 1
+}
+@rs
+struct Jogador { nome: &'static str, pontos: i32 }
+---
+let mut js = vec![
+    Jogador { nome: "Bia", pontos: 50 },
+    Jogador { nome: "Leo", pontos: 80 },
+    Jogador { nome: "Ana", pontos: 65 },
+];
+js.sort_by(|a, b| b.pontos.cmp(&a.pontos));
+let mut n = 1;
+for j in &js {
+    println!("{n}. {} {}", j.nome, j.pontos);
+    n += 1;
+}
+@js
+const js = [
+  { nome: "Bia", pontos: 50 },
+  { nome: "Leo", pontos: 80 },
+  { nome: "Ana", pontos: 65 },
+];
+js.sort((a, b) => b.pontos - a.pontos);
+let n = 1;
+for (const j of js) {
+  console.log(`${n}. ${j.nome} ${j.pontos}`);
+  n++;
+}
+# Opções fixas | Dar nome a cada estado
+A: Um pedido está pendente, pago ou enviado. Quando as opções são poucas e fixas, dê um nome a cada uma. Assim ninguém escreve um estado que não existe.
+@java
+enum Sinal { VERDE, AMARELO, VERMELHO }
+---
+Sinal s = Sinal.VERDE;
+if (s == Sinal.VERDE) {
+    System.out.println("Siga");
+}
+System.out.println(Sinal.values().length);
+@kt
+enum class Sinal { VERDE, AMARELO, VERMELHO }
+---
+val s = Sinal.VERDE
+if (s == Sinal.VERDE) println("Siga")
+println(Sinal.entries.size)
+@cs
+enum Sinal { Verde, Amarelo, Vermelho }
+---
+Sinal s = Sinal.Verde;
+if (s == Sinal.Verde) Console.WriteLine("Siga");
+Console.WriteLine(Enum.GetValues<Sinal>().Length);
+@swift
+enum Sinal: CaseIterable { case verde, amarelo, vermelho }
+---
+let s = Sinal.verde
+if s == .verde { print("Siga") }
+print(Sinal.allCases.count)
+@rs
+enum Sinal { Verde, Amarelo, Vermelho }
+---
+for s in [Sinal::Verde, Sinal::Amarelo, Sinal::Vermelho] {
+    match s {
+        Sinal::Verde => println!("Siga"),
+        Sinal::Amarelo => println!("Atenção"),
+        Sinal::Vermelho => println!("Pare"),
+    }
+}
+@js
+const Sinal = Object.freeze({
+  VERDE: 1, AMARELO: 2, VERMELHO: 3,
+});
+---
+const s = Sinal.VERDE;
+if (s === Sinal.VERDE) console.log("Siga");
+console.log(Object.keys(Sinal).length);
+P: Crie as opções Pendente, Pago e Enviado para o estado de um pedido; Crie a função mensagem, que recebe o estado e devolve Aguardando pagamento, Separando ou A caminho; Mostre a mensagem dos três, na ordem
+D: O comando de escolher entre casos combina com as opções fixas.
+M:
+@java
+enum Estado { PENDENTE, PAGO, ENVIADO }
+
+static String mensagem(Estado e) {
+    return switch (e) {
+        case PENDENTE -> "Aguardando pagamento";
+        case PAGO -> "Separando";
+        case ENVIADO -> "A caminho";
+    };
+}
+---
+for (Estado e : Estado.values()) {
+    System.out.println(mensagem(e));
+}
+@kt
+enum class Estado { PENDENTE, PAGO, ENVIADO }
+
+fun mensagem(e: Estado) = when (e) {
+    Estado.PENDENTE -> "Aguardando pagamento"
+    Estado.PAGO -> "Separando"
+    Estado.ENVIADO -> "A caminho"
+}
+---
+for (e in Estado.entries) println(mensagem(e))
+@cs
+string Mensagem(Estado e) => e switch
+{
+    Estado.Pendente => "Aguardando pagamento",
+    Estado.Pago => "Separando",
+    _ => "A caminho"
+};
+
+enum Estado { Pendente, Pago, Enviado }
+---
+foreach (Estado e in Enum.GetValues<Estado>())
+    Console.WriteLine(Mensagem(e));
+@swift
+enum Estado: CaseIterable { case pendente, pago, enviado }
+
+func mensagem(_ e: Estado) -> String {
+    switch e {
+    case .pendente: return "Aguardando pagamento"
+    case .pago: return "Separando"
+    case .enviado: return "A caminho"
+    }
+}
+---
+for e in Estado.allCases { print(mensagem(e)) }
+@rs
+enum Estado { Pendente, Pago, Enviado }
+
+fn mensagem(e: &Estado) -> &'static str {
+    match e {
+        Estado::Pendente => "Aguardando pagamento",
+        Estado::Pago => "Separando",
+        Estado::Enviado => "A caminho",
+    }
+}
+---
+for e in [Estado::Pendente, Estado::Pago, Estado::Enviado] {
+    println!("{}", mensagem(&e));
+}
+@js
+const Estado = Object.freeze({ PENDENTE: 1, PAGO: 2, ENVIADO: 3 });
+
+function mensagem(e) {
+  if (e === Estado.PENDENTE) return "Aguardando pagamento";
+  if (e === Estado.PAGO) return "Separando";
+  return "A caminho";
+}
+---
+for (const e of Object.values(Estado)) {
+  console.log(mensagem(e));
+}
+# Desafio: conta de banco | Juntar dados, ações e regras
+A: A conta guarda o saldo e cuida das regras: ninguém saca mais do que tem. Deixe o saldo protegido, para que só os métodos mexam nele.
+@java
+class Cofre {
+    private int moedas = 0;
+    void guarda(int n) { moedas += n; }
+    int total() { return moedas; }
+}
+---
+Cofre c = new Cofre();
+c.guarda(5);
+System.out.println(c.total());
+@kt
+class Cofre {
+    private var moedas = 0
+    fun guarda(n: Int) { moedas += n }
+    fun total() = moedas
+}
+---
+val c = Cofre()
+c.guarda(5)
+println(c.total())
+@cs
+class Cofre
+{
+    private int moedas = 0;
+    public void Guarda(int n) { moedas += n; }
+    public int Total => moedas;
+}
+---
+Cofre c = new Cofre();
+c.Guarda(5);
+Console.WriteLine(c.Total);
+@swift
+class Cofre {
+    private var moedas = 0
+    func guarda(_ n: Int) { moedas += n }
+    func total() -> Int { moedas }
+}
+---
+let c = Cofre()
+c.guarda(5)
+print(c.total())
+@rs
+struct Cofre { moedas: i32 }
+
+impl Cofre {
+    fn guarda(&mut self, n: i32) { self.moedas += n; }
+    fn total(&self) -> i32 { self.moedas }
+}
+---
+let mut c = Cofre { moedas: 0 };
+c.guarda(5);
+println!("{}", c.total());
+@js
+class Cofre {
+  #moedas = 0;
+  guarda(n) { this.#moedas += n; }
+  total() { return this.#moedas; }
+}
+---
+const c = new Cofre();
+c.guarda(5);
+console.log(c.total());
+P: Crie o tipo Conta, com dono e saldo começando em 0; deposita soma ao saldo; saca mostra Saldo insuficiente se não der, ou diminui o saldo; mostra escreve: Ana: 70; Para Ana, deposite 100, saque 30, saque 500 e mostre a conta
+D: O if do saque compara o valor pedido com o saldo.
+M:
+@java
+class Conta {
+    private final String dono;
+    private int saldo = 0;
+
+    Conta(String dono) { this.dono = dono; }
+
+    void deposita(int v) { saldo += v; }
+
+    void saca(int v) {
+        if (v > saldo) System.out.println("Saldo insuficiente");
+        else saldo -= v;
+    }
+
+    void mostra() { System.out.println(dono + ": " + saldo); }
+}
+---
+Conta c = new Conta("Ana");
+c.deposita(100);
+c.saca(30);
+c.saca(500);
+c.mostra();
+@kt
+class Conta(private val dono: String) {
+    private var saldo = 0
+
+    fun deposita(v: Int) { saldo += v }
+
+    fun saca(v: Int) {
+        if (v > saldo) println("Saldo insuficiente") else saldo -= v
+    }
+
+    fun mostra() = println("$dono: $saldo")
+}
+---
+val c = Conta("Ana")
+c.deposita(100)
+c.saca(30)
+c.saca(500)
+c.mostra()
+@cs
+class Conta(string dono)
+{
+    private int saldo = 0;
+
+    public void Deposita(int v) => saldo += v;
+
+    public void Saca(int v)
+    {
+        if (v > saldo) Console.WriteLine("Saldo insuficiente");
+        else saldo -= v;
+    }
+
+    public void Mostra() => Console.WriteLine($"{dono}: {saldo}");
+}
+---
+Conta c = new Conta("Ana");
+c.Deposita(100);
+c.Saca(30);
+c.Saca(500);
+c.Mostra();
+@swift
+class Conta {
+    private let dono: String
+    private var saldo = 0
+
+    init(dono: String) { self.dono = dono }
+
+    func deposita(_ v: Int) { saldo += v }
+
+    func saca(_ v: Int) {
+        if v > saldo { print("Saldo insuficiente") } else { saldo -= v }
+    }
+
+    func mostra() { print("\(dono): \(saldo)") }
+}
+---
+let c = Conta(dono: "Ana")
+c.deposita(100)
+c.saca(30)
+c.saca(500)
+c.mostra()
+@rs
+struct Conta { dono: String, saldo: i32 }
+
+impl Conta {
+    fn nova(dono: &str) -> Conta {
+        Conta { dono: dono.to_string(), saldo: 0 }
+    }
+    fn deposita(&mut self, v: i32) { self.saldo += v; }
+    fn saca(&mut self, v: i32) {
+        if v > self.saldo {
+            println!("Saldo insuficiente");
+        } else {
+            self.saldo -= v;
+        }
+    }
+    fn mostra(&self) { println!("{}: {}", self.dono, self.saldo); }
+}
+---
+let mut c = Conta::nova("Ana");
+c.deposita(100);
+c.saca(30);
+c.saca(500);
+c.mostra();
+@js
+class Conta {
+  #saldo = 0;
+  constructor(dono) { this.dono = dono; }
+  deposita(v) { this.#saldo += v; }
+  saca(v) {
+    if (v > this.#saldo) console.log("Saldo insuficiente");
+    else this.#saldo -= v;
+  }
+  mostra() { console.log(`${this.dono}: ${this.#saldo}`); }
+}
+---
+const c = new Conta("Ana");
+c.deposita(100);
+c.saca(30);
+c.saca(500);
+c.mostra();

@@ -1,0 +1,88 @@
+<h1>Só do Kotlin</h1>
+<h2 id="l1">Valores que podem ser nulos</h2>
+<p>Usar a interrogação.</p>
+<p>Um tipo só aceita nulo se tiver uma interrogação. Com ponto de interrogação você acessa com segurança, e com dois pontos deitados dá um valor reserva.</p>
+<div class="lg"><pre><span class="k-chave">val</span> nome: <span class="k-chave">String?</span> = <span class="k-chave">null</span>
+println(nome?.length)
+println(nome?.length ?: <span class="k-num">0</span>)
+<span class="k-chave">val</span> outro: <span class="k-chave">String?</span> = <span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>
+println(outro?.length ?: <span class="k-num">0</span>)
+</pre></div>
+<p>Mostra:</p>
+<pre>null
+0
+3</pre>
+<div class="note"><p>Lembrete: Uma linha resolve: t?.length ?: -1</p></div>
+<h2 id="l2">Classes de dados</h2>
+<p>Copiar mudando um detalhe.</p>
+<p>A data class já vem com comparação, texto para mostrar e o copy, que cria outra igual mudando só o que você disser.</p>
+<div class="lg"><pre><span class="k-chave">data</span> <span class="k-chave">class</span> <span class="k-func">Pessoa</span>(<span class="k-chave">val</span> nome: <span class="k-chave">String</span>, <span class="k-chave">val</span> idade: <span class="k-chave">Int</span>)
+
+<span class="k-chave">val</span> a = Pessoa(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-num">1</span><span class="k-num">2</span>)
+<span class="k-chave">val</span> b = a.copy(idade = <span class="k-num">1</span><span class="k-num">3</span>)
+println(b)
+println(a == Pessoa(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-num">1</span><span class="k-num">2</span>))
+</pre></div>
+<p>Mostra:</p>
+<pre>Pessoa(nome=Ana, idade=13)
+true</pre>
+<div class="note"><p>Lembrete: pedido.copy(quantidade = 5)</p></div>
+<h2 id="l3">Funções de extensão</h2>
+<p>Ensinar algo novo a um tipo.</p>
+<p>Dá para acrescentar uma função a um tipo que já existe, como o texto, sem mexer nele. Dentro dela, this é o próprio valor.</p>
+<div class="lg"><pre><span class="k-chave">fun</span> String.<span class="k-func">gritar</span>() = <span class="k-chave">this</span>.uppercase() + <span class="k-txt">"</span><span class="k-txt">!</span><span class="k-txt">"</span>
+
+println(<span class="k-txt">"</span><span class="k-txt">oi</span><span class="k-txt">"</span>.gritar())
+println(<span class="k-txt">"</span><span class="k-txt">gol</span><span class="k-txt">"</span>.gritar())
+</pre></div>
+<p>Mostra:</p>
+<pre>OI!
+GOL!</pre>
+<div class="note"><p>Lembrete: fun Int.ehPar() = this % 2 == 0</p></div>
+<h2 id="l4">Funções que recebem funções</h2>
+<p>Usar lambda.</p>
+<p>Uma função pode receber outra. Quando ela é a última, o bloco entre chaves fica do lado de fora dos parênteses. É assim que o Jetpack Compose monta as telas.</p>
+<div class="lg"><pre><span class="k-chave">fun</span> <span class="k-func">repete</span>(vezes: <span class="k-chave">Int</span>, acao: (<span class="k-chave">Int</span>) -&gt; <span class="k-chave">Unit</span>) {
+    <span class="k-chave">for</span> (i <span class="k-chave">in</span> <span class="k-num">1.</span>.vezes) acao(i)
+}
+
+repete(<span class="k-num">3</span>) { println(<span class="k-txt">"</span><span class="k-txt">volta </span><span class="k-txt">$</span>it<span class="k-txt">"</span>) }
+</pre></div>
+<p>Mostra:</p>
+<pre>volta 1
+volta 2
+volta 3</pre>
+<div class="note"><p>Lembrete: O tipo da ação é (Int) -&gt; Int.</p></div>
+<h2 id="l5">Pensar em Compose</h2>
+<p>Entender as telas do Android.</p>
+<p>No Jetpack Compose, a tela é feita de funções. Cada função descreve uma peça, e quando os dados mudam, a tela se redesenha sozinha.</p>
+<div class="lg"><pre>@Composable
+<span class="k-chave">fun</span> <span class="k-func">Contador</span>() {
+    <span class="k-chave">var</span> n <span class="k-chave">by</span> remember { mutableStateOf(<span class="k-num">0</span>) }
+    Column {
+        Text(<span class="k-txt">"</span><span class="k-txt">Cliques: </span><span class="k-txt">$</span>n<span class="k-txt">"</span>)
+        Button(onClick = { n++ }) { Text(<span class="k-txt">"</span><span class="k-txt">Somar</span><span class="k-txt">"</span>) }
+    }
+}
+</pre></div>
+<p>Para ver uma tela do Compose funcionando, use o Android Studio, que é gratuito e tem um celular simulado. Aqui, treinamos a ideia: o estado muda, e a tela é escrita de novo.</p>
+<ul><li>Estado: os dados que mudam</li><li>Função de tela: lê o estado e descreve as peças</li><li>Clique: muda o estado</li></ul>
+<p><strong>Em Compose, o que faz a tela mudar?</strong> Mudar o estado. A função é chamada de novo com os dados novos.</p>
+<p><strong>O que o Column faz?</strong> Põe as peças uma embaixo da outra. Para pôr lado a lado, existe o Row.</p>
+<p><strong>Onde ver uma tela de Compose rodando?</strong> No Android Studio. O Android Studio tem a prévia e o celular simulado.</p>
+<h2 id="l6">Projeto: contador com telas de texto</h2>
+<p>Treinar estado e tela.</p>
+<p>Vamos imitar o Compose no terminal. Uma função recebe o estado e mostra a tela. O laço lê o comando, cria o estado novo e chama a função de novo.</p>
+<div class="lg"><pre><span class="k-chave">data</span> <span class="k-chave">class</span> <span class="k-func">Estado</span>(<span class="k-chave">val</span> n: <span class="k-chave">Int</span> = <span class="k-num">0</span>)
+
+<span class="k-chave">fun</span> <span class="k-func">tela</span>(e: Estado) = println(<span class="k-txt">"</span><span class="k-txt">[ </span><span class="k-txt">${</span>e.n<span class="k-txt">}</span><span class="k-txt"> ]</span><span class="k-txt">"</span>)
+
+<span class="k-chave">var</span> e = Estado()
+tela(e)
+e = e.copy(n = e.n + <span class="k-num">1</span>)
+tela(e)
+</pre></div>
+<p>Mostra:</p>
+<pre>[ 0 ]
+[ 1 ]</pre>
+<div class="note"><p>Lembrete: Em mais e menos, copie o estado guardando o n antigo no historico.</p></div>

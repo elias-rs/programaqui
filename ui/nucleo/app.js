@@ -8,13 +8,15 @@ import Inicio from '../telas/Inicio.js';
 import Trilha from '../telas/Trilha.js';
 import Licao from '../telas/Licao.js';
 import Codigo from '../telas/Codigo.js';
+import Programa from '../telas/Programa.js';
+import Instala from '../telas/Instala.js';
 import Git from '../telas/Git.js';
 import Livre from '../telas/Livre.js';
 import Aparencia from '../telas/Aparencia.js';
 import Documentacao from '../telas/Documentacao.js';
 import Infantil from '../telas/Infantil.js';
 
-const TELAS = { Entrada, Inicio, Trilha, Licao, Codigo, Git, Livre, Aparencia, Infantil, Documentacao };
+const TELAS = { Entrada, Inicio, Trilha, Licao, Codigo, Programa, Instala, Git, Livre, Aparencia, Infantil, Documentacao };
 const onde = document.getElementById('programa');
 let atual = null;
 export function vai(nome, p = {}) {

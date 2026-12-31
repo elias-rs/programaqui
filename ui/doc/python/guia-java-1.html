@@ -1,0 +1,28 @@
+<h1>Preparar o Java</h1>
+<h2 id="l1">Conhecer o Java</h2>
+<p>Saber onde ele é usado.</p>
+<p>O Java roda em bancos, lojas, sistemas do governo e no Android. O código é transformado em um formato que funciona igual no Windows, no Linux e no Mac.</p>
+<ul><li>Escrever: Main.java</li><li>Compilar com javac: vira Main.class</li><li>Executar com java: a máquina virtual roda o programa</li></ul>
+<p>Todo valor tem um tipo, e o compilador confere antes de executar. Muitos erros aparecem ali, e não na frente de quem usa.</p>
+<ul><li>Código errado: o compilador avisa</li><li>Código certo: o programa abre</li></ul>
+<p><strong>O que o javac faz?</strong> Compila o código. Ele confere o código e cria o arquivo .class.</p>
+<p><strong>Por que o mesmo programa roda em vários sistemas?</strong> Porque a máquina virtual existe em todos eles. Cada sistema tem a sua máquina virtual, e ela entende o mesmo arquivo.</p>
+<h2 id="l2">Instalar o Java</h2>
+<p>Deixar o computador pronto.</p>
+<p>Vamos instalar o JDK, o pacote com o compilador e a máquina virtual. Ele é gratuito. Siga os passos do seu sistema e depois aperte Conferir.</p>
+<ul><li>Instalar o JDK</li><li>Fechar e abrir o programa</li><li>Conferir a versão</li></ul>
+<h2 id="l3">O programa mínimo</h2>
+<p>Entender o Main.</p>
+<p>Em Java, o código mora dentro de uma classe. O programa começa no método main, e as suas ordens ficam entre as chaves dele. Cada ordem termina com ponto e vírgula.</p>
+<div class="lg"><pre>System.out.println(<span class="k-txt">"</span><span class="k-txt">Primeira linha</span><span class="k-txt">"</span>);
+System.out.println(<span class="k-txt">"</span><span class="k-txt">Segunda linha</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Primeira linha
+Segunda linha</pre>
+<div class="note"><p>Lembrete: Número não precisa de aspas.</p></div>
+<h2 id="l4">Ler os erros do compilador</h2>
+<p>Achar o que está errado.</p>
+<p>O compilador diz o arquivo, a linha e o motivo, em inglês. Os mais comuns são ponto e vírgula esquecido, nome que não existe e tipo que não combina.</p>
+<ul><li>';' expected: falta ponto e vírgula</li><li>cannot find symbol: nome escrito errado ou não criado</li><li>incompatible types: o tipo não combina</li></ul>
+<div class="note"><p>Lembrete: Falta um ponto e vírgula, um nome está errado e um texto está no lugar de um número.</p></div>

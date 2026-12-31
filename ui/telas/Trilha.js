@@ -7,7 +7,7 @@ export default function Trilha({ j } = {}) {
   const p = proxima(j),
     c = CAMINHOS[p.j],
     f = c.L.filter(l => feita(l.n)).length,
-    docs = c.id === 'git' ? 'git/inicio' : undefined;
+    docs = c.id === 'git' ? 'git/inicio' : c.id === 'py' ? undefined : `guia/${c.id}-1`;
   let aqui = null;
   const linha = l => {
     const v = D.prog[l.n],

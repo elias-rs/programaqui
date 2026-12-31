@@ -1,0 +1,155 @@
+<h1>Objetos e erros</h1>
+<h2 id="l1">Criar um tipo novo</h2>
+<p>Juntar dados que andam juntos.</p>
+<p>Um livro tem título e páginas. Em vez de duas variáveis soltas, crie um tipo Livro, que junta os dois. Cada livro criado a partir dele tem os seus próprios dados.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Livro {
+  titulo = <span class="k-txt">""</span>;
+  paginas = <span class="k-num">0</span>;
+}
+
+<span class="k-chave">const</span> l = <span class="k-chave">new</span> Livro();
+l.titulo = <span class="k-txt">"O Saci"</span>;
+l.paginas = <span class="k-num">120</span>;
+console.log(l.titulo);
+</pre></div>
+<p>Mostra:</p>
+<pre>O Saci</pre>
+<div class="note"><p>Lembrete: São dois objetos do mesmo tipo.</p></div>
+<h2 id="l2">Nascer completo</h2>
+<p>Dar os dados na criação.</p>
+<p>É melhor entregar os dados na hora de criar. Assim nenhum objeto nasce pela metade. Quem cuida disso é o construtor.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Ponto {
+  <span class="k-chave">constructor</span>(x, y) {
+    <span class="k-chave">this</span>.x = x;
+    <span class="k-chave">this</span>.y = y;
+  }
+}
+
+<span class="k-chave">const</span> p = <span class="k-chave">new</span> Ponto(<span class="k-num">3</span>, <span class="k-num">7</span>);
+console.log(p.x + p.y);
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: O construtor guarda cada valor recebido dentro do objeto.</p></div>
+<h2 id="l3">Ações do objeto</h2>
+<p>Escrever métodos.</p>
+<p>Uma função dentro do tipo se chama método. Ela usa e muda os dados do próprio objeto. Assim, as regras ficam perto dos dados.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Contador {
+  n = <span class="k-num">0</span>;
+  soma() { <span class="k-chave">this</span>.n++; }
+  dobro() { <span class="k-chave">return</span> <span class="k-chave">this</span>.n * <span class="k-num">2</span>; }
+}
+
+<span class="k-chave">const</span> c = <span class="k-chave">new</span> Contador();
+c.soma();
+c.soma();
+console.log(c.dobro());
+</pre></div>
+<p>Mostra:</p>
+<pre>4</pre>
+<div class="note"><p>Lembrete: A exclamação inverte verdadeiro e falso.</p></div>
+<h2 id="l4">Quando o valor pode faltar</h2>
+<p>Cuidar da ausência.</p>
+<p>Às vezes não há resposta: o nome não está na lista, a chave não existe. O programa precisa dizer isso com clareza e ter um plano para esse caso.</p>
+<div class="lg"><pre><span class="k-chave">const</span> fones = <span class="k-chave">new</span> <span class="k-func">Map</span>([[<span class="k-txt">"Ana"</span>, <span class="k-txt">"1111"</span>]]);
+<span class="k-chave">const</span> f = fones.get(<span class="k-txt">"Rui"</span>);
+console.log(f ?? <span class="k-txt">"Sem telefone"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Sem telefone</pre>
+<div class="note"><p>Lembrete: Use o mesmo cuidado da aula com o valor que pode faltar.</p></div>
+<h2 id="l5">Tratar um erro</h2>
+<p>Continuar quando algo falha.</p>
+<p>Transformar a palavra doze em número não dá certo. Em vez de deixar o programa cair, separe a tentativa e diga o que fazer se ela falhar.</p>
+<div class="lg"><pre><span class="k-chave">try</span> {
+  <span class="k-func">JSON</span>.parse(<span class="k-txt">"isto não é JSON"</span>);
+} <span class="k-chave">catch</span> (erro) {
+  console.log(<span class="k-txt">"Não consegui ler"</span>);
+}
+<span class="k-chave">const</span> n = <span class="k-func">Number</span>(<span class="k-txt">"doze"</span>);
+<span class="k-chave">if</span> (<span class="k-func">Number</span>.<span class="k-func">isNaN</span>(n)) console.log(<span class="k-txt">"Isso não é um número"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Não consegui ler
+Isso não é um número</pre>
+<div class="note"><p>Lembrete: Só a transformação em número precisa de cuidado.</p></div>
+<h2 id="l6">Um contrato para vários tipos</h2>
+<p>Combinar o que todos sabem fazer.</p>
+<p>Um contrato diz o que um tipo precisa saber fazer, sem dizer como. Um cachorro e um gato respondem à mesma pergunta de jeitos diferentes, e o programa trata os dois igual.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Bicho {
+  som() { <span class="k-chave">return</span> <span class="k-txt">"..."</span>; }
+}
+<span class="k-chave">class</span> Gato <span class="k-chave">extends</span> Bicho {
+  som() { <span class="k-chave">return</span> <span class="k-txt">"miau"</span>; }
+}
+<span class="k-chave">class</span> Pato <span class="k-chave">extends</span> Bicho {
+  som() { <span class="k-chave">return</span> <span class="k-txt">"quá"</span>; }
+}
+
+<span class="k-chave">for</span> (<span class="k-chave">const</span> b <span class="k-chave">of</span> [<span class="k-chave">new</span> Gato(), <span class="k-chave">new</span> Pato()]) {
+  console.log(b.som());
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>miau
+quá</pre>
+<div class="note"><p>Lembrete: A área do quadrado é lado vezes lado.</p></div>
+<h2 id="l7">Lista de objetos</h2>
+<p>Trabalhar com vários de uma vez.</p>
+<p>Uma lista pode guardar objetos. Você percorre, escolhe os que interessam e soma um dos dados de cada um.</p>
+<div class="lg"><pre><span class="k-chave">const</span> itens = [
+  { nome: <span class="k-txt">"suco"</span>, preco: <span class="k-num">5</span> },
+  { nome: <span class="k-txt">"bolo"</span>, preco: <span class="k-num">8</span> },
+];
+<span class="k-chave">let</span> total = <span class="k-num">0</span>;
+<span class="k-chave">for</span> (<span class="k-chave">const</span> i <span class="k-chave">of</span> itens) {
+  total += i.preco;
+}
+console.log(total);
+</pre></div>
+<p>Mostra:</p>
+<pre>13</pre>
+<div class="note"><p>Lembrete: Um if dentro do laço separa os dois grupos.</p></div>
+<h2 id="l8">Ordenar</h2>
+<p>Pôr em ordem pelo que importa.</p>
+<p>Para ordenar números ou palavras, basta pedir. Para ordenar objetos, diga por qual dado comparar: pelo nome, pela nota, pelo preço.</p>
+<div class="lg"><pre><span class="k-chave">const</span> nomes = [<span class="k-txt">"Rui"</span>, <span class="k-txt">"Ana"</span>, <span class="k-txt">"Leo"</span>];
+nomes.sort();
+console.log(nomes.join(<span class="k-txt">" "</span>));
+console.log([<span class="k-num">10</span>, <span class="k-num">9</span>, <span class="k-num">1</span>].sort((a, b) =&gt; a - b)[<span class="k-num">0</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana Leo Rui
+1</pre>
+<div class="note"><p>Lembrete: Para inverter a ordem, compare o segundo com o primeiro.</p></div>
+<h2 id="l9">Opções fixas</h2>
+<p>Dar nome a cada estado.</p>
+<p>Um pedido está pendente, pago ou enviado. Quando as opções são poucas e fixas, dê um nome a cada uma. Assim ninguém escreve um estado que não existe.</p>
+<div class="lg"><pre><span class="k-chave">const</span> Sinal = <span class="k-func">Object</span>.freeze({
+  VERDE: <span class="k-num">1</span>, AMARELO: <span class="k-num">2</span>, VERMELHO: <span class="k-num">3</span>,
+});
+
+<span class="k-chave">const</span> s = Sinal.VERDE;
+<span class="k-chave">if</span> (s === Sinal.VERDE) console.log(<span class="k-txt">"Siga"</span>);
+console.log(<span class="k-func">Object</span>.keys(Sinal).length);
+</pre></div>
+<p>Mostra:</p>
+<pre>Siga
+3</pre>
+<div class="note"><p>Lembrete: O comando de escolher entre casos combina com as opções fixas.</p></div>
+<h2 id="l10">Desafio: conta de banco</h2>
+<p>Juntar dados, ações e regras.</p>
+<p>A conta guarda o saldo e cuida das regras: ninguém saca mais do que tem. Deixe o saldo protegido, para que só os métodos mexam nele.</p>
+<div class="lg"><pre><span class="k-chave">class</span> Cofre {
+  #moedas = <span class="k-num">0</span>;
+  guarda(n) { <span class="k-chave">this</span>.#moedas += n; }
+  total() { <span class="k-chave">return</span> <span class="k-chave">this</span>.#moedas; }
+}
+
+<span class="k-chave">const</span> c = <span class="k-chave">new</span> Cofre();
+c.guarda(<span class="k-num">5</span>);
+console.log(c.total());
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: O if do saque compara o valor pedido com o saldo.</p></div>

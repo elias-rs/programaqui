@@ -1,0 +1,170 @@
+<h1>Objetos e erros em Rust</h1>
+<h2 id="l1">Criar um tipo novo</h2>
+<p>Juntar dados que andam juntos.</p>
+<p>Um livro tem título e páginas. Em vez de duas variáveis soltas, crie um tipo Livro, que junta os dois. Cada livro criado a partir dele tem os seus próprios dados.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Livro</span> {
+    titulo: <span class="k-func">String</span>,
+    paginas: <span class="k-chave">i32</span>,
+}
+
+<span class="k-chave">let</span> l = Livro {
+    titulo: <span class="k-func">String</span>::from(<span class="k-txt">"</span><span class="k-txt">O Saci</span><span class="k-txt">"</span>),
+    paginas: <span class="k-num">120</span>,
+};
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{} {}</span><span class="k-txt">"</span>, l.titulo, l.paginas);
+</pre></div>
+<p>Mostra:</p>
+<pre>O Saci 120</pre>
+<div class="note"><p>Lembrete: São dois objetos do mesmo tipo.</p></div>
+<h2 id="l2">Nascer completo</h2>
+<p>Dar os dados na criação.</p>
+<p>É melhor entregar os dados na hora de criar. Assim nenhum objeto nasce pela metade. Quem cuida disso é o construtor.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Ponto</span> { x: <span class="k-chave">i32</span>, y: <span class="k-chave">i32</span> }
+
+<span class="k-chave">impl</span> Ponto {
+    <span class="k-chave">fn</span> <span class="k-func">novo</span>(x: <span class="k-chave">i32</span>, y: <span class="k-chave">i32</span>) -&gt; <span class="k-func">Ponto</span> {
+        Ponto { x, y }
+    }
+}
+
+<span class="k-chave">let</span> p = Ponto::novo(<span class="k-num">3</span>, <span class="k-num">7</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, p.x + p.y);
+</pre></div>
+<p>Mostra:</p>
+<pre>10</pre>
+<div class="note"><p>Lembrete: O construtor guarda cada valor recebido dentro do objeto.</p></div>
+<h2 id="l3">Ações do objeto</h2>
+<p>Escrever métodos.</p>
+<p>Uma função dentro do tipo se chama método. Ela usa e muda os dados do próprio objeto. Assim, as regras ficam perto dos dados.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Contador</span> { n: <span class="k-chave">i32</span> }
+
+<span class="k-chave">impl</span> Contador {
+    <span class="k-chave">fn</span> <span class="k-func">soma</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>) { <span class="k-func">self</span>.n += <span class="k-num">1</span>; }
+    <span class="k-chave">fn</span> <span class="k-func">dobro</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">i32</span> { <span class="k-func">self</span>.n * <span class="k-num">2</span> }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> c = Contador { n: <span class="k-num">0</span> };
+c.soma();
+c.soma();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, c.dobro());
+</pre></div>
+<p>Mostra:</p>
+<pre>4</pre>
+<div class="note"><p>Lembrete: A exclamação inverte verdadeiro e falso.</p></div>
+<h2 id="l4">Quando o valor pode faltar</h2>
+<p>Cuidar da ausência.</p>
+<p>Às vezes não há resposta: o nome não está na lista, a chave não existe. O programa precisa dizer isso com clareza e ter um plano para esse caso.</p>
+<div class="lg"><pre><span class="k-chave">use</span> std::collections::HashMap;
+
+<span class="k-chave">let</span> fones = HashMap::from([(<span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">1111</span><span class="k-txt">"</span>)]);
+<span class="k-chave">match</span> fones.get(<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>) {
+    <span class="k-func">Some</span>(f) =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{f}</span><span class="k-txt">"</span>),
+    <span class="k-func">None</span> =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Sem telefone</span><span class="k-txt">"</span>),
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Sem telefone</pre>
+<div class="note"><p>Lembrete: Use o mesmo cuidado da aula com o valor que pode faltar.</p></div>
+<h2 id="l5">Tratar um erro</h2>
+<p>Continuar quando algo falha.</p>
+<p>Transformar a palavra doze em número não dá certo. Em vez de deixar o programa cair, separe a tentativa e diga o que fazer se ela falhar.</p>
+<div class="lg"><pre><span class="k-chave">match</span> <span class="k-txt">"</span><span class="k-txt">doze</span><span class="k-txt">"</span>.parse::&lt;<span class="k-chave">i32</span>&gt;() {
+    <span class="k-func">Ok</span>(n) =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{n}</span><span class="k-txt">"</span>),
+    <span class="k-func">Err</span>(_) =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Isso não é um número</span><span class="k-txt">"</span>),
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Continuo aqui</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>Isso não é um número
+Continuo aqui</pre>
+<div class="note"><p>Lembrete: Só a transformação em número precisa de cuidado.</p></div>
+<h2 id="l6">Um contrato para vários tipos</h2>
+<p>Combinar o que todos sabem fazer.</p>
+<p>Um contrato diz o que um tipo precisa saber fazer, sem dizer como. Um cachorro e um gato respondem à mesma pergunta de jeitos diferentes, e o programa trata os dois igual.</p>
+<div class="lg"><pre><span class="k-chave">trait</span> Bicho { <span class="k-chave">fn</span> <span class="k-func">som</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">&amp;</span><span class="k-chave">str</span>; }
+
+<span class="k-chave">struct</span> <span class="k-func">Gato</span>;
+<span class="k-chave">struct</span> <span class="k-func">Pato</span>;
+
+<span class="k-chave">impl</span> Bicho <span class="k-chave">for</span> Gato { <span class="k-chave">fn</span> <span class="k-func">som</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">&amp;</span><span class="k-chave">str</span> { <span class="k-txt">"</span><span class="k-txt">miau</span><span class="k-txt">"</span> } }
+<span class="k-chave">impl</span> Bicho <span class="k-chave">for</span> Pato { <span class="k-chave">fn</span> <span class="k-func">som</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">&amp;</span><span class="k-chave">str</span> { <span class="k-txt">"</span><span class="k-txt">quá</span><span class="k-txt">"</span> } }
+
+<span class="k-chave">let</span> bichos: <span class="k-func">Vec</span>&lt;<span class="k-func">Box</span>&lt;<span class="k-chave">dyn</span> Bicho&gt;&gt; =
+    <span class="k-func">vec!</span>[<span class="k-func">Box</span>::new(Gato), <span class="k-func">Box</span>::new(Pato)];
+<span class="k-chave">for</span> b <span class="k-chave">in</span> &amp;bichos {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, b.som());
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>miau
+quá</pre>
+<div class="note"><p>Lembrete: A área do quadrado é lado vezes lado.</p></div>
+<h2 id="l7">Lista de objetos</h2>
+<p>Trabalhar com vários de uma vez.</p>
+<p>Uma lista pode guardar objetos. Você percorre, escolhe os que interessam e soma um dos dados de cada um.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Item</span> { nome: <span class="k-chave">&amp;</span>'<span class="k-func">static</span> <span class="k-chave">str</span>, preco: <span class="k-chave">i32</span> }
+
+<span class="k-chave">let</span> itens = [
+    Item { nome: <span class="k-txt">"</span><span class="k-txt">suco</span><span class="k-txt">"</span>, preco: <span class="k-num">5</span> },
+    Item { nome: <span class="k-txt">"</span><span class="k-txt">bolo</span><span class="k-txt">"</span>, preco: <span class="k-num">8</span> },
+];
+<span class="k-chave">let</span> <span class="k-chave">mut</span> total = <span class="k-num">0</span>;
+<span class="k-chave">for</span> i <span class="k-chave">in</span> &amp;itens {
+    <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, i.nome);
+    total += i.preco;
+}
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{total}</span><span class="k-txt">"</span>);
+</pre></div>
+<p>Mostra:</p>
+<pre>suco
+bolo
+13</pre>
+<div class="note"><p>Lembrete: Um if dentro do laço separa os dois grupos.</p></div>
+<h2 id="l8">Ordenar</h2>
+<p>Pôr em ordem pelo que importa.</p>
+<p>Para ordenar números ou palavras, basta pedir. Para ordenar objetos, diga por qual dado comparar: pelo nome, pela nota, pelo preço.</p>
+<div class="lg"><pre><span class="k-chave">let</span> <span class="k-chave">mut</span> nomes = <span class="k-func">vec!</span>[<span class="k-txt">"</span><span class="k-txt">Rui</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Ana</span><span class="k-txt">"</span>, <span class="k-txt">"</span><span class="k-txt">Leo</span><span class="k-txt">"</span>];
+nomes.sort();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, nomes.join(<span class="k-txt">"</span><span class="k-txt"> </span><span class="k-txt">"</span>));
+nomes.reverse();
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, nomes[<span class="k-num">0</span>]);
+</pre></div>
+<p>Mostra:</p>
+<pre>Ana Leo Rui
+Rui</pre>
+<div class="note"><p>Lembrete: Para inverter a ordem, compare o segundo com o primeiro.</p></div>
+<h2 id="l9">Opções fixas</h2>
+<p>Dar nome a cada estado.</p>
+<p>Um pedido está pendente, pago ou enviado. Quando as opções são poucas e fixas, dê um nome a cada uma. Assim ninguém escreve um estado que não existe.</p>
+<div class="lg"><pre><span class="k-chave">enum</span> <span class="k-func">Sinal</span> { Verde, Amarelo, Vermelho }
+
+<span class="k-chave">for</span> s <span class="k-chave">in</span> [Sinal::Verde, Sinal::Amarelo, Sinal::Vermelho] {
+    <span class="k-chave">match</span> s {
+        Sinal::Verde =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Siga</span><span class="k-txt">"</span>),
+        Sinal::Amarelo =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Atenção</span><span class="k-txt">"</span>),
+        Sinal::Vermelho =&gt; <span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">Pare</span><span class="k-txt">"</span>),
+    }
+}
+</pre></div>
+<p>Mostra:</p>
+<pre>Siga
+Atenção
+Pare</pre>
+<div class="note"><p>Lembrete: O comando de escolher entre casos combina com as opções fixas.</p></div>
+<h2 id="l10">Desafio: conta de banco</h2>
+<p>Juntar dados, ações e regras.</p>
+<p>A conta guarda o saldo e cuida das regras: ninguém saca mais do que tem. Deixe o saldo protegido, para que só os métodos mexam nele.</p>
+<div class="lg"><pre><span class="k-chave">struct</span> <span class="k-func">Cofre</span> { moedas: <span class="k-chave">i32</span> }
+
+<span class="k-chave">impl</span> Cofre {
+    <span class="k-chave">fn</span> <span class="k-func">guarda</span>(&amp;<span class="k-chave">mut</span> <span class="k-func">self</span>, n: <span class="k-chave">i32</span>) { <span class="k-func">self</span>.moedas += n; }
+    <span class="k-chave">fn</span> <span class="k-func">total</span>(&amp;<span class="k-func">self</span>) -&gt; <span class="k-chave">i32</span> { <span class="k-func">self</span>.moedas }
+}
+
+<span class="k-chave">let</span> <span class="k-chave">mut</span> c = Cofre { moedas: <span class="k-num">0</span> };
+c.guarda(<span class="k-num">5</span>);
+<span class="k-func">println!</span>(<span class="k-txt">"</span><span class="k-txt">{}</span><span class="k-txt">"</span>, c.total());
+</pre></div>
+<p>Mostra:</p>
+<pre>5</pre>
+<div class="note"><p>Lembrete: O if do saque compara o valor pedido com o saldo.</p></div>

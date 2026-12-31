@@ -1,0 +1,128 @@
+<h1>Página viva</h1>
+<h2 id="l1">Achar e mudar</h2>
+<p>Mexer no texto da página.</p>
+<p>O JavaScript acha um elemento com querySelector, usando o mesmo jeito de escolher do CSS. O textContent muda o texto.</p>
+<div class="lg"><pre>&lt;h1&gt;Antes&lt;/h1&gt;
+&lt;p id=<span class="k-txt">"recado"</span>&gt;...&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-func">document</span>.querySelector(<span class="k-txt">"h1"</span>).textContent = <span class="k-txt">"Depois"</span>;
+<span class="k-chave">const</span> p = <span class="k-func">document</span>.querySelector(<span class="k-txt">"#recado"</span>);
+p.textContent = <span class="k-txt">"Mudei pelo código"</span>;
+</pre></div>
+<div class="note"><p>Lembrete: Um id começa com sustenido no querySelector.</p></div>
+<h2 id="l2">Reagir ao clique</h2>
+<p>Usar addEventListener.</p>
+<p>O addEventListener fica esperando um acontecimento. Quando ele chega, a função roda. O mais comum é o click.</p>
+<div class="lg"><pre>&lt;button&gt;Somar&lt;/button&gt;
+&lt;p&gt;0&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">let</span> n = <span class="k-num">0</span>;
+<span class="k-func">document</span>.querySelector(<span class="k-txt">"button"</span>).addEventListener(<span class="k-txt">"click"</span>, () =&gt; {
+  n++;
+  <span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>).textContent = n;
+});
+</pre></div>
+<div class="note"><p>Lembrete: Um addEventListener para cada botão.</p></div>
+<h2 id="l3">Ler o que foi digitado</h2>
+<p>Usar value.</p>
+<p>O value de uma caixa é o texto que está nela. Ele vem sempre como texto, então transforme com Number antes de fazer conta.</p>
+<div class="lg"><pre>&lt;input value=<span class="k-txt">"Ana"</span>&gt;
+&lt;button&gt;Cumprimentar&lt;/button&gt;
+&lt;p&gt;&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-func">document</span>.querySelector(<span class="k-txt">"button"</span>).addEventListener(<span class="k-txt">"click"</span>, () =&gt; {
+  <span class="k-chave">const</span> nome = <span class="k-func">document</span>.querySelector(<span class="k-txt">"input"</span>).value;
+  <span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>).textContent = <span class="k-txt">`</span><span class="k-txt">Oi, </span><span class="k-txt">${</span>nome<span class="k-txt">}</span><span class="k-txt">!</span><span class="k-txt">`</span>;
+});
+</pre></div>
+<div class="note"><p>Lembrete: Number.isNaN(a + b) descobre se algo não é número.</p></div>
+<h2 id="l4">Mudar a aparência</h2>
+<p>Ligar e desligar classes.</p>
+<p>Deixe as cores no CSS e, pelo JavaScript, só ligue ou desligue uma classe. O toggle troca: se tem, tira; se não tem, põe.</p>
+<div class="lg"><pre>&lt;button&gt;Trocar tema&lt;/button&gt;
+&lt;p&gt;Bom dia&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre>.<span class="k-func">escuro</span> { <span class="k-chave">background</span>: <span class="k-num">#1b2230</span>; <span class="k-chave">color</span>: <span class="k-chave">white</span>; }
+</pre></div>
+<div class="lg"><pre><span class="k-func">document</span>.querySelector(<span class="k-txt">"button"</span>).addEventListener(<span class="k-txt">"click"</span>, () =&gt; {
+  <span class="k-func">document</span>.body.classList.toggle(<span class="k-txt">"escuro"</span>);
+});
+</pre></div>
+<div class="note"><p>Lembrete: classList.toggle("aceso")</p></div>
+<h2 id="l5">Criar elementos</h2>
+<p>Montar a página a partir de uma lista.</p>
+<p>O createElement cria um elemento, e o append põe dentro de outro. Com um laço, uma lista de dados vira uma lista na tela.</p>
+<div class="lg"><pre>&lt;ul&gt;&lt;/ul&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">const</span> lista = <span class="k-func">document</span>.querySelector(<span class="k-txt">"ul"</span>);
+<span class="k-chave">for</span> (<span class="k-chave">const</span> f <span class="k-chave">of</span> [<span class="k-txt">"uva"</span>, <span class="k-txt">"caju"</span>, <span class="k-txt">"manga"</span>]) {
+  <span class="k-chave">const</span> li = <span class="k-func">document</span>.createElement(<span class="k-txt">"li"</span>);
+  li.textContent = f;
+  lista.append(li);
+}
+</pre></div>
+<div class="note"><p>Lembrete: Crie, escreva o texto e só depois ponha na lista.</p></div>
+<h2 id="l6">Teclado</h2>
+<p>Reagir a uma tecla.</p>
+<p>O keydown acontece quando uma tecla é apertada, e o key diz qual foi. No formulário, o submit cuida do Enter e do botão de uma vez. O preventDefault impede a página de recarregar.</p>
+<div class="lg"><pre>&lt;form&gt;&lt;input value=<span class="k-txt">"Oi"</span>&gt;&lt;button&gt;Mandar&lt;/button&gt;&lt;/form&gt;
+&lt;p&gt;&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-func">document</span>.querySelector(<span class="k-txt">"form"</span>).addEventListener(<span class="k-txt">"submit"</span>, (e) =&gt; {
+  e.preventDefault();
+  <span class="k-chave">const</span> t = <span class="k-func">document</span>.querySelector(<span class="k-txt">"input"</span>).value;
+  <span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>).textContent = t;
+});
+</pre></div>
+<div class="note"><p>Lembrete: Ponha o keydown no document e compare e.key.</p></div>
+<h2 id="l7">Tempo</h2>
+<p>Fazer algo daqui a pouco.</p>
+<p>O setTimeout espera e faz uma vez. O setInterval repete, até você parar com clearInterval. O tempo é em milissegundos.</p>
+<div class="lg"><pre>&lt;h1&gt;5&lt;/h1&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">let</span> n = <span class="k-num">5</span>;
+<span class="k-chave">const</span> relogio = setInterval(() =&gt; {
+  n--;
+  <span class="k-func">document</span>.querySelector(<span class="k-txt">"h1"</span>).textContent = n || <span class="k-txt">"Já!"</span>;
+  <span class="k-chave">if</span> (n === <span class="k-num">0</span>) clearInterval(relogio);
+}, <span class="k-num">1000</span>);
+</pre></div>
+<div class="note"><p>Lembrete: Guarde o que o setInterval devolve, para poder parar.</p></div>
+<h2 id="l8">Guardar no navegador</h2>
+<p>Lembrar com localStorage.</p>
+<p>O localStorage guarda textos no navegador, e eles continuam lá depois de fechar a página. Para guardar listas e objetos, transforme em texto com JSON.</p>
+<div class="lg"><pre>&lt;p&gt;&lt;/p&gt;
+</pre></div>
+<div class="lg"><pre>localStorage.setItem(<span class="k-txt">"nome"</span>, <span class="k-txt">"Ana"</span>);
+localStorage.setItem(<span class="k-txt">"notas"</span>, <span class="k-func">JSON</span>.stringify([<span class="k-num">8</span>, <span class="k-num">9</span>]));
+<span class="k-chave">const</span> notas = <span class="k-func">JSON</span>.parse(localStorage.getItem(<span class="k-txt">"notas"</span>));
+<span class="k-func">document</span>.querySelector(<span class="k-txt">"p"</span>).textContent =
+  localStorage.getItem(<span class="k-txt">"nome"</span>) + <span class="k-txt">" "</span> + notas[<span class="k-num">1</span>];
+</pre></div>
+<div class="note"><p>Lembrete: getItem devolve null quando a chave não existe. Use ?? para o reserva.</p></div>
+<h2 id="l9">Buscar dados</h2>
+<p>Entender fetch e await.</p>
+<p>O fetch busca dados em outro endereço. Como demora, usamos await para esperar a resposta sem travar a página. Aqui no programa não há internet, então veja a ideia.</p>
+<div class="lg"><pre><span class="k-chave">async</span> <span class="k-chave">function</span> carrega() {
+  <span class="k-chave">const</span> r = <span class="k-chave">await</span> fetch(<span class="k-txt">"https://exemplo.com/clima.json"</span>);
+  <span class="k-chave">if</span> (!r.ok) <span class="k-chave">throw</span> <span class="k-chave">new</span> Error(<span class="k-txt">"Não deu certo"</span>);
+  <span class="k-chave">const</span> dados = <span class="k-chave">await</span> r.json();
+  <span class="k-chave">return</span> dados.temperatura;
+}
+</pre></div>
+<p>Sempre pense no que mostrar enquanto espera e no que mostrar se falhar. A pessoa precisa saber o que está acontecendo.</p>
+<ul><li>Esperando: mostre Carregando</li><li>Deu certo: mostre os dados</li><li>Falhou: diga o que fazer</li></ul>
+<p><strong>O que o await faz?</strong> Espera a resposta sem travar a página. O resto da página continua funcionando.</p>
+<p><strong>O que o json() faz?</strong> Transforma a resposta em objetos. O texto que chegou vira dados para usar no código.</p>
+<p><strong>A busca falhou. O que mostrar?</strong> Uma mensagem com o que a pessoa pode fazer. Por exemplo: não consegui carregar, tente de novo.</p>
+<h2 id="l10">Desafio: lista de tarefas</h2>
+<p>Um aplicativo na página.</p>
+<p>Guarde as tarefas em uma lista no código. Uma função mostra tudo de novo a cada mudança. É a mesma ideia dos grandes aplicativos.</p>
+<div class="lg"><pre>&lt;ul&gt;&lt;/ul&gt;
+</pre></div>
+<div class="lg"><pre><span class="k-chave">const</span> tarefas = [{ texto: <span class="k-txt">"Ler"</span>, feita: <span class="k-chave">true</span> }];
+<span class="k-chave">const</span> li = <span class="k-func">document</span>.createElement(<span class="k-txt">"li"</span>);
+li.textContent = (tarefas[<span class="k-num">0</span>].feita ? <span class="k-txt">"✓ "</span> : <span class="k-txt">"○ "</span>) + tarefas[<span class="k-num">0</span>].texto;
+<span class="k-func">document</span>.querySelector(<span class="k-txt">"ul"</span>).append(li);
+</pre></div>
+<div class="note"><p>Lembrete: Uma função mostra() limpa o ul com replaceChildren() e cria tudo de novo.</p></div>

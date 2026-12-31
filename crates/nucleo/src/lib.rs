@@ -3,4 +3,5 @@
 
 pub mod atualizador;
 pub mod computador;
+pub mod linguagens;
 pub mod perfis;

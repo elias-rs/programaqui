@@ -7,7 +7,7 @@ def le(arq):
         if ln.startswith('# ') and (m is None or re.match(r'# [^|]+ \| ',ln)) :
             p=[x.strip() for x in ln[2:].split(' | ')]; L={'t':p[0],'o':p[1],'arq':p[2] if len(p)>2 else '','blocos':[]}; U[-1]['L'].append(L); m='x'; continue
         r=re.match(r'^([A-Z]): ?(.*)$',ln)
-        if r and L is not None and r[1] in 'APDIMUETFQOKCWS': L['blocos'].append([r[1],r[2].strip(),[]]); continue
+        if r and L is not None and r[1] in 'APDIMUETFQOKCWSVL': L['blocos'].append([r[1],r[2].strip(),[]]); continue
         if L is not None and L['blocos']: L['blocos'][-1][2].append(ln)
     for u in U:
         for l in u['L']:
@@ -21,10 +21,14 @@ def le(arq):
                 elif k=='I': l['ini']=int(x) if x else c
                 elif k=='M': l['m']=c
                 elif k=='U': l['usa']=[y.strip() for y in x.split(',')]
+                elif k=='E' and 'p' not in l and l['aula']: l['aula'][-1].append(x.split(';'))
+                elif k=='E' and ' => ' in x: e,_,q=x.partition(' => '); l.setdefault('ex',[]).append([e.split(';'),q.split(' | ')])
                 elif k=='E': l['casos'].append(x.split(';'))
                 elif k=='T': l['acoes']=[y.strip() for y in x.split(';')]
                 elif k=='F': l['arquivos'][x]=c+'\n'
-                elif k=='W': l['aberto']=True
+                elif k=='W': l['instala' if x=='instala' else 'aberto']=True
+                elif k=='V': l['ver']=[y.strip() for y in x.split(',')]
+                elif k=='L': l['node']=True
                 elif k=='S': l['prep']=[y for y in b if y.strip()]
                 elif k=='K': l['doc']=x
                 elif k=='C': l.setdefault('cmds',[]).append([x,c])

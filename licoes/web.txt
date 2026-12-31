@@ -1,0 +1,508 @@
+=== Páginas com HTML
+# Conhecer a Web | Entender o que forma uma página
+A: Uma página usa três linguagens. O HTML diz o que existe, o CSS diz como aparece, e o JavaScript diz o que acontece. O navegador entende as três, sem instalar nada.
+- HTML: o que existe na página
+- CSS: cores, tamanhos e posições
+- JavaScript: o que acontece no clique
+A: O HTML é feito de marcas, chamadas de tags. Quase toda tag abre e fecha, e o conteúdo fica no meio.
+@html
+<h1>Minha página</h1>
+<p>Este é um parágrafo.</p>
+Q: Qual linguagem muda a cor de um texto? | CSS | HTML | Git | O CSS cuida da aparência.
+Q: Como se fecha um parágrafo? | </p> | <p> | <fim> | A barra mostra que a tag está fechando.
+O: Coloque em ordem de construção. | Escrever o conteúdo em HTML | Dar aparência com CSS | Fazer reagir com JavaScript
+# Títulos e parágrafos | Escrever o conteúdo
+A: O h1 é o título principal, e só deve haver um. O h2 e o h3 dividem o assunto. O p é um parágrafo. Escolha pelo sentido, e não pelo tamanho da letra.
+@html
+<h1>Praias</h1>
+<h2>Itacaré</h2>
+<p>Fica no sul da Bahia.</p>
+<h2>Boipeba</h2>
+<p>É uma ilha.</p>
+P: Faça o título principal Minhas frutas; Um título menor, com h2, Manga; Um parágrafo: Doce e cheia de fibra.; Outro h2, Caju; Outro parágrafo: Dá suco e castanha.
+D: Cada texto fica entre a tag que abre e a que fecha.
+M:
+@html
+<h1>Minhas frutas</h1>
+<h2>Manga</h2>
+<p>Doce e cheia de fibra.</p>
+<h2>Caju</h2>
+<p>Dá suco e castanha.</p>
+# Destacar palavras | Usar strong e em
+A: Dentro de um parágrafo, strong marca o que é importante, e em dá ênfase. O br quebra a linha e não precisa fechar.
+@html
+<p>Leve <strong>água</strong> e <em>muito</em> protetor.</p>
+<p>Rua A, 10<br>Ilhéus</p>
+P: Escreva um parágrafo: Não abra a porta!, com a palavra Não em strong; Escreva outro com duas linhas: Segunda a sexta e, embaixo, 8h às 17h, usando br
+D: A tag fica dentro do parágrafo, só em volta da palavra.
+U: strong, br
+M:
+@html
+<p><strong>Não</strong> abra a porta!</p>
+<p>Segunda a sexta<br>8h às 17h</p>
+# Listas | Pôr itens em sequência
+A: Com ul, a lista tem marcadores. Com ol, tem números. Cada item é um li, dentro da lista.
+@html
+<ul>
+  <li>Pão</li>
+  <li>Leite</li>
+</ul>
+<ol>
+  <li>Misture</li>
+  <li>Asse</li>
+</ol>
+P: Faça um h2 Ingredientes; Uma lista com marcadores: ovos, farinha e leite; Um h2 Preparo; Uma lista com números: Bata tudo, Leve ao forno e Espere esfriar
+D: ul para os ingredientes e ol para o preparo.
+M:
+@html
+<h2>Ingredientes</h2>
+<ul>
+  <li>ovos</li>
+  <li>farinha</li>
+  <li>leite</li>
+</ul>
+<h2>Preparo</h2>
+<ol>
+  <li>Bata tudo</li>
+  <li>Leve ao forno</li>
+  <li>Espere esfriar</li>
+</ol>
+# Links | Levar a outro lugar
+A: A tag a cria um link, e o href diz para onde ele vai. O texto do link deve explicar o destino. Evite escrever clique aqui.
+@html
+<p>Aprenda mais no
+<a href="https://developer.mozilla.org/pt-BR/">guia da Mozilla</a>.</p>
+<p><a href="#fim">Ir para o fim</a></p>
+P: Escreva um parágrafo com o texto Meu código está no GitHub; Só a palavra GitHub é um link para https://github.com; Escreva outro parágrafo com um link para contato.html, com o texto Fale comigo
+D: href="contato.html" leva a outra página da mesma pasta.
+M:
+@html
+<p>Meu código está no <a href="https://github.com">GitHub</a></p>
+<p><a href="contato.html">Fale comigo</a></p>
+# Imagens | Mostrar uma figura
+A: A tag img mostra uma imagem. O src diz qual arquivo, e o alt descreve a figura para quem não pode ver. Ela não precisa fechar.
+@html
+<h2>No mar</h2>
+<img src="barco.svg" alt="Barco amarelo no mar" width="160">
+P: Faça um h2 Passeio; Mostre a imagem barco.svg, com largura 200 e a descrição Barco amarelo no mar; Embaixo, um parágrafo: Saída às 9h.
+D: São três atributos dentro da tag: src, alt e width.
+U: alt
+M:
+@html
+<h2>Passeio</h2>
+<img src="barco.svg" alt="Barco amarelo no mar" width="200">
+<p>Saída às 9h.</p>
+# Tabelas | Organizar dados em linhas e colunas
+A: Na tabela, tr é uma linha, th é um título de coluna e td é um dado. Use para dados, e nunca para montar o desenho da página.
+@html
+<table>
+  <tr><th>Dia</th><th>Aula</th></tr>
+  <tr><td>Segunda</td><td>Lógica</td></tr>
+  <tr><td>Terça</td><td>Web</td></tr>
+</table>
+P: Faça uma tabela com os títulos Lanche e Preço; Uma linha com Pastel e 8; Uma linha com Suco e 6
+D: A primeira linha usa th, e as outras, td.
+U: th, td
+M:
+@html
+<table>
+  <tr><th>Lanche</th><th>Preço</th></tr>
+  <tr><td>Pastel</td><td>8</td></tr>
+  <tr><td>Suco</td><td>6</td></tr>
+</table>
+# Formulários | Deixar a pessoa preencher
+A: O label é o nome do campo, e o for liga ele ao id da caixa. O tipo da caixa ajuda: e-mail, número, data. O botão envia.
+@html
+<form>
+  <label for="nome">Nome</label>
+  <input id="nome">
+  <label for="idade">Idade</label>
+  <input id="idade" type="number">
+  <button>Enviar</button>
+</form>
+P: Faça um formulário com o label E-mail ligado a uma caixa de id email e tipo email; O label Recado ligado a um textarea de id recado; Um botão Mandar
+D: O for do label tem o mesmo texto do id.
+U: label, for
+M:
+@html
+<form>
+  <label for="email">E-mail</label>
+  <input id="email" type="email">
+  <label for="recado">Recado</label>
+  <textarea id="recado"></textarea>
+  <button>Mandar</button>
+</form>
+# Partes da página | Dar nome a cada região
+A: O header é o topo, o nav guarda os links, o main tem o assunto principal e o footer é o rodapé. Quem usa leitor de tela pula direto para cada parte.
+@html
+<header><h1>Loja da Ana</h1></header>
+<nav><a href="#produtos">Produtos</a></nav>
+<main>
+  <section id="produtos"><h2>Produtos</h2></section>
+</main>
+<footer><p>Feito em 2027</p></footer>
+P: Faça um header com o h1 Clube do Livro; Um main com o h2 Próximo encontro e o parágrafo Sábado, às 15h; Um footer com o parágrafo Todos são bem-vindos
+D: São três partes, uma embaixo da outra.
+M:
+@html
+<header>
+  <h1>Clube do Livro</h1>
+</header>
+<main>
+  <h2>Próximo encontro</h2>
+  <p>Sábado, às 15h</p>
+</main>
+<footer>
+  <p>Todos são bem-vindos</p>
+</footer>
+# Desafio: página de receita | Juntar todas as tags
+A: Planeje antes: o que é título, o que é lista, o que é parágrafo. Depois escreva de cima para baixo.
+@html
+<h1>Bolo de banana</h1>
+<p>Rende <strong>8 pedaços</strong>.</p>
+P: Um header com o h1 Vitamina de manga; Um main com a imagem barco.svg, de descrição Nossa cozinha no barco; Depois, um h2 Ingredientes e uma lista com marcadores: manga, leite; Depois, um h2 Preparo e uma lista com números: Corte a manga, Bata com o leite; Um footer com um parágrafo que tem o link Voltar para index.html
+D: Tudo entre a imagem e a segunda lista fica dentro do main.
+M:
+@html
+<header>
+  <h1>Vitamina de manga</h1>
+</header>
+<main>
+  <img src="barco.svg" alt="Nossa cozinha no barco">
+  <h2>Ingredientes</h2>
+  <ul>
+    <li>manga</li>
+    <li>leite</li>
+  </ul>
+  <h2>Preparo</h2>
+  <ol>
+    <li>Corte a manga</li>
+    <li>Bata com o leite</li>
+  </ol>
+</main>
+<footer>
+  <p><a href="index.html">Voltar</a></p>
+</footer>
+=== Aparência com CSS
+# Cores | Pintar textos e fundos
+A: No CSS, você escolhe quem vai mudar e escreve as mudanças entre chaves. O color muda a letra, e o background muda o fundo.
+@html
+<h1>Noite</h1>
+<p>Lua cheia</p>
+@css
+body { background: #14213d; color: white; }
+h1 { color: gold; }
+P: Deixe o fundo da página #e8f5e9; Deixe o h1 na cor darkgreen; Deixe o parágrafo na cor #333333
+D: O fundo da página fica no body.
+V: body background-color, h1 color, p color
+I:
+@html
+<h1>Horta</h1>
+<p>Alface e tomate</p>
+M:
+@html
+<h1>Horta</h1>
+<p>Alface e tomate</p>
+@css
+body { background: #e8f5e9; }
+h1 { color: darkgreen; }
+p { color: #333333; }
+# Letras | Tamanho, peso e alinhamento
+A: O font-size muda o tamanho, o font-weight deixa mais forte, o text-align alinha e o line-height dá respiro entre as linhas.
+@html
+<h1>Aviso</h1>
+<p>A biblioteca abre às oito horas e fecha às dezoito.</p>
+@css
+h1 { font-size: 40px; text-align: center; }
+p { font-size: 18px; line-height: 1.6; }
+P: O h1 tem 36px e fica no centro; O parágrafo tem 20px e peso bold
+D: font-weight: bold;
+V: h1 font-size, h1 text-align, p font-size, p font-weight
+I:
+@html
+<h1>Feira</h1>
+<p>Domingo na praça</p>
+M:
+@html
+<h1>Feira</h1>
+<p>Domingo na praça</p>
+@css
+h1 { font-size: 36px; text-align: center; }
+p { font-size: 20px; font-weight: bold; }
+# A caixa | Espaço de dentro, borda e espaço de fora
+A: Todo elemento é uma caixa. O padding é o espaço de dentro, a border é a borda, e a margin é o espaço de fora, que afasta dos vizinhos.
+@html
+<p>Uma caixa</p>
+<p>Outra caixa</p>
+@css
+p {
+  background: #fff3c4;
+  padding: 16px;
+  border: 2px solid #c98a00;
+  margin: 12px;
+  border-radius: 10px;
+}
+P: Os parágrafos têm fundo #e3f2fd; padding de 20px; borda de 3px solid #1565c0; cantos de 12px
+D: border: 3px solid #1565c0; e border-radius: 12px;
+V: p background-color, p padding-top, p border-top-width, p border-top-color, p border-top-left-radius
+I:
+@html
+<p>Segunda: Lógica</p>
+<p>Terça: Web</p>
+M:
+@html
+<p>Segunda: Lógica</p>
+<p>Terça: Web</p>
+@css
+p {
+  background: #e3f2fd;
+  padding: 20px;
+  border: 3px solid #1565c0;
+  border-radius: 12px;
+}
+# Classes | Mudar só alguns elementos
+A: Uma classe é um nome que você dá a alguns elementos. No CSS, ela começa com ponto. Vários elementos podem ter a mesma classe.
+@html
+<p class="aviso">Chuva hoje</p>
+<p>Amanhã, sol</p>
+@css
+.aviso {
+  background: #ffe0e0;
+  padding: 12px;
+}
+P: Ponha a classe destaque só no segundo parágrafo; No CSS, a classe tem fundo gold e padding de 10px
+D: class="destaque" no HTML e .destaque no CSS.
+U: .destaque
+V: p:nth-of-type(1) background-color, p:nth-of-type(2) background-color, p:nth-of-type(2) padding-top
+I:
+@html
+<p>Prata: Rui</p>
+<p>Ouro: Bia</p>
+<p>Bronze: Leo</p>
+M:
+@html
+<p>Prata: Rui</p>
+<p class="destaque">Ouro: Bia</p>
+<p>Bronze: Leo</p>
+@css
+.destaque {
+  background: gold;
+  padding: 10px;
+}
+# Tamanho e centro | Limitar a largura
+A: Linhas muito compridas cansam. O max-width limita a largura, e a margem automática dos lados põe o bloco no centro.
+@html
+<main>
+  <h1>Notícias</h1>
+  <p>A feira de ciências será na sexta, no pátio.</p>
+</main>
+@css
+main {
+  max-width: 260px;
+  margin: 0 auto;
+  background: #f1f1f1;
+  padding: 16px;
+}
+P: O main tem largura máxima de 300px, fica no centro, tem fundo #fff8e1 e padding de 24px
+D: margin: 0 auto; põe no centro.
+U: max-width, auto
+V: main max-width, main background-color, main padding-left
+I:
+@html
+<main>
+  <h1>Coral da escola</h1>
+  <p>Ensaio toda quarta, às 14h, na sala de música.</p>
+</main>
+M:
+@html
+<main>
+  <h1>Coral da escola</h1>
+  <p>Ensaio toda quarta, às 14h, na sala de música.</p>
+</main>
+@css
+main {
+  max-width: 300px;
+  margin: 0 auto;
+  background: #fff8e1;
+  padding: 24px;
+}
+# Lado a lado com flex | Alinhar itens em uma linha
+A: Com display flex, os filhos ficam lado a lado. O gap dá o espaço entre eles, e o justify-content distribui a sobra.
+@html
+<nav>
+  <a href="#a">Início</a>
+  <a href="#b">Fotos</a>
+  <a href="#c">Contato</a>
+</nav>
+@css
+nav {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  background: #ddeeff;
+  padding: 12px;
+}
+P: A classe linha põe os três quadros lado a lado, com 16px entre eles, no centro; Cada quadro tem fundo #ffe082 e padding de 20px
+D: O flex vai no pai, e não nos quadros.
+U: flex
+V: .linha display, .linha column-gap, .linha justify-content, .quadro background-color, .quadro padding-top
+I:
+@html
+<div class="linha">
+  <div class="quadro">Um</div>
+  <div class="quadro">Dois</div>
+  <div class="quadro">Três</div>
+</div>
+M:
+@html
+<div class="linha">
+  <div class="quadro">Um</div>
+  <div class="quadro">Dois</div>
+  <div class="quadro">Três</div>
+</div>
+@css
+.linha {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+.quadro {
+  background: #ffe082;
+  padding: 20px;
+}
+# Grade com grid | Montar linhas e colunas
+A: O grid divide o espaço em colunas. Com repeat, você diz quantas, e um fr é uma parte igual do espaço.
+@html
+<div class="fotos">
+  <p>1</p><p>2</p><p>3</p>
+  <p>4</p><p>5</p><p>6</p>
+</div>
+@css
+.fotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+p { background: #b3e5fc; padding: 14px; margin: 0; }
+P: A classe grade tem duas colunas iguais, com 12px de espaço; Cada parágrafo tem fundo #c8e6c9, padding de 16px e margin 0
+D: grid-template-columns: repeat(2, 1fr);
+U: grid-template-columns
+V: .grade display, .grade column-gap, p background-color, p padding-top, p margin-top
+I:
+@html
+<div class="grade">
+  <p>Norte</p>
+  <p>Sul</p>
+  <p>Leste</p>
+  <p>Oeste</p>
+</div>
+M:
+@html
+<div class="grade">
+  <p>Norte</p>
+  <p>Sul</p>
+  <p>Leste</p>
+  <p>Oeste</p>
+</div>
+@css
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+p {
+  background: #c8e6c9;
+  padding: 16px;
+  margin: 0;
+}
+# Reagir ao mouse | Usar hover e transition
+A: O hover vale quando o mouse está em cima. A transition faz a mudança acontecer aos poucos. O focus-visible cuida de quem navega pelo teclado.
+@html
+<button>Passe o mouse</button>
+@css
+button {
+  background: #1565c0;
+  color: white;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 20px;
+  transition: background 0.3s;
+}
+button:hover { background: #0d3c73; }
+P: O botão tem fundo seagreen, letra white e transition de 0.3s; Com o mouse em cima, o fundo vira darkgreen
+D: button:hover { background: darkgreen; }
+U: button:hover, transition
+V: button background-color, button color
+I:
+@html
+<button>Comprar</button>
+M:
+@html
+<button>Comprar</button>
+@css
+button {
+  background: seagreen;
+  color: white;
+  transition: background 0.3s;
+}
+button:hover {
+  background: darkgreen;
+}
+# Celular e computador | Adaptar com media
+A: A regra media vale só em certos tamanhos de tela. Comece pelo celular, com uma coluna, e acrescente colunas quando houver espaço.
+@css
+.cartoes { display: grid; gap: 12px; }
+
+@media (min-width: 700px) {
+  .cartoes { grid-template-columns: 1fr 1fr 1fr; }
+}
+A: Teste estreitando a janela. O texto precisa caber sem rolar para o lado, e os botões precisam ser fáceis de tocar com o dedo.
+- Largura de celular: uma coluna
+- Botões com pelo menos 44 pixels de altura
+- Nada de rolar para o lado
+Q: O que faz @media (min-width: 700px)? | Aplica o estilo em telas de 700px ou mais | Deixa a página com 700px | Esconde a página | Em telas menores, valem as regras de fora.
+Q: Por que começar pelo celular? | É o caso com menos espaço e muita gente usa | Porque é mais bonito | Porque o CSS obriga | Depois é só acrescentar o que cabe a mais.
+Q: Qual tag não pode faltar para o celular mostrar no tamanho certo? | A meta viewport | O h1 | O footer | Ela fica no head: width=device-width, initial-scale=1.
+# Desafio: cartão de perfil | Juntar tudo em um cartão
+A: Um cartão é uma caixa com espaço, cantos redondos e uma sombra leve. Por dentro, tudo alinhado.
+@html
+<div class="cartao">
+  <h2>Leo</h2>
+  <p>Toca violão</p>
+</div>
+@css
+.cartao {
+  max-width: 220px;
+  margin: 10px auto;
+  padding: 20px;
+  text-align: center;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px #0003;
+}
+P: O cartão tem largura máxima de 260px, fundo white, padding de 24px, cantos de 20px e texto no centro; O h2 tem 28px e cor #6a1b9a; O parágrafo tem cor #555555; A página tem fundo #f3e5f5
+D: Uma regra para body, uma para .cartao, uma para h2 e uma para p.
+V: body background-color, .cartao max-width, .cartao background-color, .cartao padding-top, .cartao border-top-left-radius, .cartao text-align, h2 font-size, h2 color, p color
+I:
+@html
+<div class="cartao">
+  <h2>Ana Souza</h2>
+  <p>Programadora em treino</p>
+</div>
+M:
+@html
+<div class="cartao">
+  <h2>Ana Souza</h2>
+  <p>Programadora em treino</p>
+</div>
+@css
+body { background: #f3e5f5; }
+.cartao {
+  max-width: 260px;
+  margin: 20px auto;
+  background: white;
+  padding: 24px;
+  border-radius: 20px;
+  text-align: center;
+}
+h2 { font-size: 28px; color: #6a1b9a; }
+p { color: #555555; }

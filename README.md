@@ -25,6 +25,7 @@ Feito em Rust, sem anúncios, sem conta na internet e com Python de verdade embu
 - **Digitar junto:** as letras cinza mostram o código, e a pessoa digita por cima.
 - **Editor livre:** crie seus próprios arquivos, um pode usar o outro, e execute.
 - **Infantil:** 15 fases com um robô, para começar antes de ler código.
+- **Jovem:** 6 missões curtas para o Ensino Médio, cada uma com um projeto no fim.
 - **14 temas** e **escala da interface** de 80% a 150%.
 
 | Jogo feito em uma lição | Jornada de Git |

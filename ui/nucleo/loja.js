@@ -16,7 +16,7 @@ export const despeja = () => {
   return perfil && perfil.id ? api('salvar', { dados: D }).catch(e => console.error(e)) : Promise.resolve();
 };
 export function abre(p, dados) {
-  perfil = { id: p.id || '', nome: p.apelido || '' };
+  perfil = { id: p.id || '', nome: p.apelido || '', modo: p.modo || 'basico' };
   D = Object.assign(novo(), dados || {});
   // Na 0.3 as linguagens usavam os números 501 a 1050. Agora cada uma tem o seu milhar
   for (const k of ['prog', 'cod'])

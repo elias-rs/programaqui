@@ -1,6 +1,6 @@
 import { h, ic, ling, bt } from '../nucleo/h.js';
 import { D, perfil, feita, seguidos } from '../nucleo/loja.js';
-import { vai, moldura, btTema } from '../nucleo/app.js';
+import { vai, moldura, btTema, ve } from '../nucleo/app.js';
 import { licao, CAMINHOS, JORNADAS } from '../dados/trilha.js';
 // A próxima lição da jornada pedida, ou da última em que a pessoa mexeu
 export const proxima = j => {
@@ -41,7 +41,8 @@ export default function Inicio() {
       'aside.estreita',
       {},
       h('section', {}, h('h2.rot', {}, alguma ? 'Continuar' : 'Começar'), h('button.cont', { onclick: () => abreLicao(p.n) }, h('b', {}, p.t), h('span', {}, `${c.nome}, lição ${p.i} de ${c.L.length}`), h('span.barra', {}, h('i', { estilo: `width:${(f / c.L.length) * 100}%` })))),
-      h('section', {}, h('h2.rot', {}, 'Para crianças'), h('p', {}, 'Um robô, uma bandeira e as primeiras ordens. Sem precisar ler código.'), bt('Abrir o Infantil', () => vai('Infantil'), '', 'crianca')),
+      ve('jovem') && h('section', {}, h('h2.rot', {}, 'Ensino Médio'), h('p', {}, 'Seis missões curtas, cada uma com um projeto para mostrar no fim.'), bt('Abrir o Jovem', () => vai('Jovem'), '', 'jovem')),
+      ve('infantil') && h('section', {}, h('h2.rot', {}, 'Para crianças'), h('p', {}, 'Um robô, uma bandeira e as primeiras ordens. Sem precisar ler código.'), bt('Abrir o Infantil', () => vai('Infantil'), '', 'crianca')),
       h('section', {}, h('h2.rot', {}, 'Documentação'), h('p', {}, 'A documentação oficial do Python em português e guias de cada linguagem, sem internet.'), bt('Abrir a documentação', () => vai('Documentacao'), '', 'doc')),
       h('section', {}, h('h2.rot', {}, 'Atalhos'), h('dl.atalhos', {}, [['F5', 'Executar o código'], ['F1', 'Abrir a documentação'], ['Ctrl P', 'Ver as lições'], ['Ctrl K', 'Trocar o tema'], ['Ctrl +', 'Aumentar a interface'], ['F8', 'Ligar ou desligar o som']].map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])))
     )

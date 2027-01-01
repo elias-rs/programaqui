@@ -191,7 +191,7 @@ fn confere_senha(s: &str) -> Res<()> {
 }
 
 fn confere_modo(m: &str) -> Res<()> {
-    if matches!(m, "basico" | "infantil") {
+    if matches!(m, "basico" | "infantil" | "jovem") {
         Ok(())
     } else {
         Err("Modo desconhecido.".into())

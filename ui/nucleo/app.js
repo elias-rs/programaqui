@@ -15,8 +15,9 @@ import Livre from '../telas/Livre.js';
 import Aparencia from '../telas/Aparencia.js';
 import Documentacao from '../telas/Documentacao.js';
 import Infantil from '../telas/Infantil.js';
+import Jovem from '../telas/Jovem.js';
 
-const TELAS = { Entrada, Inicio, Trilha, Licao, Codigo, Programa, Instala, Git, Livre, Aparencia, Infantil, Documentacao };
+const TELAS = { Entrada, Inicio, Trilha, Licao, Codigo, Programa, Instala, Git, Livre, Aparencia, Infantil, Jovem, Documentacao };
 const onde = document.getElementById('programa');
 let atual = null;
 export function vai(nome, p = {}) {
@@ -35,6 +36,8 @@ export const refaz = () => (atual.refaz ? atual.refaz() : vai(atual.nome, atual.
 
 // ===== Moldura comum: barra do alto, áreas à esquerda e situação embaixo
 export const marca = s => h('img', { src: s > 40 ? 'capas/marca-g.svg' : 'capas/marca.svg', width: s, height: s, alt: '' });
+// Criança e jovem não veem a área um do outro. O perfil comum vê as duas
+export const ve = area => !perfil || !['infantil', 'jovem'].includes(perfil.modo) || perfil.modo === area;
 export function moldura({ caminho = [], acoes = [], area = '', rodape = [], corpo, cls = '' }) {
   const esc = h('span', {}, ap().escala + '%');
   const mexe = d => (passoEscala(d), (esc.textContent = ap().escala + '%'));
@@ -48,7 +51,7 @@ export function moldura({ caminho = [], acoes = [], area = '', rodape = [], corp
     h(
       'div.meio',
       {},
-      h('nav.lado-n', { 'aria-label': 'Áreas' }, nav('Trilha', 'licao', 'Lições (Ctrl P)', () => vai('Trilha')), nav('Livre', 'arq', 'Editor livre', () => vai('Livre')), nav('Documentacao', 'doc', 'Documentação (F1)', () => vai('Documentacao')), nav('Infantil', 'crianca', 'Infantil', () => vai('Infantil')), h('span.vao'), somB, nav('Aparencia', 'tema', 'Temas e escala', () => vai('Aparencia')), nav('Sair', 'sai', 'Trocar de perfil', async () => (await fecha(), vai('Entrada')))),
+      h('nav.lado-n', { 'aria-label': 'Áreas' }, nav('Trilha', 'licao', 'Lições (Ctrl P)', () => vai('Trilha')), nav('Livre', 'arq', 'Editor livre', () => vai('Livre')), nav('Documentacao', 'doc', 'Documentação (F1)', () => vai('Documentacao')), ve('infantil') && nav('Infantil', 'crianca', 'Infantil', () => vai('Infantil')), ve('jovem') && nav('Jovem', 'jovem', 'Jovem', () => vai('Jovem')), h('span.vao'), somB, nav('Aparencia', 'tema', 'Temas e escala', () => vai('Aparencia')), nav('Sair', 'sai', 'Trocar de perfil', async () => (await fecha(), vai('Entrada')))),
       h('main.corpo', {}, corpo)
     ),
     h('footer.rodape', {}, rodape, h('span.vao'), h('span.escala', { role: 'group', 'aria-label': 'Escala da interface' }, h('button', { 'aria-label': 'Diminuir a interface', onclick: () => mexe(-1) }, '−'), esc, h('button', { 'aria-label': 'Aumentar a interface', onclick: () => mexe(1) }, '+')))

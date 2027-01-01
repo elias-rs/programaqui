@@ -288,3 +288,17 @@ button.aba{cursor:pointer;font-weight:400;color:var(--t2);box-shadow:none;backgr
 .s-barra{flex:none;display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 16px;font-size:20px;background:var(--s-leve)}.s-abas{flex:none;display:flex;background:var(--s-p);border-top:1px solid var(--s-b);min-height:62px}.s-aba{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px!important;color:var(--s-t2)!important}.s-aba[aria-pressed=true]{color:var(--s-cor)!important;font-weight:700!important}
 .c-tela .lado{flex:0 0 250px;align-items:center}.c-tela .aparelho{width:240px;height:400px;font-size:15px}.c-tela .ios .s-topo i{margin-right:36px;width:60px}.c-tela .android .s-topo i{margin-right:92px}.c-tela .s-tela *{min-width:0}.c-toque{text-align:center;font-weight:600;min-height:24px;color:var(--forte)}
 @media (max-width:1100px){.com-fone{flex-wrap:wrap}.vista.fone{flex:1 1 320px}}
+
+/* Fase Jovem */
+.missoes{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.missao{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:24px;border:2px solid var(--cor);background:var(--painel)}
+.m-topo{display:flex;gap:14px;align-items:center}.m-topo h2{margin:0;font-size:19px;line-height:1.2}.m-topo p{margin:3px 0 0;font-size:15px;color:var(--t2)}
+.missao ol{margin:0;padding:0;list-style:none}
+.missao li button{width:100%;min-height:40px;padding:4px 8px;border:0;border-radius:12px;background:none;display:flex;align-items:center;gap:12px;text-align:left;font-size:15px}
+.missao li button:hover{background:var(--fundo)}
+.missao li i{flex:none;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;border:1.5px solid var(--borda)}
+.missao li .vez{font-weight:600}.missao li .vez i{border-color:var(--cor)}
+.missao li .feita{color:var(--t2)}.missao li .projeto span{font-weight:700}
+.missao .linha{margin-top:auto;align-items:center;justify-content:space-between}
+.fases-e{display:flex;gap:6px;margin-top:6px}.fases-e button{flex:1;min-height:44px;border-radius:22px;border:2px solid var(--borda);font-weight:600}
+.fases-e button[aria-pressed=true]{border-color:var(--forte);background:var(--forte);color:var(--na)}

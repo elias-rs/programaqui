@@ -37,7 +37,7 @@ export default function Entrada() {
     erro.textContent = '';
     troca(cx, h('h2', {}, 'Anote este código'), h('p', {}, 'Ele é a única forma de voltar ao perfil se você esquecer a senha. Não aparece de novo.'), h('output.codigo-r', {}, codigo), h('div.linha', {}, bt('Já anotei', segue, 'forte')));
   };
-  const entra = (p, dados) => (abre(p, dados), toca('certo'), vai('Inicio'));
+  const entra = (p, dados) => (abre(p, dados), toca('certo'), vai({ infantil: 'Infantil', jovem: 'Jovem' }[p.modo] || 'Inicio'));
   const lista = () => {
     erro.textContent = '';
     const L = maquina.perfis;
@@ -60,13 +60,17 @@ export default function Entrada() {
     const n = campo('Apelido', 'text'),
       a = campo('Senha, com 4 caracteres ou mais', 'password'),
       b = campo('Repita a senha', 'password');
-    forma('Novo perfil', [n.el, a.el, b.el], 'Criar perfil', async () => {
+    let modo = 'basico';
+    const fases = [['infantil', 'Criança'], ['jovem', 'Jovem'], ['basico', 'Adulto']].map(([id, nome]) =>
+      h('button', { type: 'button', 'aria-pressed': id === modo, onclick: e => ((modo = id), fases.forEach(x => x.setAttribute('aria-pressed', x === e.currentTarget))) }, nome)
+    );
+    forma('Novo perfil', [n.el, h('div.campo', {}, 'Fase', h('div.fases-e', { role: 'group', 'aria-label': 'Fase' }, fases)), a.el, b.el], 'Criar perfil', async () => {
       const apelido = n.c.value.trim();
       if (!apelido) throw new Error('Escolha um apelido.');
       if (a.c.value !== b.c.value) throw new Error('As duas senhas estão diferentes.');
       const senha = a.c.value,
-        r = await api('criar', { apelido, senha, modo: 'basico' }),
-        p = { id: r.id, apelido, modo: 'basico' };
+        r = await api('criar', { apelido, senha, modo }),
+        p = { id: r.id, apelido, modo };
       maquina.perfis.push(p);
       await api('entrar', { id: r.id, senha });
       mostraCodigo(r.codigo, () => entra(p, null));

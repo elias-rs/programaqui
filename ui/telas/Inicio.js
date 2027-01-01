@@ -33,86 +33,20 @@ export default function Inicio() {
         JORNADAS.map(([l, n, d]) => {
           const q = CAMINHOS[l],
             k = q && feitas(q);
-          return h(
-            'button.jornada',
-            { estilo: `--cor:var(--l-${l})`, disabled: !q, onclick: () => vai('Trilha', { j: l }) },
-            ling(l, 56),
-            h(
-              'span.j-t',
-              {},
-              h('b', {}, n),
-              h('span', {}, d),
-              h('strong', {}, q ? (k ? `${k} de ${q.L.length} lições feitas` : `${q.L.length} lições prontas`) : 'Em preparação')
-            )
-          );
+          return h('button.jornada', { estilo: `--cor:var(--l-${l})`, disabled: !q, onclick: () => vai('Trilha', { j: l }) }, ling(l, 56), h('span.j-t', {}, h('b', {}, n), h('span', {}, d), h('strong', {}, q ? (k ? `${k} de ${q.L.length} lições feitas` : `${q.L.length} lições prontas`) : 'Em preparação')));
         })
       )
     ),
     h(
       'aside.estreita',
       {},
-      h(
-        'section',
-        {},
-        h('h2.rot', {}, alguma ? 'Continuar' : 'Começar'),
-        h(
-          'button.cont',
-          { onclick: () => abreLicao(p.n) },
-          h('b', {}, p.t),
-          h('span', {}, `${c.nome}, lição ${p.i} de ${c.L.length}`),
-          h('span.barra', {}, h('i', { estilo: `width:${(f / c.L.length) * 100}%` }))
-        )
-      ),
-      ve('jovem') &&
-        h(
-          'section',
-          {},
-          h('h2.rot', {}, 'Ensino Médio'),
-          h('p', {}, 'Seis missões curtas, cada uma com um projeto para mostrar no fim.'),
-          bt('Abrir o Jovem', () => vai('Jovem'), '', 'jovem')
-        ),
-      ve('infantil') &&
-        h(
-          'section',
-          {},
-          h('h2.rot', {}, 'Para crianças'),
-          h('p', {}, 'Um robô, uma bandeira e as primeiras ordens. Sem precisar ler código.'),
-          bt('Abrir o Infantil', () => vai('Infantil'), '', 'crianca')
-        ),
-      h(
-        'section',
-        {},
-        h('h2.rot', {}, 'Documentação'),
-        h('p', {}, 'A documentação oficial do Python em português e guias de cada linguagem, sem internet.'),
-        bt('Abrir a documentação', () => vai('Documentacao'), '', 'doc')
-      ),
-      h(
-        'section',
-        {},
-        h('h2.rot', {}, 'Atalhos'),
-        h(
-          'dl.atalhos',
-          {},
-          [
-            ['F5', 'Executar o código'],
-            ['F1', 'Abrir a documentação'],
-            ['Ctrl P', 'Ver as lições'],
-            ['Ctrl K', 'Trocar o tema'],
-            ['Ctrl +', 'Aumentar a interface'],
-            ['F8', 'Ligar ou desligar o som']
-          ].map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])
-        )
-      )
+      h('section', {}, h('h2.rot', {}, alguma ? 'Continuar' : 'Começar'), h('button.cont', { onclick: () => abreLicao(p.n) }, h('b', {}, p.t), h('span', {}, `${c.nome}, lição ${p.i} de ${c.L.length}`), h('span.barra', {}, h('i', { estilo: `width:${(f / c.L.length) * 100}%` })))),
+      ve('jovem') && h('section', {}, h('h2.rot', {}, 'Ensino Médio'), h('p', {}, 'Seis missões curtas, cada uma com um projeto para mostrar no fim.'), bt('Abrir o Jovem', () => vai('Jovem'), '', 'jovem')),
+      ve('infantil') && h('section', {}, h('h2.rot', {}, 'Para crianças'), h('p', {}, 'Um robô, uma bandeira e as primeiras ordens. Sem precisar ler código.'), bt('Abrir o Infantil', () => vai('Infantil'), '', 'crianca')),
+      h('section', {}, h('h2.rot', {}, 'Documentação'), h('p', {}, 'A documentação oficial do Python em português e guias de cada linguagem, sem internet.'), bt('Abrir a documentação', () => vai('Documentacao'), '', 'doc')),
+      h('section', {}, h('h2.rot', {}, 'Atalhos'), h('dl.atalhos', {}, [['F5', 'Executar o código'], ['F1', 'Abrir a documentação'], ['Ctrl P', 'Ver as lições'], ['Ctrl K', 'Trocar o tema'], ['Ctrl +', 'Aumentar a interface'], ['F8', 'Ligar ou desligar o som']].map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])))
     )
   );
   const s = seguidos();
-  return {
-    el: moldura({
-      caminho: [[perfil.nome ? 'Olá, ' + perfil.nome : 'Visitante']],
-      acoes: [btTema()],
-      rodape: [h('span', {}, 'Funciona sem internet'), s > 1 && h('span', {}, `${s} dias seguidos`)],
-      corpo
-    }),
-    titulo: 'Início'
-  };
+  return { el: moldura({ caminho: [[perfil.nome ? 'Olá, ' + perfil.nome : 'Visitante']], acoes: [btTema()], rodape: [h('span', {}, 'Funciona sem internet'), s > 1 && h('span', {}, `${s} dias seguidos`)], corpo }), titulo: 'Início' };
 }

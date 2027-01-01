@@ -1973,7 +1973,7 @@ dependencies = [
 
 [[package]]
 name = "programaqui"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "directories",
  "image",
@@ -1989,7 +1989,7 @@ dependencies = [
 
 [[package]]
 name = "programaqui-nucleo"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "argon2",
  "base64 0.22.1",

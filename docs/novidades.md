@@ -1,5 +1,9 @@
 **Projeto vibecodado, feito com IA.** Detalhes no README.
 
+## 1.0.1: instalador corrigido
+
+O Windows podia confundir o Programaqui com o Clicaqui, porque os dois instaladores usavam o mesmo código de identificação. Agora cada programa tem o seu, e os dois podem ser instalados no mesmo computador. Os perfis e o progresso não mudam.
+
 ## Todas as jornadas completas
 
 São 2.165 lições, todas com aula narrada, exercício conferido pelo programa e página na documentação.
